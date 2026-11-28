@@ -3,22 +3,71 @@
 //   intro / outro：1コマずつ出す四コマ（右・左交互にスライド、タップで次）。空なら飛ばす
 //   battle：{type:'tutorial'}＝チュートリアル戦 ／ {type:'story',hero,foe:{id,stage,shrines},rival,setup,hints}＝ストーリーバトル
 //   finale：決め場面専用の大ゴマ。決着の瞬間（勝ったとき、結果画面の代わり）に全画面で1枚ずつドンと出す。空なら出さない
+// 第1話の練習バトル：覚えるのは基本だけ（神力に置く→召喚→しもべで攻撃→相手の番→ライガでとどめ）。光っている所しか押せない
+const ep1Ally=()=>p.units.find(u=>u.id==='sky-7'&&u.hp>0),ep1Foe=()=>c.units.find(u=>!u.hero&&u.hp>0);
+function epAtk(getU,getV){if(busy)return null;if(document.querySelector('.handzoom.unitzoom'))return '.handzoom [data-a=atk]:not([disabled]),.handzoom [data-a=close]';let u=getU();if(!u)return null;let v=getV&&getV();
+ if(attacker===u.uid)return v?'#u'+v.uid:'#shrine'+c.id;if(attacker>=0||attackMode)return '#u'+u.uid;return '.atkbtn'}
+async function epAutoStrike(u,v){document.querySelectorAll('.handzoom').forEach(x=>x.remove());if(!u)return;attackMode=false;attacker=-1;await strike(p,u,c,v||null);render()}
+const EP1_STEPS=[
+ {say:'ぼくはゼウス。悠真、まずは<b>基本</b>をいっしょにやってみよう！'},
+ {hl:()=>playTarget('sun',null,'.handzoom [data-a=charge]'),say:'カードを使うには<b>神力</b>がいるよ。光っているカードをタップして「<b>神力に置く</b>」',wait:()=>p.charged,
+  auto:async()=>{closeHandZoom();let i=p.hand.indexOf('sun');if(i>=0)await chargeUI(p,i)}},
+ {hl:()=>playTarget('sky-1'),say:'神力を使って<b>しもべ</b>を出そう。「雲紡ぎのアヤ」をタップして「<b>召喚する</b>」',wait:()=>p.units.some(u=>u.id==='sky-1'),
+  auto:async()=>{closeHandZoom();let i=p.hand.indexOf('sky-1');if(i>=0)await doPlay(p,i)}},
+ {hl:()=>epAtk(ep1Ally,ep1Foe),say:'しもべで<b>攻撃</b>！「アタック」→ 自分の<b>霙神</b> → 相手の<b>しもべ</b>',wait:()=>!ep1Foe()&&!busy&&!document.querySelector('.handzoom'),
+  auto:()=>epAutoStrike(ep1Ally(),ep1Foe())},
+ {hl:()=>document.querySelector('.handzoom.confirm')?'.handzoom [data-a=end]':'.ends button.end',say:'このターンはここまで。「<b>ターン終了</b>」',wait:()=>turn===c,
+  auto:async()=>{document.querySelectorAll('.handzoom').forEach(x=>x.remove());if(turn===p&&!busy)enemyTurn()}},
+ {hl:()=>null,say:'相手の番だよ。相手の主神は、まん中の<b>神殿</b>に守られているんだ',wait:()=>turn===p&&!busy&&!document.querySelector('.handzoom'),noNext:true},
+ {hl:()=>epAtk(ep1Ally,()=>null),say:'まず<b>しもべ</b>で神殿を割ろう。「アタック」→ <b>霙神</b> → 相手の<b>神殿</b>',wait:()=>c.shrines.length===0&&!busy&&!document.querySelector('.handzoom'),
+  auto:()=>epAutoStrike(ep1Ally(),null)},
+ {enter:()=>{let h=heroOf(c),me=heroOf(p);if(h&&me)h.hp=Math.min(h.hp,atkOf(me));render()},hl:()=>epAtk(()=>heroOf(p),()=>heroOf(c)),say:'とどめは<b>ライガ</b>！「アタック」→ ライガ → 相手の主神',wait:()=>ending==='勝利',
+  auto:()=>epAutoStrike(heroOf(p),heroOf(c))}];
 const EP1={key:'ep1',no:'第1話',title:'はじまりの一手',
  intro:Array.from({length:16},(_,i)=>'story/ep1/p'+String(i+1).padStart(2,'0')+'.webp'),
- battle:{type:'tutorial',hero:2,foe:5,note:'相棒のゼウスが、1手ずつ教えてくれる練習バトルです。'},
+ battle:{type:'guided',hero:2,foe:{id:0,stage:0,shrines:1},rival:'クラスメイト',note:'ゼウスが基本を1手ずつ教えてくれる練習バトルです。',steps:EP1_STEPS,
+  quietFoe:true,  // 相手は攻撃せず、神殿が割れても静かに手札へ（破殿解放は第2話で教える）
+  setup(){p.turns=1;round=1;p.max=p.mp=1;p.charged=false;p.hand=['sun','sky-1','sky-2'];p.gauge=0;weather='晴れ';heroOf(p).bornTurn=-5;
+   let a=mk(p,sumId('sky-7'));a.bornTurn=-5;p.units.push(a);
+   c.hand=[];c.max=c.mp=0;c.firstMpBonus=false;c.mpBonusOn=false;c.gauge=0;c.shrines=['fire-8'];let e=mk(c,sumId('fire-1'));e.bornTurn=-5;c.units.push(e);c.turns=1}},
  finale:[],outro:[]};
 const EP2={key:'ep2',no:'第2話',title:'割れた神殿',
  intro:Array.from({length:12},(_,i)=>'story/ep2/p'+String(i+1).padStart(2,'0')+'.webp'),
  battle:{type:'story',hero:2,foe:{id:0,stage:0,shrines:3},rival:'クラスメイト',note:'神殿と破殿解放をおぼえる一戦。ゼウスがポイントを教えてくれます。',
-  // 破殿解放を体験できるように、自分の神殿の「最初に割れる1枚」に、山札でいちばん重いカードを置く（入れ替えるだけ。枚数・ルールは同じ）
-  setup(){let i=p.deck.map((k,j)=>[costOf(k),j]).sort((a,b)=>b[0]-a[0])[0];if(i&&p.shrines.length){let j=i[1],t=p.shrines[0];p.shrines[0]=p.deck[j];p.deck[j]=t}},
-  hints:{start:'神殿は、神さまを守る壁だよ。相手の神殿を全部割ったら最終決戦！',
-   mineBroken:'割れた神殿のカードは、タダで使えるんだ。これが<b>破殿解放</b>！　ピンチがチャンスになるよ',
+  // 破殿解放を体験できるように、自分の神殿の「最初に割れる1枚」に、山札でいちばん重いしもべを置く（入れ替えるだけ。枚数・ルールは同じ）
+  earlyBreak:true,guideBreach:true,
+  setup(){let i=p.deck.map((k,j)=>[isSum(k)?costOf(k):-1,j]).sort((a,b)=>b[0]-a[0])[0];if(i&&p.shrines.length){let j=i[1],t=p.shrines[0];p.shrines[0]=p.deck[j];p.deck[j]=t}},
+  hints:{start:'<b>神殿</b>は神さまを守る壁。割れると、中のカードがタダで使える（<b>破殿解放</b>）んだ',
+   breach:'神殿が割れた！　中のカードは<b>タダで使える</b>よ。<br>光っている「<b>使う</b>」を押してみて',
    foeBroken:'相手の神殿を割ったね！　相手も破殿解放してくるから気をつけて',
    final:'相手の神殿はもうないよ。主神を倒せば勝ち！'}},
  finale:['story/ep2/big1.webp','story/ep2/big2.webp'],
  outro:Array.from({length:4},(_,i)=>'story/ep2/p'+String(i+13).padStart(2,'0')+'.webp')};
-const EPISODES=[EP1,EP2];
+const EP3={key:'ep3',no:'第3話',title:'はじめての進化',
+ intro:Array.from({length:12},(_,i)=>'story/ep3/p'+String(i+1).padStart(2,'0')+'.webp'),
+ battle:{type:'story',hero:2,foe:{id:3,stage:0,shrines:3},rival:'汐見伊吹',note:'格上の伊吹先輩（奔流）との一戦。ライガの攻撃でゲージを貯めて、進化しよう。',
+  // 序盤は凍結（飛沫神）とバウンス（逆巻く潮）で押される：相手の手札にこの2枚を入れる（山札と入れ替えるだけ）
+  setup(){p.gauge=0;
+   // 序盤に一気に神殿を割られすぎないよう、神殿を無視して主神を突く札（すり抜け）は、最初から氷の神ユキネに入れ替える（枚数は同じ）
+   const by=['water-1','water-2','water-4','water-6'];c.deck=c.deck.map(k=>by.includes(k)?'g4':k);c.hand=c.hand.map(k=>by.includes(k)?'g4':k);
+   for(const k of ['water-8','water-7']){if(c.hand.includes(k))continue;let j=c.deck.indexOf(k);if(j<0)continue;let i=c.hand.findIndex(x=>!['water-8','water-7'].includes(x));if(i<0)continue;[c.hand[i],c.deck[j]]=[c.deck[j],c.hand[i]]}},
+  keepShrine:1,                // 相手は自分の神殿を最後の1枚まで割らない（押されるが、ここで負けない）
+  spareHero:true,              // 相手は自分の主神を直接ねらわない（チュートリアル戦なので、勝って終われるように）
+  bindMinions:true,             // 水縛りはしもべにだけ使う（ライガの攻撃を止めず、ゲージが貯まるように）
+  guideEvolve:true,             // ゲージ3＋神力3で一度止めて案内し、進化ボタンを光らせる
+  evolveSplash:['story/ep3/big1.webp','story/ep3/big2.webp'],
+  // 進化したあと逆転できるように：相手の山札・手札の攻め手（すり抜け・凍結・バウンス）を、ほぼ使えない呪文に入れ替える（枚数は同じ）
+  afterEvolve(){const hot=['water-1','water-2','water-4','water-6','water-7','water-8','g7'];const sw=L=>L.map(k=>hot.includes(k)?'water-5':k);c.deck=sw(c.deck);c.hand=sw(c.hand)},
+  hints:{start:'伊吹先輩は奔流使い。しもべを凍らせたり、手札に戻したりしてくるよ',
+   gauge:n=>'ライガの攻撃が当たった！　進化ゲージ <b>'+n+'/3</b>',
+   gaugeFull:'ゲージ満タン！　神力が3あれば進化できるよ',
+   evolveReady:'<b>ゲージ3＋神力3</b>がそろった！<br>下の「進化」ボタンで、ライガを進化させよう',
+   evolved:'雷鼓解放ライガ！　ここから逆転だ！',
+   mineBroken:'神殿が割れた…！　でも割れたカードはタダで使えるよ（破殿解放）',
+   final:'相手の神殿はもうないよ。主神を倒せば勝ち！'}},
+ finale:[],
+ outro:Array.from({length:4},(_,i)=>'story/ep3/p'+String(i+13).padStart(2,'0')+'.webp')};
+const EPISODES=[EP1,EP2,EP3];
 const epByKey=k=>EPISODES.find(e=>e.key===k);
 function epSave(){let s=storySave();if(!s.ep)s.ep={};return s.ep}
 function epUnlocked(ep){let i=EPISODES.indexOf(ep);return i<=0||!!epSave()[EPISODES[i-1].key]}
@@ -45,7 +94,7 @@ async function epNext(){let v=EPV;if(!v||v.busy||v.n>=v.list.length)return;v.bus
  let i=v.n++,src=v.list[i],c=epLoad(src);await c.ready;if(EPV!==v)return;
  let d=document.createElement('figure');d.className='cm-panel '+(i%2?'from-l':'from-r');
  let img=c.img.cloneNode();img.alt='';d.appendChild(img);
- document.getElementById('cmL').appendChild(d);
+ let L=document.getElementById('cmL');if(!L)return;L.appendChild(d);
  let s=document.getElementById('cmS');requestAnimationFrame(()=>s.scrollTo({top:s.scrollHeight,behavior:'smooth'}));
  document.getElementById('cmH').textContent=v.n>=v.list.length?'タップで先へ':'タップで次へ';
  setTimeout(()=>{if(EPV===v)v.busy=false},180)}
@@ -70,8 +119,17 @@ function epBattleIntro(ep){tag.textContent='';epPreload(ep.finale);epPreload(ep.
   +'<div class="ev-cards"><div class="ev-side"><small>悠真</small>'+gcard(B.hero,0,null,'mini')+'</div><b class="ev-x">VS</b><div class="ev-side"><small>'+(B.rival||'相手')+'</small>'+gcard(foeId,0,null,'mini')+'</div></div>'
   +'<p class="ev-note">'+B.note+'</p>'
   +'<div class="rs-actions"><button class="btn-gold-s" onclick="epStartBattle(\''+ep.key+'\')">バトル開始</button><button class="btn-navy" onclick="storyMenu()">ストーリーへ戻る</button></div></div></div>'}
+const TUT_ORIG=[...TUT_STEPS];
+{const ts=tutorialStart;tutorialStart=function(){window.__epTut=null;TUT_STEPS.length=0;TUT_ORIG.forEach(x=>TUT_STEPS.push(x));return ts.apply(this,arguments)}}
+function epGuidedStart(ep){let B=ep.battle;window.__ep=ep.key;window.__epTut=ep.key;window.__tutorial=true;
+ TUT_STEPS.length=0;B.steps.forEach(x=>{delete x._done;TUT_STEPS.push(x)});
+ let ni=window.__noIntro;window.__noIntro=true;window.__myDeckNext=false;
+ window.__storyFoe={id:B.foe.id,stage:B.foe.stage||0,shrines:B.foe.shrines||1,deck:standardDeck(B.foe.id)};start(B.hero);window.__noIntro=ni;
+ try{B.setup()}catch(e){console.error(e)}render();
+ TUT={i:0,el:null,ring:null,timer:null,allow:null};tutGuardOn();tutDraw();TUT.timer=setInterval(tutTick,150)}
 function epStartBattle(key){let ep=epByKey(key);EPCUR=ep;ending='';let B=ep.battle;
  if(B.type==='tutorial'){window.__ep=ep.key;tutorialStart();return}
+ if(B.type==='guided'){epGuidedStart(ep);return}
  window.__epBattle=ep.key;window.__epSplashDone=false;window.__epHintSeen={};window.__myDeckNext=false;
  window.__storyFoe={id:B.foe.id,stage:B.foe.stage||0,shrines:B.foe.shrines||3,deck:standardDeck(B.foe.id)};
  start(B.hero);try{B.setup&&B.setup();render()}catch(e){console.error(e)}
@@ -86,7 +144,7 @@ function epComplete(ep){let e=epSave(),first=!e[ep.key];e[ep.key]=true;persist()
   +'<div class="rs-actions">'+(nx?'<button class="btn-gold-s" onclick="epOpen(\''+nx.key+'\')">'+nx.no+'へ</button>':'')+'<button class="'+(nx?'btn-navy':'btn-gold-s')+'" onclick="storyMenu()">ストーリーへ</button><button class="btn-navy" onclick="home()">ホーム</button></div></div></div>'}
 // チュートリアル戦（第1話）の結果
 {const tr=tutorialResult;tutorialResult=function(){let ep=epByKey(window.__ep);if(!ep)return tr.apply(this,arguments);
- let won=ending==='勝利';tr.apply(this,arguments);window.__tutorial=false;
+ let won=ending==='勝利';tr.apply(this,arguments);window.__tutorial=false;window.__epTut=null;
  if(won){epSplash(ep.finale).then(()=>epAfterWin(ep));return}epLose(ep)}}
 // ストーリーバトル（第2話〜）の結果：決着した瞬間、結果画面の代わりに決め場面を出す
 {const rs=resultScreen;resultScreen=function(){let ep=epByKey(window.__epBattle);if(!ep)return rs.apply(this,arguments);
@@ -94,7 +152,7 @@ function epComplete(ep){let e=epSave(),first=!e[ep.key];e[ep.key]=true;persist()
  if(ending==='勝利'){let a=document.querySelector('.arena.duel');if(a)a.style.pointerEvents='none';epSplash(ep.finale).then(()=>epAfterWin(ep))}else epLose(ep)}}
 {const gr=grantReward;grantReward=function(won){if(window.__epBattle)return {won,story:true};return gr.apply(this,arguments)}}
 // ---- バトル中の誘導（ゼウスのひとこと。操作は止めない）----
-function epHint(html,key){if(!window.__epBattle||ending)return;if(key){if(window.__epHintSeen[key])return;window.__epHintSeen[key]=1}
+function epHint(html,key){if(!html||!window.__epBattle||ending)return;if(key){if(window.__epHintSeen[key])return;window.__epHintSeen[key]=1}
  document.querySelectorAll('.ep-hint').forEach(x=>x.remove());let o=document.createElement('div');o.className='ep-hint';o.innerHTML='<img src="story/portraits/guide.webp" alt=""><p><b>ゼウス</b>'+html+'</p>';
  o.onclick=()=>o.remove();document.body.appendChild(o);setTimeout(()=>{o.classList.add('out');setTimeout(()=>o.remove(),400)},6000)}
 {const sl=shrineLost;shrineLost=function(side){let r=sl.apply(this,arguments);try{let ep=epByKey(window.__epBattle),H=ep&&ep.battle.hints;if(H&&!ending){
@@ -105,3 +163,48 @@ storyMenu=function(){EPV=null;window.__ep=null;window.__storyBattle=null;window.
   +'<div class="sm-body">'+EPISODES.map(x=>{let done=!!e[x.key],open=epUnlocked(x),st=done?'clear':open?'open':'lock';
    return '<button class="sm-ch ep '+st+'" '+(open?'onclick="epOpen(\''+x.key+'\')"':'disabled')+' style="background-image:linear-gradient(90deg,#05070fe6 30%,#05070f66),url('+x.intro[0]+')"><small>'+x.no+'</small><b>'+x.title+'</b><em>'+(done?'クリア済み（もう一度読む）':open?'読む':'前の話をクリアすると開く')+'</em></button>'}).join('')
   +'<p class="sm-note">つづきの話は準備中です。</p></div></div>'}
+
+// ==== 話ごとのバトル演出（第3話：ゲージ案内・進化の案内・進化の瞬間に大ゴマ）====
+const epCurBattle=()=>{let ep=epByKey(window.__epBattle);return ep?ep.battle:null};
+{const ap=aiSkillPlan;aiSkillPlan=function(f,k,ph){let B=epCurBattle();if(B&&B.bindMinions&&f===c&&k&&k.kind==='bind'){let t=mates(p).filter(u=>!u.bindNext&&atkOf(u)>=1).sort((a,b)=>atkOf(b)-atkOf(a))[0];return t?{t}:null}return ap.apply(this,arguments)}}
+{const sk=strike;strike=async function(f,u,d,v){let B=epCurBattle();
+ if(B&&B.keepShrine&&f===c&&d===p&&((!v&&p.shrines.length<=B.keepShrine)||(v&&v.hero&&B.spareHero))){let t=mates(p).filter(x=>x.hp>0&&!x.dodge).sort((a,b)=>a.hp-b.hp)[0];if(!t){u.used=true;return}v=t}
+ return sk.call(this,f,u,d,v)}}
+{const pv=playAwakenVideo;playAwakenVideo=function(){if(window.__noAwakenVideo)return Promise.resolve(false);return pv.apply(this,arguments)}}
+{const au=ascendUI;ascendUI=async function(f){let B=epCurBattle();
+ if(B&&B.evolveSplash&&f===p&&p.stage===0&&canEvolve(p)&&!busy&&!window.__epEvoDone){window.__epEvoDone=true;document.querySelectorAll('.ep-hint,.ep-modal').forEach(x=>x.remove());
+  busy=true;render();await epSplash(B.evolveSplash,3000);busy=false;window.__noAwakenVideo=true;
+  try{await au.apply(this,arguments)}finally{window.__noAwakenVideo=false}
+  try{B.afterEvolve&&B.afterEvolve()}catch(e){}render();if(B.hints&&B.hints.evolved)epHint(B.hints.evolved,'evolved');return}
+ return au.apply(this,arguments)}}
+function epModal(html,ok){document.querySelectorAll('.ep-modal,.ep-hint').forEach(x=>x.remove());let o=document.createElement('div');o.className='ep-modal';o.setAttribute('role','dialog');
+ o.innerHTML='<div class="em-in"><img src="story/portraits/guide.webp" alt=""><p><b>ゼウス</b>'+html+'</p><button class="btn-gold-s">わかった</button></div>';
+ o.querySelector('button').onclick=()=>{o.remove();ok&&ok()};document.body.appendChild(o)}
+{const rr=render;render=function(){let r=rr.apply(this,arguments);try{let B=epCurBattle();if(B&&B.hints&&!ending&&p){let H=B.hints;
+  if(window.__epGauge==null)window.__epGauge=p.gauge||0;
+  if(p.stage===0&&p.gauge>window.__epGauge&&H.gauge){let n=p.gauge;setTimeout(()=>epHint(n>=ASCEND.evolve.gauge&&H.gaugeFull?H.gauge(n)+'<br>'+H.gaugeFull:H.gauge(n),'g'+n),300)}
+  window.__epGauge=p.gauge||0;
+  if(B.guideEvolve&&p.stage===0){let can=canEvolve(p)&&turn===p&&!busy;
+   if(can&&!window.__epHintSeen.ready&&!document.querySelector('.handzoom,.ep-modal,.cm-splash')){window.__epHintSeen.ready=1;epModal(H.evolveReady)}
+   document.querySelectorAll('[onclick*="ascendUI(p)"]').forEach(b=>b.classList.toggle('tut-glow',can))}}}catch(e){}return r}}
+{const sb=epStartBattle;epStartBattle=function(key){window.__epGauge=null;window.__epEvoDone=false;window.__epEarly=false;window.__epHintSeen={};return sb.apply(this,arguments)}}
+
+// 第1話：相手は攻撃しない・神殿が割れても静かに手札へ（AIが「使わない」を選ぶだけ。ルールは同じ）
+const epGuidedB=()=>{let ep=epByKey(window.__epTut);return ep?ep.battle:null};
+{const aa=aiAttack;aiAttack=async function(f){let B=epGuidedB();if(B&&B.quietFoe&&f===c)return;return aa.apply(this,arguments)}}
+{const bo=breachOne;breachOne=async function(f,k){let B=epGuidedB();if(B&&B.quietFoe&&f===c){f.hand.push(k);return}return bo.apply(this,arguments)}}
+// 第2話：早めに自分の神殿が割れる場面を作る（相手の主神が最初に攻撃できる番で、神殿をねらう）
+{const aa=aiAttack;aiAttack=async function(f){let B=epCurBattle();
+ if(B&&B.earlyBreak&&f===c&&!window.__epEarly&&p.shrines.length>=3&&!ending){let h=heroOf(c);if(h&&!h.used&&h.hp>0&&!sickOf(c,h)){window.__epEarly=true;await strike(c,h,p,null)}}
+ return aa.apply(this,arguments)}}
+// 第2話：破殿解放の瞬間に一度止めて案内。自分の操作で「使う」を押す（手札に加えるは押せない）
+new MutationObserver(()=>{let B=epCurBattle();if(!B||!B.guideBreach)return;let z=document.querySelector('.handzoom.breach');if(!z||z.__ep)return;
+ let use=z.querySelector('.hz-btn.gold:not([disabled])'),hand=z.querySelector('[data-a=hand]');if(!use||!hand)return;z.__ep=1;
+ if(window.__epHintSeen.breach)return;window.__epHintSeen.breach=1;
+ hand.disabled=true;hand.style.opacity=.35;epModal(B.hints.breach,()=>{use.classList.add('tut-glow')})}).observe(document.body,{childList:true,subtree:true});
+// 話の画面（四コマ・完了・敗北）を出したあとは、バトルの描き直しが残っていても上書きしない
+{const r0=render;render=function(){if(window.__epScene)return;return r0.apply(this,arguments)}}
+{const s0=start;start=function(){window.__epScene=false;return s0.apply(this,arguments)}}
+{for(const n of ['epComic','epComplete','epLose','epBattleIntro']){const f0=window[n];window[n]=function(){window.__epScene=true;return f0.apply(this,arguments)}}}
+{const h0=home;home=function(){window.__epScene=false;return h0.apply(this,arguments)}}
+{const m0=storyMenu;storyMenu=function(){window.__epScene=false;return m0.apply(this,arguments)}}

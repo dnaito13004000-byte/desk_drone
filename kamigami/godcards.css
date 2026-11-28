@@ -699,3 +699,8 @@ small.al-ruby{margin:0 0 1px}
 .cm-splash .sp-stage.pan img{max-width:none;max-height:none;height:78vh;width:var(--pw);animation:spHit .55s cubic-bezier(.2,1.3,.4,1) both,spPan var(--pt) cubic-bezier(.45,0,.55,1) .35s both}
 @keyframes spPan{from{translate:0 0}to{translate:var(--dx) 0}}
 @media (prefers-reduced-motion:reduce){.cm-splash .sp-stage.pan img{animation:none;width:100%;height:auto}}
+/* バトル中の案内（一度止める） */
+.ep-modal{position:fixed;inset:0;z-index:128;display:grid;place-items:center;background:#0008;animation:hintIn .25s ease-out both}
+.ep-modal .em-in{width:min(88vw,360px);display:grid;justify-items:center;gap:10px;padding:18px 16px 16px;border-radius:16px;border:1.5px solid #e8c878;background:#0b1416f5;box-shadow:0 10px 30px #000c;text-align:center;color:#f6efdc}
+.ep-modal img{width:72px;height:72px;object-fit:cover;object-position:top;border-radius:50%;background:#1a2a3a}
+.ep-modal p{margin:0;font-size:14px;line-height:1.6}.ep-modal p b:first-child{display:block;color:#ffe08a;font-size:12px;letter-spacing:.1em}
