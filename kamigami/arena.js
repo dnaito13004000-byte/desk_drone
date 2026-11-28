@@ -285,7 +285,7 @@ function render(){if(ending){resultScreen();return}
  +'<section class="zone mine'+(p.shrines.length?'':' final')+'" id="dropzone">'+'<button class="atkbtn'+(canAttackAny()?' lit':'')+(attackMode?' on':'')+'" onclick="attackBtn()"'+(canAttackAny()?'':' disabled')+' aria-label="アタック"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M14.5 3 21 3 21 9.5 11 19.5 8.5 17zM5 15l4 4-2 2-1.5-1.5L4 21l-1-1 1.5-1.5L3 17z" fill="currentColor"/></svg><b>'+(attackMode?'攻撃先を選ぶ':'アタック')+'</b></button>'+'<div class="shrinerow">'+shrine(p)+'</div><div class="gods" style="--n:'+Math.max(1,p.units.length)+'">'+soldiers(p)+'</div></section>'
  +'<footer class="near"><div class="dock">'+mana(p)+dock+'<div class="ends">'+btn('ターン終了','endTurnUI()',!free,'end')+'<button class="surr" onclick="surrenderUI()" aria-label="降参する（バトルをやめる）">降参</button>'+btn(soundCfg().muted?'<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 9h4l5-4v14l-5-4H4zM16 9l5 6M21 9l-5 6" fill="none" stroke="currentColor" stroke-width="2"/></svg>':'<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 9h4l5-4v14l-5-4H4zM16 8.5a5 5 0 0 1 0 7M18.5 6a8.5 8.5 0 0 1 0 12" fill="none" stroke="currentColor" stroke-width="2"/></svg>','soundOpen=!soundOpen;render()','','helpbtn sndbtn')+'</div></div>'
  +'<div class="handrail">'+p.hand.map((k,i)=>'<button draggable="true" ondragstart="event.dataTransfer.setData(\'text/plain\',\''+i+'\')" class="spell uspell'+(sel===i?' selected':'')+(free&&legal(p,k)?'':' cant')+'" onclick="cardPick('+i+')" aria-label="'+info(k)[0]+'">'+ucard(k,{stage:(isSum(k)&&+k.slice(1)===p.id)?p.stage:undefined,showCost:true,cost:costOf(k),cantPay:p.mp<costOf(k)})+'</button>').join('')+'</div></footer>'
- +(soundOpen?soundPanel():'')+(help?'<div class="notes"><b>遊び方</b><p>手札をタップ →「召喚する／使う」か「神力に置く」。自分の神カード → 上の相手の神カード（または相手の神殿）の順にタップして攻撃。神同士は同時にダメージを与えます。中央の神殿3枚をすべて割ったら最終決戦。相手の主神の体力を0にしたら勝ち。</p><p><b>攻撃できる相手</b>　攻撃できるのは、相手のしもべと、中央にある神殿だけです。神殿をすべて割ると、相手の主神を攻撃できます。主神の体力を0にしたら勝ちです。すり抜けを持つカードは、神殿を無視して主神を攻撃できます。</p><p><b>破殿解放</b>　神殿が割れたとき、そのカードの本来のコストが2以下なら、コストなしで使えます（破殿解放）。使わなければ手札に加わります。コスト3以上のカードは対象外で、手札に戻ります。</p><p><b>召喚酔い</b>　場に出たターンは攻撃できません（速攻を持つカードは例外です）。主神もおたがい1ターン目は攻撃できません。</p><p><b>主神は倒れない</b>（神殿が残っている間）　倒れるダメージを受けると、代わりに神殿が1枚割れて主神は全回復します。神殿が0枚のときに倒れると負け。</p><p>手札は毎ターン1枚まで神力に置けます。呪文の効果は、手札をタップすると全文と用語の説明が見られます。</p><p>まん中の天候（☀晴れ／☂雨）をタップすると、いまの天候で何が起きるかが分かります。</p><p>くわしいルールはホームの「遊び方」へ。</p>'+btn('閉じる','help=false;render()')+'</div>':'')+'</div>';arrived='';
+ +(soundOpen?soundPanel():'')+(help?'<div class="notes"><b>遊び方</b><p>手札をタップ →「召喚する／使う」か「神力に置く」。自分の神カード → 上の相手の神カード（または相手の神殿）の順にタップして攻撃。神同士は同時にダメージを与えます。中央の神殿3枚をすべて割ったら最終決戦。相手の主神の体力を0にしたら勝ち。</p><p><b>攻撃できる相手</b>　攻撃できるのは、相手のしもべと、中央にある神殿だけです。神殿をすべて割ると、相手の主神を攻撃できます。主神の体力を0にしたら勝ちです。すり抜けを持つカードは、神殿を無視して主神を攻撃できます。</p><p><b>破殿解放</b>　神殿が割れたとき、そのカードをコストなしで使えます（破殿解放）。使わなければ手札に加わります。</p><p><b>召喚酔い</b>　場に出たターンは攻撃できません（速攻を持つカードは例外です）。主神もおたがい1ターン目は攻撃できません。</p><p><b>主神は倒れない</b>（神殿が残っている間）　倒れるダメージを受けると、代わりに神殿が1枚割れて主神は全回復します。神殿が0枚のときに倒れると負け。</p><p>手札は毎ターン1枚まで神力に置けます。呪文の効果は、手札をタップすると全文と用語の説明が見られます。</p><p>まん中の天候（☀晴れ／☂雨）をタップすると、いまの天候で何が起きるかが分かります。</p><p>くわしいルールはホームの「遊び方」へ。</p>'+btn('閉じる','help=false;render()')+'</div>':'')+'</div>';arrived='';
  let zone=document.getElementById('dropzone');zone.ondragover=e=>e.preventDefault();zone.ondrop=e=>{e.preventDefault();let raw=e.dataTransfer.getData('text/plain'),i=Number(raw);if(raw!==''&&free&&isSum(p.hand[i])){busy=true;doPlay(p,i).then(()=>{busy=false;render()})}}}
 
 // ====================================================================
@@ -424,14 +424,7 @@ function breachBox(f,k){let o=document.createElement('div');o.className='handzoo
  let mine=f===p,full=isSum(k)?cardFull(sumId(k)):cardFull(k);
  o.innerHTML='<div class="hz-in"><p class="breach-head"><b>破殿解放</b><small>'+(mine?'自分':'相手')+'の神殿が割れた</small></p><div class="hz-card">'+ucard(k,{})+'<i class="curtain" aria-hidden="true"></i></div><div class="hz-text"><p class="hz-kind">'+(isSum(k)?'しもべ':'呪文')+' ／ '+(colorOf(isSum(k)?sumId(k):k)||'色なし')+' ／ コスト'+(k==='scroll'?'X':costOf(k))+'</p><p class="hz-eff">'+full+'</p></div><div class="hz-acts"></div></div>';
  document.body.appendChild(o);return o}
-// 破殿解放の上限：本来のコストが2以下のカードだけ。3以上は手札に戻るだけ（進化ゲージ+1は今まで通り）
-const BREACH_MAX=2;function breachOK(k){return costOf(k)<=BREACH_MAX}
-function breachBackNote(f,k){if(window.__autoP||calm())return;let o=document.createElement('div');o.className='breachback';o.setAttribute('role','status');
- o.innerHTML='<b>'+(f===p?'自分':'相手')+'の神殿が割れた</b><span>「'+cardLabel(k)+'」（コスト'+costOf(k)+'）は破殿解放の対象外。'+(f===p?'手札':'相手の手札')+'に戻った</span>';
- document.body.appendChild(o);setTimeout(()=>{o.classList.add('out');setTimeout(()=>o.remove(),400)},2200)}
-async function breachOne(f,k){await gaugeUp(f);
- if(!breachOK(k)){f.hand.push(k);latest=(f===p?'':'相手の')+'神殿のカード「'+cardLabel(k)+'」は破殿解放の対象外（コスト3以上）。'+(f===p?'手札':'相手の手札')+'に戻った';breachBackNote(f,k);render();return}
- let mine=f===p&&!window.__autoP,can=freeLegal(f,k);
+async function breachOne(f,k){await gaugeUp(f);let mine=f===p&&!window.__autoP,can=freeLegal(f,k);
  if(!mine){let t;if(can&&SP[k]&&SP[k].tgt){t=aiTarget(f,k);if(!t||t==='none')t=spTargets(f,k)[0]}
   let o=calm()?null:breachBox(f,k);if(o){o.querySelector('.hz-acts').innerHTML='<p class="breach-ai">'+(can?'相手は「使う」を選んだ':'相手の手札に加わった')+'</p>';fitHandZoom(o);await breachAck(o)}
   if(!(can&&await freeUse(f,k,t)))f.hand.push(k);render();return}
@@ -592,7 +585,9 @@ moves.mirror=['覚醒の神鏡',2,'自分の主神の進化ゲージを+1する�
 // 2回攻撃できる効果も、2回目は相手のしもべにしか攻撃できない。神殿・主神を攻撃したら、そのターンの攻撃はそれで終わり（resolveStrike）
 function firstHit(u){return !u||!(u.att>0)}
 // 後攻は進化ゲージを1つ持って始める（必要数3は変えない）。対戦はいつもあなたが先攻なので、後攻＝相手
-{const s3=start;start=function(){let r=s3.apply(this,arguments);try{if(c&&!window.__tutorial)c.gauge=Math.max(c.gauge||0,1)}catch(e){}return r}}
+// 後攻の補償：進化ゲージ+1（従来）／初期手札+1枚／最初の自分のターンだけ神力+1（上限も+1、次の自分のターンで元に戻す）
+function secondSetup(f){if(!f)return;f.gauge=Math.max(f.gauge||0,1);if(f.deck&&f.deck.length)f.hand.push(f.deck.pop());f.firstMpBonus=true}
+{const s3=start;start=function(){let r=s3.apply(this,arguments);try{if(c&&!window.__tutorial)secondSetup(c)}catch(e){}return r}}
 
 // ==== 対戦の演出（2026-11-28）：攻撃のエネルギー軌跡／カードが黒くなる・点滅するのを防ぐ ====
 const ELEM_COL={'天象':'#9fd4ff','烈火':'#ff6a2a','奔流':'#3fd6ff','大地':'#4fd46a','神秘':'#b46bff'};
@@ -1236,3 +1231,9 @@ if(IS_IOS&&!AUDIO_SESSION_OK){
  {const bs=bgmBattleStart;bgmBattleStart=function(){bgmElement();fakeEl._load();return bs.apply(this,arguments)}}
 }
 window.__silentInfo={IS_IOS,AUDIO_SESSION_OK};
+
+// ==== 2026-11-28 後攻の最初のターンだけ神力+1（大地の神力生成とは別扱い）====
+{const b9=begin;begin=function(f){if(f&&f.mpBonusOn){f.max=Math.max(1,f.max-1);f.mpBonusOn=false}
+ let r=b9.apply(this,arguments);
+ try{if(f&&f.firstMpBonus&&f.turns===1){f.firstMpBonus=false;f.max+=1;f.mp+=1;f.mpBonusOn=true}else if(f&&f.firstMpBonus&&f.turns>1)f.firstMpBonus=false}catch(e){}
+ return r}}

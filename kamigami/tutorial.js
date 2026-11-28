@@ -23,7 +23,7 @@ const TUT_STEPS=[
   auto:async()=>{closeHandZoom();skillMode=null;let i=p.hand.indexOf('bolt'),g=myGanza();if(i>=0&&g)await castSpell(p,i,g);else if(g){g.ward=true;render()}}},
  {hl:()=>attackTargetFor(myHero),say:'次は攻撃だよ。光っている所を順に：「<b>アタック</b>」→ 中央の相手の<b>神殿</b>。ライガで攻撃するよ。',wait:()=>c.shrines.length<2&&!busy&&!document.querySelector('.handzoom'),
   auto:()=>autoAttack(myHero())},
- {hl:()=>'#u'+myHero().uid,say:'神殿を1枚割ったね！ 割られた神殿のカードは、コスト2以下なら持ち主がコストなしで使えるんだ（<b>破殿解放</b>。コスト3以上は手札に戻るよ）。<br>そしてライガの<b>進化ゲージ</b>がたまりました（攻撃を当てるたびに1増え、3で満タン）。'},
+ {hl:()=>'#u'+myHero().uid,say:'神殿を1枚割ったね！ 割られた神殿のカードは、持ち主がコストなしで使えるんだ（<b>破殿解放</b>）。<br>そしてライガの<b>進化ゲージ</b>がたまりました（攻撃を当てるたびに1増え、3で満タン）。'},
  {hl:()=>document.querySelector('.handzoom.confirm')?'.handzoom [data-a=end]':'.ends button.end',say:'このターンはここまで。「<b>ターン終了</b>」を押してね。',wait:()=>turn===c,
   auto:async()=>{document.querySelectorAll('.handzoom').forEach(x=>x.remove());if(turn===p&&!busy)enemyTurn()}},
  {hl:()=>document.querySelector('.handzoom.ask')?'.handzoom.ask .hz-btn':document.querySelector('.handzoom.breach')?'.handzoom.breach .hz-btn.gold:not([disabled]),.handzoom.breach [data-a=hand],.handzoom.breach .hz-btn.tgt':null,say:'相手の番だよ……。相手も相棒の神殿を狙ってくるよ。<br>神殿を割られたら、出てきたカードを「使う」か「手札に加える」か選べるからね。',wait:()=>turn===p&&!busy&&!document.querySelector('.handzoom'),noNext:true},
