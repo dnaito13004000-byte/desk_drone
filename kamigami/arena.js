@@ -1209,3 +1209,23 @@ SP['mystic-8'].run=f=>{let L=f.grave||[],k=f.pick2&&L.includes(f.pick2)?f.pick2:
  let deck=[],cnt=k=>deck.filter(x=>x===handKey(k)).length,add=k=>{if(deck.length<20&&cnt(k)<Math.min(2,own(k)))deck.push(handKey(k))};
  [...A,...S].forEach(add);[...A].sort((a,b)=>costOf(handKey(a))-costOf(handKey(b))).forEach(add);S.forEach(add);none.forEach(k=>{add(k);add(k)});return deck}}
 document.addEventListener('DOMContentLoaded',()=>{if(typeof applyStoryFoe!=='function'||applyStoryFoe.__mono)return;const af=applyStoryFoe;applyStoryFoe=function(f,F){if(F&&F.deck){let bad=F.deck.filter(k=>!monoOK(F.id,isSum(k)?sumId(k):k));if(bad.length){let fill=standardDeck(F.id).filter(k=>!F.deck.includes(k)||F.deck.filter(x=>x===k).length<2);F={...F,deck:F.deck.filter(k=>monoOK(F.id,isSum(k)?sumId(k):k)).concat(fill.slice(0,bad.length))}}}return af.call(this,f,F)};applyStoryFoe.__mono=true});
+
+// ==== マナーモード対策（2026-11-28）：iPhoneの消音スイッチがONなら、BGMを鳴らさない ====
+// 原因：通常バトルBGMを <audio> で鳴らしていたため、iOS Safari では消音スイッチを無視して鳴っていた（ページの他の音も引きずられる）
+// 1) iOS 17以降：ページの音を「ambient（消音スイッチに従い、他のアプリの音楽とも混ざる）」にする
+// 2) それより前のiOS：通常バトルBGMも Web Audio（デコード済みの音）で鳴らす。Web Audio は消音スイッチに従う
+const IS_IOS=/iP(hone|ad|od)/.test(navigator.userAgent)||(navigator.platform==='MacIntel'&&navigator.maxTouchPoints>1);
+let AUDIO_SESSION_OK=false;
+try{if(navigator.audioSession&&'type' in navigator.audioSession){navigator.audioSession.type='ambient';AUDIO_SESSION_OK=navigator.audioSession.type==='ambient'}}catch(e){}
+if(IS_IOS&&!AUDIO_SESSION_OK){
+ // <audio> の代わりに、同じ使い方ができる「Web Audio 版の通常BGM」を用意する（play/pause/currentTime/paused/muted）
+ const fakeEl={paused:true,muted:false,loop:true,_src:null,_buf:null,_loading:null,_t0:0,currentTime:0,setAttribute(){},
+  _load(){let ctx=bgmCtx();if(!ctx)return Promise.resolve(null);if(this._buf)return Promise.resolve(this._buf);if(!this._loading)this._loading=fetch(BGM_FILES.battle).then(r=>r.arrayBuffer()).then(ab=>new Promise((res,rej)=>ctx.decodeAudioData(ab,res,rej))).then(b=>(this._buf=b)).catch(()=>{this._loading=null;return null});return this._loading},
+  play(){if(this.muted){this._load();return Promise.resolve()}this.paused=false;return this._load().then(b=>{if(this.paused||!b)return;let ctx=bgmCtx();if(this._src)return;let s=ctx.createBufferSource();s.buffer=b;s.loop=true;s.connect(bgm.gain);bgmApply();s.start(ctx.currentTime,(this.currentTime||0)%b.duration);this._src=s;this._t0=ctx.currentTime-(this.currentTime||0)})},
+  pause(){if(this._src){try{let ctx=bgm.ctx;this.currentTime=ctx?ctx.currentTime-this._t0:0;this._src.stop()}catch(e){}try{this._src.disconnect()}catch(e){}this._src=null}this.paused=true}};
+ Object.defineProperty(fakeEl,'currentTime',{get(){return this._src&&bgm.ctx?bgm.ctx.currentTime-this._t0:(this._ct||0)},set(v){this._ct=v;if(this._src&&bgm.ctx)this._t0=bgm.ctx.currentTime-v}});
+ bgmElement=function(){bgmCtx();bgm.el=fakeEl;bgm.elNode=true;return fakeEl};
+ // 最初のタップで、通常BGMの先読み・デコードもしておく（再生の出だしを遅らせないため）
+ {const bs=bgmBattleStart;bgmBattleStart=function(){bgmElement();fakeEl._load();return bs.apply(this,arguments)}}
+}
+window.__silentInfo={IS_IOS,AUDIO_SESSION_OK};
