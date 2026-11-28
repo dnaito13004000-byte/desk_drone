@@ -1237,3 +1237,21 @@ window.__silentInfo={IS_IOS,AUDIO_SESSION_OK};
  let r=b9.apply(this,arguments);
  try{if(f&&f.firstMpBonus&&f.turns===1){f.firstMpBonus=false;f.max+=1;f.mp+=1;f.mpBonusOn=true}else if(f&&f.firstMpBonus&&f.turns>1)f.firstMpBonus=false}catch(e){}
  return r}}
+
+// ==== 2026-11-28 オボロ R・SR：スレイヤー／ダメージを受けたら墓地のコスト1〜2のしもべを無料で召喚 ====
+const slayerOf=(f,u)=>!!(f&&u&&u.hero&&heroFx(f).slayer);
+function slay(t){t.ward=false;t.hp=0;latest+='　スレイヤー：'+names[t.id]+'を破壊';try{let e=document.getElementById('u'+t.uid);if(e&&!calm()){let r=body(e,.45);pop('スレイヤー',r.x,r.y)}}catch(e){}if(window.__S)__S.slay=(__S.slay||0)+1}
+{const rs9=resolveStrike;resolveStrike=function(f,u,d,v){let W=[f,d].filter(s=>s&&heroFx(s).graveCall&&heroOf(s)).map(s=>{let h=heroOf(s);return {s,h,hp:h.hp,sh:s.shrines.length,n:s.callN||0}});
+ let r=rs9.apply(this,arguments);
+ try{for(const w of W){if((w.s.callN||0)===w.n&&w.s.units.includes(w.h)&&(w.h.hp<w.hp||w.s.shrines.length<w.sh)&&(w.h===u||w.h===v))w.s.callPend=(w.s.callPend||0)+1}
+  let k=false;if(!ending&&v&&u){if(slayerOf(f,u)&&!v.hero&&d.units.includes(v)&&v.hp>0){slay(v);k=true}else if(slayerOf(d,v)&&!u.hero&&f.units.includes(u)&&u.hp>0){slay(u);k=true}}
+  if(!ending&&(k||W.some(w=>w.s.callPend)))settle(f,d)}catch(e){console.error(e)}return r}}
+{const hg=hurt;hurt=function(v,n){let r=hg.apply(this,arguments);try{if(r>0&&v&&v.hero){let s=[p,c].find(x=>x&&x.units&&x.units.includes(v));if(s&&heroFx(s).graveCall){s.callPend=(s.callPend||0)+1;s.callN=(s.callN||0)+1}}}catch(e){}return r}}
+function graveCall(s){let L=(s.grave||[]).filter(k=>isSum(k)&&[1,2].includes(costOf(k)));if(window.__S)__S.call=(__S.call||0)+1;
+ if(!L.length){if(window.__S)__S.callEmpty=(__S.callEmpty||0)+1;return}if(s.units.length>=3){if(window.__S)__S.callFull=(__S.callFull||0)+1;return}
+ let k=L[Math.floor(Math.random()*L.length)],u=revive(s,k);if(u){latest+='　'+names[heroOf(s).id]+'（ダメージを受けた）：墓地から'+names[u.id]+'を召喚';if(window.__S)__S.callSum=(__S.callSum||0)+1}}
+{const sg=settle;settle=function(){let r=sg.apply(this,arguments);try{for(const s of [p,c]){if(!s||!s.callPend)continue;let n=s.callPend;s.callPend=0;for(let i=0;i<n&&!ending;i++)graveCall(s)}}catch(e){console.error(e)}return r}}
+// AI：スレイヤーのオボロは、ふつうは倒せない強いしもべを先に狙う
+{const aa9=aiAttack;aiAttack=async function(f){try{let d=foeOf(f),h=heroOf(f);
+ if(!ending&&h&&slayerOf(f,h)&&!h.used&&h.hp>0&&!sickOf(f,h)&&firstHit(h)&&d.shrines.length){let L=mates(d).filter(v=>!v.dodge&&v.hp>0&&(v.hp>atkOf(h)||v.ward||v.shield>0||atkOf(v)>=3)).sort((a,b)=>(atkOf(b)*2+b.hp)-(atkOf(a)*2+a.hp));
+  if(L.length)await strike(f,h,d,L[0])}}catch(e){console.error(e)}return aa9.apply(this,arguments)}}
