@@ -252,3 +252,8 @@ album=keepScroll(album,'.al-scroll');
 album=withImgReuse(album);
 album=withLazy(album);
 
+
+// ==== 2026-11-29 パック：5枚の絵を開封の演出中に解凍し、解凍が済んでから1枚ずつ見せる ====
+{const rp=rollPack;rollPack=function(){let r=rp.apply(this,arguments);try{warmSrcs(srcsOf(r.map(x=>card(x)).join('')))}catch(e){}return r}}
+{const rv=revealStep;revealStep=function(){let x=save.pending&&save.pending[0];if(!x||typeof warmSrcs!=='function')return rv.apply(this,arguments);
+ warmSrcs(srcsOf(card(x)),1200).then(()=>{if(save.pending[0]!==x)return;rv();let im=app.querySelector('.rv-stage .face.front img');if(im&&im.decode)im.decode().catch(()=>{})})}}

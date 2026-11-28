@@ -1267,3 +1267,12 @@ function turnCut(side){if(window.__autoP||window.__tutorial||ending)return Promi
  let r=await et.apply(this,arguments);
  if(!ending&&turn===p&&!window.__autoP&&!window.__tutorial){busy=true;await turnCut(p);busy=false;render()}
  return r}}
+
+// ==== 2026-11-29 カード絵を「解凍し終えてから」見せる（出た瞬間に黒くならないように）====
+const srcsOf=h=>[...new Set([...String(h).matchAll(/src="([^"]+)"/g)].map(m=>m[1]))];
+function warmSrcs(srcs,cap){let ps=[];for(const src of srcs){let im=_preImgs.get(src);if(!im){im=new Image();im.decoding='async';im.src=src;_preImgs.set(src,im)}
+  ps.push(im.decode?im.decode().catch(()=>{}):(im.complete?Promise.resolve():new Promise(r=>{im.onload=im.onerror=r})))}
+ let all=Promise.all(ps);return cap?Promise.race([all,new Promise(r=>setTimeout(r,cap))]):all}
+// 画面に出ている<img>そのものも解凍を待つ
+function warmDom(root,cap){let L=[...(root||document).querySelectorAll('img')].filter(i=>i.src);let ps=L.map(i=>i.decode?i.decode().catch(()=>{}):Promise.resolve());
+ return Promise.race([Promise.all(ps),new Promise(r=>setTimeout(r,cap||1500))])}

@@ -3,7 +3,11 @@
 // 演出中は busy で操作を止めるだけで、ターンや神力の計算には触れない。画面をタップすると最終状態へ即座に移る。
 let introRun=null;
 const _startBattle=start;
-start=function(id){_startBattle(id);playIntro()};
+start=function(id){_startBattle(id);
+ // 盤面のカード絵が解凍し終わるまで、盤面を見せない（最大1.5秒）。そのあと開幕演出へ
+ let A=document.querySelector('.arena.duel');if(!A||window.__noIntro||window.__autoP||typeof warmDom!=='function'){playIntro();return}
+ A.classList.add('warming');let t0=performance.now();
+ warmDom(document.getElementById('app'),1500).then(()=>{let a=document.querySelector('.arena.duel');if(a)a.classList.remove('warming');playIntro()})};
 
 function playIntro(){
  if(introRun)introRun.finish();

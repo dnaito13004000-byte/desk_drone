@@ -670,3 +670,6 @@ small.al-ruby{margin:0 0 1px}
 .ev-x{font:900 30px "Shippori Mincho B1",serif;color:#ff9d6e;text-shadow:0 0 14px #ff5a2a}
 .ev-note{margin:0;color:#e8e0c8;font-size:13px;max-width:320px;line-height:1.6}
 .sm-ch.ep{border-color:#ffcf66aa}
+/* 対戦開始：カード絵の解凍が済むまで盤面を出さない */
+.arena.duel.warming{opacity:0;pointer-events:none}
+.arena.duel{transition:opacity .18s ease}
