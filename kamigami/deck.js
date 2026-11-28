@@ -33,7 +33,7 @@ function deckRender(keep){let y=keep?document.querySelector('.dk-scroll')?.scrol
  +'<div class="dk-tools"><button class="btn-back" onclick="dkAuto()"'+(d.hero==null?' disabled':'')+'>おまかせで組む</button><button class="btn-back" onclick="dkClear()"'+(n?'':' disabled')+'>空にする</button></div>'
  +'<h2 class="al-set"><small>3</small>カード一覧<span>タップで1枚入れる'+(hc?' · '+hc+'のカードが先頭':'')+'</span></h2>'
  +'<div class="al-ctl"><div class="al-chips">'+[['all','すべて'],...COLORS.map(c=>[c,c]),['none','色なし']].map(([v,l])=>'<button class="'+(dkColor===v?'on':'')+(COLORS.includes(v)?' c-'+(COLORS.indexOf(v)+1):'')+'" onclick="dkSet(\'c\',\''+v+'\')">'+l+'</button>').join('')+'</div>'
- +'<div class="al-chips">'+[['all','仲間と呪文'],['ally','仲間'],['spell','呪文']].map(([v,l])=>'<button class="'+(dkKind===v?'on':'')+'" onclick="dkSet(\'k\',\''+v+'\')">'+l+'</button>').join('')+'</div></div>'
+ +'<div class="al-chips">'+[['all','しもべと呪文'],['ally','しもべ'],['spell','呪文']].map(([v,l])=>'<button class="'+(dkKind===v?'on':'')+'" onclick="dkSet(\'k\',\''+v+'\')">'+l+'</button>').join('')+'</div></div>'
  +'<div class="al-grid dk-grid">'+(pool.map(cell).join('')||'<p class="al-empty">該当するカードがありません</p>')+'</div></div>'
  +'<footer class="dk-foot"><p class="dk-why">'+(why||(save.deck&&JSON.stringify(save.deck)===JSON.stringify(d)?'保存済みのデッキです':'保存できます'))+'</p><button class="btn-gold-s" onclick="dkSave()"'+(why?' disabled':'')+'>保存する</button><p class="dk-toast" id="dktoast"></p></footer></div>';
  if(keep){let sc=document.querySelector('.dk-scroll');if(sc)sc.scrollTop=y}}

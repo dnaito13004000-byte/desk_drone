@@ -8,18 +8,18 @@ function attackTargetFor(getU){if(document.querySelector('.handzoom.breach [data
 const myHero=()=>heroOf(p),myGanza=()=>p.units.find(u=>u.id===6);
 async function autoAttack(u){document.querySelectorAll('.handzoom').forEach(x=>x.remove());if(!u)return;attackMode=false;attacker=u.uid;u.used=false;await target(c.shrines.length?0:heroOf(c).uid)}
 const TUT_STEPS=[
- {say:'やっほー、『神々の一手』へようこそ！　ぼくはゼウス、相棒に戦い方を教えるね。<br>攻撃できるのは、相手の<b>仲間</b>と、中央の<b>神殿</b>だけ。神殿をすべて割ると<b>最終決戦</b>、相手の主神の体力を0にしたら勝ちだよ。実際に勝つところまで一緒にやってみよう！'},
+ {say:'やっほー、『神々の一手』へようこそ！　ぼくはゼウス、相棒に戦い方を教えるね。<br>攻撃できるのは、相手の<b>しもべ</b>と、中央の<b>神殿</b>だけ。神殿をすべて割ると<b>最終決戦</b>、相手の主神の体力を0にしたら勝ちだよ。実際に勝つところまで一緒にやってみよう！'},
  {hl:()=>'#u'+myHero().uid,say:'これが相棒の<b>主神・幼神ライガ</b>だよ。主神は手札から出すんじゃなくて、<b>試合のはじめから場の後方に召喚されてる</b>んだ。相手の主神（コダマ）も同じなんだ。'},
  {hl:()=>'#shrine'+c.id,say:'場の中央に並ぶのが相手の<b>神殿</b>（伏せたカード）。本番は3枚だけど、練習だから2枚にしてあるよ。神殿が残っている間は、相手の主神を攻撃できないんだ。'},
  {hl:()=>'.manazone.mine',say:'カードを使うには<b>神力</b>がいるよ。いまは4。毎ターン、最大まで回復するんだ。'},
  {hl:()=>playTarget('draw',null,'.handzoom [data-a=charge]'),say:'神力の最大は、手札を<b>神力に置く</b>と増えるよ（1ターンに1枚）。光っている「神託」をタップして、「<b>神力に置く</b>」を押してみて！',wait:()=>p.max>=5,
   auto:async()=>{closeHandZoom();let i=p.hand.indexOf('draw');if(i>=0)await chargeUI(p,i);else{p.max++;p.mp++}render()}},
- {hl:()=>playTarget('g6'),say:'神力が5になったね！　次は仲間を呼ぼう。手札の<b>岩神ガンザ</b>（コスト3）をタップして「<b>召喚する</b>」！',wait:()=>!!myGanza(),
+ {hl:()=>playTarget('g6'),say:'神力が5になったね！　次はしもべを呼ぼう。手札の<b>岩神ガンザ</b>（コスト3）をタップして「<b>召喚する</b>」！',wait:()=>!!myGanza(),
   auto:async()=>{closeHandZoom();let i=p.hand.indexOf('g6');if(i>=0)await doPlay(p,i)}},
- {hl:()=>'#u'+myGanza().uid,say:'出したばかりの仲間は<b>召喚酔い</b>。このターンは攻撃できなくて、次の自分のターンから戦えるよ。'},
+ {hl:()=>'#u'+myGanza().uid,say:'出したばかりのしもべは<b>召喚酔い</b>。このターンは攻撃できなくて、次の自分のターンから戦えるよ。'},
  {hl:()=>playTarget('rain'),say:'まん中の<b>天候</b>はいま「晴れ」。手札の「<b>雨乞い</b>」を使って、雨にしよう！',wait:()=>weather==='雨',
   auto:async()=>{closeHandZoom();let i=p.hand.indexOf('rain');if(i>=0)await doPlay(p,i);else sky('雨')}},
- {hl:()=>playTarget('bolt',()=>unitSel(p,6)),say:'相手の仲間ガンザは、次の相手の番に攻撃してくるかもしれない。<br>雨なら「<b>招雷</b>」が使えるよ。味方1体が<b>次に受けるダメージを0</b>にする守りの呪文なんだ。招雷を使って、自分の<b>ガンザ</b>をタップして守ろう！',wait:()=>{let g=myGanza();return !!g&&!!g.ward},
+ {hl:()=>playTarget('bolt',()=>unitSel(p,6)),say:'相手のしもべガンザは、次の相手の番に攻撃してくるかもしれない。<br>雨なら「<b>招雷</b>」が使えるよ。味方1体が<b>次に受けるダメージを0</b>にする守りの呪文なんだ。招雷を使って、自分の<b>ガンザ</b>をタップして守ろう！',wait:()=>{let g=myGanza();return !!g&&!!g.ward},
   auto:async()=>{closeHandZoom();skillMode=null;let i=p.hand.indexOf('bolt'),g=myGanza();if(i>=0&&g)await castSpell(p,i,g);else if(g){g.ward=true;render()}}},
  {hl:()=>attackTargetFor(myHero),say:'次は攻撃だよ。光っている所を順に：「<b>アタック</b>」→ 中央の相手の<b>神殿</b>。ライガで攻撃するよ。',wait:()=>c.shrines.length<2&&!busy&&!document.querySelector('.handzoom'),
   auto:()=>autoAttack(myHero())},

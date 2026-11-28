@@ -27,7 +27,7 @@ async function subFx(){let list=subLog;subLog=[];if(calm())return;
   await pause(650)}}
 function heroFx(f){return GOD_CARDS[f.id]?stageOf(f.id,f.stage).fx:{}}
 function fxOf(f,u){return u&&u.hero?heroFx(f):{}}
-const atkOf=u=>Math.max(0,(u.setAtk!=null?u.setAtk:u.atk+(u.tmpAtk||0)+(u.id===11?subaruBonus(u):0)+(typeof sunAura==='function'?sunAura(u):0))-(u.weak||0));// 2026-11-28：ナギ・アカツキの天候ボーナスは廃止。星神スバル＝墓地の仲間の数（最大+3）
+const atkOf=u=>Math.max(0,(u.setAtk!=null?u.setAtk:u.atk+(u.tmpAtk||0)+(u.id===11?subaruBonus(u):0)+(typeof sunAura==='function'?sunAura(u):0))-(u.weak||0));// 2026-11-28：ナギ・アカツキの天候ボーナスは廃止。星神スバル＝墓地のしもべの数（最大+3）
 function maxAttacks(f,u){return (fxOf(f,u).attacks||(u&&u.id==='water-7'?2:1))+(u&&u.extraAtt||0)}
 function canEvolve(f){let h=heroOf(f);return !!h&&f.stage===0&&f.gauge>=ASCEND.evolve.gauge&&f.mp>=ASCEND.evolve.cost}
 function canAwaken(f){let h=heroOf(f);return !!h&&f.stage===1&&f.shrineBroken&&f.mp>=ASCEND.awaken.cost}
@@ -63,7 +63,7 @@ function fighter(id){
  let f={id,deck,hand:[summon,'rain',theme,'guard'],shrines:deck.splice(0,3),max:1,mp:1,charged:false,seed:0,ready:false,evolved:false,burst:false,stage:0,gauge:0,shrineBroken:false,skillUsed:false,units:[]};
  f.units=[mk(f,id)];return f
 }
-function start(id){if(SFX_ON)Object.keys(SFX).forEach(sfxLoad);p=fighter(id);let F=window.__storyFoe;window.__storyFoe=null;c=fighter(F?F.id:(id===2?5:2));if(F)applyStoryFoe(c,F);skillMode=null;round=1;weather='晴れ';ending='';help=false;busy=false;history=[];latest='手札から仲間を召喚するか、味方の神を選んで攻撃。';begin(p);render()}
+function start(id){if(SFX_ON)Object.keys(SFX).forEach(sfxLoad);p=fighter(id);let F=window.__storyFoe;window.__storyFoe=null;c=fighter(F?F.id:(id===2?5:2));if(F)applyStoryFoe(c,F);skillMode=null;round=1;weather='晴れ';ending='';help=false;busy=false;history=[];latest='手札からしもべを召喚するか、味方の神を選んで攻撃。';begin(p);render()}
 function begin(f){turn=f;f.turns=(f.turns||0)+1;resetTurn(f);attackMode=false;f.charged=false;f.mp=f.max;f.units.forEach(u=>{u.used=false;u.att=0});turnStart(f);skillMode=null;if(f.deck.length)f.hand.push(f.deck.pop());if(!f.units.length&&!f.hand.some(k=>isSum(k)))f.hand.push('g'+f.id);sel=-1;attacker=-1}
 function sky(value){weather=value}
 function charge(f,i){if(f.charged||i<0||i>=f.hand.length)return;f.hand.splice(i,1);f.max++;f.mp++;f.charged=true;sel=-1;latest='神力を1増やした。'}
@@ -90,7 +90,7 @@ function closeHandZoom(){document.querySelectorAll('.handzoom:not(.ask):not(.bre
 function handZoom(i){if(document.querySelector('.handzoom.ask,.handzoom.breach'))return;document.querySelectorAll('.handzoom').forEach(x=>x.remove());let k=p.hand[i];if(!k)return;
  let g=isSum(k),key=g?sumId(k):k,isHero=g&&typeof key==='number'&&!!GOD_CARDS[key],full=isHero?stageText(key,p.stage):g?cardFull(key):cardFull(k),why=whyNot(p,k),name=g?titles[key]+' '+names[key]:spellName(k);
  let o=document.createElement('div');o.className='handzoom';o.setAttribute('role','dialog');o.setAttribute('aria-label',name+'の拡大表示');
- o.innerHTML='<div class="hz-in"><div class="hz-card">'+ucard(k,{showCost:true,cost:costOf(k),cantPay:p.mp<costOf(k)})+'</div><div class="hz-text"><p class="hz-kind">'+(isHero?'主神':g?'仲間':'呪文')+' ／ '+(colorOf(key)||'色なし')+' ／ コスト'+(k==='scroll'?'X':costOf(k))+'　<small>いまの神力 '+p.mp+'</small></p><p class="hz-eff">'+full+'</p>'+(termList(full+(g?'仲間':''))?'<details class="hz-terms"><summary>用語の説明</summary>'+termList(full+(g?'仲間':''))+'</details>':'')+'</div>'
+ o.innerHTML='<div class="hz-in"><div class="hz-card">'+ucard(k,{showCost:true,cost:costOf(k),cantPay:p.mp<costOf(k)})+'</div><div class="hz-text"><p class="hz-kind">'+(isHero?'主神':g?'しもべ':'呪文')+' ／ '+(colorOf(key)||'色なし')+' ／ コスト'+(k==='scroll'?'X':costOf(k))+'　<small>いまの神力 '+p.mp+'</small></p><p class="hz-eff">'+full+'</p>'+(termList(full+(g?'しもべ':''))?'<details class="hz-terms"><summary>用語の説明</summary>'+termList(full+(g?'しもべ':''))+'</details>':'')+'</div>'
  +'<div class="hz-acts"><button class="hz-btn gold" data-a="use"'+(why?' disabled':'')+'>'+(g?'召喚する':'使う')+'</button>'+(why?'<small class="hz-why">'+why+'</small>':'')
  +'<button class="hz-btn" data-a="charge"'+(p.charged?' disabled':'')+'>'+(p.charged?'置いた（1ターン1枚）':'神力に置く')+'</button><button class="hz-btn ghost" data-a="close">閉じる</button></div></div>';
  o.onclick=e=>{if(e.target===o){closeHandZoom();return}let b=e.target.closest('button');if(!b||b.disabled)return;let a=b.dataset.a;o.remove();
@@ -218,7 +218,7 @@ async function strike(f,u,d,v){let node=document.getElementById('u'+u.uid),tgt=d
  if(keep){let now=[...document.querySelectorAll('#shrine'+d.id+' .back')];now.forEach((c,i)=>{if(keep[i]==null)return;let dx2=keep[i]-c.getBoundingClientRect().left;if(Math.abs(dx2)>.5)c.animate([{transform:'translateX('+dx2+'px)'},{transform:'none'}],{duration:340,easing:'cubic-bezier(.2,.8,.3,1)'})})}
  f.hitInfo=null;await shrineReveal(f,u,d);await shrineReveal(d,u,f)}
 const c_=()=>c;
-async function target(uid){let v0=c.units.find(x=>x.uid===uid);if(skillMode&&skillMode.side==='foe'&&v0&&turn===p&&!busy){if(skillMode.spell)await castSpell(p,skillMode.i,v0);else await useSkill(p,v0);return}if(attacker<0&&v0){inspect(c,v0);return}let u=selectedGod(attacker),v=c.units.find(x=>x.uid===uid);if(!u||u.used||sickOf(p,u)||turn!==p||busy||ending||(uid&&!v))return;if(!v&&!c.shrines.length){latest='相手の神殿はもうありません。相手の主神を攻撃しましょう（最終決戦）';render();return}if(v&&v.hero&&heroLocked(p,u,c)){latest='神殿が残っている間は、主神を攻撃できません';render();return}if((!v||v.hero)&&!firstHit(u)){latest='2回目の攻撃は、相手の仲間にしかできません';render();return}if(v&&v.dodge&&!u.hero){latest=names[v.id]+'は仲間の攻撃の対象にならない（空蝉の歩法）';render();return}busy=true;await strike(p,u,c,v);busy=false;if(!canAttackAny())attackMode=false;render()}
+async function target(uid){let v0=c.units.find(x=>x.uid===uid);if(skillMode&&skillMode.side==='foe'&&v0&&turn===p&&!busy){if(skillMode.spell)await castSpell(p,skillMode.i,v0);else await useSkill(p,v0);return}if(attacker<0&&v0){inspect(c,v0);return}let u=selectedGod(attacker),v=c.units.find(x=>x.uid===uid);if(!u||u.used||sickOf(p,u)||turn!==p||busy||ending||(uid&&!v))return;if(!v&&!c.shrines.length){latest='相手の神殿はもうありません。相手の主神を攻撃しましょう（最終決戦）';render();return}if(v&&v.hero&&heroLocked(p,u,c)){latest='神殿が残っている間は、主神を攻撃できません';render();return}if((!v||v.hero)&&!firstHit(u)){latest='2回目の攻撃は、相手のしもべにしかできません';render();return}if(v&&v.dodge&&!u.hero){latest=names[v.id]+'はしもべの攻撃の対象にならない（空蝉の歩法）';render();return}busy=true;await strike(p,u,c,v);busy=false;if(!canAttackAny())attackMode=false;render()}
 async function enemyTurn(){if(turn!==p||busy||ending)return;busy=true;begin(c);latest='相手の番';render();await pause(350);
  if(c.hand.length>1&&c.max<5){let i=c.hand.findIndex((x,i)=>c.hand.indexOf(x)<i);await chargeUI(c,i>=0?i:c.hand.length-1)}
  if(canAwaken(c)||canEvolve(c)){await ascendUI(c);await pause(250)}
@@ -285,12 +285,12 @@ function render(){if(ending){resultScreen();return}
  +'<section class="zone mine'+(p.shrines.length?'':' final')+'" id="dropzone">'+'<button class="atkbtn'+(canAttackAny()?' lit':'')+(attackMode?' on':'')+'" onclick="attackBtn()"'+(canAttackAny()?'':' disabled')+' aria-label="アタック"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M14.5 3 21 3 21 9.5 11 19.5 8.5 17zM5 15l4 4-2 2-1.5-1.5L4 21l-1-1 1.5-1.5L3 17z" fill="currentColor"/></svg><b>'+(attackMode?'攻撃先を選ぶ':'アタック')+'</b></button>'+'<div class="shrinerow">'+shrine(p)+'</div><div class="gods" style="--n:'+Math.max(1,p.units.length)+'">'+soldiers(p)+'</div></section>'
  +'<footer class="near"><div class="dock">'+mana(p)+dock+'<div class="ends">'+btn('ターン終了','endTurnUI()',!free,'end')+'<button class="surr" onclick="surrenderUI()" aria-label="降参する（バトルをやめる）">降参</button>'+btn(soundCfg().muted?'<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 9h4l5-4v14l-5-4H4zM16 9l5 6M21 9l-5 6" fill="none" stroke="currentColor" stroke-width="2"/></svg>':'<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 9h4l5-4v14l-5-4H4zM16 8.5a5 5 0 0 1 0 7M18.5 6a8.5 8.5 0 0 1 0 12" fill="none" stroke="currentColor" stroke-width="2"/></svg>','soundOpen=!soundOpen;render()','','helpbtn sndbtn')+btn('？','help=!help;render()','','helpbtn')+'</div></div>'
  +'<div class="handrail">'+p.hand.map((k,i)=>'<button draggable="true" ondragstart="event.dataTransfer.setData(\'text/plain\',\''+i+'\')" class="spell uspell'+(sel===i?' selected':'')+(free&&legal(p,k)?'':' cant')+'" onclick="cardPick('+i+')" aria-label="'+info(k)[0]+'">'+ucard(k,{stage:(isSum(k)&&+k.slice(1)===p.id)?p.stage:undefined,showCost:true,cost:costOf(k),cantPay:p.mp<costOf(k)})+'</button>').join('')+'</div></footer>'
- +(soundOpen?soundPanel():'')+(help?'<div class="notes"><b>遊び方</b><p>手札をタップ →「召喚する／使う」か「神力に置く」。自分の神カード → 上の相手の神カード（または相手の神殿）の順にタップして攻撃。神同士は同時にダメージを与えます。中央の神殿3枚をすべて割ったら最終決戦。相手の主神の体力を0にしたら勝ち。</p><p><b>攻撃できる相手</b>　攻撃できるのは、相手の仲間と、中央にある神殿だけです。神殿をすべて割ると、相手の主神を攻撃できます。主神の体力を0にしたら勝ちです。すり抜けを持つカードは、神殿を無視して主神を攻撃できます。</p><p><b>破殿解放</b>　神殿が割れたとき、そのカードをコストなしで使えます（破殿解放）。使わなければ手札に加わります。</p><p><b>召喚酔い</b>　場に出たターンは攻撃できません（速攻を持つカードは例外です）。主神もおたがい1ターン目は攻撃できません。</p><p><b>主神は倒れない</b>（神殿が残っている間）　倒れるダメージを受けると、代わりに神殿が1枚割れて主神は全回復します。神殿が0枚のときに倒れると負け。</p><p>手札は毎ターン1枚まで神力に置けます。呪文の効果は、手札をタップすると全文と用語の説明が見られます。</p><p>まん中の天候（☀晴れ／☂雨）をタップすると、いまの天候で何が起きるかが分かります。</p><p>くわしいルールはホームの「遊び方」へ。</p>'+btn('閉じる','help=false;render()')+'</div>':'')+'</div>';arrived='';
+ +(soundOpen?soundPanel():'')+(help?'<div class="notes"><b>遊び方</b><p>手札をタップ →「召喚する／使う」か「神力に置く」。自分の神カード → 上の相手の神カード（または相手の神殿）の順にタップして攻撃。神同士は同時にダメージを与えます。中央の神殿3枚をすべて割ったら最終決戦。相手の主神の体力を0にしたら勝ち。</p><p><b>攻撃できる相手</b>　攻撃できるのは、相手のしもべと、中央にある神殿だけです。神殿をすべて割ると、相手の主神を攻撃できます。主神の体力を0にしたら勝ちです。すり抜けを持つカードは、神殿を無視して主神を攻撃できます。</p><p><b>破殿解放</b>　神殿が割れたとき、そのカードをコストなしで使えます（破殿解放）。使わなければ手札に加わります。</p><p><b>召喚酔い</b>　場に出たターンは攻撃できません（速攻を持つカードは例外です）。主神もおたがい1ターン目は攻撃できません。</p><p><b>主神は倒れない</b>（神殿が残っている間）　倒れるダメージを受けると、代わりに神殿が1枚割れて主神は全回復します。神殿が0枚のときに倒れると負け。</p><p>手札は毎ターン1枚まで神力に置けます。呪文の効果は、手札をタップすると全文と用語の説明が見られます。</p><p>まん中の天候（☀晴れ／☂雨）をタップすると、いまの天候で何が起きるかが分かります。</p><p>くわしいルールはホームの「遊び方」へ。</p>'+btn('閉じる','help=false;render()')+'</div>':'')+'</div>';arrived='';
  let zone=document.getElementById('dropzone');zone.ondragover=e=>e.preventDefault();zone.ondrop=e=>{e.preventDefault();let raw=e.dataTransfer.getData('text/plain'),i=Number(raw);if(raw!==''&&free&&isSum(p.hand[i])){busy=true;doPlay(p,i).then(()=>{busy=false;render()})}}}
 
 // ====================================================================
 // 実験版：全カード所持＋色ごとの標準デッキ（主神1体＋20枚・同名2枚まで）
-// 呪文はすべてこの表（SP）で動く。tgt: foe=敵1体 / foeMate=敵の仲間 / ally=味方1体 / allyMate=味方の仲間
+// 呪文はすべてこの表（SP）で動く。tgt: foe=敵1体 / foeMate=敵のしもべ / ally=味方1体 / allyMate=味方のしもべ
 // ====================================================================
 function isSum(k){return typeof k==='string'&&(/^g\d+$/.test(k)||!!(typeof EXP_CARDS!=='undefined'&&EXP_CARDS[k]&&EXP_CARDS[k].kind==='ally'))}
 function sumId(k){return /^g\d+$/.test(k)?+k.slice(1):k}
@@ -310,21 +310,21 @@ const SP={
  'sky-4':{can:f=>weather==='雨'&&f.deck.length>0,run:f=>{sky('晴れ');drawN(f,1)},why:'天候が「雨」のときだけ使える',ai:f=>f.hand.length<6?'none':null},
  'sky-5':{tgt:'foeMate',run:(f,t)=>{let d=foeOf(f),before=Math.max(0,t.hp),n=hurt(t,3);latest+='　'+names[t.id]+'に'+n+'ダメージ';let over=n-before;if(over>0)dmgHero(d,over,'超えた分')}},
  'earth-3':{tgt:'allyMate',run:(f,t)=>{t.setAtk=Math.max(0,t.hp);latest+='　'+names[t.id]+'の攻撃力がこのターン'+t.setAtk},ai:f=>mates(f).filter(u=>!u.used&&u.hp>atkOf(u)).sort((a,b)=>b.hp-a.hp)[0]||null},
- 'earth-4':{can:f=>mates(f).some(u=>u.hp>=u.max)&&f.deck.length>0,run:f=>drawN(f,1),why:'体力が満タンの味方の仲間がいるときだけ使える'},
- 'earth-5':{can:f=>mates(f).some(u=>u.hp>=5),run:f=>{let L=mates(f).filter(u=>u.hp>=5);L.forEach(u=>u.tmpAtk=(u.tmpAtk||0)+2);latest+='　'+L.length+'体の攻撃力+2'},why:'体力5以上の味方の仲間がいるときだけ使える',ai:f=>mates(f).some(u=>u.hp>=5&&!u.used)?'none':null},
+ 'earth-4':{can:f=>mates(f).some(u=>u.hp>=u.max)&&f.deck.length>0,run:f=>drawN(f,1),why:'体力が満タンの味方のしもべがいるときだけ使える'},
+ 'earth-5':{can:f=>mates(f).some(u=>u.hp>=5),run:f=>{let L=mates(f).filter(u=>u.hp>=5);L.forEach(u=>u.tmpAtk=(u.tmpAtk||0)+2);latest+='　'+L.length+'体の攻撃力+2'},why:'体力5以上の味方のしもべがいるときだけ使える',ai:f=>mates(f).some(u=>u.hp>=5&&!u.used)?'none':null},
  'fire-3':{tgt:'foe',run:(f,t)=>{let n=hurt(t,t.hitThisTurn?2:1);latest+='　'+names[t.id]+'に'+n+'ダメージ'}},
- 'fire-4':{tgt:'allyMate',ok:(f,t)=>(t.att||0)===1,run:(f,t)=>{t.extraAtt=(t.extraAtt||0)+1;t.used=false;latest+='　'+names[t.id]+'はもう1回攻撃できる'},why:'このターンにちょうど1回攻撃した味方の仲間がいるときだけ使える',post:true},
+ 'fire-4':{tgt:'allyMate',ok:(f,t)=>(t.att||0)===1,run:(f,t)=>{t.extraAtt=(t.extraAtt||0)+1;t.used=false;latest+='　'+names[t.id]+'はもう1回攻撃できる'},why:'このターンにちょうど1回攻撃した味方のしもべがいるときだけ使える',post:true},
  'fire-5':{can:f=>(f.atkCount||0)>=2,run:f=>{dmgHero(foeOf(f),3,'落日の火葬鐘')},why:'このターンに味方が合計2回以上攻撃していれば使える',post:true},
- 'water-3':{tgt:'allyMate',ok:(f,t)=>t.bornTurn===f.turns&&!hasteOf(f,t),run:(f,t)=>{t.haste=true;latest+='　'+names[t.id]+'はこのターンから攻撃できる'},why:'このターンに出した味方の仲間がいるときだけ使える'},
+ 'water-3':{tgt:'allyMate',ok:(f,t)=>t.bornTurn===f.turns&&!hasteOf(f,t),run:(f,t)=>{t.haste=true;latest+='　'+names[t.id]+'はこのターンから攻撃できる'},why:'このターンに出した味方のしもべがいるときだけ使える'},
  'water-4':{tgt:'allyMate',run:(f,t)=>{t.pierce=true;latest+='　'+names[t.id]+'はこのターン、神殿を無視して主神を攻撃できる'},ai:f=>foeOf(f).shrines.length?mates(f).filter(u=>!u.used&&!sickOf(f,u)&&!t_pierce(f,u)).sort((a,b)=>atkOf(b)-atkOf(a))[0]||null:null},
- 'water-5':{can:f=>!!f.heroHit&&f.deck.length>0,run:f=>drawN(f,1),why:'このターンに味方の仲間が敵の主神を攻撃していれば使える',post:true},
+ 'water-5':{can:f=>!!f.heroHit&&f.deck.length>0,run:f=>drawN(f,1),why:'このターンに味方のしもべが敵の主神を攻撃していれば使える',post:true},
  'sky-8':{run:(f)=>{dmgHero(foeOf(f),1,'稲光')},ai:f=>'none'},
  'earth-8':{tgt:'ally',ok:(f,t)=>t.hp<t.max,run:(f,t)=>{let b=t.hp;t.hp=Math.min(t.max,t.hp+2);latest+='　'+names[t.id]+'を'+(t.hp-b)+'回復';healed(f)},why:'体力が減っている味方がいるときだけ使える',ai:f=>[...f.units].filter(u=>u.hp>0&&u.hp<u.max).sort((a,b)=>(b.max-b.hp)-(a.max-a.hp))[0]||null},
  'fire-8':{tgt:'allyMate',run:(f,t)=>{t.tmpAtk=(t.tmpAtk||0)+2;latest+='　'+names[t.id]+'の攻撃力+2（このターン）'},ai:f=>mates(f).filter(u=>!u.used&&!sickOf(f,u)).sort((a,b)=>atkOf(b)-atkOf(a))[0]||null},
  'water-8':{tgt:'foeMate',run:(f,t)=>{bounce(foeOf(f),t)},ai:f=>mates(foeOf(f)).sort((a,b)=>atkOf(b)-atkOf(a))[0]||null},
  'mystic-8':{can:f=>true,run:(f)=>{let d=foeOf(f);if(f===p&&!window.__autoP)showFoeHand(d.hand.slice());drawN(f,1);latest+='　相手の手札を見て、1枚引いた'},ai:f=>f.deck.length?'none':null},
  'mystic-3':{tgt:'foe',ok:(f,t)=>weakened(t),run:(f,t)=>{let n=hurt(t,2);latest+='　'+names[t.id]+'に'+n+'ダメージ'},why:'攻撃力が下がっている敵がいるときだけ使える'},
- 'mystic-4':{tgt:'allyMate',run:(f,t)=>{t.dodge=true;latest+='　'+names[t.id]+'は次の相手ターン終了まで敵の仲間に狙われない'},ai:f=>mates(f).filter(u=>!u.dodge).sort((a,b)=>a.hp-b.hp)[0]||null},
+ 'mystic-4':{tgt:'allyMate',run:(f,t)=>{t.dodge=true;latest+='　'+names[t.id]+'は次の相手ターン終了まで敵のしもべに狙われない'},ai:f=>mates(f).filter(u=>!u.dodge).sort((a,b)=>a.hp-b.hp)[0]||null},
  'mystic-5':{tgt:'foe',ok:(f,t)=>weakened(t),run:(f,t)=>{let n=hurt(t,Math.min(3,t.weak||0));latest+='　'+names[t.id]+'に'+n+'ダメージ'},why:'攻撃力が下がっている敵がいるときだけ使える'}
 };
 function spTargets(f,k){let s=SP[k],d=foeOf(f),L=s.tgt==='foe'?d.units:s.tgt==='foeMate'?mates(d):s.tgt==='ally'?f.units:s.tgt==='allyMate'?mates(f):[];L=L.filter(u=>u.hp>0);return s.ok?L.filter(u=>s.ok(f,u)):L}
@@ -339,7 +339,7 @@ function onEnter(f,u){let d=foeOf(f);
  if(u.id==='sky-1'){if(f===p&&!window.__autoP)pendingAsk=new Promise(r=>setTimeout(()=>askWeather(r),0));else{let want=f.id===2||f.hand.includes('bolt')||f.units.some(x=>x.id==='sky-2'&&!x.trig2)?(weather==='雨'?'晴れ':'雨'):null;if(want){sky(want);latest+='　天候を'+want+'にした'}}}
  if(u.id===11){let n=f.hand.length;drawN(f,1);if(f.hand.length>n)latest+='　星神スバル：山札から1枚引いた'}
  if(u.id==='earth-7'){let h=heroOf(f);if(h&&h.hp>0&&h.hp<h.max){h.hp=Math.min(h.max,h.hp+1);latest+='　苗神：'+names[h.id]+'を1回復';healed(f)}}
- if(u.id==='mystic-7'){let L=mates(d);if(!L.length)latest+='　写し神：敵の仲間がいないので攻撃力0のまま';else if(f===p&&!window.__autoP)pendingAsk=new Promise(r=>setTimeout(()=>askCopy(u,r),0));else{let t=[...L].sort((a,b)=>atkOf(b)-atkOf(a))[0];copyAtk(u,t)}}
+ if(u.id==='mystic-7'){let L=mates(d);if(!L.length)latest+='　写し神：敵のしもべがいないので攻撃力0のまま';else if(f===p&&!window.__autoP)pendingAsk=new Promise(r=>setTimeout(()=>askCopy(u,r),0));else{let t=[...L].sort((a,b)=>atkOf(b)-atkOf(a))[0];copyAtk(u,t)}}
  if(u.id==='mystic-6'){let n=0;for(const t of d.units)if(t.hp>0){t.weak=Math.max(t.weak||0,1);t.weakBy=null;n++}if(n)latest+='　薄暮の呪い手：敵全員の攻撃力−1（場を離れるまで）'}
  if(u.id==='mystic-1'){let t=[...d.units].filter(x=>x.hp>0).sort((a,b)=>(weakened(a)?1:0)-(weakened(b)?1:0)||atkOf(b)-atkOf(a))[0];if(t){t.weak=Math.max(t.weak||0,1);t.weakBy=null;latest+='　'+names[t.id]+'の攻撃力−1（場を離れるまで）'}}}
 function askWeather(res){let done=()=>{pendingAsk=null;if(res)res()};if(ending){done();return}let o=document.createElement('div');o.className='handzoom confirm ask';o.setAttribute('role','dialog');
@@ -357,10 +357,10 @@ async function diffFx(before){if(calm()){subLog=[];return}for(const f of [p,c])f
  for(const id in before){if(![...p.units,...c.units].some(u=>u.uid==+id)){let el=document.getElementById('u'+id);if(el){let r=body(el,.45);burst('bolt',r.x,r.y);pop('退場',r.x,body(el,.2).y,1);el.classList.add('ko')}}}
  await pause(420);await subFx()}
 function startSpell(i){let k=p.hand[i];if(!legal(p,k))return;let s=SP[k];if(!s||!s.tgt){doPlay(p,i);return}
- skillMode={spell:k,i,name:spellName(k),cost:costOf(k),side:s.tgt.startsWith('foe')?'foe':'ally',prompt:{foe:'対象の敵をタップ',foeMate:'対象の敵の仲間をタップ',ally:'対象の味方をタップ',allyMate:'対象の味方の仲間をタップ'}[s.tgt]};attacker=-1;sel=-1;render()}
+ skillMode={spell:k,i,name:spellName(k),cost:costOf(k),side:s.tgt.startsWith('foe')?'foe':'ally',prompt:{foe:'対象の敵をタップ',foeMate:'対象の敵のしもべをタップ',ally:'対象の味方をタップ',allyMate:'対象の味方のしもべをタップ'}[s.tgt]};attacker=-1;sel=-1;render()}
 async function doPlay(f,i,t){let before=snap();if(!play(f,i,t)){if(f===p){latest='その対象には使えません';render()}return false}render();await diffFx(before);render();await shrineReveal(f,null,foeOf(f));await shrineReveal(foeOf(f),null,f);return true}
 async function castSpell(f,i,t){let k=f.hand[i];if(SP[k]&&SP[k].tgt&&!spTargets(f,k).includes(t)){if(f===p){latest='その対象には使えません（'+(SP[k].why||'条件を満たしていない')+'）';render()}return}skillMode=null;let wb=busy;busy=true;await doPlay(f,i,t);busy=wb;render()}
-// ---- 標準デッキ：その色の仲間 → その色の呪文 → 色なし → 足りなければ他の色の仲間（低コスト順）。同名2枚まで、20枚 ----
+// ---- 標準デッキ：その色のしもべ → その色の呪文 → 色なし → 足りなければ他の色のしもべ（低コスト順）。同名2枚まで、20枚 ----
 function battleReady(k){if(isSum('g'+k)||typeof k==='number')return !!gods[k]&&!GOD_CARDS[k];if(isSum(k))return true;return !!SP[k]&&!SP[k].noDeck}
 function handKey(k){return typeof k==='number'?'g'+k:k}
 function standardDeck(id){let col=GOD_CARDS[id].type,pool=[...SET_ALL.allies,...SET_ALL.spells].filter(battleReady).filter(k=>!R_ALLIES_AM.includes(k)&&!N_ADD_AN.includes(k)&&!LATE_BASE.includes(handKey(k))),own=k=>save.cards.filter(x=>x[0]===k).length;
@@ -384,7 +384,7 @@ function afterStrike(f,u,d,v,wasWeak){f.atkCount=(f.atkCount||0)+1;if(v&&v.hero&
  if(u.att===2)for(const x of f.units)if(x.id==='fire-2'&&x.hp>0)dmgHero(d,1,'双炉の鍛冶神');
  if(u.id==='fire-1'&&u.hp>0){hurt(u,1);latest+='　火走りのイタチ神は自分に1ダメージ'}
  settle(d,f)}
-// ---- 相手（AI）：出せる仲間 → 役に立つ呪文の順。攻撃のあとにもう一度（二の太刀・火葬鐘・航跡を読む用）----
+// ---- 相手（AI）：出せるしもべ → 役に立つ呪文の順。攻撃のあとにもう一度（二の太刀・火葬鐘・航跡を読む用）----
 function aiTarget(f,k){let s=SP[k];if(s.ai)return s.ai(f);if(!s.tgt)return 'none';let L=spTargets(f,k);if(!L.length)return null;
  if(s.tgt==='foe'||s.tgt==='foeMate'){let n=k==='sky-5'?3:k==='fire-3'?2:k==='mystic-5'?3:2;return L.sort((a,b)=>((a.hp<=n&&!a.hero)?-100:0)+a.hp-(((b.hp<=n&&!b.hero)?-100:0)+b.hp))[0]}
  return L.sort((a,b)=>b.atk-a.atk)[0]}
@@ -407,7 +407,7 @@ async function enemyTurn(){if(turn!==p||busy||ending)return;busy=true;begin(c);l
  if(!ending)await aiPlay(c,false);if(!ending)await aiAttack(c);if(!ending){await aiPlay(c,true);await aiAttack(c)}
  if(!ending){round++;begin(p)}busy=false;render()}
 
-// 拡張の仲間の数値（gods は arena.js で定義されるので、ここで登録）
+// 拡張のしもべの数値（gods は arena.js で定義されるので、ここで登録）
 for(const [k,e] of Object.entries(EXP_CARDS))if(e.kind==='ally')gods[k]=[e.atk,e.hp];
 
 // ---- 召喚酔い：場に出たターン（主神は自分の1ターン目）は攻撃できない。速攻＝シズク・ハヤテ全形態・火走りのイタチ神・条件を満たした潮先の鷺神・追い潮の対象 ----
@@ -422,7 +422,7 @@ async function freeUse(f,k,t){let before=snap();f.hand.push(k);let i=f.hand.leng
  if(!ok){f.mp-=costOf(k);return false}latest='破殿解放！ '+latest;render();await diffFx(before);render();return true}
 function breachBox(f,k){let o=document.createElement('div');o.className='handzoom breach';o.setAttribute('role','dialog');o.setAttribute('aria-label','破殿解放 '+cardLabel(k));
  let mine=f===p,full=isSum(k)?cardFull(sumId(k)):cardFull(k);
- o.innerHTML='<div class="hz-in"><p class="breach-head"><b>破殿解放</b><small>'+(mine?'自分':'相手')+'の神殿が割れた</small></p><div class="hz-card">'+ucard(k,{})+'<i class="curtain" aria-hidden="true"></i></div><div class="hz-text"><p class="hz-kind">'+(isSum(k)?'仲間':'呪文')+' ／ '+(colorOf(isSum(k)?sumId(k):k)||'色なし')+' ／ コスト'+(k==='scroll'?'X':costOf(k))+'</p><p class="hz-eff">'+full+'</p></div><div class="hz-acts"></div></div>';
+ o.innerHTML='<div class="hz-in"><p class="breach-head"><b>破殿解放</b><small>'+(mine?'自分':'相手')+'の神殿が割れた</small></p><div class="hz-card">'+ucard(k,{})+'<i class="curtain" aria-hidden="true"></i></div><div class="hz-text"><p class="hz-kind">'+(isSum(k)?'しもべ':'呪文')+' ／ '+(colorOf(isSum(k)?sumId(k):k)||'色なし')+' ／ コスト'+(k==='scroll'?'X':costOf(k))+'</p><p class="hz-eff">'+full+'</p></div><div class="hz-acts"></div></div>';
  document.body.appendChild(o);return o}
 async function breachOne(f,k){await gaugeUp(f);let mine=f===p&&!window.__autoP,can=freeLegal(f,k);
  if(!mine){let t;if(can&&SP[k]&&SP[k].tgt){t=aiTarget(f,k);if(!t||t==='none')t=spTargets(f,k)[0]}
@@ -446,11 +446,11 @@ async function shrineReveal(){if(breaching)return;breaching=true;
 async function gaugeUp(f){let h=heroOf(f);if(!h||f.stage!==0||f.gauge>=ASCEND.evolve.gauge)return;f.gauge++;f.gaugeFlash=Date.now();latest+='　'+names[f.id]+'の進化ゲージ+1（'+f.gauge+'/'+ASCEND.evolve.gauge+'）';render();
  if(calm())return;let el=document.getElementById('u'+h.uid);if(el){let r=body(el,.15);pop('進化ゲージ+1',r.x,r.y,1,'heal')}await pause(500)}
 
-// ---- 壁ルール：相手の場に仲間がいる間、神殿・主神・本陣は攻撃できない（攻撃のみ。スキル・呪文のダメージは対象外）----
+// ---- 壁ルール：相手の場にしもべがいる間、神殿・主神・本陣は攻撃できない（攻撃のみ。スキル・呪文のダメージは対象外）----
 // すり抜け＝ハヤテ全形態・瀬渡りのカワセミ神（雨の間）・水面抜きの対象
 // すり抜け：神殿を無視して主神を攻撃できる＝風翼解放ハヤテ・蒼翼神ハヤテ（進化後）・雨の間の瀬渡りのカワセミ神・水面抜きの対象
 function t_pierce(f,u){return !!u&&((u.hero&&f.id===3&&f.stage>=1)||(u.id==='water-2'&&weather==='雨')||u.id==='water-6'||!!u.pierce)}
-// 相手の神殿が残っている間は、主神を通常攻撃の対象にできない（攻撃できるのは相手の仲間と神殿）
+// 相手の神殿が残っている間は、主神を通常攻撃の対象にできない（攻撃できるのは相手のしもべと神殿）
 function heroLocked(f,u,d){return !!u&&d.shrines.length>0&&!t_pierce(f,u)}
 function walled(f,u,d){return heroLocked(f,u,d)}
 
@@ -458,7 +458,7 @@ function walled(f,u,d){return heroLocked(f,u,d)}
 function unitStatus(f,u){let t=[],mine=f===p;if(u.hero&&f.stage===0)t.push('進化ゲージ '+f.gauge+'/'+ASCEND.evolve.gauge);
  if(sickOf(f,u)&&turn===f)t.push('召喚酔い（次の自分のターンから攻撃できる）');if(u.used&&turn===f)t.push('このターンは攻撃済み');
  if(u.ward)t.push('招雷：次に受けるダメージは0');if(u.shadow)t.push('影分身：次に受けるダメージは0');if(weakened(u))t.push('攻撃力−'+u.weak+'（弱っている）');
- if(u.dodge)t.push('空蝉：敵の仲間の攻撃対象にならない');if(t_pierce(f,u))t.push('すり抜け：仲間を無視して主神・神殿を攻撃できる');
+ if(u.dodge)t.push('空蝉：敵のしもべの攻撃対象にならない');if(t_pierce(f,u))t.push('すり抜け：しもべを無視して主神・神殿を攻撃できる');
  if((u.tmpAtk||0)>0)t.push('このターン攻撃力+'+u.tmpAtk);if(u.setAtk!=null)t.push('このターン攻撃力は'+u.setAtk);if((u.extraAtt||0)>0)t.push('このターンもう1回攻撃できる');
  if(u.hero)t.push('命（神殿）残り'+f.shrines.length);return t}
 function unitZoom(f,u){if(document.querySelector('.handzoom.ask,.handzoom.breach'))return;document.querySelectorAll('.handzoom').forEach(x=>x.remove());let hero=u.hero&&GOD_CARDS[u.id],live={atk:atkOf(u),hp:u.hp,max:u.max,weak:u.weak};
@@ -466,9 +466,9 @@ function unitZoom(f,u){if(document.querySelector('.handzoom.ask,.handzoom.breach
  let face=hero?gcard(u.id,f.stage,live,''):ucard(typeof u.id==='number'?u.id:u.id,{live});
  let can=f===p&&turn===p&&!busy&&!ending&&!u.used&&u.hp>0&&!sickOf(p,u);
  let o=document.createElement('div');o.className='handzoom unitzoom';o.setAttribute('role','dialog');o.setAttribute('aria-label',name+'の詳細');
- o.innerHTML='<div class="hz-in"><div class="hz-card">'+face+'</div><div class="hz-text"><p class="hz-kind">'+(f===p?'自分':'相手')+'の'+(hero?'主神':'仲間')+' ／ '+(hero?GOD_CARDS[u.id].type:colorOf(u.id)||'色なし')+(hero?'':' ／ コスト'+cardCost(typeof u.id==='number'?u.id:u.id))+'</p>'
+ o.innerHTML='<div class="hz-in"><div class="hz-card">'+face+'</div><div class="hz-text"><p class="hz-kind">'+(f===p?'自分':'相手')+'の'+(hero?'主神':'しもべ')+' ／ '+(hero?GOD_CARDS[u.id].type:colorOf(u.id)||'色なし')+(hero?'':' ／ コスト'+cardCost(typeof u.id==='number'?u.id:u.id))+'</p>'
  +(st.length?'<ul class="uz-st">'+st.map(x=>'<li>'+x+'</li>').join('')+'</ul>':'')+'<p class="hz-eff">'+full+'</p>'
- +(termList(full+(hero?'':'仲間'))?'<details class="hz-terms"><summary>用語の説明</summary>'+termList(full+(hero?'':'仲間'))+'</details>':'')+'</div>'
+ +(termList(full+(hero?'':'しもべ'))?'<details class="hz-terms"><summary>用語の説明</summary>'+termList(full+(hero?'':'しもべ'))+'</details>':'')+'</div>'
  +'<div class="hz-acts">'+(f===p?'<button class="hz-btn gold" data-a="atk"'+(can?'':' disabled')+'>この神で攻撃する</button>':'')+'<button class="hz-btn'+(f===p?'':' gold')+'" data-a="close">閉じる</button>'
  +(f===p&&!can&&turn===p&&!ending?'<small class="hz-why">'+(u.used?'このターンは攻撃済み':sickOf(p,u)?'召喚酔い中（次の自分のターンから攻撃できる）':'今は攻撃できない')+'</small>':'')+'</div></div>';
  o.onclick=e=>{let b=e.target.closest('button');if(e.target===o||b&&b.dataset.a==='close'){o.remove();return}if(b&&b.dataset.a==='atk'&&!b.disabled){o.remove();attacker=u.uid;sel=-1;render()}};
@@ -483,7 +483,7 @@ function surrender(){if(ending)return;skillMode=null;attacker=-1;attackMode=fals
 // ==== 最終決戦：神殿がすべて割れた側は、主神が攻撃対象になる。主神の体力が0になった側の負け ====
 function finalCheck(){for(const s of [p,c]){if(!s||ending||s.shrines.length||s.finalShown)continue;s.finalShown=true;let b=document.createElement('div');b.className='finalbanner';
  b.innerHTML='<b>最終決戦！</b><small>'+(s===c?'相手の神殿がすべて割れた。相手の主神をねらえ！':'自分の神殿がすべて割れた。主神を守りきれ！')+'</small>';document.body.appendChild(b);setTimeout(()=>b.remove(),2200)}}
-// 仲間のコスト（正本 2026-11-25）。呪文は変更なし
+// しもべのコスト（正本 2026-11-25）。呪文は変更なし
 const ALLY_COST={1:3,6:3,4:3,7:3,8:4,9:3,11:4,'sky-1':2,'sky-2':4,'earth-1':3,'earth-2':4,'fire-1':2,'fire-2':3,'water-1':2,'water-2':3,'mystic-1':3,'mystic-2':5};
 for(const [k,v] of Object.entries(ALLY_COST))if(typeof EXP_CARDS!=='undefined'&&EXP_CARDS[k])EXP_CARDS[k].cost=v;
 function costOf(k){if(typeof EXP_CARDS!=='undefined'&&EXP_CARDS[k])return EXP_CARDS[k].cost;if(/^g\d+$/.test(k))return ALLY_COST[+k.slice(1)]||1;return moves[k]?moves[k][1]:1}
@@ -494,7 +494,7 @@ function costOf(k){if(typeof EXP_CARDS!=='undefined'&&EXP_CARDS[k])return EXP_CA
 // 写し神：選んだ敵の「その時点の攻撃力」を自分の元の攻撃力として固定（以後の相手の変化には追随しない）
 function copyAtk(u,t){let v=atkOf(t);u.atk=v;u.copyOf=t.id;latest+='　写し神：'+names[t.id]+'の攻撃力'+v+'を写した'}
 function askCopy(u,res){let done=()=>{pendingAsk=null;if(res)res()};let L=mates(c);if(ending||!L.length||u.hp<=0){done();return}let o=document.createElement('div');o.className='handzoom confirm ask';o.setAttribute('role','dialog');
- o.innerHTML='<div class="hz-in"><div class="hz-text"><h3>写し神（登場時）</h3><p class="hz-eff">攻撃力を写す敵の仲間を選んでください</p></div><div class="hz-acts copypick">'+L.map(t=>'<button class="hz-btn gold" data-u="'+t.uid+'">'+names[t.id]+'（攻撃力'+atkOf(t)+'）</button>').join('')+'</div></div>';
+ o.innerHTML='<div class="hz-in"><div class="hz-text"><h3>写し神（登場時）</h3><p class="hz-eff">攻撃力を写す敵のしもべを選んでください</p></div><div class="hz-acts copypick">'+L.map(t=>'<button class="hz-btn gold" data-u="'+t.uid+'">'+names[t.id]+'（攻撃力'+atkOf(t)+'）</button>').join('')+'</div></div>';
  o.onclick=e=>{let b=e.target.closest('button');if(!b)return;let t=c.units.find(x=>x.uid==+b.dataset.u);if(!t)return;o.remove();copyAtk(u,t);render();done()};document.body.appendChild(o)}
 // 引き潮：場から外して持ち主の手札へ。ダメージ・攻撃力低下・一時効果は消える（手札上限のルールはないのでそのまま加える）
 function bounce(d,t){d.units=d.units.filter(x=>x!==t);d.hand.push(handKey(t.id));latest+='　'+names[t.id]+'は持ち主の手札に戻った'}
@@ -521,7 +521,7 @@ function breachAck(o){if(window.__autoP)return pause(1100).then(()=>o.remove());
   let done=()=>{if(!o.isConnected)return;o.remove();res()};o.onclick=done;if(typeof TUT!=='undefined'&&TUT)setTimeout(done,6000)})}
 let BLOG=[],blogLast='';
 {const s0=start;start=function(){BLOG=[];blogLast='';return s0.apply(this,arguments)}}
-function blogNote(){let t=String(latest||'').trim();if(!t||t===blogLast||/^手札から仲間を召喚するか/.test(t))return;
+function blogNote(){let t=String(latest||'').trim();if(!t||t===blogLast||/^手札からしもべを召喚するか/.test(t))return;
  let who=turn===p?'あなたの番':'相手の番';
  if(blogLast&&t.startsWith(blogLast)&&BLOG.length)BLOG[BLOG.length-1].t=t;else BLOG.push({r:round,who,t});blogLast=t;if(BLOG.length>300)BLOG.shift()}
 function showLog(){document.querySelectorAll('.logpanel').forEach(x=>x.remove());let o=document.createElement('div');o.className='logpanel';o.setAttribute('role','dialog');o.setAttribute('aria-label','対戦ログ');
@@ -539,7 +539,7 @@ function turnEndFx(f){if(!f||ending)return;for(const u of f.units)if(u.id===9&&u
 {const b0=begin;begin=function(f){try{if(turn&&turn!==f)turnEndFx(turn)}catch(e){console.error(e)}return b0.apply(this,arguments)}}
 
 // ==== 手札・山札・墓地の配置（ポケポケ式の置き場所。2026-11-26）====
-// 墓地：使った呪文と倒れた仲間が表向きで積まれる（対戦中だけの記録。セーブには残さない）
+// 墓地：使った呪文と倒れたしもべが表向きで積まれる（対戦中だけの記録。セーブには残さない）
 {const s1=start;start=function(){let r=s1.apply(this,arguments);for(const f of [p,c])if(f)f.grave=[];return r}}
 {const p1=play;play=function(f,i,t){let k=f.hand[i],r=p1.apply(this,arguments);if(r!==false&&r!==undefined&&!isSum(k)){f.grave=f.grave||[];f.grave.push(k)}return r}}
 function pileHtml(f){let mine=f===p,n=f.deck.length,g=f.grave||[],top=g[g.length-1];
@@ -565,7 +565,7 @@ addEventListener('resize',()=>{try{fanHand()}catch(e){}});
 addEventListener('resize',()=>{document.querySelectorAll('.handzoom').forEach(o=>{try{fitHandZoom(o)}catch(e){}})});
 if(window.visualViewport)visualViewport.addEventListener('resize',()=>{document.querySelectorAll('.handzoom').forEach(o=>{try{fitHandZoom(o)}catch(e){}})});
 
-// ==== 拡大表示のカードサイズ：種別（呪文・仲間・主神）に関係なく同じ計算に統一（2026-11-27）====
+// ==== 拡大表示のカードサイズ：種別（呪文・しもべ・主神）に関係なく同じ計算に統一（2026-11-27）====
 // 見えている高さ（visualViewport／dvh）から、上端の札・ボタン・説明欄の最低限を引いてカードの高さを決め、縦横比で幅を出す。
 // 説明文の長さではカードの大きさを変えない（長いときは説明欄だけスクロール）
 fitHandZoom=function(o){let card=o&&o.querySelector('.hz-card');if(!card)return;let txt=o.querySelector('.hz-text'),acts=o.querySelector('.hz-acts'),hd=o.querySelector('.breach-head');
@@ -579,10 +579,10 @@ fitHandZoom=function(o){let card=o&&o.querySelector('.hz-card');if(!card)return;
 {const f1=fitHandZoom;fitHandZoom=function(o){f1(o);if(o&&!o.__refit2){o.__refit2=1;let again=()=>{if(o.isConnected)f1(o)};requestAnimationFrame(again);setTimeout(again,250);try{document.fonts&&document.fonts.ready.then(again)}catch(e){}o.querySelectorAll('img').forEach(im=>{if(!im.complete)im.addEventListener('load',again,{once:true})})}}}
 
 // ==== 正本合わせ（2026-11-27 夜間点検）：覚醒の神鏡＝コスト2、神位継承の巻＝コスト3（コスト表に無く1扱いになっていた）====
-moves.mirror=['覚醒の神鏡',2,'自分の主神の進化ゲージを+1する。'];moves.scroll=['神位継承の巻',3,'味方の仲間1体の攻撃力と体力を+2する。'];
+moves.mirror=['覚醒の神鏡',2,'自分の主神の進化ゲージを+1する。'];moves.scroll=['神位継承の巻',3,'味方のしもべ1体の攻撃力と体力を+2する。'];
 
 // ==== ルール（2026-11-27）====
-// 2回攻撃できる効果も、2回目は相手の仲間にしか攻撃できない。神殿・主神を攻撃したら、そのターンの攻撃はそれで終わり（resolveStrike）
+// 2回攻撃できる効果も、2回目は相手のしもべにしか攻撃できない。神殿・主神を攻撃したら、そのターンの攻撃はそれで終わり（resolveStrike）
 function firstHit(u){return !u||!(u.att>0)}
 // 後攻は進化ゲージを1つ持って始める（必要数3は変えない）。対戦はいつもあなたが先攻なので、後攻＝相手
 {const s3=start;start=function(){let r=s3.apply(this,arguments);try{if(c&&!window.__tutorial)c.gauge=Math.max(c.gauge||0,1)}catch(e){}return r}}
@@ -705,7 +705,7 @@ resolveStrike=function(f,u,d,v){let x=fxOf(f,u),wasWeak=v&&weakened(v)?Math.min(
  if(u.hero&&hit&&f.stage===0)f.gauge=Math.min(ASCEND.evolve.gauge,f.gauge+1);if(!ending)afterStrike(f,u,d,v,wasWeak);attacker=u.used||u.hp<=0?-1:attacker}
 // 0ダメージの吹き出し：理由（結界・雷壁・天守・守護）を出す
 {const pp=pop;pop=function(t){if((t==='影分身'||t==='守護')&&zeroWhy){arguments[0]=zeroWhy;zeroWhy=''}return pp.apply(this,arguments)}}
-// すり抜け：主神ハヤテは持たなくなった（仲間カードのすり抜けは残す）
+// すり抜け：主神ハヤテは持たなくなった（しもべカードのすり抜けは残す）
 t_pierce=function(f,u){return !!u&&((u.id==='water-2'&&weather==='雨')||u.id==='water-6'||!!u.pierce)};
 
 // ---- 主神の技（1ターンに1回、神力を払う）----
@@ -723,13 +723,13 @@ let aiPhase='pre';
 useSkill=async function(f,v){let k=skillOf(f),d=foeOf(f);if(!k||!canSkill(f))return;
  if(isAI(f)){let plan=aiSkillPlan(f,k,aiPhase);if(plan)await runSkill(f,k,plan);return}
  if(k.kind==='grow')return runSkill(f,k,{});
- if(k.kind==='sac'){if(!skillMode||!skillMode.sacUid){if(!v||v.hero||!f.units.includes(v)){latest='生贄にする自分の仲間を選んでください';render();return}
+ if(k.kind==='sac'){if(!skillMode||!skillMode.sacUid){if(!v||v.hero||!f.units.includes(v)){latest='生贄にする自分のしもべを選んでください';render();return}
    skillMode={...k,side:'foe',sacUid:v.uid,step:2};latest=names[v.id]+'を生贄に。ダメージを与える相手のカードを選んでください';render();return}
   let mate=f.units.find(u=>u.uid===skillMode.sacUid);if(!mate||!v||!d.units.includes(v)){skillMode=null;render();return}return runSkill(f,k,{mate,t:v})}
- if(k.kind==='doom'){if(!v||v.hero||!d.units.includes(v)){latest='破壊する相手の仲間を選んでください';render();return}return runSkill(f,k,{t:v})}
+ if(k.kind==='doom'){if(!v||v.hero||!d.units.includes(v)){latest='破壊する相手のしもべを選んでください';render();return}return runSkill(f,k,{t:v})}
  if(k.kind==='barrier'){if(!v||!f.units.includes(v))return;return runSkill(f,k,{t:v})}
  if(k.kind==='bind'){if(!v||!d.units.includes(v))return;return runSkill(f,k,{t:v})}};
-// 墓地の仲間から手札に戻す1枚（コストの高い順→攻撃力の高い順）
+// 墓地のしもべから手札に戻す1枚（コストの高い順→攻撃力の高い順）
 function graveBest(f){let L=(f.grave||[]).filter(k=>isSum(k));if(!L.length)return null;return L.sort((a,b)=>cardCost(sumKeyId(b))-cardCost(sumKeyId(a))||(gods[sumKeyId(b)]||[0])[0]-(gods[sumKeyId(a)]||[0])[0])[0]}
 function sumKeyId(k){let m=/^g(\d+)$/.exec(k);return m?+m[1]:k}
 async function skillFx(el,kind,label,cls,n){if(!el||calm())return;let r=body(el,.45);burst(kind,r.x,r.y);if(label)pop(label,r.x,body(el,.2).y,n||1,cls||'');await pause(420)}
@@ -746,7 +746,7 @@ async function runSkill(f,k,P){let d=foeOf(f);f.mp-=k.cost;f.skillUsed=true;skil
  else if(k.kind==='doom'){let t=P.t,e=el(t);t.ward=false;t.hp=0;let back=graveBest(f);
   if(!calm()&&e){sfx('hit');let r=body(e,.45);burst('water',r.x,r.y);struck(e);pop('破壊',r.x,body(e,.2).y,3);e.classList.add('ko');await pause(560)}
   settle(d);latest=k.name+'！ '+names[t.id]+'を破壊';
-  if(back){let i=f.grave.lastIndexOf(back);f.grave.splice(i,1);f.hand.push(back);latest+='。墓地の'+cardLabel(back)+'を手札に戻した'}else latest+='（墓地に仲間がいないので、手札に戻すカードはなし）'}
+  if(back){let i=f.grave.lastIndexOf(back);f.grave.splice(i,1);f.hand.push(back);latest+='。墓地の'+cardLabel(back)+'を手札に戻した'}else latest+='（墓地にしもべがいないので、手札に戻すカードはなし）'}
  busy=wasBusy;render();await shrineReveal(f,null,d)}
 // AIの使い方：pre＝ターンのはじめ（召喚前）、post＝攻撃の直前（召喚後）
 function aiSkillPlan(f,k,ph){let d=foeOf(f),foeAtk=d.units.some(u=>atkOf(u)>0);
@@ -765,7 +765,7 @@ function aiSkillPlan(f,k,ph){let d=foeOf(f),foeAtk=d.units.some(u=>atkOf(u)>0);
 {const aa=aiAttack;aiAttack=async function(f){if(!ending&&canSkill(f)){aiPhase='post';try{await useSkill(f,null)}finally{aiPhase='pre'}}if(ending)return;return aa.apply(this,arguments)}}
 // 技のボタン：芽吹き系は対象を選ばずにすぐ使う
 {const ha=heroActs;heroActs=function(){let o=ha.apply(this,arguments),k=skillOf(p);if(k&&k.kind==='grow')o=o.replace("skillMode=skillOf(p);attacker=-1;render()","useSkill(p,heroOf(p))");
- if(k&&k.kind==='sac'&&canSkill(p))o=o.replace(k.name+' · 神力'+k.cost,k.name+' · 神力'+k.cost+'（自分の仲間→相手を選ぶ）');return o}}
+ if(k&&k.kind==='sac'&&canSkill(p))o=o.replace(k.name+' · 神力'+k.cost,k.name+' · 神力'+k.cost+'（自分のしもべ→相手を選ぶ）');return o}}
 // ---- ターン開始：渦巻・天潮（ハヤテ）／結界と水縛りの期限 ----
 function threat(u){return atkOf(u)*2+u.hp+(cardCost(typeof u.id==='number'?u.id:u.id)||0)}
 let startNotes=[];
@@ -788,7 +788,7 @@ let startNotes=[];
   if(skillMode&&!skillMode.spell&&(skillMode.kind==='doom'||(skillMode.kind==='sac'&&!skillMode.sacUid))){let side=skillMode.kind==='doom'?c:p,h=heroOf(side),e=h&&document.getElementById('u'+h.uid);if(e){e.classList.remove('target');let m=e.querySelector('.mark');if(m)m.innerHTML=''}}
  }catch(e){console.warn(e)}return r}}
 
-// ==== 仲間27種・呪文28種の新しい効果（2026-11-28）：仕組み ====
+// ==== しもべ27種・呪文28種の新しい効果（2026-11-28）：仕組み ====
 // 天象＝守り／烈火＝バトル（変更なし）／奔流＝場のコントロール／大地＝神力ブースト／神秘＝墓地
 const graveAllies=f=>(f&&f.grave||[]).filter(k=>isSum(k));
 function subaruBonus(u){let s=ownerOf(u);return s?Math.min(3,graveAllies(s).length):0}
@@ -811,9 +811,9 @@ healed=function(){};// 古根の角王は「体力の回復」ではなく「神
 function revive(f,key,hp){let i=(f.grave||[]).lastIndexOf(key);if(i<0||f.units.length>=3)return null;f.grave.splice(i,1);let u=mk(f,sumId(key));if(hp!=null){u.hp=Math.max(1,Math.min(u.max,hp))}u.bornTurn=f.turns;u.summonedTurn=round;u.side=f.id;f.units.push(u);arrived=u.uid;return u}
 // 除外（墓地→ゲームの外）
 function exile(f,key){let i=(f.grave||[]).lastIndexOf(key);if(i<0)return false;f.grave.splice(i,1);f.exiled=(f.exiled||[]).concat(key);return true}
-// 生贄・墓地に送る：その仲間を倒す（守護がついていれば手札へ）
+// 生贄・墓地に送る：そのしもべを倒す（守護がついていれば手札へ）
 function sacrifice(m){if(!m)return;m.ward=false;m.hp=0}
-// 倒れた仲間の行き先：守護（次に場を離れるとき手札に戻る）がついていれば手札、それ以外は墓地
+// 倒れたしもべの行き先：守護（次に場を離れるとき手札に戻る）がついていれば手札、それ以外は墓地
 settle=function(...sides){let all=new Set(sides);
  for(let k=0;k<6&&!ending;k++){let any=false;for(const s of [...all])for(const u of s.units)if(u.id==='fire-6'&&u.hp<=0&&!u.boomed){u.boomed=true;any=true;let d=foeOf(s);all.add(d);
   let t=[...d.units].filter(x=>x.hp>0&&!x.ward).sort((a,b)=>(a.hero?1:0)-(b.hero?1:0)||(a.hp<=2?-1:0)-(b.hp<=2?-1:0)||a.hp-b.hp)[0]||d.units.find(x=>x.hp>0);
@@ -835,9 +835,9 @@ afterStrike=function(f,u,d,v){f.atkCount=(f.atkCount||0)+1;if(v&&v.hero&&!u.hero
  if(u.att===2)for(const x of f.units)if(x.id==='fire-2'&&x.hp>0)dmgHero(d,1,'双炉の鍛冶神');
  if(u.id==='fire-1'&&u.hp>0){hurt(u,1);latest+='　火走りのイタチ神は自分に1ダメージ'}
  settle(d,f)};
-// 自分のターンの終了時：潮神ナギ（攻撃しなかったら、敵の仲間1体を次の相手のターン攻撃不可に）
+// 自分のターンの終了時：潮神ナギ（攻撃しなかったら、敵のしもべ1体を次の相手のターン攻撃不可に）
 turnEndFx=function(f){if(!f||ending)return;let o=foeOf(f);for(const u of f.units)if(u.id===7&&u.hp>0&&!(u.att>0)){let t=mates(o).filter(x=>!x.bindNext).sort((a,b)=>atkOf(b)-atkOf(a))[0];if(t){bindFoe(f,t);latest+='　潮神ナギ：'+names[t.id]+'は次の相手のターンに攻撃できない'}}};
-// 自分のターン開始時：岩神ガンザ（神力1回復）／空蝉の歩法で墓地に送った仲間が戻る
+// 自分のターン開始時：岩神ガンザ（神力1回復）／空蝉の歩法で墓地に送ったしもべが戻る
 {const ts2=turnStart;turnStart=function(f){let r=ts2.apply(this,arguments);if(!f||ending)return r;
  for(const u of f.units)if(u.id===6&&u.hp>0)gainMana(f,1,'岩神ガンザ');
  if(f.utsusemi&&f.utsusemi.length){let L=f.utsusemi;f.utsusemi=[];for(const k of L){let u=revive(f,k);if(u)startNotes.push({uid:u.uid,label:'空蝉',text:'空蝉の歩法：'+names[u.id]+'が場に戻った'})}}
@@ -851,12 +851,12 @@ function askChoice(title,msg,opts,skip){return new Promise(res=>{if(ending||!opt
 const unitOpt=u=>({label:names[u.id]+'　<small>攻'+atkOf(u)+' / 体'+Math.max(0,u.hp)+'</small>',value:u});
 const keyOpt=k=>({label:cardLabel(k)+(isSum(k)?'　<small>攻'+baseOf(k)[0]+' / 体'+baseOf(k)[1]+'</small>':'　<small>呪文</small>'),value:k});
 const uniq=L=>[...new Set(L)];
-// 墓地から選ぶ（AI用）：コストの高い仲間 → 攻撃力の高い仲間
+// 墓地から選ぶ（AI用）：コストの高いしもべ → 攻撃力の高いしもべ
 function graveRank(f,L){return [...L].sort((a,b)=>(isSum(b)?1:0)-(isSum(a)?1:0)||costOf(b)-costOf(a)||baseOf(b)[0]-baseOf(a)[0])}
 function threatenedUnit(f){let d=foeOf(f),mx=Math.max(0,...d.units.map(u=>atkOf(u))),h=heroOf(f);if(!f.shrines.length&&h)return h;let L=mates(f).filter(u=>u.hp<=mx).sort((a,b)=>threat(b)-threat(a));return L[0]||mates(f).sort((a,b)=>threat(b)-threat(a))[0]||h}
 async function runAsk(fn){pendingAsk=new Promise(r=>setTimeout(async()=>{try{await fn()}catch(e){console.error(e)}pendingAsk=null;render();r()},0))}
 
-// ==== 仲間27種・呪文28種の新しい効果：登場時・呪文・AI ====
+// ==== しもべ27種・呪文28種の新しい効果：登場時・呪文・AI ====
 // 登場時の効果（書き換えたカードのみ。登場時の効果がなくなったカードはここに無い）
 onEnter=function(f,u){let d=foeOf(f),auto=autoSide(f);
  // 雲紡ぎのアヤ：天候を変えてもよい。変えたら、味方1体の受けるダメージ−1（次の相手のターンまで）
@@ -864,26 +864,26 @@ onEnter=function(f,u){let d=foeOf(f),auto=autoSide(f);
   if(auto){let want=weatherWant(f);after(want)}
   else runAsk(async()=>{let w=await askChoice('雲紡ぎのアヤ（登場時）','天候を変えますか？　いまは「'+weather+'」<br><small>変えたら、味方1体は次の相手のターンまで受けるダメージ−1</small>',[{label:'☀ 晴れにする',value:'晴れ'},{label:'☂ 雨にする',value:'雨'}].filter(x=>x.value!==weather),'変えない');if(!w)return;
    let t=await askChoice('雲紡ぎのアヤ','受けるダメージを1減らす味方を選ぶ',f.units.filter(x=>x.hp>0).map(unitOpt));after(w,t)})}
- // 月神ツクヨ：自分の墓地の仲間1体を手札に戻す
- if(u.id===9){let L=uniq(graveAllies(f));if(!L.length)latest+='　月神ツクヨ：墓地に仲間がいない';
+ // 月神ツクヨ：自分の墓地のしもべ1体を手札に戻す
+ if(u.id===9){let L=uniq(graveAllies(f));if(!L.length)latest+='　月神ツクヨ：墓地にしもべがいない';
   else{const go=k=>{let i=f.grave.lastIndexOf(k);if(i<0)return;f.grave.splice(i,1);f.hand.push(k);latest+='　月神ツクヨ：墓地の'+cardLabel(k)+'を手札に戻した'};
-   if(auto||L.length===1)go(auto?graveRank(f,L)[0]:L[0]);else runAsk(async()=>{let k=await askChoice('月神ツクヨ（登場時）','手札に戻す墓地の仲間を選ぶ',L.map(keyOpt));go(k||graveRank(f,L)[0])})}}
+   if(auto||L.length===1)go(auto?graveRank(f,L)[0]:L[0]);else runAsk(async()=>{let k=await askChoice('月神ツクヨ（登場時）','手札に戻す墓地のしもべを選ぶ',L.map(keyOpt));go(k||graveRank(f,L)[0])})}}
  // 苗神：神力を2回復
  if(u.id==='earth-7')gainMana(f,2,'苗神');
- // 面削りの童神：自分の他の仲間1体を生贄にしてもよい。したら敵の仲間1体に3ダメージ
+ // 面削りの童神：自分の他のしもべ1体を生贄にしてもよい。したら敵のしもべ1体に3ダメージ
  if(u.id==='mystic-1'){let own=mates(f).filter(x=>x!==u),foes=mates(d);
   if(own.length&&foes.length){const go=(m,t)=>{if(!m||!t)return;sacrifice(m);let n=hurt(t,3);latest+='　面削りの童神：'+names[m.id]+'を生贄に、'+names[t.id]+'に'+n+'ダメージ';settle(f,d)};
    if(auto){let t=foes.filter(x=>!x.ward&&x.hp<=3-dmgCut(x)).sort((a,b)=>threat(b)-threat(a))[0],m=[...own].sort((a,b)=>threat(a)-threat(b))[0];if(t&&m&&threat(t)>=threat(m))go(m,t)}
-   else runAsk(async()=>{let m=await askChoice('面削りの童神（登場時）','生贄にする自分の仲間を選ぶ（しなくてもよい）',own.map(unitOpt),'生贄にしない');if(!m)return;let t=await askChoice('面削りの童神','3ダメージを与える敵の仲間を選ぶ',mates(d).map(unitOpt));if(t){let before=snap();go(m,t);render();await diffFx(before)}})}}
- // 薄暮の呪い手：自分の墓地の仲間1体を、体力半分（切り上げ）で場に戻す
- if(u.id==='mystic-6'){let L=uniq(graveAllies(f));if(!L.length)latest+='　薄暮の呪い手：墓地に仲間がいない';else if(f.units.length>=3)latest+='　薄暮の呪い手：場がいっぱいで戻せない';
+   else runAsk(async()=>{let m=await askChoice('面削りの童神（登場時）','生贄にする自分のしもべを選ぶ（しなくてもよい）',own.map(unitOpt),'生贄にしない');if(!m)return;let t=await askChoice('面削りの童神','3ダメージを与える敵のしもべを選ぶ',mates(d).map(unitOpt));if(t){let before=snap();go(m,t);render();await diffFx(before)}})}}
+ // 薄暮の呪い手：自分の墓地のしもべ1体を、体力半分（切り上げ）で場に戻す
+ if(u.id==='mystic-6'){let L=uniq(graveAllies(f));if(!L.length)latest+='　薄暮の呪い手：墓地にしもべがいない';else if(f.units.length>=3)latest+='　薄暮の呪い手：場がいっぱいで戻せない';
   else{const go=k=>{let r=revive(f,k,Math.ceil(baseOf(k)[1]/2));if(r)latest+='　薄暮の呪い手：'+names[r.id]+'を体力'+r.hp+'で場に戻した'};
-   if(auto||L.length===1)go(auto?graveRank(f,L)[0]:L[0]);else runAsk(async()=>{let k=await askChoice('薄暮の呪い手（登場時）','場に戻す墓地の仲間を選ぶ（体力は半分）',L.map(keyOpt));go(k||L[0])})}}
- // 写し神：自分の墓地の仲間1体を選び、その攻撃力と体力になる
- if(u.id==='mystic-7'){let L=uniq(graveAllies(f));if(!L.length)latest+='　写し神：墓地に仲間がいないので、攻撃力0・体力3のまま';
+   if(auto||L.length===1)go(auto?graveRank(f,L)[0]:L[0]);else runAsk(async()=>{let k=await askChoice('薄暮の呪い手（登場時）','場に戻す墓地のしもべを選ぶ（体力は半分）',L.map(keyOpt));go(k||L[0])})}}
+ // 写し神：自分の墓地のしもべ1体を選び、その攻撃力と体力になる
+ if(u.id==='mystic-7'){let L=uniq(graveAllies(f));if(!L.length)latest+='　写し神：墓地にしもべがいないので、攻撃力0・体力3のまま';
   else{const go=k=>{let [a,h]=baseOf(k);u.atk=a;u.max=h;u.hp=h;u.copyOf=sumId(k);latest+='　写し神：'+cardLabel(k)+'を写した（攻'+a+' / 体'+h+'）'};
-   if(auto||L.length===1)go(auto?[...L].sort((a,b)=>(baseOf(b)[0]*2+baseOf(b)[1])-(baseOf(a)[0]*2+baseOf(a)[1]))[0]:L[0]);else runAsk(async()=>{let k=await askChoice('写し神（登場時）','写す墓地の仲間を選ぶ（攻撃力と体力が同じになる）',L.map(keyOpt));go(k||L[0])})}}};
-// 天候を変えたいか（AI）：天候で守りが働く仲間がいる／招雷・雲間の返照を持っているとき
+   if(auto||L.length===1)go(auto?[...L].sort((a,b)=>(baseOf(b)[0]*2+baseOf(b)[1])-(baseOf(a)[0]*2+baseOf(a)[1]))[0]:L[0]);else runAsk(async()=>{let k=await askChoice('写し神（登場時）','写す墓地のしもべを選ぶ（攻撃力と体力が同じになる）',L.map(keyOpt));go(k||L[0])})}}};
+// 天候を変えたいか（AI）：天候で守りが働くしもべがいる／招雷・雲間の返照を持っているとき
 function weatherWant(f){let trig=f.units.some(u=>(u.id==='sky-2'&&!u.trig2)||(u.id==='sky-6'&&!u.trigS6)||u.id==='sky-7');
  if(weather!=='雨'&&(f.hand.includes('bolt')||f.hand.includes('sky-4')||f.hand.includes('sky-8')))return '雨';
  if(weather==='雨'&&f.units.some(u=>u.id===8))return '晴れ';
@@ -917,16 +917,16 @@ Object.assign(SP,{
  'water-3':{tgt:'allyMate',run:(f,t)=>{bounce(f,t)},ai:f=>{let left=f.mp-1;let L=mates(f).filter(u=>left>=costOf(handKey(u.id)));
    let reuse=L.filter(u=>ENTER_VALUE(f,u)>0).sort((a,b)=>ENTER_VALUE(f,b)-ENTER_VALUE(f,a))[0];if(reuse)return reuse;
    let mx=Math.max(0,...foeOf(f).units.map(atkOf));return L.filter(u=>u.hp<u.max&&u.hp<=mx&&u.max>mx).sort((a,b)=>threat(b)-threat(a))[0]||null}},
- 'water-5':{can:f=>(f.ctrl||0)>0&&f.deck.length>0,run:f=>drawN(f,2),why:'このターンに、敵の仲間が手札に戻るか攻撃できなくなっていれば使える',post:true},
+ 'water-5':{can:f=>(f.ctrl||0)>0&&f.deck.length>0,run:f=>drawN(f,2),why:'このターンに、敵のしもべが手札に戻るか攻撃できなくなっていれば使える',post:true},
  'water-8':{tgt:'foeMate',run:(f,t)=>{bounce(foeOf(f),t);f.ctrl=(f.ctrl||0)+1},ai:f=>best(mates(foeOf(f)),u=>threat(u))},
  // 神秘：墓地
  guard:{tgt:'allyMate',ok:(f,t)=>!t.saveToHand,run:(f,t)=>{t.saveToHand=true;latest+='　'+names[t.id]+'は次に場を離れるとき手札に戻る'},ai:f=>{let mx=Math.max(0,...foeOf(f).units.map(atkOf));return best(mates(f).filter(u=>!u.saveToHand&&(u.hp<=mx||ENTER_VALUE(f,u)>0)),u=>threat(u)+ENTER_VALUE(f,u)*3)}},
- 'mystic-3':{tgt:'allyMate',can:f=>mates(foeOf(f)).length>0,run:(f,t)=>{let d=foeOf(f),n0=atkOf(t),tg=f.pick2&&d.units.includes(f.pick2)?f.pick2:best(mates(d).filter(x=>x.hp<=n0-dmgCut(x)),x=>threat(x))||best(mates(d),x=>atkOf(x));f.pick2=null;sacrifice(t);settle(f);let n=tg?hurt(tg,n0):0;latest+='　'+names[t.id]+'を墓地に送り、'+(tg?names[tg.id]+'に'+n+'ダメージ':'')},why:'敵の仲間がいるときだけ使える',
+ 'mystic-3':{tgt:'allyMate',can:f=>mates(foeOf(f)).length>0,run:(f,t)=>{let d=foeOf(f),n0=atkOf(t),tg=f.pick2&&d.units.includes(f.pick2)?f.pick2:best(mates(d).filter(x=>x.hp<=n0-dmgCut(x)),x=>threat(x))||best(mates(d),x=>atkOf(x));f.pick2=null;sacrifice(t);settle(f);let n=tg?hurt(tg,n0):0;latest+='　'+names[t.id]+'を墓地に送り、'+(tg?names[tg.id]+'に'+n+'ダメージ':'')},why:'敵のしもべがいるときだけ使える',
    ai:f=>{let d=foeOf(f);let pick=null;for(const m of [...mates(f)].sort((a,b)=>threat(a)-threat(b))){let n=atkOf(m),t=best(mates(d).filter(x=>!x.ward&&x.hp<=n-dmgCut(x)),x=>threat(x));if(t&&threat(t)>threat(m)){pick=m;break}}return pick}},
  'mystic-4':{tgt:'allyMate',run:(f,t)=>{let k=handKey(t.id);sacrifice(t);settle(f);if((f.grave||[]).includes(k)){f.utsusemi=(f.utsusemi||[]).concat(k);latest+='　'+names[t.id]+'を墓地に送った（次の自分のターン開始時に戻る）'}},
    ai:f=>{let mx=Math.max(0,...foeOf(f).units.map(atkOf));return best(mates(f).filter(u=>u.hp<=Math.ceil(u.max/2)&&u.hp<=mx),u=>threat(u))}},
  'mystic-8':{can:f=>(f.grave||[]).length>0,run:f=>{let L=f.grave||[],k=f.pick2&&L.includes(f.pick2)?f.pick2:graveRank(f,L)[0];f.pick2=null;let i=L.lastIndexOf(k);if(i>=0){L.splice(i,1);f.hand.push(k);latest+='　墓地の'+cardLabel(k)+'を手札に戻した'}},why:'墓地にカードがあるときだけ使える',ai:f=>graveAllies(f).length?'none':null},
- 'mystic-5':{tgt:'foeMate',can:f=>graveAllies(f).length>0,run:(f,t)=>{let n=hurt(t,Math.min(5,graveAllies(f).length));latest+='　'+names[t.id]+'に'+n+'ダメージ'},why:'墓地に仲間がいるときだけ使える',ai:f=>{let n=Math.min(5,graveAllies(f).length);return best(mates(foeOf(f)),u=>(u.hp<=n-dmgCut(u)?100:0)+threat(u))}}
+ 'mystic-5':{tgt:'foeMate',can:f=>graveAllies(f).length>0,run:(f,t)=>{let n=hurt(t,Math.min(5,graveAllies(f).length));latest+='　'+names[t.id]+'に'+n+'ダメージ'},why:'墓地にしもべがいるときだけ使える',ai:f=>{let n=Math.min(5,graveAllies(f).length);return best(mates(foeOf(f)),u=>(u.hp<=n-dmgCut(u)?100:0)+threat(u))}}
 });
 {const sd=SP.seed.run;SP.seed.run=function(f){let b=f.mp;sd.apply(this,arguments);if(f.mp>b)manaUpHook(f)}}
 // もう一度出すと得をする登場時の効果（追い潮・守護のAI判断用）
@@ -934,48 +934,48 @@ function ENTER_VALUE(f,u){let d=foeOf(f);if(u.id===9)return graveAllies(f).lengt
  if(u.id==='mystic-7')return graveAllies(f).some(k=>baseOf(k)[0]>atkOf(u))?2:0;if(u.id==='earth-7')return 1;if(u.id==='sky-1')return 1;return 0}
 // 2つ目の対象を選ぶ呪文（影の縫い返しの敵・心読みの墓地のカード）：あなたの番だけ、使う前に選ぶ
 {const cs=castSpell;castSpell=async function(f,i,t){let k=f.hand[i];
- if(!autoSide(f)&&k==='mystic-3'){let L=mates(foeOf(f));if(L.length>1){let t2=await askChoice('影の縫い返し','ダメージを与える敵の仲間を選ぶ（'+names[t.id]+'の攻撃力'+atkOf(t)+'）',L.map(unitOpt),'やめる');if(!t2){skillMode=null;render();return}f.pick2=t2}else f.pick2=L[0]}
+ if(!autoSide(f)&&k==='mystic-3'){let L=mates(foeOf(f));if(L.length>1){let t2=await askChoice('影の縫い返し','ダメージを与える敵のしもべを選ぶ（'+names[t.id]+'の攻撃力'+atkOf(t)+'）',L.map(unitOpt),'やめる');if(!t2){skillMode=null;render();return}f.pick2=t2}else f.pick2=L[0]}
  return cs.apply(this,arguments)}}
 {const dp=doPlay;doPlay=async function(f,i,t){let k=f.hand[i];
  if(!autoSide(f)&&k==='mystic-8'){let L=uniq(f.grave||[]);if(L.length>1){let k2=await askChoice('心読み','手札に戻す墓地のカードを選ぶ',L.map(keyOpt),'やめる');if(!k2)return false;f.pick2=k2}}
  return dp.apply(this,arguments)}}
-// 逆夢の獏神：攻撃するとき、墓地の仲間1体を取り除いてもよい（その攻撃力だけダメージが増える）
+// 逆夢の獏神：攻撃するとき、墓地のしもべ1体を取り除いてもよい（その攻撃力だけダメージが増える）
 {const sk=strike;strike=async function(f,u,d,v){if(false&&u&&u.id==='mystic-2'&&v&&graveAllies(f).length&&!ending)/* 2026-11-28 BP：獏神の除外は廃止（断末魔に作り替え） */{let L=uniq(graveAllies(f)),k=null;
   if(autoSide(f)){let top=[...L].sort((a,b)=>baseOf(b)[0]-baseOf(a)[0])[0],n=atkOf(u)-dmgCut(v);if(v.hero||(v.hp>n&&v.hp<=n+baseOf(top)[0]))k=top}
-  else k=await askChoice('逆夢の獏神','墓地の仲間1体をゲームから取り除きますか？<br><small>取り除いた仲間の攻撃力だけ、この攻撃のダメージが増える</small>',L.map(keyOpt),'取り除かない');
+  else k=await askChoice('逆夢の獏神','墓地のしもべ1体をゲームから取り除きますか？<br><small>取り除いたしもべの攻撃力だけ、この攻撃のダメージが増える</small>',L.map(keyOpt),'取り除かない');
   if(k&&exile(f,k)){u.exileBonus=baseOf(k)[0];latest='逆夢の獏神：'+cardLabel(k)+'を取り除いた（ダメージ+'+u.exileBonus+'）';render()}}
  return sk.apply(this,arguments)}}
 
-// ---- AIの標準デッキ：その色の全カードを1枚ずつ → 仲間から2枚目 → 呪文の2枚目（20枚）。足りなければ色なし → 他の色の安い仲間 ----
+// ---- AIの標準デッキ：その色の全カードを1枚ずつ → しもべから2枚目 → 呪文の2枚目（20枚）。足りなければ色なし → 他の色の安いしもべ ----
 standardDeck=function(id){let col=GOD_CARDS[id].type,own=k=>save.cards.filter(x=>x[0]===k).length,ally=k=>typeof k==='number'||isSum(k);
  let pool=[...SET_ALL.allies,...SET_ALL.spells].filter(battleReady).filter(k=>own(k)>0),mine=pool.filter(k=>colorOf(k)===col),order=[...mine.filter(ally),...mine.filter(k=>!ally(k))];
  let deck=[],cnt=k=>deck.filter(x=>x===handKey(k)).length,add=k=>{if(deck.length<20&&cnt(k)<Math.min(2,own(k)))deck.push(handKey(k))};
  order.forEach(add);order.forEach(add);pool.filter(k=>!colorOf(k)).forEach(k=>{add(k);add(k)});pool.filter(k=>colorOf(k)&&colorOf(k)!==col&&ally(k)).sort((a,b)=>costOf(handKey(a))-costOf(handKey(b))).forEach(k=>{add(k);add(k)});return deck};
 
 // ---- 状態の表示：守護（手札に戻る）・神殿の軽減 ----
-{const us2=unitStatus;unitStatus=function(f,u){let t=us2.apply(this,arguments);if(u.saveToHand)t.unshift('守護：次に場を離れるとき、墓地に行かず手札に戻る');if(u.id===11)t.push('墓地の仲間'+graveAllies(f).length+'体：攻撃力+'+subaruBonus(u));return t}}
+{const us2=unitStatus;unitStatus=function(f,u){let t=us2.apply(this,arguments);if(u.saveToHand)t.unshift('守護：次に場を離れるとき、墓地に行かず手札に戻る');if(u.id===11)t.push('墓地のしもべ'+graveAllies(f).length+'体：攻撃力+'+subaruBonus(u));return t}}
 {const rr2=render;render=function(){let r=rr2.apply(this,arguments);try{for(const s of [p,c]){if(!s)continue;
   for(const u of s.units)if(u.saveToHand){let e=document.getElementById('u'+u.uid);if(e&&!e.querySelector('.ribbon.keep')){let box=e.querySelector('.ribbons2');if(!box){e.insertAdjacentHTML('beforeend','<span class="ribbons2"></span>');box=e.querySelector('.ribbons2')}box.insertAdjacentHTML('beforeend','<em class="ribbon keep">守護</em>')}}
   let n=shrineCut(s),row=document.getElementById('shrine'+s.id);if(row&&n>0&&!row.querySelector('.shrinecut'))row.insertAdjacentHTML('beforeend','<em class="shrinecut" title="'+shrineCutName(s)+'">神殿 −'+n+'</em>')}}catch(e){console.warn(e)}return r}}
 
 // ==== 調整（2026-11-28 BJ計測後）：変えるのは次の3点だけ ====
-// 1. 軽減は「その対象に効いている軽減の中で最も大きい値」だけを適用（足し算しない）。仲間・主神・神殿すべて同じ
+// 1. 軽減は「その対象に効いている軽減の中で最も大きい値」だけを適用（足し算しない）。しもべ・主神・神殿すべて同じ
 addBarrier=function(u,src,n){u.bar=u.bar||{};u.bar[src]=Math.max(u.bar[src]||0,n);u.barrierN=Math.max(0,...Object.values(u.bar))};
 dmgCut=function(v){let s=ownerOf(v);if(!s)return 0;return Math.max(heroFx(s).wall||0,v.barrierN||0)};
 cutName=function(v){let s=ownerOf(v),x=s?heroFx(s):{},w=x.wall||0,b=v.barrierN||0;if(b>w){let src=Object.entries(v.bar||{}).sort((a,c)=>c[1]-a[1])[0];return src?({raiga:'結界','sky-1':'雲紡ぎのアヤ','sky-2':'霹靂を喰う天狗','sky-6':'嵐呼の雷獣','sky-7':'霙神','sky-3':'雨脚の矢','sky-8':'稲光','sky-4':'雲間の返照'}[src[0]]||'結界'):'結界'}return x.shrineWall?'天守':'雷壁'};
 shrineCut=function(d){if(!d)return 0;return Math.max(heroFx(d).shrineWall||0,(weather==='晴れ'&&d.units.some(u=>u.id===8&&u.hp>0))?1:0,d.shrineBar||0)};
 shrineCutName=function(d){let a=heroFx(d).shrineWall||0,b=(weather==='晴れ'&&d.units.some(u=>u.id===8&&u.hp>0))?1:0,c2=d.shrineBar||0,m=Math.max(a,b,c2);return m===a&&a?'天守':m===c2&&c2?'天柱落とし':m===b&&b?'陽神アカツキ':'軽減'};
-// 2. 星神スバル・逆さ月の宣告：墓地の「カード」の数（呪文も数える）。墓地の仲間を対象に取る効果は変えない
+// 2. 星神スバル・逆さ月の宣告：墓地の「カード」の数（呪文も数える）。墓地のしもべを対象に取る効果は変えない
 const graveCount=f=>(f&&f.grave||[]).length;
 subaruBonus=function(u){let s=ownerOf(u);return s?Math.min(3,graveCount(s)):0};
 Object.assign(SP['mystic-5'],{can:f=>graveCount(f)>0,run:(f,t)=>{let n=hurt(t,Math.min(5,graveCount(f)));latest+='　'+names[t.id]+'に'+n+'ダメージ'},why:'墓地にカードがあるときだけ使える',
  ai:f=>{let n=Math.min(5,graveCount(f));return best(mates(foeOf(f)),u=>(u.hp<=n-dmgCut(u)?100:0)+threat(u))}});
-{const us3=unitStatus;unitStatus=function(f,u){let t=us3.apply(this,arguments);if(u.id===11)t=t.map(x=>/^墓地の仲間\d+体：攻撃力/.test(x)?'墓地のカード'+graveCount(f)+'枚：攻撃力+'+subaruBonus(u):x);return t}}
-// 3. 氷神ユキネ（奔流／U／コスト3／攻2／体5）：登場したとき、敵の仲間1体は次の相手のターンに攻撃できない
+{const us3=unitStatus;unitStatus=function(f,u){let t=us3.apply(this,arguments);if(u.id===11)t=t.map(x=>/^墓地のしもべ\d+体：攻撃力/.test(x)?'墓地のカード'+graveCount(f)+'枚：攻撃力+'+subaruBonus(u):x);return t}}
+// 3. 氷神ユキネ（奔流／U／コスト3／攻2／体5）：登場したとき、敵のしもべ1体は次の相手のターンに攻撃できない
 gods[4]=[2,5];ALLY_COST[4]=3;
 {const oe2=onEnter;onEnter=function(f,u){let r=oe2.apply(this,arguments);if(u.id===4){let d=foeOf(f),L=mates(d).filter(x=>!x.bindNext);
   const go=t=>{if(t){bindFoe(f,t);latest+='　氷神ユキネ：'+names[t.id]+'は次の相手のターンに攻撃できない'}};
-  if(!L.length)latest+='　氷神ユキネ：敵の仲間がいない';else if(autoSide(f)||L.length===1)go(best(L,x=>atkOf(x)));else runAsk(async()=>{let t=await askChoice('氷神ユキネ（登場時）','次の相手のターンに攻撃できなくする敵の仲間を選ぶ',L.map(unitOpt));go(t||best(L,x=>atkOf(x)))})}return r}}
+  if(!L.length)latest+='　氷神ユキネ：敵のしもべがいない';else if(autoSide(f)||L.length===1)go(best(L,x=>atkOf(x)));else runAsk(async()=>{let t=await askChoice('氷神ユキネ（登場時）','次の相手のターンに攻撃できなくする敵のしもべを選ぶ',L.map(unitOpt));go(t||best(L,x=>atkOf(x)))})}return r}}
 // 大地の神力回復は、供給量（最大値）まで（種まきと同じ。2026-11-28 確定）
 gainMana=function(f,n,src){if(n<=0||!f)return;let b=f.mp;f.mp=Math.min(f.max,f.mp+n);let up=f.mp-b;if(up>0){latest+='　'+src+'：神力を'+up+'回復';manaUpHook(f)}};
 
@@ -1016,7 +1016,7 @@ for(const [k,n] of [['sky-3',1],['sky-8',1]]){const a0=SP[k].ai;SP[k].ai=f=>{let
  for(let u of order){for(let n=0;n<4&&!ending&&!u.used&&u.hp>0&&!sickOf(f,u)&&f.units.includes(u);n++){let ok=v=>!(v.dodge&&!u.hero),eff=v=>Math.max(0,atkOf(u)+(fxOf(f,u).extra||0)-(v.shield||0)),v;
   let h=heroOf(d),kill=mates(d).filter(x=>ok(x)&&x.hp<=eff(x)&&!x.ward).sort((a,b)=>threat(b)-threat(a));
   if(!d.shrines.length)v=h;else if(!heroLocked(f,u,d)&&h&&h.hp<=eff(h)&&!h.ward)v=h;else v=kill[0]||null;
-  // 倒せる相手がいなくて、盾つきの仲間を後ろの味方が倒せるなら、この攻撃で盾を外す
+  // 倒せる相手がいなくて、盾つきのしもべを後ろの味方が倒せるなら、この攻撃で盾を外す
   if(!v&&d.shrines.length){let strong=f.units.filter(x=>x!==u&&!x.used&&x.hp>0&&!sickOf(f,x)),pop=mates(d).filter(x=>ok(x)&&x.shield>0&&!x.ward&&strong.some(s=>atkOf(s)>=x.hp)).sort((a,b)=>threat(b)-threat(a))[0];if(pop&&shrineCut(d)<atkOf(u))v=pop}
   if((!v||v.hero)&&!firstHit(u)){v=kill[0]||null;if(!v)break}
   await strike(f,u,d,v)}}}}
@@ -1043,13 +1043,13 @@ const EARTH_BAN='先攻の1ターン目は、大地の神力ブーストは使�
 
 // ==== 神秘の立て直し（2026-11-28 BP）：断末魔／月神ツクヨ・逆夢の獏神・写し神 ====
 ALLY_COST[9]=2;ALLY_COST['mystic-2']=2;EXP_CARDS['mystic-2'].cost=2;EXP_CARDS['mystic-7'].cost=1;
-// 断末魔：仲間が墓地に送られたときに発動（守護で手札に戻るとき・手札に戻す効果・ゲームから取り除くときは発動しない）
+// 断末魔：しもべが墓地に送られたときに発動（守護で手札に戻るとき・手札に戻す効果・ゲームから取り除くときは発動しない）
 const LAST_WORDS={
- // 月神ツクヨ：自分の墓地の仲間1体を手札に戻す（いま墓地に送られたこのツクヨ自身は除く）
- 9:(s,u,k)=>{let L=[...(s.grave||[])];let self=L.lastIndexOf(k);if(self>=0)L.splice(self,1);L=L.filter(x=>isSum(x));if(!L.length){latest+='　断末魔（月神ツクヨ）：墓地に仲間がいない';return}
+ // 月神ツクヨ：自分の墓地のしもべ1体を手札に戻す（いま墓地に送られたこのツクヨ自身は除く）
+ 9:(s,u,k)=>{let L=[...(s.grave||[])];let self=L.lastIndexOf(k);if(self>=0)L.splice(self,1);L=L.filter(x=>isSum(x));if(!L.length){latest+='　断末魔（月神ツクヨ）：墓地にしもべがいない';return}
    let pick=graveRank(s,L)[0],i=s.grave.lastIndexOf(pick);if(i===self)i=s.grave.lastIndexOf(pick,i-1);if(i<0)return;s.grave.splice(i,1);s.hand.push(pick);latest+='　断末魔（月神ツクヨ）：墓地の'+cardLabel(pick)+'を手札に戻した'},
- // 逆夢の獏神：敵の仲間1体に3ダメージ（倒せる相手を優先）
- 'mystic-2':(s,u)=>{let d=foeOf(s),L=mates(d);if(!L.length){latest+='　断末魔（逆夢の獏神）：敵の仲間がいない';return}
+ // 逆夢の獏神：敵のしもべ1体に3ダメージ（倒せる相手を優先）
+ 'mystic-2':(s,u)=>{let d=foeOf(s),L=mates(d);if(!L.length){latest+='　断末魔（逆夢の獏神）：敵のしもべがいない';return}
    let t=best(L.filter(x=>!x.ward&&x.hp<=3-dmgCut(x)),x=>threat(x))||best(L,x=>threat(x));let n=hurt(t,3);latest+='　断末魔（逆夢の獏神）：'+names[t.id]+'に'+n+'ダメージ'},
  // 写し神：自分の主神を2回復する
  'mystic-7':(s,u)=>{let h=heroOf(s);if(!h)return;let b=h.hp;h.hp=Math.min(h.max,h.hp+2);latest+='　断末魔（写し神）：'+names[h.id]+'を'+(h.hp-b)+'回復';if(window.__onLastWords)__onLastWords(s,u)}};
@@ -1060,12 +1060,12 @@ settle=function(...sides){let all=new Set(sides),lw=[];
   if(t){let n=hurt(t,2);latest+='　爆炎の剣神が倒れ、'+names[t.id]+'に'+n+'ダメージ'}}if(!any)break}
  for(const x of all)substitute(x);
  for(const x of all){for(const y of x.units)if(y.hp<=0&&!y.hero){if(y.saveToHand){x.hand.push(handKey(y.id));latest+='　守護：'+names[y.id]+'は手札に戻った'}else{let k=handKey(y.id);x.grave=x.grave||[];x.grave.push(k);if(LAST_WORDS[y.id])lw.push([x,y,k])}}x.units=x.units.filter(y=>y.hp>0||(y.hero&&ending))}
- // 断末魔の効果。ダメージで次の仲間が倒れたら、もう一度片付ける（連鎖は6段まで）
+ // 断末魔の効果。ダメージで次のしもべが倒れたら、もう一度片付ける（連鎖は6段まで）
  if(lw.length&&!ending&&lwDepth<6){lwDepth++;try{let touched=new Set();for(const [s,u,k] of lw){if(ending)break;LAST_WORDS[u.id](s,u,k);touched.add(s);touched.add(foeOf(s))}if(!ending)settle(...touched)}finally{lwDepth--}}};
 // 月神ツクヨ・写し神：登場時の効果はなくなった
 {const oe3=onEnter;onEnter=function(f,u){if(u&&(u.id===9||u.id==='mystic-7'))return;return oe3.apply(this,arguments)}}
 // ---- AI ----
-// 生贄の材料：写し神（最優先）→ ツクヨ（墓地に仲間がいれば連れ戻せる）→ 獏神（断末魔3ダメージ）
+// 生贄の材料：写し神（最優先）→ ツクヨ（墓地にしもべがいれば連れ戻せる）→ 獏神（断末魔3ダメージ）
 const FODDER={'mystic-7':6,9:4,'mystic-2':3};
 const fodder=u=>threat(u)-((u.id===9&&!graveAllies(ownerOf(u)).length)?1:(FODDER[u.id]||0))*3;
 // 面削りの童神（AI）：生贄は材料から
@@ -1130,7 +1130,7 @@ Object.assign(SP,{
  'sky-3':{tgt:'allyMate',run:(f,t)=>{sky('雨');t.tmpAtk=(t.tmpAtk||0)+2;latest+='　雨になった・'+names[t.id]+'の攻撃力+2（このターン）'},ai:f=>weatherWant(f)!=='晴れ'?best(mates(f).filter(u=>!u.used&&!sickOf(f,u)),u=>atkOf(u)):null},
  'sky-8':{can:f=>!!f.weatherChanged&&f.deck.length>0,run:f=>drawN(f,2),why:'このターンに天候を変えていれば使える',post:true,ai:f=>'none'},
  'sky-4':{can:f=>!!f.rainToSun&&f.deck.length>0,run:f=>drawN(f,1),why:'このターンに天候を雨から晴れに変えていれば使える',post:true,ai:f=>'none'},
- 'sky-5':{can:f=>mates(foeOf(f)).length>0,run:f=>{sky('雨');let d=foeOf(f),n=0;for(const u of mates(d)){hurt(u,1);n++}latest+='　雨になった・敵の仲間'+n+'体に1ダメージ';settle(d,f)},why:'敵の仲間がいるときだけ使える',
+ 'sky-5':{can:f=>mates(foeOf(f)).length>0,run:f=>{sky('雨');let d=foeOf(f),n=0;for(const u of mates(d)){hurt(u,1);n++}latest+='　雨になった・敵のしもべ'+n+'体に1ダメージ';settle(d,f)},why:'敵のしもべがいるときだけ使える',
   ai:f=>{let L=mates(foeOf(f));return (L.length>=2||L.some(u=>u.hp<=1+dmgCut(u)-0&&u.hp<=1))&&weatherWant(f)!=='晴れ'?'none':null}},
  rain:{can:f=>true,run:f=>sky('雨'),ai:f=>weather!=='雨'&&weatherWant(f)==='雨'?'none':null},
  sun:{can:f=>true,run:f=>sky('晴れ'),ai:f=>weather!=='晴れ'&&weatherWant(f)==='晴れ'?'none':null}});
@@ -1148,7 +1148,7 @@ weatherWant=function(f){let d=foeOf(f),mx=Math.max(0,...d.units.map(u=>atkOf(u))
 
 // ==== 烈火の強化（2026-11-28 BS）：攻撃の制限を外す ====
 // 獅子王（カグラSR）：2回目の攻撃も神殿に打てる（主神は今まで通り、相手の神殿が全部割れた最終決戦のときだけ）
-// 二の太刀：味方1体は、このターンもう1回攻撃できる。その追加の攻撃は、相手の軽減（シールド・招雷）を無視する（対象は今まで通り仲間のみ）
+// 二の太刀：味方1体は、このターンもう1回攻撃できる。その追加の攻撃は、相手の軽減（シールド・招雷）を無視する（対象は今まで通りしもべのみ）
 const kaguraSR=u=>!!u&&u.hero&&u.id===0&&(()=>{let s=ownerOf(u);return !!s&&s.stage===2})();
 const isNinoHit=u=>!!u&&!!u.ninoAt&&(u.att||0)+1>=u.ninoAt;
 firstHit=function(u){if(!u)return true;if(isNinoHit(u))return false;if(kaguraSR(u))return true;return !(u.att>0)};
@@ -1167,39 +1167,39 @@ SP['fire-4']={tgt:'ally',ok:(f,t)=>t.hp>0&&!sickOf(f,t)&&!t.ninoAt,run:(f,t)=>{t
 {const rt4=resetTurn;resetTurn=function(f){let r=rt4.apply(this,arguments);for(const s of [p,c])if(s)for(const u of s.units)u.ninoAt=0;return r}}
 
 // ==== 調整（2026-11-28 BT）====
-// 二の太刀：このターンすでに1回攻撃した味方の仲間だけ（主神には使えない）。追加の攻撃は軽減を無視（そのまま）
-Object.assign(SP['fire-4'],{tgt:'allyMate',ok:(f,t)=>t.hp>0&&(t.att||0)>=1&&!t.ninoAt,why:'このターンにすでに攻撃した味方の仲間がいるときだけ使える',
+// 二の太刀：このターンすでに1回攻撃した味方のしもべだけ（主神には使えない）。追加の攻撃は軽減を無視（そのまま）
+Object.assign(SP['fire-4'],{tgt:'allyMate',ok:(f,t)=>t.hp>0&&(t.att||0)>=1&&!t.ninoAt,why:'このターンにすでに攻撃した味方のしもべがいるときだけ使える',
  ai:f=>{let d=foeOf(f),L=mates(f).filter(u=>u.hp>0&&(u.att||0)>=1&&!u.ninoAt);let pick=null,sc=-1;
   for(const u of L)for(const v of mates(d)){if(v.dodge)continue;let raw=atkOf(u)+(fxOf(f,u).extra||0),shielded=(v.shield||0)>0||v.ward;if(raw>=v.hp){let s=threat(v)+(shielded?20:0);if(s>sc){sc=s;pick=u}}}return pick}});
-// 薄暮の呪い手：断末魔で、自分の墓地の仲間1体を体力半分（切り上げ）で場に戻す（登場時の効果は廃止。いま墓地に送られた呪い手自身は除く）
+// 薄暮の呪い手：断末魔で、自分の墓地のしもべ1体を体力半分（切り上げ）で場に戻す（登場時の効果は廃止。いま墓地に送られた呪い手自身は除く）
 LAST_WORDS['mystic-6']=(s,u,k)=>{let L=[...(s.grave||[])],self=L.lastIndexOf(k);if(self>=0)L.splice(self,1);L=L.filter(x=>isSum(x));
- if(!L.length){latest+='　断末魔（薄暮の呪い手）：墓地に仲間がいない';return}if(s.units.length>=3){latest+='　断末魔（薄暮の呪い手）：場がいっぱいで戻せない';return}
+ if(!L.length){latest+='　断末魔（薄暮の呪い手）：墓地にしもべがいない';return}if(s.units.length>=3){latest+='　断末魔（薄暮の呪い手）：場がいっぱいで戻せない';return}
  let pick=graveRank(s,L)[0];let i=s.grave.lastIndexOf(pick);if(i===self)i=s.grave.lastIndexOf(pick,i-1);if(i<0)return;
  let tmp=s.grave.splice(i,1)[0];s.grave.push(tmp);let r=revive(s,pick,Math.ceil(baseOf(pick)[1]/2));if(r)latest+='　断末魔（薄暮の呪い手）：'+names[r.id]+'を体力'+r.hp+'で場に戻した'};
 {const oe6=onEnter;onEnter=function(f,u){if(u&&u.id==='mystic-6')return;return oe6.apply(this,arguments)}}
-// AI：呪い手は「死んだら仲間を連れ戻す」材料。墓地に強い仲間がいるほど先に死なせる
+// AI：呪い手は「死んだらしもべを連れ戻す」材料。墓地に強いしもべがいるほど先に死なせる
 const graveTop=f=>{let L=graveAllies(f);return L.length?Math.max(...L.map(k=>baseOf(k)[0]*2+baseOf(k)[1])):0};
-// 生贄の材料としての優先度：墓地に戻せる仲間がいれば高く、強い仲間ほどさらに高く（いま行動している側の墓地で判断）
+// 生贄の材料としての優先度：墓地に戻せるしもべがいれば高く、強いしもべほどさらに高く（いま行動している側の墓地で判断）
 Object.defineProperty(FODDER,'mystic-6',{enumerable:true,get(){let f=turn;if(!f||!graveAllies(f).length)return 0;return graveTop(f)>=10?7:4}});
-// 攻撃：呪い手は、墓地に仲間がいれば反撃で倒れる相打ちも狙う（倒れたら連れ戻せる）
+// 攻撃：呪い手は、墓地にしもべがいれば反撃で倒れる相打ちも狙う（倒れたら連れ戻せる）
 {const aa4=aiAttack;aiAttack=async function(f){let d=foeOf(f);for(const u of f.units.filter(x=>x.id==='mystic-6'&&!x.used&&x.hp>0&&!sickOf(f,x))){if(ending)break;
    let foes=mates(d);if(!foes.length||!firstHit(u)||!graveAllies(f).length)continue;let eff=v=>Math.max(0,atkOf(u)-(v.shield||0));
    if(foes.some(v=>v.hp<=eff(v)&&!v.ward))continue;let trade=best(foes.filter(v=>!v.dodge&&atkOf(v)>=u.hp),v=>threat(v));if(trade)await strike(f,u,d,trade)}
   return aa4.apply(this,arguments)}}
 
 // ==== 神秘の呪文4枚の強化（2026-11-28 BU）====
-// 逆さ月の宣告：コスト3→2。敵の仲間1体に、自分の墓地のカードの数＋1だけダメージ（最大6）
+// 逆さ月の宣告：コスト3→2。敵のしもべ1体に、自分の墓地のカードの数＋1だけダメージ（最大6）
 EXP_CARDS['mystic-5'].cost=2;
 Object.assign(SP['mystic-5'],{can:f=>true,run:(f,t)=>{let n=hurt(t,Math.min(6,graveCount(f)+1));latest+='　'+names[t.id]+'に'+n+'ダメージ'},why:'',
  ai:f=>{let n=Math.min(6,graveCount(f)+1);return best(mates(foeOf(f)),u=>(u.hp<=n-dmgCut(u)?100:0)+threat(u))}});
-// 影の縫い返し：送った仲間の攻撃力＋2だけダメージ
+// 影の縫い返し：送ったしもべの攻撃力＋2だけダメージ
 SP['mystic-3'].run=(f,t)=>{let d=foeOf(f),n0=atkOf(t)+2,tg=f.pick2&&d.units.includes(f.pick2)?f.pick2:best(mates(d).filter(x=>x.hp<=n0-dmgCut(x)),x=>threat(x))||best(mates(d),x=>atkOf(x));f.pick2=null;sacrifice(t);settle(f);let n=tg?hurt(tg,n0):0;latest+='　'+names[t.id]+'を墓地に送り、'+(tg?names[tg.id]+'に'+n+'ダメージ':'');settle(d)};
 SP['mystic-3'].ai=f=>{let d=foeOf(f);for(const m of [...mates(f)].sort((a,b)=>fodder(a)-fodder(b))){let n=atkOf(m)+2,t=best(mates(d).filter(x=>!x.ward&&x.hp<=n-dmgCut(x)),x=>threat(x));if(t&&(FODDER[m.id]||threat(t)>threat(m)))return m}return null};
 // 空蝉の歩法：次の自分のターン開始時、攻撃力+2・体力+2で場に戻す
 SP['mystic-4'].run=(f,t)=>{let k=handKey(t.id);sacrifice(t);settle(f);if((f.grave||[]).includes(k)){f.utsusemi2=(f.utsusemi2||[]).concat(k);latest+='　'+names[t.id]+'を墓地に送った（次の自分のターン開始時に攻撃力+2・体力+2で戻る）'}};
 {const ts5=turnStart;turnStart=function(f){let r=ts5.apply(this,arguments);if(f&&!ending&&f.utsusemi2&&f.utsusemi2.length){let L=f.utsusemi2;f.utsusemi2=[];
   for(const k of L){let u=revive(f,k);if(u){u.atk+=2;u.max+=2;u.hp+=2;startNotes.push({uid:u.uid,label:'空蝉',text:'空蝉の歩法：'+names[u.id]+'が攻撃力+2・体力+2で戻った'})}}}return r}}
-// 心読み：墓地のカード1枚を手札に戻す。戻したのが仲間なら、敵の仲間1体に1ダメージ
+// 心読み：墓地のカード1枚を手札に戻す。戻したのがしもべなら、敵のしもべ1体に1ダメージ
 SP['mystic-8'].run=f=>{let L=f.grave||[],k=f.pick2&&L.includes(f.pick2)?f.pick2:graveRank(f,L)[0];f.pick2=null;let i=L.lastIndexOf(k);if(i<0)return;L.splice(i,1);f.hand.push(k);latest+='　墓地の'+cardLabel(k)+'を手札に戻した';
  if(isSum(k)){let d=foeOf(f),M=mates(d);if(M.length){let t=best(M.filter(x=>!x.ward&&x.hp<=1-dmgCut(x)),x=>threat(x))||best(M,x=>threat(x));let n=hurt(t,1);latest+='・'+names[t.id]+'に'+n+'ダメージ';settle(d)}}};
 

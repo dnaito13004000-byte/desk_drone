@@ -30,12 +30,12 @@ const GOD_CARDS={
   {rank:'SR',name:'熔獅神カグラ',atk:7,hp:10,skill:'獅子王',fx:{attacks:2,pureSecond:true},text:'獅子王：{attacks}回攻撃できる。2回目の攻撃では、相手の『攻撃されたとき』に発動する効果を受けない'}]},
  3:{key:'hayate',name:'ハヤテ',type:'奔流',stages:[
   {rank:'N',name:'幼神ハヤテ',atk:3,hp:6,skill:'水縛り',cost:1,fx:{bind:true},text:'水縛り（神力{cost}）：敵1体は、次の相手のターンに攻撃できない'},
-  {rank:'R',name:'風翼解放ハヤテ',atk:4,hp:8,skill:'渦巻',fx:{swirl:true},text:'渦巻：自分のターン開始時、敵の仲間1体は次の相手のターンに攻撃できない'},
-  {rank:'SR',name:'蒼翼神ハヤテ',atk:5,hp:11,skill:'天潮',fx:{tide:true},text:'天潮：自分のターン開始時、相手の仲間1体を手札に戻す'}]},
+  {rank:'R',name:'風翼解放ハヤテ',atk:4,hp:8,skill:'渦巻',fx:{swirl:true},text:'渦巻：自分のターン開始時、敵のしもべ1体は次の相手のターンに攻撃できない'},
+  {rank:'SR',name:'蒼翼神ハヤテ',atk:5,hp:11,skill:'天潮',fx:{tide:true},text:'天潮：自分のターン開始時、相手のしもべ1体を手札に戻す'}]},
  10:{key:'oboro',name:'オボロ',type:'神秘',stages:[
-  {rank:'N',name:'幼神オボロ',atk:2,hp:7,skill:'生贄の冥火',cost:1,fx:{sac:2},text:'生贄の冥火（神力{cost}）：自分の仲間1体と、相手のカード1体に{sac}ダメージ。自分の仲間がいないと使えない'},
-  {rank:'R',name:'魔紋解放オボロ',atk:3,hp:9,skill:'生贄の冥火',cost:1,fx:{sac:3},text:'生贄の冥火（神力{cost}）：自分の仲間1体と、相手のカード1体に{sac}ダメージ。自分の仲間がいないと使えない'},
-  {rank:'SR',name:'幽冥魔神オボロ',atk:4,hp:12,skill:'幽冥',cost:3,fx:{doom:true},text:'幽冥（神力{cost}）：相手の仲間1体を破壊する。自分の墓地の仲間1体を手札に戻す'}]}
+  {rank:'N',name:'幼神オボロ',atk:2,hp:7,skill:'生贄の冥火',cost:1,fx:{sac:2},text:'生贄の冥火（神力{cost}）：自分のしもべ1体と、相手のカード1体に{sac}ダメージ。自分のしもべがいないと使えない'},
+  {rank:'R',name:'魔紋解放オボロ',atk:3,hp:9,skill:'生贄の冥火',cost:1,fx:{sac:3},text:'生贄の冥火（神力{cost}）：自分のしもべ1体と、相手のカード1体に{sac}ダメージ。自分のしもべがいないと使えない'},
+  {rank:'SR',name:'幽冥魔神オボロ',atk:4,hp:12,skill:'幽冥',cost:3,fx:{doom:true},text:'幽冥（神力{cost}）：相手のしもべ1体を破壊する。自分の墓地のしもべ1体を手札に戻す'}]}
 };
 const HERO_IDS=[2,5,0,3,10];
 const STAGE_FILES=['01-child-N.webp','02-awakened-R.webp','03-final-SR.webp'];
@@ -114,8 +114,8 @@ function godDetail(id,st,live){closeGodDetail();let s=stageOf(id,st),d=document.
  d.onclick=e=>{if(e.target===d)closeGodDetail()};document.body.appendChild(d)}
 function closeGodDetail(){document.querySelectorAll('.gdetail').forEach(x=>x.remove())}
 
-// ==== 全カード共通の表示（主神・仲間・奇跡）====
-// 主神は器つき画像＋重ね表示。仲間と奇跡は、主神カードと同じ配置（layout.json の帯・プレート）で枠をコードが描く。
+// ==== 全カード共通の表示（主神・しもべ・奇跡）====
+// 主神は器つき画像＋重ね表示。しもべと奇跡は、主神カードと同じ配置（layout.json の帯・プレート）で枠をコードが描く。
 // 名前・数値・文はすべてここで描く（イラストの中に文字は入れない）。
 const FRAME_PX={art:[14,14,563,586],badge:[18,18,70,70],nameBand:[10,598,571,94],nameText:[48,612,495,66],panel:[8,692,575,187]};
 const RANK_STAGE={N:0,U:0,R:1,SR:2};   // パックの主神カードはレア度に合う形態の絵で出す
@@ -129,7 +129,7 @@ function ucard(key,o={}){if(typeof EXP_CARDS!=='undefined'&&EXP_CARDS[key])retur
   r=cardRarity(kind==='ally'?id:key),name,img,band,eff,stats=null;
  if(kind==='ally'){let g=allyStats(id);name=titles[id]+' '+names[id];img=hdArt('g'+id);band=types[id]||'';
   eff=cardShort(id);
-  stats=o.live?o.live:g?{atk:g[0],hp:g[1]}:null}// 数値が未確定の仲間は「?」を出さず、数値欄ごと出さない
+  stats=o.live?o.live:g?{atk:g[0],hp:g[1]}:null}// 数値が未確定のしもべは「?」を出さず、数値欄ごと出さない
  else{name=spellName(key);img=hdArt(key);band='呪文';eff=cardShort(key)}
  let hp=null;
  return '<span class="gc uc uc-'+kind+' r-'+r+' '+(o.cls||'')+'" data-k="'+key+'"><span class="uc-frame"></span>'
@@ -151,10 +151,10 @@ function ucard(key,o={}){if(typeof EXP_CARDS!=='undefined'&&EXP_CARDS[key])retur
 const CARD_TABLE={
  // 主神（5）
  2:{r:'主神'},5:{r:'主神'},0:{r:'主神'},3:{r:'主神'},10:{r:'主神'},
- // 仲間（7）　※効果は正本の記載だけ（技名だけの旧案「返し潮」などは廃止）
+ // しもべ（7）　※効果は正本の記載だけ（技名だけの旧案「返し潮」などは廃止）
  1:{r:'U',short:'召喚したターンから攻撃できる'},              // シズク＝U（指定）
  6:{r:'U',short:'特殊能力なし'},              // ★ガンザ
- 4:{r:'U',short:'登場時 敵1体が次の相手ターン攻撃不可',full:'登場したとき、敵の仲間1体は次の相手のターンに攻撃できない。',later:true},                  // ★ユキネ
+ 4:{r:'U',short:'登場時 敵1体が次の相手ターン攻撃不可',full:'登場したとき、敵のしもべ1体は次の相手のターンに攻撃できない。',later:true},                  // ★ユキネ
  7:{r:'U',short:'雨のとき攻撃力+1',full:'天候が「雨」のとき、攻撃力が+1される。'},       // ★ナギ
  8:{r:'R',short:'晴れのとき攻撃力+1',full:'天候が「晴れ」のとき、攻撃力が+1される。'},   // ★アカツキ
  9:{r:'R',short:'ターン終了時 一番減った味方を1回復',full:'自分のターンの終了時、体力が一番減っている味方1体を1回復する。'},                  // ★ツクヨ
@@ -167,7 +167,7 @@ const CARD_TABLE={
  draw:{r:'N',short:'山札から2枚引く',full:'山札を2枚引く。'},
  seed:{r:'N',short:'神力を2回復',full:'自分の神力を2回復する。'},
  mirror:{r:'R',name:'覚醒の神鏡',short:'主神の進化ゲージ+1',full:'自分の主神の進化ゲージを+1する。',later:true},
- scroll:{r:'R',name:'神位継承の巻',short:'仲間1体の攻撃力・体力+2',full:'味方の仲間1体の攻撃力と体力を+2する。',later:true}
+ scroll:{r:'R',name:'神位継承の巻',short:'しもべ1体の攻撃力・体力+2',full:'味方のしもべ1体の攻撃力と体力を+2する。',later:true}
 };
 const SET_ALL={no:1,name:'雷鳴の社',heroes:[2,5,0,3,10],allies:[1,6,4,7,8,9,11],spells:['rain','sun','bolt','guard','draw','seed','mirror','scroll']};
 SET_ALL.cards=[...SET_ALL.heroes,...SET_ALL.allies,...SET_ALL.spells];
@@ -206,7 +206,7 @@ const TERMS=[
  ['覚醒','進化した主神は、自分の神殿が1枚でも割られたあと（身代わりで割れた場合も含む）、神力'+ASCEND.awaken.cost+'を払って覚醒できる。'],
  ['神殿','おたがい3枚ずつ、場の中央に伏せて置くカード。攻撃されると1枚割れ、中のカードは守る側がコストなしで使うか（破殿解放）、手札に加える。神殿が残っている間は主神を攻撃できない。すべて割ると最終決戦。主神は倒れず、倒れるダメージを受けると代わりに神殿が1枚割れて全回復する。'],
  ['主神','デッキの中心になる神。最初から場の後方にいて、進化・覚醒で強くなる。倒れるダメージを受けても倒れず、代わりに神殿が1枚割れる。'],
- ['仲間','手札から召喚する神。場に出たターンは攻撃できず、次の自分のターンから攻撃できる（速攻を持つカードは例外）。場に出せるのは主神を含めて3体まで。'],
+ ['しもべ','手札から召喚する神。場に出たターンは攻撃できず、次の自分のターンから攻撃できる（速攻を持つカードは例外）。場に出せるのは主神を含めて3体まで。'],
  ['ダメージ','体力が減ること。体力が0になった神は場から退く。神どうしで戦うと、おたがいに攻撃力ぶんのダメージを与える（反撃）。'],
  ['山札','まだ引いていないカードの束。自分のターンの始めに1枚引く。']
 ];
@@ -218,11 +218,11 @@ function cardFull(k){let t=CARD_TABLE[k]||{};if(t.full)return t.full;let id=type
 // どの画面からでも呼べる詳細：k は図鑑ID（数値／呪文名）でも対戦の手札キー（g2 など）でもよい
 function cardInfo(k){let m=/^g(\d+)$/.exec(k);if(m)k=+m[1];if(typeof k==='number'&&GOD_CARDS[k]){godDetail(k,0);return}if(EXP_CARDS[k]){expInfo(k);return}
  closeGodDetail();let ally=typeof k==='number',t=CARD_TABLE[k]||{},g=ally?allyStats(k):null,full=cardFull(k),name=ally?titles[k]+' '+names[k]:spellName(k);
- let note=t.later?'<p class="gd-next">'+(ally?'この仲間は、今の対戦デッキにはまだ入っていません。':'この呪文は、今の対戦デッキにはまだ入っていません。')+'</p>':'';
+ let note=t.later?'<p class="gd-next">'+(ally?'このしもべは、今の対戦デッキにはまだ入っていません。':'この呪文は、今の対戦デッキにはまだ入っていません。')+'</p>':'';
  let d=document.createElement('div');d.className='gdetail tdetail';d.setAttribute('role','dialog');d.setAttribute('aria-label',name+'の詳細');
- d.innerHTML='<div class="gd-in">'+ucard(ally?k:k,{cls:'big'})+'<div class="gd-text"><p class="gd-rank">'+(ally?'仲間 ／ '+types[k]:'呪文 ／ コスト'+(k==='scroll'?'X':(moves[k]?moves[k][1]:1)))+' ／ '+(t.r||'N')+'</p>'+rubyP(name)+'<h3>'+name+'</h3>'
+ d.innerHTML='<div class="gd-in">'+ucard(ally?k:k,{cls:'big'})+'<div class="gd-text"><p class="gd-rank">'+(ally?'しもべ ／ '+types[k]:'呪文 ／ コスト'+(k==='scroll'?'X':(moves[k]?moves[k][1]:1)))+' ／ '+(t.r||'N')+'</p>'+rubyP(name)+'<h3>'+name+'</h3>'
  +(g?'<p class="gd-stat">⚔︎ 攻撃力 '+g[0]+'　♥ 体力 '+g[1]+'</p>':'')
- +'<p class="gd-eff">'+full+'</p>'+note+termList(full+(ally?'仲間':''))
+ +'<p class="gd-eff">'+full+'</p>'+note+termList(full+(ally?'しもべ':''))
  +'<button class="gd-close" onclick="closeGodDetail()">閉じる</button></div></div>';
  d.onclick=e=>{if(e.target===d)closeGodDetail()};document.body.appendChild(d)}
 // 対戦中：天候表示をタップ → 今の天候の効果と、変わると何が起きるか
@@ -241,65 +241,65 @@ function weatherInfo(){closeGodDetail();let now=typeof weather!=='undefined'?wea
 const EXP_CARDS={
  'sky-1':{name:'雲紡ぎのアヤ',color:'天象',kind:'ally',r:'N',cost:1,atk:2,hp:3,text:'登場時、天候を晴れか雨に変えてもよい。'},
  'sky-2':{name:'霹靂を喰う天狗',color:'天象',kind:'ally',r:'U',cost:3,atk:3,hp:5,text:'自分のターンに天候が変わったとき、各ターン初回のみ、敵1体に2ダメージ。'},
- 'sky-3':{name:'雨脚の矢',color:'天象',kind:'spell',r:'N',cost:1,atk:null,hp:null,text:'敵の仲間1体に1ダメージ。天候を雨にする。'},
+ 'sky-3':{name:'雨脚の矢',color:'天象',kind:'spell',r:'N',cost:1,atk:null,hp:null,text:'敵のしもべ1体に1ダメージ。天候を雨にする。'},
  'sky-4':{name:'雲間の返照',color:'天象',kind:'spell',r:'U',cost:2,atk:null,hp:null,text:'雨のときだけ使える。天候を晴れにし、山札から1枚引く。'},
- 'sky-5':{name:'天柱落とし',color:'天象',kind:'spell',r:'R',cost:3,atk:null,hp:null,text:'敵の仲間1体に3ダメージ。その体力を超えた分、敵の主神にダメージ。'},
- 'earth-1':{name:'石臼の荒神',color:'大地',kind:'ally',r:'N',cost:2,atk:3,hp:5,text:'攻撃時、この仲間の体力が満タンなら、この攻撃中は自身の攻撃力を+1する。'},
- 'earth-2':{name:'古根の角王',color:'大地',kind:'ally',r:'R',cost:3,atk:3,hp:6,text:'自分のターンに味方の体力が回復したとき、各ターン初回のみ、このターンこの仲間の攻撃力を+2する。'},
- 'earth-3':{name:'岩盤返し',color:'大地',kind:'spell',r:'U',cost:2,atk:null,hp:null,text:'味方の仲間1体を選ぶ。このターン、その攻撃力を現在の体力と同じ値にする。'},
- 'earth-4':{name:'実りの分け前',color:'大地',kind:'spell',r:'N',cost:1,atk:null,hp:null,text:'体力が満タンの味方の仲間がいるときだけ使える。山札から1枚引く。'},
- 'earth-5':{name:'山門の進軍',color:'大地',kind:'spell',r:'U',cost:3,atk:null,hp:null,text:'現在の体力が5以上の味方の仲間すべては、このターン攻撃力が+2される。'},
- 'fire-1':{name:'火走りのイタチ神',color:'烈火',kind:'ally',r:'N',cost:1,atk:2,hp:2,text:'出たターンから攻撃できる。攻撃後、この仲間に1ダメージ。'},
+ 'sky-5':{name:'天柱落とし',color:'天象',kind:'spell',r:'R',cost:3,atk:null,hp:null,text:'敵のしもべ1体に3ダメージ。その体力を超えた分、敵の主神にダメージ。'},
+ 'earth-1':{name:'石臼の荒神',color:'大地',kind:'ally',r:'N',cost:2,atk:3,hp:5,text:'攻撃時、このしもべの体力が満タンなら、この攻撃中は自身の攻撃力を+1する。'},
+ 'earth-2':{name:'古根の角王',color:'大地',kind:'ally',r:'R',cost:3,atk:3,hp:6,text:'自分のターンに味方の体力が回復したとき、各ターン初回のみ、このターンこのしもべの攻撃力を+2する。'},
+ 'earth-3':{name:'岩盤返し',color:'大地',kind:'spell',r:'U',cost:2,atk:null,hp:null,text:'味方のしもべ1体を選ぶ。このターン、その攻撃力を現在の体力と同じ値にする。'},
+ 'earth-4':{name:'実りの分け前',color:'大地',kind:'spell',r:'N',cost:1,atk:null,hp:null,text:'体力が満タンの味方のしもべがいるときだけ使える。山札から1枚引く。'},
+ 'earth-5':{name:'山門の進軍',color:'大地',kind:'spell',r:'U',cost:3,atk:null,hp:null,text:'現在の体力が5以上の味方のしもべすべては、このターン攻撃力が+2される。'},
+ 'fire-1':{name:'火走りのイタチ神',color:'烈火',kind:'ally',r:'N',cost:1,atk:2,hp:2,text:'出たターンから攻撃できる。攻撃後、このしもべに1ダメージ。'},
  'fire-2':{name:'双炉の鍛冶神',color:'烈火',kind:'ally',r:'U',cost:2,atk:2,hp:4,text:'同じ味方がそのターン2回目の攻撃を終えたとき、敵の主神に1ダメージ。'},
  'fire-3':{name:'火挟み',color:'烈火',kind:'spell',r:'N',cost:1,atk:null,hp:null,text:'敵1体に1ダメージ。このターン、その敵がすでに攻撃でダメージを受けていれば、代わりに2ダメージ。'},
- 'fire-4':{name:'二の太刀',color:'烈火',kind:'spell',r:'U',cost:2,atk:null,hp:null,text:'このターンにちょうど1回攻撃した味方の仲間1体は、このターンもう1回攻撃できる。'},
+ 'fire-4':{name:'二の太刀',color:'烈火',kind:'spell',r:'U',cost:2,atk:null,hp:null,text:'このターンにちょうど1回攻撃した味方のしもべ1体は、このターンもう1回攻撃できる。'},
  'fire-5':{name:'落日の火葬鐘',color:'烈火',kind:'spell',r:'R',cost:3,atk:null,hp:null,text:'このターンに味方が合計2回以上攻撃していれば使える。敵の主神に3ダメージ。'},
  'water-1':{name:'潮先の鷺神',color:'奔流',kind:'ally',r:'N',cost:1,atk:3,hp:3,text:'このターンに呪文を使っていれば、出たターンから攻撃できる。'},
- 'water-2':{name:'瀬渡りのカワセミ神',color:'奔流',kind:'ally',r:'R',cost:2,atk:2,hp:4,text:'雨の間、この仲間はすり抜けを持つ（神殿を無視して敵の主神を攻撃できる）。'},
- 'water-3':{name:'追い潮',color:'奔流',kind:'spell',r:'U',cost:1,atk:null,hp:null,text:'このターンに出した味方の仲間1体は、このターンから攻撃できる。'},
- 'water-4':{name:'水面抜き',color:'奔流',kind:'spell',r:'N',cost:2,atk:null,hp:null,text:'味方の仲間1体は、このターン、すり抜けを得る（神殿を無視して敵の主神を攻撃できる）。'},
- 'water-5':{name:'航跡を読む',color:'奔流',kind:'spell',r:'U',cost:1,atk:null,hp:null,text:'このターンに味方の仲間が敵の主神を攻撃していれば使える。山札から1枚引く。'},
+ 'water-2':{name:'瀬渡りのカワセミ神',color:'奔流',kind:'ally',r:'R',cost:2,atk:2,hp:4,text:'雨の間、このしもべはすり抜けを持つ（神殿を無視して敵の主神を攻撃できる）。'},
+ 'water-3':{name:'追い潮',color:'奔流',kind:'spell',r:'U',cost:1,atk:null,hp:null,text:'このターンに出した味方のしもべ1体は、このターンから攻撃できる。'},
+ 'water-4':{name:'水面抜き',color:'奔流',kind:'spell',r:'N',cost:2,atk:null,hp:null,text:'味方のしもべ1体は、このターン、すり抜けを得る（神殿を無視して敵の主神を攻撃できる）。'},
+ 'water-5':{name:'航跡を読む',color:'奔流',kind:'spell',r:'U',cost:1,atk:null,hp:null,text:'このターンに味方のしもべが敵の主神を攻撃していれば使える。山札から1枚引く。'},
  'mystic-1':{name:'面削りの童神',color:'神秘',kind:'ally',r:'N',cost:2,atk:2,hp:4,text:'登場時、敵1体の攻撃力を1下げる。この効果は、その敵が場を離れるまで続く。'},
  'mystic-2':{name:'逆夢の獏神',color:'神秘',kind:'ally',r:'R',cost:3,atk:3,hp:5,text:'攻撃力が元の値より低い敵を攻撃したとき、攻撃後に、その敵の攻撃力が下がった分だけ敵の主神にダメージを与える。'},
  'mystic-3':{name:'影の縫い返し',color:'神秘',kind:'spell',r:'U',cost:1,atk:null,hp:null,text:'攻撃力が元の値より低い敵1体に2ダメージ。'},
- 'mystic-4':{name:'空蝉の歩法',color:'神秘',kind:'spell',r:'N',cost:1,atk:null,hp:null,text:'味方の仲間1体は、次の相手ターン終了まで敵の仲間の攻撃対象にならない。'},
+ 'mystic-4':{name:'空蝉の歩法',color:'神秘',kind:'spell',r:'N',cost:1,atk:null,hp:null,text:'味方のしもべ1体は、次の相手ターン終了まで敵のしもべの攻撃対象にならない。'},
  'mystic-5':{name:'逆さ月の宣告',color:'神秘',kind:'spell',r:'R',cost:3,atk:null,hp:null,text:'攻撃力が元の値より低い敵1体に、元の値から下がった分だけダメージ。最大3ダメージ。'},
- // ---- 追加カード（2026-11-25決定）：R仲間5種。パック・図鑑・デッキ編成用。AIの標準デッキには入れない（R_ALLIES_AM）----
+ // ---- 追加カード（2026-11-25決定）：Rしもべ5種。パック・図鑑・デッキ編成用。AIの標準デッキには入れない（R_ALLIES_AM）----
  'sky-6':{name:'嵐呼の雷獣',color:'天象',kind:'ally',r:'R',cost:5,atk:4,hp:7,text:'自分のターンに天候が変わったとき、敵の主神に1ダメージ。'},
- 'earth-6':{name:'不動の山神',color:'大地',kind:'ally',r:'R',cost:5,atk:3,hp:9,text:'自分の神殿が割れたとき、この仲間を2回復する。'},
- 'fire-6':{name:'爆炎の剣神',color:'烈火',kind:'ally',r:'R',cost:4,atk:5,hp:4,text:'この仲間が倒れたとき、敵1体に2ダメージ。'},
- 'water-6':{name:'疾風の忍神',color:'奔流',kind:'ally',r:'R',cost:4,atk:3,hp:5,text:'この仲間は神殿を無視して、敵の主神を攻撃できる。'},
+ 'earth-6':{name:'不動の山神',color:'大地',kind:'ally',r:'R',cost:5,atk:3,hp:9,text:'自分の神殿が割れたとき、このしもべを2回復する。'},
+ 'fire-6':{name:'爆炎の剣神',color:'烈火',kind:'ally',r:'R',cost:4,atk:5,hp:4,text:'このしもべが倒れたとき、敵1体に2ダメージ。'},
+ 'water-6':{name:'疾風の忍神',color:'奔流',kind:'ally',r:'R',cost:4,atk:3,hp:5,text:'このしもべは神殿を無視して、敵の主神を攻撃できる。'},
  'mystic-6':{name:'薄暮の呪い手',color:'神秘',kind:'ally',r:'R',cost:5,atk:3,hp:6,text:'登場したとき、敵全員の攻撃力を1下げる。この効果は、その敵が場を離れるまで続く。'}
 };
 const R_ALLIES_AM=['sky-6','earth-6','fire-6','water-6','mystic-6'];
 Object.assign(EXP_CARDS,{
  // ---- 追加カード（2026-11-25決定）：N追加10種。AIの標準デッキには入れない（N_ADD_AN）----
- 'sky-7':{name:'霙神',color:'天象',kind:'ally',r:'N',cost:3,atk:2,hp:5,text:'天候が変わったとき、この仲間を1回復する。'},
+ 'sky-7':{name:'霙神',color:'天象',kind:'ally',r:'N',cost:3,atk:2,hp:5,text:'天候が変わったとき、このしもべを1回復する。'},
  'sky-8':{name:'稲光',color:'天象',kind:'spell',r:'N',cost:1,atk:null,hp:null,text:'敵の主神に1ダメージ。'},
  'earth-7':{name:'苗神',color:'大地',kind:'ally',r:'N',cost:3,atk:2,hp:4,text:'登場したとき、自分の主神を1回復する。'},
  'earth-8':{name:'大地の恵み',color:'大地',kind:'spell',r:'N',cost:1,atk:null,hp:null,text:'味方1体を2回復する。'},
  'fire-7':{name:'火達磨',color:'烈火',kind:'ally',r:'N',cost:3,atk:4,hp:2,text:'効果なし'},
- 'fire-8':{name:'火付け',color:'烈火',kind:'spell',r:'N',cost:1,atk:null,hp:null,text:'味方の仲間1体の攻撃力を、このターン+2する。'},
+ 'fire-8':{name:'火付け',color:'烈火',kind:'spell',r:'N',cost:1,atk:null,hp:null,text:'味方のしもべ1体の攻撃力を、このターン+2する。'},
  'water-7':{name:'飛沫神',color:'奔流',kind:'ally',r:'N',cost:3,atk:1,hp:3,text:'出たターンから攻撃できる。1ターンに2回まで攻撃できる。'},
- 'water-8':{name:'引き潮',color:'奔流',kind:'spell',r:'N',cost:2,atk:null,hp:null,text:'敵の仲間1体を、持ち主の手札に戻す。'},
- 'mystic-7':{name:'写し神',color:'神秘',kind:'ally',r:'N',cost:2,atk:0,hp:3,text:'登場したとき、敵の仲間1体を選ぶ。この仲間の攻撃力は、その敵の攻撃力と同じになる。'},
+ 'water-8':{name:'引き潮',color:'奔流',kind:'spell',r:'N',cost:2,atk:null,hp:null,text:'敵のしもべ1体を、持ち主の手札に戻す。'},
+ 'mystic-7':{name:'写し神',color:'神秘',kind:'ally',r:'N',cost:2,atk:0,hp:3,text:'登場したとき、敵のしもべ1体を選ぶ。このしもべの攻撃力は、その敵の攻撃力と同じになる。'},
  'mystic-8':{name:'心読み',color:'神秘',kind:'spell',r:'N',cost:1,atk:null,hp:null,text:'相手の手札をすべて見る。山札から1枚引く。'}
 });
 const N_ADD_AN=['sky-7','sky-8','earth-7','earth-8','fire-7','fire-8','water-7','water-8','mystic-7','mystic-8'];
 for(const [k,e] of Object.entries(EXP_CARDS)){CARD_TABLE[k]={r:e.r,name:e.name,short:e.text,full:e.text,exp:true};if(e.kind==='ally'){names[k]=e.name;titles[k]='';types[k]=e.color}}
-// 対戦に入らないカード（数値未確定の仲間・今のルールでは効果が変化しない呪文）
+// 対戦に入らないカード（数値未確定のしもべ・今のルールでは効果が変化しない呪文）
 ['mirror','scroll'].forEach(k=>CARD_TABLE[k].later=false);
 SET_ALL.allies.push(...Object.keys(EXP_CARDS).filter(k=>EXP_CARDS[k].kind==='ally'));
 SET_ALL.spells.push(...Object.keys(EXP_CARDS).filter(k=>EXP_CARDS[k].kind==='spell'));
 SET_ALL.cards=[...SET_ALL.heroes,...SET_ALL.allies,...SET_ALL.spells];
 // ---- 色 ----
-// 既存の仲間は GAME.md のタイプ表どおり。既存の呪文は正本の「既存カードの色」が届くまでの仮置き（★）。神託は色なし。
+// 既存のしもべは GAME.md のタイプ表どおり。既存の呪文は正本の「既存カードの色」が届くまでの仮置き（★）。神託は色なし。
 const COLORS=['烈火','奔流','天象','神秘','大地'];
 const BASE_COLOR={rain:'天象',sun:'天象',bolt:'天象',seed:'大地',guard:'',draw:'',mirror:'',scroll:''};// ★rain/sun/bolt/seed は仮、guard/mirror/scroll は未定
 function colorOf(k){if(EXP_CARDS[k])return EXP_CARDS[k].color;if(typeof k==='number')return GOD_CARDS[k]?GOD_CARDS[k].type:(types[k]||'');return BASE_COLOR[k]||''}
 function colorChip(k){let c=colorOf(k);return '<i class="colchip c-'+(COLORS.indexOf(c)+1)+'">'+(c||'色なし')+'</i>'}
 function cardCost(k){if(EXP_CARDS[k])return EXP_CARDS[k].cost;if(typeof k==='number')return (typeof ALLY_COST!=='undefined'&&ALLY_COST[k])||1;return moves[k]?moves[k][1]:1}
-// 拡張カードの表示：完成カード絵＋剣・ハートの器に数字（仲間）＋効果帯に全文＋細帯にコスト
+// 拡張カードの表示：完成カード絵＋剣・ハートの器に数字（しもべ）＋効果帯に全文＋細帯にコスト
 function expCard(k,o={}){let e=EXP_CARDS[k],B=CARD_LAYOUT.safeTextBoundsPx,ally=e.kind==='ally';
  return '<span class="gc uc uc-exp '+(ally?'uc-ally':'uc-spell')+' r-'+e.r+' '+(o.cls||'')+'" data-k="'+k+'"><img src="cards/expansion/'+k+'.webp" alt="'+e.name+'" draggable="false"'+(window.__lazyImg?' loading="lazy"':'')+'>'+rubyBand(e.name)
  +(ally?(o.live?statIcon('atk',o.live.atk,o.live.weak)+statIcon('hp',Math.max(0,o.live.hp),false,o.live.max):statIcon('atk',e.atk)+statIcon('hp',e.hp)):'')
@@ -308,12 +308,12 @@ function expCard(k,o={}){let e=EXP_CARDS[k],B=CARD_LAYOUT.safeTextBoundsPx,ally=
  +(o.showCost?costBadge(o):'')+'</span>'}
 function expInfo(k){closeGodDetail();let e=EXP_CARDS[k],ally=e.kind==='ally';
  let d=document.createElement('div');d.className='gdetail tdetail';d.setAttribute('role','dialog');d.setAttribute('aria-label',e.name+'の詳細');
- d.innerHTML='<div class="gd-in">'+expCard(k,{cls:'big'})+'<div class="gd-text"><p class="gd-rank">'+(ally?'仲間':'呪文')+' ／ '+e.color+' ／ コスト'+e.cost+' ／ '+e.r+'</p>'+rubyP(e.name)+'<h3>'+e.name+'</h3>'
+ d.innerHTML='<div class="gd-in">'+expCard(k,{cls:'big'})+'<div class="gd-text"><p class="gd-rank">'+(ally?'しもべ':'呪文')+' ／ '+e.color+' ／ コスト'+e.cost+' ／ '+e.r+'</p>'+rubyP(e.name)+'<h3>'+e.name+'</h3>'
  +(ally?'<p class="gd-stat">⚔︎ 攻撃力 '+e.atk+'　♥ 体力 '+e.hp+'</p>':'')+'<p class="gd-eff">'+e.text+'</p>'
- +(CARD_TABLE[k].later?'<p class="gd-next">このカードは、今の対戦デッキにはまだ入っていません。</p>':'')+termList(e.text+(ally?'仲間':''))
+ +(CARD_TABLE[k].later?'<p class="gd-next">このカードは、今の対戦デッキにはまだ入っていません。</p>':'')+termList(e.text+(ally?'しもべ':''))
  +'<button class="gd-close" onclick="closeGodDetail()">閉じる</button></div></div>';
  d.onclick=e2=>{if(e2.target===d)closeGodDetail()};document.body.appendChild(d)}
-TERMS.push(['最終決戦','神殿がすべて割れた側は、主神が攻撃の対象になる。主神の体力を0にしたら勝ち。'],['すり抜け','神殿を無視して主神を攻撃できること。雨の間の瀬渡りのカワセミ神、疾風の忍神、水面抜きの対象。'],['破殿解放','神殿が割れたとき、そのカードをコストなしで使えること。使わなければ手札に加わる。'],['召喚酔い','場に出たターンは攻撃できない状態。次の自分のターンから攻撃できる。主神もおたがい1ターン目は攻撃できない。'],['速攻','「出たターンから攻撃できる」効果。召喚酔いにならない。'],['登場時','その仲間を場に出したとき。'],['元の値','カードに書かれている攻撃力。弱める効果などで下がっていると「元の値より低い」状態になる。']);
+TERMS.push(['最終決戦','神殿がすべて割れた側は、主神が攻撃の対象になる。主神の体力を0にしたら勝ち。'],['すり抜け','神殿を無視して主神を攻撃できること。雨の間の瀬渡りのカワセミ神、疾風の忍神、水面抜きの対象。'],['破殿解放','神殿が割れたとき、そのカードをコストなしで使えること。使わなければ手札に加わる。'],['召喚酔い','場に出たターンは攻撃できない状態。次の自分のターンから攻撃できる。主神もおたがい1ターン目は攻撃できない。'],['速攻','「出たターンから攻撃できる」効果。召喚酔いにならない。'],['登場時','そのしもべを場に出したとき。'],['元の値','カードに書かれている攻撃力。弱める効果などで下がっていると「元の値より低い」状態になる。']);
 
 // ---- 初期呪文8種：枠つき完成イラスト（2026-11-25差し替え）。名前帯はアート側、コスト・効果文は既存の重ね表示で載せる ----
 const STARTER_ART={rain:'amagoi',sun:'kumobarai',bolt:'shourai',guard:'shugo',draw:'shintaku',seed:'tanemaki',mirror:'kakusei_kagami',scroll:'shini_keishou'};
@@ -323,7 +323,7 @@ function starterCard(k,o={}){let B=CARD_LAYOUT.safeTextBoundsPx,t=CARD_TABLE[k]|
  +'<span class="gb eff" data-k="effect" style="'+pct(B.effect)+'"><i class="fit ml">'+(t.full||cardShort(k))+'</i></span>'
  +(o.showCost?costBadge(Object.assign({},o,{cost})):'')+'</span>'}
 
-// ---- 仲間の数値（表示用）：対戦用の gods に無い仲間（まだ対戦デッキに入らない later 扱い）も、正本で確定した数値は図鑑・詳細に出す ----
+// ---- しもべの数値（表示用）：対戦用の gods に無いしもべ（まだ対戦デッキに入らない later 扱い）も、正本で確定した数値は図鑑・詳細に出す ----
 // 対戦用の gods には入れない（入れると対戦デッキ・AIの標準デッキに入り、バランス測定の前提が変わるため）
 const ALLY_SHOW={4:[2,5]};// 氷神ユキネ：正本 U／コスト3／攻2／体5
 function allyStats(id){return (typeof gods!=='undefined'&&gods[id])||ALLY_SHOW[id]||null}
@@ -365,80 +365,80 @@ function withImgReuse(fn){return function(){let old=new Map();for(const im of do
 function withLazy(fn){return function(){window.__lazyImg=true;try{return fn.apply(this,arguments)}finally{window.__lazyImg=false}}}
 
 // 2026-11-28 主神の新しい効果の用語
-TERMS.push(['結界','味方1体が、次の相手のターンが終わるまで、受けるダメージが減る。仲間・主神どちらにも使える。'],
+TERMS.push(['結界','味方1体が、次の相手のターンが終わるまで、受けるダメージが減る。しもべ・主神どちらにも使える。'],
  ['水縛り','その神は、次の相手のターンに攻撃できない。'],
- ['墓地','倒れた自分の仲間や、使った呪文が置かれる場所（対戦中だけ）。場の「墓地」をタップすると中身を見られる。'],
- ['手札に戻す','場の仲間を、持ち主の手札に戻すこと。受けていたダメージや強化はなくなる。'],
+ ['墓地','倒れた自分のしもべや、使った呪文が置かれる場所（対戦中だけ）。場の「墓地」をタップすると中身を見られる。'],
+ ['手札に戻す','場のしもべを、持ち主の手札に戻すこと。受けていたダメージや強化はなくなる。'],
  ['神力を1増やす','神力の最大値が1増える。毎ターンの始めに回復する量も、この試合のあいだずっと1増える。']);
 
-// ==== 仲間27種・呪文28種：色の役割に合わせた新しい効果（2026-11-28）====
+// ==== しもべ27種・呪文28種：色の役割に合わせた新しい効果（2026-11-28）====
 // 天象＝守り／烈火＝バトル（変更なし）／奔流＝場のコントロール／大地＝神力ブースト／神秘＝墓地
 // 名前・レアリティ・コスト・攻撃力・体力は変えない（神位継承の巻だけコストX）。ここは表示テキストと色だけ。動きは arena.js の末尾
 const NEW_TEXT={
  // 奔流
- 1:'この仲間が攻撃した敵は、次の相手のターンに攻撃できない。',
- 7:'この仲間が攻撃しなかった自分のターンの終了時、敵の仲間1体は次の相手のターンに攻撃できない。',
- 'water-1':'このターンに呪文を使っていれば、この仲間は神殿を無視して敵の主神を攻撃できる。',
- 'water-7':'出たターンから攻撃できる。この仲間が攻撃した敵は、次の相手のターンに攻撃できない。',
- 'water-3':'自分の仲間1体を持ち主の手札に戻す。',
- 'water-5':'このターンに、敵の仲間が手札に戻るか攻撃できなくなっていたら使える。山札から2枚引く。',
+ 1:'このしもべが攻撃した敵は、次の相手のターンに攻撃できない。',
+ 7:'このしもべが攻撃しなかった自分のターンの終了時、敵のしもべ1体は次の相手のターンに攻撃できない。',
+ 'water-1':'このターンに呪文を使っていれば、このしもべは神殿を無視して敵の主神を攻撃できる。',
+ 'water-7':'出たターンから攻撃できる。このしもべが攻撃した敵は、次の相手のターンに攻撃できない。',
+ 'water-3':'自分のしもべ1体を持ち主の手札に戻す。',
+ 'water-5':'このターンに、敵のしもべが手札に戻るか攻撃できなくなっていたら使える。山札から2枚引く。',
  // 大地
  6:'自分のターン開始時、神力を1回復する。',
- 'earth-1':'この仲間が攻撃したとき、神力を1回復する。',
+ 'earth-1':'このしもべが攻撃したとき、神力を1回復する。',
  'earth-2':'自分の神力が増えたとき、各ターン初回のみ、このターンの攻撃力を+2する。',
  'earth-6':'自分の神殿が割れたとき、神力を3回復する。',
  'earth-7':'登場したとき、神力を2回復する。',
  'earth-4':'このターンに自分の神力が増えていたら使える。山札から1枚引く。',
- 'earth-3':'味方の仲間1体は、このターン、自分の神力の供給量と同じ値だけ攻撃力が上がる。',
- 'earth-5':'自分の神力の供給量が5以上なら使える。味方の仲間すべては、このターン攻撃力が+2される。',
- scroll:'自分の神力をすべて消費し、消費した数だけ、味方の仲間1体の攻撃力と体力を上げる（場を離れるまで続く）。',
+ 'earth-3':'味方のしもべ1体は、このターン、自分の神力の供給量と同じ値だけ攻撃力が上がる。',
+ 'earth-5':'自分の神力の供給量が5以上なら使える。味方のしもべすべては、このターン攻撃力が+2される。',
+ scroll:'自分の神力をすべて消費し、消費した数だけ、味方のしもべ1体の攻撃力と体力を上げる（場を離れるまで続く）。',
  // 天象
  8:'天気が晴れの間、自分の神殿が受けるダメージは1減る。',
  'sky-1':'登場したとき、天候を晴れか雨に変えてもよい。変えたら、味方1体は次の相手のターンまで、受けるダメージが1減る。',
  'sky-2':'天候が変わったとき、各ターン初回のみ、味方すべては次の相手のターンまで、受けるダメージが1減る。',
  'sky-6':'天候が変わったとき、各ターン初回のみ、自分の主神は次の相手のターンまで、受けるダメージが2減る。',
- 'sky-7':'天候が変わったとき、この仲間は次の相手のターンまで、受けるダメージが2減る。',
+ 'sky-7':'天候が変わったとき、このしもべは次の相手のターンまで、受けるダメージが2減る。',
  'sky-3':'天候を雨にする。味方1体は次の相手のターンまで、受けるダメージが1減る。',
  'sky-8':'味方1体は次の相手のターンまで、受けるダメージが1減る。天候が雨なら、代わりに2減る。',
  bolt:'雨のときだけ使える。味方1体が次に受けるダメージを0にする。',
  'sky-4':'雨のときだけ使える。天候を晴れにし、味方すべては次の相手のターンまで、受けるダメージが1減る。',
  'sky-5':'自分の神殿すべては、次の相手のターンまで、受けるダメージが2減る。',
  // 神秘
- 9:'登場したとき、自分の墓地の仲間1体を手札に戻す。',
- 11:'この仲間の攻撃力は、自分の墓地の仲間の数だけ上がる（最大+3）。',
- 'mystic-1':'登場したとき、自分の他の仲間1体を生贄にしてもよい。生贄にしたら、敵の仲間1体に3ダメージ。',
- 'mystic-2':'この仲間が攻撃するとき、自分の墓地の仲間1体をゲームから取り除いてもよい。取り除いたら、その攻撃のダメージは、取り除いた仲間の攻撃力だけ増える。',
- 'mystic-6':'登場したとき、自分の墓地の仲間1体を、体力半分（切り上げ）で場に戻す。',
- 'mystic-7':'登場したとき、自分の墓地の仲間1体を選ぶ。この仲間の攻撃力と体力は、その仲間の値と同じになる。',
- guard:'自分の仲間1体は、次に場を離れるとき、墓地に行かず手札に戻る。',
- 'mystic-3':'自分の仲間1体を墓地に送る。送ったら、敵の仲間1体に、その仲間の攻撃力だけダメージを与える。',
- 'mystic-4':'自分の仲間1体を墓地に送る。次の自分のターン開始時、その仲間を場に戻す。',
+ 9:'登場したとき、自分の墓地のしもべ1体を手札に戻す。',
+ 11:'このしもべの攻撃力は、自分の墓地のしもべの数だけ上がる（最大+3）。',
+ 'mystic-1':'登場したとき、自分の他のしもべ1体を生贄にしてもよい。生贄にしたら、敵のしもべ1体に3ダメージ。',
+ 'mystic-2':'このしもべが攻撃するとき、自分の墓地のしもべ1体をゲームから取り除いてもよい。取り除いたら、その攻撃のダメージは、取り除いたしもべの攻撃力だけ増える。',
+ 'mystic-6':'登場したとき、自分の墓地のしもべ1体を、体力半分（切り上げ）で場に戻す。',
+ 'mystic-7':'登場したとき、自分の墓地のしもべ1体を選ぶ。このしもべの攻撃力と体力は、そのしもべの値と同じになる。',
+ guard:'自分のしもべ1体は、次に場を離れるとき、墓地に行かず手札に戻る。',
+ 'mystic-3':'自分のしもべ1体を墓地に送る。送ったら、敵のしもべ1体に、そのしもべの攻撃力だけダメージを与える。',
+ 'mystic-4':'自分のしもべ1体を墓地に送る。次の自分のターン開始時、そのしもべを場に戻す。',
  'mystic-8':'自分の墓地のカード1枚を手札に戻す。',
- 'mystic-5':'敵の仲間1体に、自分の墓地の仲間の数だけダメージを与える（最大5）。'
+ 'mystic-5':'敵のしもべ1体に、自分の墓地のしもべの数だけダメージを与える（最大5）。'
 };
 // カードの帯に出す短い文（全文が長いものだけ）
-const NEW_SHORT={1:'攻撃した敵は次の相手ターン攻撃不可',7:'攻撃しなかったターン終了時 敵1体を攻撃不可に',6:'ターン開始時 神力1回復',8:'晴れの間 神殿ダメージ−1',9:'登場時 墓地の仲間1体を手札へ',11:'墓地の仲間の数だけ攻撃力+（最大3）',
- bolt:'雨のとき 味方の次のダメージを0',guard:'次に場を離れるとき手札に戻る',scroll:'神力をすべて使い 仲間を強化（X）'};
+const NEW_SHORT={1:'攻撃した敵は次の相手ターン攻撃不可',7:'攻撃しなかったターン終了時 敵1体を攻撃不可に',6:'ターン開始時 神力1回復',8:'晴れの間 神殿ダメージ−1',9:'登場時 墓地のしもべ1体を手札へ',11:'墓地のしもべの数だけ攻撃力+（最大3）',
+ bolt:'雨のとき 味方の次のダメージを0',guard:'次に場を離れるとき手札に戻る',scroll:'神力をすべて使い しもべを強化（X）'};
 for(const [k,t] of Object.entries(NEW_TEXT)){let e=EXP_CARDS[k];if(e){e.text=t;CARD_TABLE[k].short=t;CARD_TABLE[k].full=t}else{let row=CARD_TABLE[k]=CARD_TABLE[k]||{};row.full=t;row.short=NEW_SHORT[k]||t;row.later=false;if(typeof moves!=='undefined'&&moves[k])moves[k][2]=t}}
 // 色：雨神シズク→奔流、陽神アカツキ→天象、守護・神託→神秘、神位継承の巻→大地、覚醒の神鏡→色なし
 types[1]='奔流';types[8]='天象';Object.assign(BASE_COLOR,{guard:'神秘',draw:'神秘',scroll:'大地',mirror:''});
 // 神位継承の巻：コスト表示はX（使うときは神力をすべて消費）
 {const cc=cardCost;cardCost=function(k){return k==='scroll'?'X':cc(k)}}
-// 用語・ヘルプ：天候で強くなる仲間（ナギ・アカツキ）の旧効果と、招雷のダメージを消す
+// 用語・ヘルプ：天候で強くなるしもべ（ナギ・アカツキ）の旧効果と、招雷のダメージを消す
 for(const t of TERMS){if(t[0]==='雨')t[1]='天候「雨」：招雷・雲間の返照が使えるようになる。稲光の軽減が2になる。';if(t[0]==='晴れ')t[1]='天候「晴れ」：陽神アカツキがいると、自分の神殿が受けるダメージが1減る。';if(t[0]==='すり抜け')t[1]='神殿を無視して主神を攻撃できること。雨の間の瀬渡りのカワセミ神、疾風の忍神、呪文を使ったターンの潮先の鷺神、水面抜きの対象。';if(t[0]==='速攻')t[1]='「出たターンから攻撃できる」効果。召喚酔いにならない。'}
-TERMS.push(['蘇生','墓地の仲間を場に戻すこと。戻ったターンは、召喚したときと同じく攻撃できない。'],['ゲームから取り除く','墓地のカードを、この対戦では二度と使えない場所に移すこと（除外）。'],['生贄','自分の仲間を墓地に送ること。'],['供給量','毎ターンの始めに回復する神力の最大値。神力に置く・主神コダマの技で増える。仲間や呪文の「回復」では増えない。'],['回復（神力）','そのターンだけ使える神力が増えること。ターンが終わると元に戻る。']);
+TERMS.push(['蘇生','墓地のしもべを場に戻すこと。戻ったターンは、召喚したときと同じく攻撃できない。'],['ゲームから取り除く','墓地のカードを、この対戦では二度と使えない場所に移すこと（除外）。'],['生贄','自分のしもべを墓地に送ること。'],['供給量','毎ターンの始めに回復する神力の最大値。神力に置く・主神コダマの技で増える。しもべや呪文の「回復」では増えない。'],['回復（神力）','そのターンだけ使える神力が増えること。ターンが終わると元に戻る。']);
 {const uc=ucard;ucard=function(k,o){if(k==='scroll'&&o&&o.cost!=null)o=Object.assign({},o,{cost:'X'});return uc.apply(this,[k,o].concat([].slice.call(arguments,2)))}}
 
 // ==== 調整（2026-11-28 BJ計測後）====
-// 2. 神秘の「数を数える参照」を、墓地の仲間 → 墓地のカード に（星神スバル・逆さ月の宣告の2枚だけ）
-NEW_TEXT[11]='この仲間の攻撃力は、自分の墓地のカードの数だけ上がる（最大+3）。';NEW_SHORT[11]='墓地のカードの数だけ攻撃力+（最大3）';
-NEW_TEXT['mystic-5']='敵の仲間1体に、自分の墓地のカードの数だけダメージを与える（最大5）。';
+// 2. 神秘の「数を数える参照」を、墓地のしもべ → 墓地のカード に（星神スバル・逆さ月の宣告の2枚だけ）
+NEW_TEXT[11]='このしもべの攻撃力は、自分の墓地のカードの数だけ上がる（最大+3）。';NEW_SHORT[11]='墓地のカードの数だけ攻撃力+（最大3）';
+NEW_TEXT['mystic-5']='敵のしもべ1体に、自分の墓地のカードの数だけダメージを与える（最大5）。';
 CARD_TABLE[11].full=NEW_TEXT[11];CARD_TABLE[11].short=NEW_SHORT[11];EXP_CARDS['mystic-5'].text=CARD_TABLE['mystic-5'].short=CARD_TABLE['mystic-5'].full=NEW_TEXT['mystic-5'];
 // 3. 氷神ユキネ：正本どおり 奔流／U／コスト3／攻撃力2／体力5。数値が未設定で対戦に出ていなかった
 CARD_TABLE[4].later=false;CARD_TABLE[4].r='U';
 // 1. 軽減は「最も大きい値だけ」：用語の説明
-for(const t of TERMS){if(t[0]==='結界')t[1]='味方1体が、次の相手のターンが終わるまで、受けるダメージが減る。仲間・主神どちらにも使える。ほかの軽減と重なったときは、いちばん大きい値だけが効く。'}
-TERMS.push(['軽減','受けるダメージを減らす効果（結界・雷壁・天守・陽神アカツキ・稲光など）。仲間・主神・神殿のどれでも、いくつ重なっても効くのはいちばん大きい値だけ（例：−1と−2と−1が重なったら−2）。同じ効果を重ねがけしても増えない。']);
+for(const t of TERMS){if(t[0]==='結界')t[1]='味方1体が、次の相手のターンが終わるまで、受けるダメージが減る。しもべ・主神どちらにも使える。ほかの軽減と重なったときは、いちばん大きい値だけが効く。'}
+TERMS.push(['軽減','受けるダメージを減らす効果（結界・雷壁・天守・陽神アカツキ・稲光など）。しもべ・主神・神殿のどれでも、いくつ重なっても効くのはいちばん大きい値だけ（例：−1と−2と−1が重なったら−2）。同じ効果を重ねがけしても増えない。']);
 for(const t of TERMS)if(t[0]==='回復（神力）')t[1]='使った神力を、最大値（供給量）まで戻すこと。最大値は増えない。';
 
 // ==== 軽減の統一ルール（2026-11-28 BL）：軽減＝「次に受けるダメージ−N」を付ける。受けたら消える ====
@@ -451,7 +451,7 @@ Object.assign(NEW_TEXT,{
  'sky-1':'登場したとき、天候を晴れか雨に変えてもよい。変えたら、味方1体に「次に受けるダメージ−1」を付ける。',
  'sky-2':'天候が変わったとき（各ターン初回のみ）、味方全員に「次に受けるダメージ−1」を付ける。',
  'sky-6':'天候が変わったとき（各ターン初回のみ）、自分の主神に「次に受けるダメージ−2」を付ける。',
- 'sky-7':'天候が変わったとき、この仲間に「次に受けるダメージ−2」を付ける。',
+ 'sky-7':'天候が変わったとき、このしもべに「次に受けるダメージ−2」を付ける。',
  'sky-3':'天候を雨にし、味方1体に「次に受けるダメージ−1」を付ける。',
  'sky-8':'味方1体に「次に受けるダメージ−1」を付ける。天候が雨なら代わりに−2。',
  'sky-4':'雨のときだけ使える。天候を晴れにし、味方全員に「次に受けるダメージ−1」を付ける。',
@@ -459,12 +459,12 @@ Object.assign(NEW_TEXT,{
 NEW_SHORT[8]='晴れの間 ターン開始時 神殿に軽減−1';
 for(const k of [8,'sky-1','sky-2','sky-6','sky-7','sky-3','sky-8','sky-4','sky-5']){let t=NEW_TEXT[k],e=EXP_CARDS[k];if(e){e.text=t;CARD_TABLE[k].short=t;CARD_TABLE[k].full=t}else{CARD_TABLE[k].full=t;CARD_TABLE[k].short=NEW_SHORT[k]||t}}
 for(const t of TERMS){
- if(t[0]==='軽減')t[1]='「次に受けるダメージ−N」の効果。仲間・主神・神殿に付き、次にダメージを受けたとき（攻撃・効果・呪文どれでも）その分だけ減って、消える。受けるまではターンが終わっても残る。1体に付けられる軽減は1つだけで、別の軽減が付いたら大きい方に置き換わる（小さい方では上書きしない）。雷壁・天守・陽神アカツキは、自分のターン開始時に付け直す。';
+ if(t[0]==='軽減')t[1]='「次に受けるダメージ−N」の効果。しもべ・主神・神殿に付き、次にダメージを受けたとき（攻撃・効果・呪文どれでも）その分だけ減って、消える。受けるまではターンが終わっても残る。1体に付けられる軽減は1つだけで、別の軽減が付いたら大きい方に置き換わる（小さい方では上書きしない）。雷壁・天守・陽神アカツキは、自分のターン開始時に付け直す。';
  if(t[0]==='結界')t[1]='主神ライガの技。味方1体に「次に受けるダメージ−N」を付ける（軽減）。受けたら消える。';
  if(t[0]==='晴れ')t[1]='天候「晴れ」：陽神アカツキがいると、自分のターン開始時に、自分の神殿すべてに「次に受けるダメージ−1」が付く。'}
 // 2026-11-28 BM：神位継承の巻の上げ幅に上限+4
-NEW_TEXT.scroll='自分の神力をすべて消費し、消費した数だけ、味方の仲間1体の攻撃力と体力を上げる（最大+4まで。場を離れるまで続く）。';
-NEW_SHORT.scroll='神力をすべて使い 仲間を強化（X・最大+4）';
+NEW_TEXT.scroll='自分の神力をすべて消費し、消費した数だけ、味方のしもべ1体の攻撃力と体力を上げる（最大+4まで。場を離れるまで続く）。';
+NEW_SHORT.scroll='神力をすべて使い しもべを強化（X・最大+4）';
 CARD_TABLE.scroll.full=NEW_TEXT.scroll;CARD_TABLE.scroll.short=NEW_SHORT.scroll;if(typeof moves!=='undefined'&&moves.scroll)moves.scroll[2]=NEW_TEXT.scroll;
 
 // ==== 調整（2026-11-28 BN）====
@@ -477,11 +477,11 @@ TERMS.push(['主神の技','主神が神力を払って使う技（結界・水�
 TERMS.push(['先攻の1ターン目','試合で一番最初のターン。このターンだけ、大地の「神力を増やす／神力を回復する」効果（主神コダマの技を含む）は使えない・発動しない。手札を神力に置く基本ルールは使える。']);
 
 // ==== 神秘の立て直し（2026-11-28 BP）：ツクヨ・獏神・写し神を「断末魔」持ちに。新規カードはなし ====
-// 断末魔＝その仲間が墓地に送られたときに発動する効果（戦闘・効果で破壊、生贄、自分の効果で墓地に送ったとき。手札に戻る・ゲームから取り除くときは発動しない）
-NEW_TEXT[9]='断末魔：自分の墓地の仲間1体を手札に戻す。';NEW_SHORT[9]='断末魔：墓地の仲間1体を手札へ';CARD_TABLE[9].full=NEW_TEXT[9];CARD_TABLE[9].short=NEW_SHORT[9];   // 月神ツクヨ：コスト3→2
-NEW_TEXT['mystic-2']=EXP_CARDS['mystic-2'].text=CARD_TABLE['mystic-2'].short=CARD_TABLE['mystic-2'].full='断末魔：敵の仲間1体に3ダメージ。';                                    // 逆夢の獏神：コスト5→2
+// 断末魔＝そのしもべが墓地に送られたときに発動する効果（戦闘・効果で破壊、生贄、自分の効果で墓地に送ったとき。手札に戻る・ゲームから取り除くときは発動しない）
+NEW_TEXT[9]='断末魔：自分の墓地のしもべ1体を手札に戻す。';NEW_SHORT[9]='断末魔：墓地のしもべ1体を手札へ';CARD_TABLE[9].full=NEW_TEXT[9];CARD_TABLE[9].short=NEW_SHORT[9];   // 月神ツクヨ：コスト3→2
+NEW_TEXT['mystic-2']=EXP_CARDS['mystic-2'].text=CARD_TABLE['mystic-2'].short=CARD_TABLE['mystic-2'].full='断末魔：敵のしもべ1体に3ダメージ。';                                    // 逆夢の獏神：コスト5→2
 NEW_TEXT['mystic-7']=EXP_CARDS['mystic-7'].text=CARD_TABLE['mystic-7'].short=CARD_TABLE['mystic-7'].full='断末魔：自分の主神を2回復する。';EXP_CARDS['mystic-7'].cost=1;      // 写し神：コスト2→1
-TERMS.push(['断末魔','その仲間が墓地に送られたときに発動する効果。戦闘や効果で破壊されたとき・生贄にされたとき・自分の効果で墓地に送ったときに発動する。手札に戻ったときと、ゲームから取り除かれたときは発動しない。']);
+TERMS.push(['断末魔','そのしもべが墓地に送られたときに発動する効果。戦闘や効果で破壊されたとき・生贄にされたとき・自分の効果で墓地に送ったときに発動する。手札に戻ったときと、ゲームから取り除かれたときは発動しない。']);
 
 // ==== 天象の立て直し（2026-11-28 BQ）：晴れは攻め、雨は守り。シールドは主神ライガ・霹靂を喰う天狗・招雷の3種（すべて雨のとき）====
 (()=>{let R=GOD_CARDS[2].stages;
@@ -491,13 +491,13 @@ TERMS.push(['断末魔','その仲間が墓地に送られたときに発動す�
 Object.assign(NEW_TEXT,{
  'sky-2':'雨のときだけ。登場したとき、味方全体に「次に受けるダメージ−1」を付ける。',
  'sky-1':'登場したとき、天気を変える。天気を変えたとき、1枚引く。',
- 'sky-7':'登場したとき、天気を変える。雨に変えたら、この仲間は攻撃力+2（この試合の間）。晴れに変えたら、1枚引く。',
+ 'sky-7':'登場したとき、天気を変える。雨に変えたら、このしもべは攻撃力+2（この試合の間）。晴れに変えたら、1枚引く。',
  'sky-6':'天気が変わったとき、このターンの間だけ攻撃力+2。',
  8:'晴れの間、味方全体の攻撃力+1。',
- 'sky-3':'天気を雨に変える。自分の仲間1体は、このターンの間、攻撃力+2。',
+ 'sky-3':'天気を雨に変える。自分のしもべ1体は、このターンの間、攻撃力+2。',
  'sky-8':'天気を変えたターンに使える。山札から2枚引く。',
  'sky-4':'天気を雨から晴れに変えたときだけ使える。1枚引く。',
- 'sky-5':'天気を雨に変える。敵の仲間全てに1ダメージ。'});
+ 'sky-5':'天気を雨に変える。敵のしもべ全てに1ダメージ。'});
 NEW_SHORT[8]='晴れの間 味方全体の攻撃力+1';
 for(const k of ['sky-2','sky-1','sky-7','sky-6',8,'sky-3','sky-8','sky-4','sky-5']){let t=NEW_TEXT[k],e=EXP_CARDS[k];if(e){e.text=t;CARD_TABLE[k].short=t;CARD_TABLE[k].full=t}else{CARD_TABLE[k].full=t;CARD_TABLE[k].short=NEW_SHORT[k]||t}}
 for(const t of TERMS){
@@ -509,27 +509,27 @@ for(const t of TERMS){
 // ==== 烈火の強化（2026-11-28 BS）====
 GOD_CARDS[0].stages[2].text='獅子王：{attacks}回攻撃できる。2回目の攻撃も神殿に打てる（主神は最終決戦のときだけ）。2回目の攻撃では、相手の『攻撃されたとき』に発動する効果を受けない';
 NEW_TEXT['fire-4']=EXP_CARDS['fire-4'].text=CARD_TABLE['fire-4'].short=CARD_TABLE['fire-4'].full='味方1体は、このターンもう1回攻撃できる。その追加の攻撃は、相手の軽減（シールド）を無視してダメージを与える。';
-TERMS.push(['2回攻撃','1ターンに2回攻撃できること。2回目の攻撃は相手の仲間だけを狙える（神殿・主神には1回目だけ）。ただし主神カグラSR（獅子王）は2回目も神殿に打てる（主神は最終決戦のときだけ）。二の太刀の追加の攻撃は、カグラSRでも相手の仲間だけ。'],
+TERMS.push(['2回攻撃','1ターンに2回攻撃できること。2回目の攻撃は相手のしもべだけを狙える（神殿・主神には1回目だけ）。ただし主神カグラSR（獅子王）は2回目も神殿に打てる（主神は最終決戦のときだけ）。二の太刀の追加の攻撃は、カグラSRでも相手のしもべだけ。'],
  ['軽減を無視','相手の軽減（シールド・招雷の「次のダメージ0」）を使わせずにダメージを与えること。軽減は消えずに残る。二の太刀の追加の攻撃が持つ。']);
 
 // ==== 調整（2026-11-28 BT）====
-NEW_TEXT['fire-4']=EXP_CARDS['fire-4'].text=CARD_TABLE['fire-4'].short=CARD_TABLE['fire-4'].full='このターンすでに1回攻撃した味方の仲間1体は、もう1回攻撃できる。その追加の攻撃は、相手の軽減（シールド）を無視してダメージを与える。';
-NEW_TEXT['mystic-6']=EXP_CARDS['mystic-6'].text=CARD_TABLE['mystic-6'].short=CARD_TABLE['mystic-6'].full='断末魔：自分の墓地の仲間1体を、体力半分（切り上げ）で場に戻す。';
+NEW_TEXT['fire-4']=EXP_CARDS['fire-4'].text=CARD_TABLE['fire-4'].short=CARD_TABLE['fire-4'].full='このターンすでに1回攻撃した味方のしもべ1体は、もう1回攻撃できる。その追加の攻撃は、相手の軽減（シールド）を無視してダメージを与える。';
+NEW_TEXT['mystic-6']=EXP_CARDS['mystic-6'].text=CARD_TABLE['mystic-6'].short=CARD_TABLE['mystic-6'].full='断末魔：自分の墓地のしもべ1体を、体力半分（切り上げ）で場に戻す。';
 for(const t of TERMS){
- if(t[0]==='断末魔')t[1]='その仲間が墓地に送られたときに発動する効果（月神ツクヨ・逆夢の獏神・写し神・薄暮の呪い手）。戦闘や効果で破壊されたとき・生贄にされたとき・自分の効果で墓地に送ったときに発動する。手札に戻ったときと、ゲームから取り除かれたときは発動しない。';
- if(t[0]==='2回攻撃')t[1]='1ターンに2回攻撃できること。2回目の攻撃は相手の仲間だけを狙える（神殿・主神には1回目だけ）。ただし主神カグラSR（獅子王）は2回目も神殿に打てる（主神は最終決戦のときだけ）。二の太刀は、このターンすでに攻撃した味方の仲間に使え、その追加の攻撃は相手の仲間だけを狙える。';
+ if(t[0]==='断末魔')t[1]='そのしもべが墓地に送られたときに発動する効果（月神ツクヨ・逆夢の獏神・写し神・薄暮の呪い手）。戦闘や効果で破壊されたとき・生贄にされたとき・自分の効果で墓地に送ったときに発動する。手札に戻ったときと、ゲームから取り除かれたときは発動しない。';
+ if(t[0]==='2回攻撃')t[1]='1ターンに2回攻撃できること。2回目の攻撃は相手のしもべだけを狙える（神殿・主神には1回目だけ）。ただし主神カグラSR（獅子王）は2回目も神殿に打てる（主神は最終決戦のときだけ）。二の太刀は、このターンすでに攻撃した味方のしもべに使え、その追加の攻撃は相手のしもべだけを狙える。';
  if(t[0]==='軽減を無視')t[1]='相手の軽減（シールド・招雷の「次のダメージ0」）を使わせずにダメージを与えること。軽減は消えずに残る。二の太刀の追加の攻撃が持つ。'}
 
 // ==== 神秘の呪文4枚の強化（2026-11-28 BU）====
 EXP_CARDS['mystic-5'].cost=2;
-const BU_TEXT={'mystic-5':'敵の仲間1体に、自分の墓地のカードの数＋1だけダメージを与える（最大6）。',
- 'mystic-3':'自分の仲間1体を墓地に送る。送ったら、敵の仲間1体に、その仲間の攻撃力＋2だけダメージを与える。',
- 'mystic-4':'自分の仲間1体を墓地に送る。次の自分のターン開始時、その仲間を攻撃力+2・体力+2の状態で場に戻す。',
- 'mystic-8':'自分の墓地のカード1枚を手札に戻す。戻したのが仲間なら、敵の仲間1体に1ダメージを与える。'};
+const BU_TEXT={'mystic-5':'敵のしもべ1体に、自分の墓地のカードの数＋1だけダメージを与える（最大6）。',
+ 'mystic-3':'自分のしもべ1体を墓地に送る。送ったら、敵のしもべ1体に、そのしもべの攻撃力＋2だけダメージを与える。',
+ 'mystic-4':'自分のしもべ1体を墓地に送る。次の自分のターン開始時、そのしもべを攻撃力+2・体力+2の状態で場に戻す。',
+ 'mystic-8':'自分の墓地のカード1枚を手札に戻す。戻したのがしもべなら、敵のしもべ1体に1ダメージを与える。'};
 for(const [k,t] of Object.entries(BU_TEXT)){NEW_TEXT[k]=EXP_CARDS[k].text=CARD_TABLE[k].short=CARD_TABLE[k].full=t}
-for(const t of TERMS)if(t[0]==='蘇生')t[1]='墓地の仲間を場に戻すこと。戻ったターンは、召喚したときと同じく攻撃できない。登場時の効果は起きない（薄暮の呪い手の断末魔・空蝉の歩法など）。';
+for(const t of TERMS)if(t[0]==='蘇生')t[1]='墓地のしもべを場に戻すこと。戻ったターンは、召喚したときと同じく攻撃できない。登場時の効果は起きない（薄暮の呪い手の断末魔・空蝉の歩法など）。';
 
 // ==== 単色ルール（2026-11-28）：デッキは主神の色＋色なし（神託・覚醒の神鏡）だけ ====
 BASE_COLOR.draw='';BASE_COLOR.mirror='';   // 神託は色なし（全色のデッキに入れられる）
 const monoOK=(hero,id)=>{let c=colorOf(id);return !c||(GOD_CARDS[hero]&&c===GOD_CARDS[hero].type)};
-TERMS.push(['単色','デッキは主神1柱と、その主神の色の仲間・呪文だけで組む。他の色は入れられない。色なしのカード（神託・覚醒の神鏡）だけは、どの色のデッキにも入れられる。']);
+TERMS.push(['単色','デッキは主神1柱と、その主神の色のしもべ・呪文だけで組む。他の色は入れられない。色なしのカード（神託・覚醒の神鏡）だけは、どの色のデッキにも入れられる。']);

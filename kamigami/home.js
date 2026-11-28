@@ -9,7 +9,7 @@ if(NEW_SAVE)save.starterPending=true;
 // ---- 資源と報酬：パックチケット・神の欠片・通算勝利数（セーブに追加。既存の所持カード・図鑑はそのまま） ----
 const UNLIMITED_PACKS=true;    // true にすると開封し放題のテスト用に戻る
 // パックのレア度の出やすさ（%）。合計100。以前は N52・U30・R14・SR4
-// パックの中身：1パック5枚＝主神1枚（確定）＋仲間・呪文4枚。4枚の枠はレアリティの出やすさ（%）で選び、その中からカードを選ぶ。
+// パックの中身：1パック5枚＝主神1枚（確定）＋しもべ・呪文4枚。4枚の枠はレアリティの出やすさ（%）で選び、その中からカードを選ぶ。
 // レアリティはカードごとに固定（godcards.js の CARD_TABLE）。SRの段階は無い。
 const RARITY_RATES={N:60,U:28,R:12};
 function rollRank(t){let acc=0,sum=RARITY_RATES.N+RARITY_RATES.U+RARITY_RATES.R;for(const r of ['N','U','R']){acc+=RARITY_RATES[r]/sum;if(t<acc)return r}return 'R'}
@@ -114,7 +114,7 @@ function pack(){tag.textContent='';zoom=null;if(save.pending.length){revealStep(
  +'<div class="pk-stage"><button class="tpack'+(n?'':' empty')+'" id="wrapper" aria-label="雷鳴の社のパック。上のギザギザを横になぞるか、タップして開封" '+(n?'':'disabled')+'>'
  +'<span class="crimp top"><i class="cut"></i></span><span class="pk-body">'+packArt()+'<span class="pk-title">雷鳴の社</span><span class="pk-sheen"></span></span><span class="crimp bottom"></span></button></div>'
  +'<p class="pk-hint">'+(n?'上のギザギザを横になぞって開封（タップでも開きます）'+(UNLIMITED_PACKS?'':'　チケット1枚を使います'):'チケットがありません。チケットは対戦に勝つともらえます')+'</p>'+(n?'':'<button class="btn-gold-s" onclick="chooseGodFromPack()">対戦する</button>')
- +'<p class="pk-note">全'+SET_ALL.cards.length+'種（主神'+SET_ALL.heroes.length+'・仲間'+SET_ALL.allies.length+'・呪文'+SET_ALL.spells.length+'）から5枚。主神1枚確定（主神枠の形態 N'+HERO_FORM_RATES.N+'%・R'+HERO_FORM_RATES.R+'%・SR'+HERO_FORM_RATES.SR+'%。同じ形態の2枚目以降は神の欠片5個に）<br>ほかの4枚の出やすさ N'+RARITY_RATES.N+'%・U'+RARITY_RATES.U+'%・R'+RARITY_RATES.R+'%'+(UNLIMITED_PACKS?'<br><span class="test-tag">実験中：パック無制限</span>':'')+'</p></div>';
+ +'<p class="pk-note">全'+SET_ALL.cards.length+'種（主神'+SET_ALL.heroes.length+'・しもべ'+SET_ALL.allies.length+'・呪文'+SET_ALL.spells.length+'）から5枚。主神1枚確定（主神枠の形態 N'+HERO_FORM_RATES.N+'%・R'+HERO_FORM_RATES.R+'%・SR'+HERO_FORM_RATES.SR+'%。同じ形態の2枚目以降は神の欠片5個に）<br>ほかの4枚の出やすさ N'+RARITY_RATES.N+'%・U'+RARITY_RATES.U+'%・R'+RARITY_RATES.R+'%'+(UNLIMITED_PACKS?'<br><span class="test-tag">実験中：パック無制限</span>':'')+'</p></div>';
  if(!n)return;
  let w=document.getElementById('wrapper'),x0=null,done=false,cut=w.querySelector('.cut');
  let open=()=>{if(done)return;done=true;navigator.vibrate?.(25);if(!UNLIMITED_PACKS){save.tickets--;let t=document.getElementById('tkn');if(t){t.textContent=save.tickets;t.animate([{transform:'scale(1.8)',color:'#ff9c7a'},{transform:'none'}],{duration:600})}}
@@ -178,7 +178,7 @@ function album(){tag.textContent='';
  +'<div class="al-scroll"><h2 class="al-set"><small>主神</small>神々<span>'+gotForms+' / 15形態（5神×3形態）</span></h2><div class="al-gods">'
  +HERO_IDS.map(i=>{let k=['N','R','SR'].filter(f=>ownForm(i,f)).length;return '<p class="al-godrow">'+GOD_CARDS[i].type+'　'+GOD_CARDS[i].name+(k?'<em class="own">'+k+' / 3形態</em>':'<em class="no">未入手</em>')+'</p>'
   +['N','R','SR'].map((f,st)=>{let own=ownForm(i,f);return '<button class="'+(own?'':'locked')+'" onclick="godDetail('+i+','+st+')">'+gcard(i,st,null,'mini')+'<span><small class="al-ruby">'+readingOf(stageOf(i,st).name)+'</small>'+f+'　'+stageOf(i,st).name+'<b class="'+(own?'fown':'fno')+'">'+(own?'所持':'未所持')+'</b></span></button>'}).join('')}).join('')+'</div>'
- +alControls()+'<h2 class="al-set"><small>雷鳴の社</small>仲間<span>'+SET_ALL.allies.filter(id=>cnt(id)).length+' / '+SET_ALL.allies.length+'種</span></h2><div class="al-grid">'+(alList(SET_ALL.allies).map(cell).join('')||'<p class="al-empty">この色の仲間はいません</p>')+'</div>'
+ +alControls()+'<h2 class="al-set"><small>雷鳴の社</small>しもべ<span>'+SET_ALL.allies.filter(id=>cnt(id)).length+' / '+SET_ALL.allies.length+'種</span></h2><div class="al-grid">'+(alList(SET_ALL.allies).map(cell).join('')||'<p class="al-empty">この色のしもべはいません</p>')+'</div>'
  +'<h2 class="al-set"><small>雷鳴の社</small>呪文<span>'+SET_ALL.spells.filter(id=>cnt(id)).length+' / '+SET_ALL.spells.length+'種</span></h2><div class="al-grid">'+(alList(SET_ALL.spells).map(cell).join('')||'<p class="al-empty">この色の呪文はありません</p>')+'</div>'
  +'<p class="al-foot">'+(UNLIMITED_PACKS?'<span class="test-tag">実証実験版</span>　'+save.cards.length+'枚所持　<button class="btn-back" id="rsbtn" onclick="resetCollection()">図鑑をリセット</button><br>':'')+'レアリティはカードごとに決まっています。主神は形態違いをまとめて1種と数えます。</p></div>'
  +(zoom?zoomHtml():'')+'</div>'}
@@ -186,7 +186,7 @@ function zoomCard(id){zoom={id};let sc=document.querySelector('.albumscreen');if
 // 図鑑の拡大を閉じる：図鑑全体を描き直さず、拡大だけ外す（見た目は同じ）
 function closeZoom(){zoom=null;let z=document.querySelectorAll('.albumscreen .al-zoom');if(z.length){z.forEach(x=>x.remove());return}album()}
 function zoomHtml(){let {id}=zoom,r=cardRarity(id);
- return '<div class="al-zoom" onclick="if(event.target===this){closeZoom()}">'+card([id],'big')+'<p class="zt"><b>'+cardName(id)+'</b>　<i class="rr r-'+r+'">'+RANK_NAME(r)+'</i>　'+colorChip(id)+(GOD_CARDS[id]?'':'<small class="zcost">コスト'+cardCost(id)+'</small>')+'<br><em>'+cardShort(id)+'</em><br>'+cardText(id)+'</p>'+termList(cardText(id)+(isGod(id)&&!GOD_CARDS[id]?'仲間':''))
+ return '<div class="al-zoom" onclick="if(event.target===this){closeZoom()}">'+card([id],'big')+'<p class="zt"><b>'+cardName(id)+'</b>　<i class="rr r-'+r+'">'+RANK_NAME(r)+'</i>　'+colorChip(id)+(GOD_CARDS[id]?'':'<small class="zcost">コスト'+cardCost(id)+'</small>')+'<br><em>'+cardShort(id)+'</em><br>'+cardText(id)+'</p>'+termList(cardText(id)+(isGod(id)&&!GOD_CARDS[id]?'しもべ':''))
  +'<button class="btn-navy" onclick="closeZoom()">閉じる</button></div>'}
 // メインビジュアルの収まり（2026-11-28 正方形の絵）：5人とロゴが入る範囲（絵の x245〜1005・y230〜1090）を、表示エリアいっぱいに拡大する。
 // 横は5人の幅に合わせ、縦が足りない端末では5人とロゴが入るところまでにとどめる。ロゴの下端は「通算勝利」のすぐ上。絵はエリアを全面で覆う
@@ -205,13 +205,13 @@ function howto(){tag.textContent='';
  const sec=(h,body)=>'<section class="ht-sec"><h3>'+h+'</h3>'+body+'</section>';
  app.innerHTML='<div class="scene howto"><div class="sc-bg dim"></div><div class="sc-frame"></div>'
  +'<header class="sc-head"><button class="sc-back" onclick="home()" aria-label="ホームへ">‹</button><b>遊び方</b><span></span></header><div class="ht-body">'
- +'<button class="btn-gold-s ht-tut" onclick="tutorialStart()">チュートリアルをはじめる</button>'+sec('勝ち方','<p>攻撃できるのは、相手の仲間と、中央にある神殿だけです。</p><p>神殿をすべて割ると、相手の主神を攻撃できます。主神の体力を0にしたら勝ちです（<b>最終決戦</b>）。</p><p>すり抜けを持つカードは、神殿を無視して主神を攻撃できます。</p><p><b>破殿解放</b>：神殿が割れたとき、そのカードをコストなしで使えます（破殿解放）。使わなければ手札に加わります。主神の身代わりで割れたときも同じ。</p><p><b>主神は倒れない。倒れる代わりに神殿が1枚割れる</b>（主神は最大体力まで回復する。神殿が0枚のときに倒れると負け）。</p>')
- +sec('神力','<p>カードを使うためのポイント。どのカードもコストぶんの神力を払って使う。</p><ul><li>手札を毎ターン1枚まで「神力に置く」と、神力の最大値が1増える。</li><li>自分のターンの始めに、最大値まで回復する。</li><li>最大値（<b>供給量</b>）は「神力に置く」と主神コダマの技で増える。仲間や呪文の「神力を回復」は、使った神力を最大値まで戻す（最大値は増えない）。</li></ul>')
- +sec('ターンの流れ','<ol><li>ターン開始：神力が回復し、山札から1枚引く。</li><li>手札を1枚まで神力に置ける。</li><li>仲間を召喚したり、呪文を使ったりする。</li><li>自分の神で攻撃する（1体につき1回）。場に出たターンは攻撃できません（速攻を持つカードは例外です）。主神もおたがい1ターン目は攻撃できない。相手の仲間か、中央の相手の神殿をねらう（神殿がなくなったら相手の主神）。神どうしは、おたがいに攻撃力ぶんのダメージを与える。</li><li>「ターン終了」を押すと相手の番。</li></ol>')
+ +'<button class="btn-gold-s ht-tut" onclick="tutorialStart()">チュートリアルをはじめる</button>'+sec('勝ち方','<p>攻撃できるのは、相手のしもべと、中央にある神殿だけです。</p><p>神殿をすべて割ると、相手の主神を攻撃できます。主神の体力を0にしたら勝ちです（<b>最終決戦</b>）。</p><p>すり抜けを持つカードは、神殿を無視して主神を攻撃できます。</p><p><b>破殿解放</b>：神殿が割れたとき、そのカードをコストなしで使えます（破殿解放）。使わなければ手札に加わります。主神の身代わりで割れたときも同じ。</p><p><b>主神は倒れない。倒れる代わりに神殿が1枚割れる</b>（主神は最大体力まで回復する。神殿が0枚のときに倒れると負け）。</p>')
+ +sec('神力','<p>カードを使うためのポイント。どのカードもコストぶんの神力を払って使う。</p><ul><li>手札を毎ターン1枚まで「神力に置く」と、神力の最大値が1増える。</li><li>自分のターンの始めに、最大値まで回復する。</li><li>最大値（<b>供給量</b>）は「神力に置く」と主神コダマの技で増える。しもべや呪文の「神力を回復」は、使った神力を最大値まで戻す（最大値は増えない）。</li></ul>')
+ +sec('ターンの流れ','<ol><li>ターン開始：神力が回復し、山札から1枚引く。</li><li>手札を1枚まで神力に置ける。</li><li>しもべを召喚したり、呪文を使ったりする。</li><li>自分の神で攻撃する（1体につき1回）。場に出たターンは攻撃できません（速攻を持つカードは例外です）。主神もおたがい1ターン目は攻撃できない。相手のしもべか、中央の相手の神殿をねらう（神殿がなくなったら相手の主神）。神どうしは、おたがいに攻撃力ぶんのダメージを与える。</li><li>「ターン終了」を押すと相手の番。</li></ol>')
  +sec('進化と覚醒','<ul><li><b>進化</b>：主神が通常攻撃を当てるたびに進化ゲージが1増える。自分の神殿が割れたときも、進化ゲージが1増えます。'+ASCEND.evolve.gauge+'たまると、神力'+ASCEND.evolve.cost+'を払って進化できる。</li><li><b>覚醒</b>：進化した主神は、自分の神殿が1枚でも割られたあと（身代わりで割れた場合も含む）、神力'+ASCEND.awaken.cost+'を払って覚醒できる。</li><li>形が変わると攻撃力・体力が上がり、スキルも強くなる。</li><li><b>主神の技</b>（神力を払って使うもの）は、どの主神も<b>1ターンに1回まで</b>。ターン開始時に自動で起きる効果は技ではない。</li><li>先攻の1ターン目だけは、大地の神力を増やす・回復する効果（主神コダマの技を含む）は使えない。</li></ul>')
  +sec('天候','<p>場全体の天気で、おたがい共通。対戦は「晴れ」から始まる。対戦中は、まん中の天候表示をタップすると説明が出る。</p><ul><li><b>☀ 晴れ＝攻め</b>：陽神アカツキがいると味方全体の攻撃力+1。晴れの間、主神ライガの軽減は働かない。</li><li><b>☂ 雨＝守り</b>：主神ライガの結界・雷壁・天守、霹靂を喰う天狗の登場時の軽減、呪文「招雷」が使える・働く。</li><li>「雨乞い」「雨脚の矢」「天柱落とし」で雨、「雲払い」で晴れ。雲紡ぎのアヤ・霙神は登場時に天気を変える。</li></ul>')
- +sec('断末魔','<p><b>断末魔</b>＝その仲間が<b>墓地に送られたとき</b>に発動する効果。</p><ul><li>戦闘や効果で破壊されたとき、生贄にされたとき、自分の効果で墓地に送ったときに発動する。</li><li>手札に戻ったとき（手札に戻す効果・守護）と、ゲームから取り除かれたときは発動しない。</li></ul>')
- +sec('軽減','<p>「<b>次に受けるダメージ−N</b>」を付ける効果（盾の印と数字で表示）。仲間・主神・神殿に付く。</p><ul><li>次にダメージを受けたとき（攻撃・効果・呪文どれでも）、その分だけ減って<b>消える</b>。受けるまでは、ターンが終わっても残る。</li><li>1体に付けられる軽減は1つだけ。別の軽減が付いたら、大きい方に置き換わる（小さい方では上書きしない）。</li><li>軽減を付けるのは主神ライガ・霹靂を喰う天狗・招雷だけ（どれも雨のとき）。ライガの雷壁・天守は、雨なら自分のターン開始時に付け直す。ライガの軽減は晴れの間は効かない。</li><li>招雷の「次に受けるダメージを0」も同じく、受けたら消える。</li></ul>')
+ +sec('断末魔','<p><b>断末魔</b>＝そのしもべが<b>墓地に送られたとき</b>に発動する効果。</p><ul><li>戦闘や効果で破壊されたとき、生贄にされたとき、自分の効果で墓地に送ったときに発動する。</li><li>手札に戻ったとき（手札に戻す効果・守護）と、ゲームから取り除かれたときは発動しない。</li></ul>')
+ +sec('軽減','<p>「<b>次に受けるダメージ−N</b>」を付ける効果（盾の印と数字で表示）。しもべ・主神・神殿に付く。</p><ul><li>次にダメージを受けたとき（攻撃・効果・呪文どれでも）、その分だけ減って<b>消える</b>。受けるまでは、ターンが終わっても残る。</li><li>1体に付けられる軽減は1つだけ。別の軽減が付いたら、大きい方に置き換わる（小さい方では上書きしない）。</li><li>軽減を付けるのは主神ライガ・霹靂を喰う天狗・招雷だけ（どれも雨のとき）。ライガの雷壁・天守は、雨なら自分のターン開始時に付け直す。ライガの軽減は晴れの間は効かない。</li><li>招雷の「次に受けるダメージを0」も同じく、受けたら消える。</li></ul>')
  +sec('用語集','<dl class="terms">'+TERMS.map(([w,d])=>'<dt>'+w+'</dt><dd>'+d.replace(/^天候「.+?」：/,'')+'</dd>').join('')+'</dl>')
  +'<button class="btn-navy" onclick="home()">ホームへもどる</button></div></div>'}
 
