@@ -63,11 +63,11 @@ function storyChapters(){let s=storySave();return STORY_ORDER.filter(id=>id!==s.
 function chapterState(id){let s=storySave(),L=storyChapters(),i=L.indexOf(id);if(s.cleared.includes(id))return 'clear';if(!STORY_SCRIPTS[id]||!STORY_CHAPTERS[id].battles)return 'soon';if(i===0||s.cleared.includes(L[i-1]))return 'open';return 'lock'}
 function storyMenu(){tag.textContent='';let s=storySave();
  if(s.hero==null){app.innerHTML='<div class="scene storymenu"><div class="sc-bg dim"></div><div class="sc-frame"></div><header class="sc-head"><button class="btn-back" onclick="home()">‹ ホーム</button><b>ストーリー</b><span></span></header>'
-  +'<div class="sm-body"><p class="st-lead">主人公になる<b>主神</b>をえらんでください。<br><small>ほかの4柱の神と、順番に手合わせしていきます</small></p><div class="st-list">'
+  +'<div class="sm-body"><p class="st-lead">悠真の相棒になる<b>主神</b>をえらんでください。<br><small>ほかの4柱の神と、順番に手合わせしていきます</small></p><div class="st-list">'
   +STORY_ORDER.map(i=>'<button class="st-god" onclick="storySetHero('+i+')">'+gcard(i,0,null,'mini')+'<span><small>'+GOD_CARDS[i].type+'</small>'+GOD_CARDS[i].name+'</span></button>').join('')+'</div></div></div>';return}
  let L=storyChapters();
  app.innerHTML='<div class="scene storymenu"><div class="sc-bg dim"></div><div class="sc-frame"></div><header class="sc-head"><button class="btn-back" onclick="home()">‹ ホーム</button><b>ストーリー</b><span>'+s.cleared.filter(x=>L.includes(x)).length+' / '+L.length+'編</span></header>'
- +'<div class="sm-body"><div class="sm-hero">'+gcard(s.hero,0,null,'mini')+'<div><small>主人公</small><b>'+GOD_CARDS[s.hero].type+'　'+GOD_CARDS[s.hero].name+'</b><button class="btn-back" onclick="storySetHero(null)">主神を変える</button></div></div>'
+ +'<div class="sm-body"><div class="sm-hero">'+gcard(s.hero,0,null,'mini')+'<div><small>主人公：悠真　／　相棒の主神</small><b>'+GOD_CARDS[s.hero].type+'　'+GOD_CARDS[s.hero].name+'</b><button class="btn-back" onclick="storySetHero(null)">主神を変える</button></div></div>'
  +L.map((id,i)=>{let st=chapterState(id),ch=STORY_CHAPTERS[id],res=s.resume&&s.resume.ch===id;
   return '<button class="sm-ch '+st+'" '+(st==='open'||st==='clear'?'onclick="storyOpen('+id+')"':'disabled')+' style="background-image:linear-gradient(90deg,#05070fe6 30%,#05070f66),url('+STORY_BG[ch.bg]+')"><small>第'+(i+1)+'編</small><b>'+chTitle(id)+'</b><em>'+({clear:'クリア済み',open:res?'続きから':'挑戦できる',lock:'前の編をクリアすると開く',soon:'準備中'}[st])+'</em></button>'}).join('')
  +'<p class="sm-note">報酬：編をクリアするたびにパックチケット+1。初めてのクリアでは、その編の神（幼神）のカードがもらえます。</p></div></div>'}
@@ -78,8 +78,8 @@ function storyOpen(id){let s=storySave();if(s.resume&&s.resume.ch===id){let o=do
 // ---- 会話の再生 ----
 let SP_STATE=null;
 function storyLines(id){return STORY_SCRIPTS[id].split('\n').map(x=>x.trim()).filter(x=>x)}
-function portraitKey(k){let s=storySave();return k==='hero'?STORY_SLUG[s.hero]+'-child':k}
-function speakerName(k){let s=storySave();if(k==='hero')return GOD_CARDS[s.hero].name;if(STORY_NAMES[k])return STORY_NAMES[k];let id=Object.keys(STORY_SLUG).find(i=>k.startsWith(STORY_SLUG[i]));return id!=null?GOD_CARDS[id].name:k}
+function portraitKey(k){return k==='hero'?'yuma':k}// 2026-11-29 主人公は悠真に固定
+function speakerName(k){let s=storySave();if(k==='hero')return '悠真';if(STORY_NAMES[k])return STORY_NAMES[k];let id=Object.keys(STORY_SLUG).find(i=>k.startsWith(STORY_SLUG[i]));return id!=null?GOD_CARDS[id].name:k}
 function portraitHtml(k){let key=portraitKey(k),hue=[...key].reduce((a,c)=>a+c.charCodeAt(0),0)%360;
  return '<img src="story/portraits/'+key+'.webp" alt="" onerror="this.outerHTML=\'<div class=&quot;pt-dummy&quot; style=&quot;--h:'+hue+'&quot;><b>'+speakerName(k)+'</b><small>仮の立ち絵</small></div>\'">'}
 function storyPlay(id,from){tag.textContent='';let s=storySave();

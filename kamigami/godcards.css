@@ -644,3 +644,29 @@ small.al-ruby{margin:0 0 1px}
 @keyframes tcBand{0%{transform:translateX(-100%);opacity:0}22%{transform:translateX(0);opacity:1}78%{transform:translateX(0);opacity:1}100%{transform:translateX(100%);opacity:0}}
 @keyframes tcBg{0%,100%{opacity:0}20%,80%{opacity:1}}
 @media (prefers-reduced-motion:reduce){.turncut,.turncut .tc-band{animation:tcFade .7s ease forwards}@keyframes tcFade{0%,100%{opacity:0}25%,75%{opacity:1}}}
+/* ==== ストーリー第1話：四コマを1コマずつ ==== */
+.scene.comic{position:fixed;inset:0;z-index:20;display:grid;grid-template-rows:auto minmax(0,1fr);background:radial-gradient(ellipse at 50% 0,#1b2640,#070a12 70%)}
+.cm-top{display:flex;align-items:center;gap:10px;padding:calc(8px + env(safe-area-inset-top)) 12px 8px;border-bottom:1px solid #e8c87833;background:#05070fcc;backdrop-filter:blur(6px)}
+.cm-top b{font:900 15px "Shippori Mincho B1",serif;color:#ffe08a;letter-spacing:.1em}.cm-top span{flex:1;font:700 13px "Shippori Mincho B1",serif;color:#f3e7c4}
+.cm-skip{border:1px solid #e8c87888;background:#0b1416;color:#f3e7c4;border-radius:99px;padding:5px 14px;font-size:12px;font-weight:700}
+.cm-scroll{overflow-y:auto;overflow-x:hidden;-webkit-overflow-scrolling:touch;overscroll-behavior:contain;cursor:pointer}
+.cm-list{display:grid;gap:12px;width:min(100%,600px);margin:0 auto;padding:14px 10px 0}
+.cm-panel{margin:0;border-radius:4px;overflow:hidden;box-shadow:0 6px 18px #000a;background:#111;aspect-ratio:auto}
+.cm-panel img{display:block;width:100%;height:auto}
+.cm-panel.from-r{animation:cmInR .62s cubic-bezier(.25,.9,.3,1) both}
+.cm-panel.from-l{animation:cmInL .62s cubic-bezier(.25,.9,.3,1) both}
+@keyframes cmInR{0%{transform:translateX(105%) rotate(3deg);opacity:0}55%{transform:translateX(-5%) rotate(-1deg);opacity:1}75%{transform:translateX(2%) scale(1.01)}90%{transform:translateX(-.6%)}100%{transform:none}}
+@keyframes cmInL{0%{transform:translateX(-105%) rotate(-3deg);opacity:0}55%{transform:translateX(5%) rotate(1deg);opacity:1}75%{transform:translateX(-2%) scale(1.01)}90%{transform:translateX(.6%)}100%{transform:none}}
+.cm-hint{margin:14px 0 calc(40vh + env(safe-area-inset-bottom));text-align:center;color:#e8d9a8;font:700 12px sans-serif;letter-spacing:.2em;opacity:.8;animation:cmBlink 1.4s ease-in-out infinite}
+@keyframes cmBlink{50%{opacity:.35}}
+@media (prefers-reduced-motion:reduce){.cm-panel.from-r,.cm-panel.from-l{animation:tcFade2 .3s ease both}@keyframes tcFade2{from{opacity:0}}.cm-hint{animation:none}}
+/* バトル開始画面 */
+.scene.epvs .ev-in{position:relative;z-index:2;display:grid;justify-items:center;gap:12px;padding:40px 16px;min-height:100dvh;align-content:center;text-align:center}
+.ev-kicker{margin:0;font:900 12px sans-serif;letter-spacing:.5em;color:#ffcf66}
+.ev-title{margin:0;font:900 24px "Shippori Mincho B1",serif;color:#fff1cf;text-shadow:0 0 14px #ffcf6688}
+.ev-cards{display:flex;align-items:center;gap:14px;margin:8px 0}
+.ev-side{display:grid;justify-items:center;gap:6px;width:min(36vw,150px)}.ev-side small{color:#e8d9a8;font-weight:700}
+.ev-side .gc{width:100%}
+.ev-x{font:900 30px "Shippori Mincho B1",serif;color:#ff9d6e;text-shadow:0 0 14px #ff5a2a}
+.ev-note{margin:0;color:#e8e0c8;font-size:13px;max-width:320px;line-height:1.6}
+.sm-ch.ep{border-color:#ffcf66aa}

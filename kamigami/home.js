@@ -227,7 +227,7 @@ function starterPick(i){let o=document.createElement('div');o.className='handzoo
   if(!ownForm(i,'SR'))save.cards.push([i,'SR']);delete save.starterPending;persist();
   save.pending=[];lastPack=[];let x=[i,'SR'];
   app.innerHTML='<div class="scene revealscreen"><div class="sc-bg dim"></div><div class="sc-frame"></div><header class="sc-head"><span></span><b>スタート特典</b><span></span></header>'
-  +'<div class="rv-stage sr hero flip"><i class="rv-aura"></i><div class="flipper"><div class="face front" style="visibility:visible">'+card(x)+'</div></div></div><p class="rv-tip"><b class="srtxt">スーパーレア！</b><br>'+stageOf(i,2).name+'を受け取りました</p><button class="btn-gold-s" onclick="if(!save.tutorialDone&&typeof tutorialStart===\'function\')tutorialStart();else home()">はじめる</button></div>';
+  +'<div class="rv-stage sr hero flip"><i class="rv-aura"></i><div class="flipper"><div class="face front" style="visibility:visible">'+card(x)+'</div></div></div><p class="rv-tip"><b class="srtxt">スーパーレア！</b><br>'+stageOf(i,2).name+'を受け取りました</p><button class="btn-gold-s" onclick="if(!save.tutorialDone&&typeof epOpen===\'function\')epOpen();else if(!save.tutorialDone&&typeof tutorialStart===\'function\')tutorialStart();else home()">はじめる</button></div>';
   sfx&&sfx('summon')};document.body.appendChild(o)}
 
 // ==== 長押しで詳細（デッキ編成・図鑑）／詳細を閉じても元のスクロール位置に戻る（2026-11-26）====
