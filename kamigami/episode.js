@@ -50,8 +50,10 @@ function epStartBattle(){window.__ep=EP1.key;ending='';tutorialStart()}
 function epComplete(){let e=epSave(),first=!e[EP1.key];e[EP1.key]=true;persist();tag.textContent='';
  app.innerHTML='<div class="scene resultscreen win"><div class="sc-bg dim"></div><div class="sc-frame"></div><div class="rs-in"><p class="rs-sub">'+EP1.no+'</p><h2 class="rs-title">'+EP1.title+'</h2><p class="rs-why">'+(first?'第1話 完了！':'第1話を読み返しました。')+'<br>悠真と相棒の物語は、ここから始まる。</p>'
   +'<div class="rs-actions"><button class="btn-gold-s" onclick="storyMenu()">ストーリーへ</button><button class="btn-navy" onclick="home()">ホーム</button></div></div></div>'}
-// ---- ストーリー一覧の先頭に第1話を置く ----
-{const sm=storyMenu;storyMenu=function(){EPV=null;window.__ep=null;let r=sm.apply(this,arguments);try{let body=document.querySelector('.storymenu .sm-body');if(body){let done=!!epSave()[EP1.key];
-  let b=document.createElement('button');b.className='sm-ch ep '+(done?'clear':'open');b.style.backgroundImage='linear-gradient(90deg,#05070fe6 30%,#05070f66),url('+EP1.intro[0]+')';
-  b.innerHTML='<small>'+EP1.no+'</small><b>'+EP1.title+'</b><em>'+(done?'クリア済み（もう一度読む）':'はじめに読む')+'</em>';b.onclick=epOpen;
-  let first=body.querySelector('.sm-hero,.st-lead');body.insertBefore(b,first?first.nextSibling:body.firstChild)}}catch(e){console.error(e)}return r}}
+// ---- ストーリー一覧（2026-11-29：神ごとの「編」は廃止。話だけを並べる）----
+const EPISODES=[EP1];
+storyMenu=function(){EPV=null;window.__ep=null;window.__storyBattle=null;tag.textContent='';let e=epSave();
+ app.innerHTML='<div class="scene storymenu"><div class="sc-bg dim"></div><div class="sc-frame"></div><header class="sc-head"><button class="btn-back" onclick="home()">‹ ホーム</button><b>ストーリー</b><span>'+EPISODES.filter(x=>e[x.key]).length+' / '+EPISODES.length+'話</span></header>'
+  +'<div class="sm-body">'+EPISODES.map((x,i)=>{let done=!!e[x.key];
+   return '<button class="sm-ch ep '+(done?'clear':'open')+'" onclick="epOpen()" style="background-image:linear-gradient(90deg,#05070fe6 30%,#05070f66),url('+x.intro[0]+')"><small>'+x.no+'</small><b>'+x.title+'</b><em>'+(done?'クリア済み（もう一度読む）':'はじめに読む')+'</em></button>'}).join('')
+  +'<p class="sm-note">つづきの話は準備中です。</p></div></div>'}

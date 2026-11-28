@@ -7,56 +7,8 @@ const STORY_NAMES={zeus:'ゼウス'};// 案内役：遥かなる時空から来�
 // 台本の書式：「@命令 …」が演出、「話し手: セリフ」がセリフ。
 //   @bg 背景 / @in left|right 立ち絵 / @out left|right / @shake left|right / @zoom left|right / @battle 1|2 / @end
 //   話し手・立ち絵のキー：zeus＝案内役（ゼウス）、hero＝主人公（選んだ主神）、kodama-child・kodama-awakened など
-const STORY_SCRIPTS={
-5:`@bg tenza
-@in left zeus
-zeus: ここが天座だよ！　神さまたちが力を競う、はじまりの社なんだ。
-@in right hero
-hero: ここが……天座。空気が澄んでいる。
-zeus: 相棒の力はまだ幼いんだ。四柱の神と手合わせして、主神の座をめざそう！　ぼくもずっと一緒だよー。
-@shake right
-hero: 四柱の神と……。わかった、やってみる！
-zeus: 最初の相手は、森をあずかる大地の神。根っこみたいに粘り強いから、気をつけてね。
-@bg kodama
-@out left
-@in left kodama-child
-kodama-child: ……だれ？　森の奥まで来るなんて、めずらしいね。
-hero: 天座から来た。手合わせをお願いしたいんだ。
-kodama-child: ふうん……。この森の木々は、ぼくが守ってる。かんたんには通さないよ。
-@zoom left
-kodama-child: 根っこは深く、枝は高く。――いくよ！
-@battle 1
-@in left kodama-child
-@shake left
-kodama-child: うそ……ぼくの森が、押し負けるなんて。
-hero: まだ立っていられるのは、きみが粘り強いからだ。
-kodama-child: ……そうだよ。だって、森はここからが本番なんだ。
-@out left
-@in left kodama-awakened
-@zoom left
-kodama-awakened: 樹脈よ、目を覚ませ。――これが、大地の解き放たれた姿！
-@shake right
-hero: 姿が変わった……！　でも、こっちも負けない！
-@battle 2
-@in left kodama-awakened
-kodama-awakened: ……まいったよ。きみの一手は、まっすぐで気持ちがいい。
-hero: きみの森、すごく強かった。何度も押し返されそうになった。
-kodama-awakened: また来てよ。次はもっと深い根を張って待ってるから。
-@out left
-@bg tenza
-@in left zeus
-zeus: やったね、大地の神に認められたよ！　次の社への道が開いたんだ。
-hero: うん。次の神にも、会いに行こう。
-@end`
-};
-const STORY_CHAPTERS={
- 5:{bg:'kodama',battles:[
-  // 2026-11-28 単色ルール：守護・雨乞い・雲払い・雨神シズク（他の色）を、大地のカードに置き換え
-  {stage:0,shrines:3,deck:['g6','g6','earth-1','earth-1','earth-2','earth-2','seed','seed','earth-4','earth-4','earth-7','earth-7','draw','draw','earth-8','earth-8','earth-5','earth-3','earth-3','mirror']},
-  // 2026-11-28 単色ルール：守護（神秘）を、不動の山神に置き換え
-  {stage:1,shrines:4,deck:['g6','g6','earth-1','earth-1','earth-2','earth-2','earth-3','earth-3','earth-5','earth-5','seed','seed','earth-4','earth-6','earth-6','draw','draw','mirror','scroll','scroll']}]},
- 0:{bg:'kagura'},3:{bg:'hayate'},10:{bg:'oboro'},2:{bg:'raiga'}
-};
+const STORY_SCRIPTS={};// 2026-11-29：神ごとの「編」は廃止（台本は削除）。会話の再生の仕組みだけ残す
+const STORY_CHAPTERS={};// 2026-11-29：編（バトル設定）は廃止
 function chTitle(id){return GOD_CARDS[id].type+'の章　'+GOD_CARDS[id].name}
 function storySave(){if(!save.story)save.story={hero:null,cleared:[],resume:null};return save.story}
 function storyChapters(){let s=storySave();return STORY_ORDER.filter(id=>id!==s.hero)}
