@@ -1389,3 +1389,36 @@ Object.assign(SP,{
    let L=f.units.filter(u=>u.hp>0&&(u.shield||0)>0&&u.id!=='sky-6'&&(u.hp>mx||heroFx(f).wall>=u.shield)&&!(u.hero&&!f.shrines.length));return best(L,u=>-u.shield-(u.hero?1:0))}},
  'sky-5':{can:f=>mates(foeOf(f)).length>0,run:f=>{let d=foeOf(f),n=0;for(const u of mates(d)){hurt(u,1);n++}latest+='　敵のしもべ'+n+'体に1ダメージ';settle(d,f)},why:'敵のしもべがいるときだけ使える',
   ai:f=>{let L=mates(foeOf(f)),kill=L.filter(u=>u.hp<=1&&!(u.shield>0)&&!u.ward).length,strip=L.filter(u=>u.shield>0).length;return kill>=1||L.length>=2||strip>=1?'none':null}}});
+// ==== 2026-11-30 対戦画面レイアウト v2（見せ方だけ。ルール・操作の仕組みは変えない。CSS は battle.css）====
+// 描いたあとで並べ替えるだけ：id（u123・shrine2 など）とボタンの onclick はそのまま
+function v2Layout(){if(ending||typeof p==='undefined'||!p)return;let ar=document.querySelector('.arena.duel');if(!ar)return;ar.classList.add('v2');
+ // 場：主神は中央、しもべは左右。各カードの下に大きな攻・体。状態のマークはカードの上にまとめる
+ for(const s of [p,c]){if(!s)continue;let n=0;for(const u of s.units){let e=document.getElementById('u'+u.uid);if(!e)continue;
+  e.classList.toggle('is-hero',!!u.hero);e.classList.remove('slot-l','slot-r');if(!u.hero){e.classList.add(n%2===0?'slot-l':'slot-r');n++}
+  if(!e.querySelector('.v2st'))e.insertAdjacentHTML('beforeend','<span class="v2st'+(u.weak?' weak':'')+(u.hp<u.max?' hurt':'')+'" aria-hidden="true"><b class="a">'+ICON_SWORD+atkOf(u)+'</b><b class="h">'+ICON_HEART+Math.max(0,u.hp)+'</b></span>');
+  let rib=[...e.querySelectorAll(':scope>.ribbon,:scope>.ribbons2')];if(rib.length){let box=e.querySelector(':scope>.v2marks');if(!box){box=document.createElement('span');box.className='v2marks';e.appendChild(box)}rib.forEach(x=>box.appendChild(x))}}}
+ // 墓地（左）・デッキ（右）：場の左右へ。枚数のラベル
+ for(const [side,f] of [['foe',c],['mine',p]]){let z=ar.querySelector('.zone.'+side),g=z&&z.querySelector(':scope>.gods'),pl=z&&z.querySelector('.piles');if(!g||!pl)continue;if(pl.parentNode!==g)g.appendChild(pl);
+  let gv=pl.querySelector('.pile-grave'),dk=pl.querySelector('.pile-deck');
+  if(gv&&!gv.querySelector('.plab'))gv.insertAdjacentHTML('beforeend','<small class="plab">墓地 '+(f.grave||[]).length+'</small>');
+  if(dk&&!dk.querySelector('.plab'))dk.insertAdjacentHTML('beforeend','<small class="plab">デッキ '+f.deck.length+'</small>')}
+ let dock=ar.querySelector('.dock'),mid=ar.querySelector('.mid'),zm=ar.querySelector('.zone.mine');if(!dock||!mid||!zm)return;
+ let det=dock.querySelector(':scope>.detail'),ends=dock.querySelector(':scope>.ends');
+ // 主神の技・進化：説明欄から取り出す（同じボタンが2つにならないよう、元の場所からは外す）
+ let acts=det?[...det.querySelectorAll('.acts button')]:[],isAsc=b=>(b.getAttribute('onclick')||'')==='ascendUI(p)',isStop=b=>{let o=b.getAttribute('onclick')||'';return o==='attacker=-1;render()'||o==='skillMode=null;render()'||/^inspect\(/.test(o)};
+ let asc=acts.filter(isAsc),sk=acts.filter(b=>!isAsc(b)&&!isStop(b));
+ let slot=zm.querySelector(':scope>.v2skill');if(!slot){slot=document.createElement('div');slot.className='v2skill';zm.insertBefore(slot,zm.firstChild)}slot.innerHTML='';sk.forEach(b=>slot.appendChild(b));
+ asc.forEach(b=>b.remove());
+ let ev=dock.querySelector(':scope>.v2evo');if(ev)ev.remove();ev=document.createElement('button');ev.className='v2evo';
+ let can=p.stage===0?canEvolve(p):p.stage===1?canAwaken(p):false,free=turn===p&&!busy&&!ending;
+ if(p.stage<2){ev.setAttribute('onclick','ascendUI(p)');ev.innerHTML='<b>'+(p.stage===0?'進化':'覚醒')+'</b><small>'+(p.stage===0?'神力'+ASCEND.evolve.cost+'（ゲージ'+p.gauge+'/'+ASCEND.evolve.gauge+'）':'神力'+ASCEND.awaken.cost+(p.shrineBroken?'':'（神殿が割れたら）'))+'</small>';
+  ev.setAttribute('aria-label',(p.stage===0?'進化':'覚醒')+' 神力'+(p.stage===0?ASCEND.evolve.cost:ASCEND.awaken.cost));if(!(free&&can))ev.disabled=true;else ev.classList.add('gold')}
+ else{ev.innerHTML='<b>覚醒済み</b><small>最終形態</small>';ev.disabled=true}
+ dock.insertBefore(ev,ends||null);
+ // 降参・音は中央の帯へ
+ if(ends){for(const b of ends.querySelectorAll('.surr,.sndbtn'))mid.appendChild(b)}
+ // 選択中・技の対象選びの説明は中央の帯に重ねる（待機中の案内文は出さない）
+ if(det&&!det.classList.contains('idle'))mid.appendChild(det);
+ // 手札の扇は、並べ替えたあとの幅で並べ直す
+ try{fanHand()}catch(e){}}
+{const rv=render;render=function(){let r=rv.apply(this,arguments);try{v2Layout()}catch(e){console.error(e)}return r}}

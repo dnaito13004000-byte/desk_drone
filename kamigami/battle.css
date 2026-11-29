@@ -1,0 +1,156 @@
+/* ==== 2026-11-30 対戦画面レイアウト v2（見せ方だけ。ルール・操作の仕組みは変えない）====
+   完成図（battle_layout_mock）に合わせる：
+   相手の情報バー／相手の場（主神中央・しもべ左右）／神殿の帯（両者）／自分の場／操作バー（神力・進化・ターン終了）／手札（扇）
+   背景は battle_bg をそのまま使う（art/battle-bg.jpg） */
+.arena.duel.v2{
+ --hw:min(118px,calc((min(100vw,600px) - 128px)/2.6),max(64px,calc((100svh - 520px)/2.4)));
+ --mw:calc(var(--hw)*.8);
+ --gold:#e8c878;
+ display:grid!important;grid-template-columns:minmax(0,1fr)!important;
+ grid-template-rows:auto auto minmax(0,1fr) auto auto!important;gap:0!important;
+ height:100svh;min-height:0;overflow:hidden;padding:0 8px!important;max-width:600px;margin:0 auto;
+ background:#06171a url(art/battle-bg.jpg) center top/cover no-repeat!important}
+.arena.duel.v2:before,.arena.duel.v2:after{display:none!important}
+
+/* 1. 相手の情報バー：左に主神名、中央に手札（裏面＋枚数）、右に神力 */
+.arena.duel.v2 .opp{display:grid!important;grid-template-columns:auto minmax(0,1fr) auto auto;align-items:center;gap:8px;padding:max(6px,env(safe-area-inset-top)) 2px 4px!important;
+ background:none!important;border:0!important;box-shadow:none!important;border-radius:0}
+.arena.duel.v2 .opp .who{display:block!important;justify-self:start;max-width:100%;padding:4px 10px;border-radius:999px;background:#05121499;color:#f3e6c4;font:700 13px/1.2 "Shippori Mincho B1","Yu Mincho",serif;letter-spacing:.06em;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.arena.duel.v2 .opp .ohand{justify-self:center;scale:.85}
+.arena.duel.v2 .opp .manazone{padding:3px 10px 3px 5px}
+.arena.duel.v2 .opp .stat{display:flex;align-items:baseline;gap:4px;color:#f3e6c4}
+.arena.duel.v2 .opp .stat small{font-size:11px}
+.arena.duel.v2 .opp .stat b{font-size:22px;line-height:1}
+.arena.duel.v2 .opp .manazone{justify-self:end}
+
+/* 神力：大きな数字で「現在／最大」 */
+.arena.duel.v2 .manazone{display:flex;align-items:center;gap:6px;padding:4px 12px 4px 6px;border-radius:999px;background:linear-gradient(#0b2226e6,#061416e6);border:1.5px solid #c9a65a;box-shadow:0 3px 10px #000a}
+/* 神力に置いたカードの小さな束は出さず、玉と数字だけにする（置いたときの飛ぶ演出は玉へ向かう） */
+.arena.duel.v2 .manazone .slots{padding-right:0;min-height:0;grid-auto-columns:0!important}
+.arena.duel.v2 .manazone .slot:not(.base){width:0!important;min-width:0;border:0!important;margin:0!important;opacity:0}
+.arena.duel.v2 .manazone .slot.base{width:22px;height:22px}
+.arena.duel.v2 .manazone .mnum{display:flex;align-items:baseline;gap:3px;color:#f6ecd0}
+.arena.duel.v2 .manazone .mnum small{font-size:11px;margin-right:2px}
+.arena.duel.v2 .manazone .mnum b{font:800 24px/1 "Shippori Mincho B1",serif;color:#fff6dc}
+.arena.duel.v2 .manazone .mnum i{font:700 16px/1 "Shippori Mincho B1",serif;font-style:normal;color:#e8dcc0}
+
+/* 2・5. 場：主神を中央に大きく、しもべは左右。枠や面は消して背景を見せる */
+.arena.duel.v2 .zone{container-type:normal!important;display:flex!important;flex-direction:column;align-items:stretch;gap:6px!important;padding:0!important;border:0!important;background:none!important;box-shadow:none!important;min-height:0;overflow:visible}
+.arena.duel.v2 .zone.final{background:none!important}
+.arena.duel.v2 .gods{container-type:normal!important;position:relative;display:grid!important;grid-template-columns:minmax(0,1fr) auto minmax(0,1fr);grid-template-rows:auto;align-items:end;column-gap:8px;height:auto!important;min-height:0;padding:0}
+.arena.duel.v2 .zone.foe .gods{padding-top:26px}
+.arena.duel.v2 .zone.mine .gods{padding-top:26px}
+.arena.duel.v2 .unit{grid-row:1;flex:none;display:block!important;width:var(--mw)!important;height:auto!important;max-height:none!important;aspect-ratio:auto!important;padding:0!important;margin:0;border-radius:8px;background:none!important;overflow:visible;translate:none}
+.arena.duel.v2 .zone.foe .unit.herocard,.arena.duel.v2 .zone.mine .unit.herocard{height:auto!important;aspect-ratio:auto!important}
+.arena.duel.v2 .unit.is-hero{grid-column:2;width:var(--hw)!important}
+.arena.duel.v2 .unit .gc:before{display:none!important}
+.arena.duel.v2 .unit.slot-l{grid-column:1;justify-self:end}
+.arena.duel.v2 .unit.slot-r{grid-column:3;justify-self:start}
+.arena.duel.v2 .unit.picked{translate:0 -8px}
+/* カードは絵と名前まで見せ、下の小さな効果欄は大きな攻・体の帯で置き換える（くわしくはタップで） */
+.arena.duel.v2 .unit>.gc{display:block;width:100%!important;height:auto!important;clip-path:inset(0 0 20% 0 round 7px 7px 0 0);margin-bottom:-30%;box-shadow:none}
+.arena.duel.v2 .unit .gc .gstat,.arena.duel.v2 .unit .gc .uc-badge,.arena.duel.v2 .unit .lives{display:none!important}
+.arena.duel.v2 .unit.herocard{box-shadow:none!important}
+.arena.duel.v2 .v2st{position:relative;z-index:2;display:flex;justify-content:space-between;align-items:center;height:28px;padding:0 7px;border-radius:0 0 8px 8px;
+ background:linear-gradient(#2c2015,#120c07);border:1.5px solid #c9a65a;border-top:1px solid #8a6a32;box-shadow:0 6px 12px #000a;color:#fff6dc;font:800 19px/1 "Shippori Mincho B1",serif}
+.arena.duel.v2 .unit.is-hero .v2st{height:32px;font-size:22px}
+.arena.duel.v2 .v2st b{display:flex;align-items:center;gap:3px;font-weight:800}
+.arena.duel.v2 .v2st .sic{width:1em;height:1em}
+.arena.duel.v2 .v2st.weak .a{color:#9fc4ff}
+.arena.duel.v2 .v2st.hurt .h{color:#ff9a8a}
+.arena.duel.v2 .unit:before{content:"";position:absolute;inset:-2px;z-index:0;border-radius:9px;border:2px solid #c9a65a;pointer-events:none}
+.arena.duel.v2 .unit.is-hero:before{border-color:#f0d27a;box-shadow:0 0 14px #f0d27a55}
+.arena.duel.v2 .unit.used .gc{filter:saturate(.45) brightness(.65)}
+.arena.duel.v2 .unit .mark{inset:-8px}
+
+/* 3. 進化ゲージ：主神の上に「進化 ●●○」 */
+.arena.duel.v2 .unit .gtag{position:absolute!important;left:50%!important;right:auto!important;top:-25px!important;bottom:auto!important;transform:translateX(-50%)!important;z-index:5;display:flex;align-items:center;gap:4px;
+ padding:2px 10px!important;border-radius:999px;background:linear-gradient(#22190e,#0e0a05)!important;border:1.5px solid #c9a65a!important;color:#f6e6b8!important;font:800 12px/1.3 "Shippori Mincho B1",serif!important;white-space:nowrap;box-shadow:0 2px 6px #000a}
+.arena.duel.v2 .unit .gtag i{width:9px!important;height:9px!important}
+
+/* 状態のマーク：カードの上に重ねて一目で */
+.arena.duel.v2 .v2marks{position:absolute;left:-4px;top:6px;z-index:6;display:flex;flex-direction:column;align-items:flex-start;gap:3px;pointer-events:none}
+.arena.duel.v2 .v2marks .ribbon,.arena.duel.v2 .v2marks .ribbons2{position:static!important}
+.arena.duel.v2 .v2marks .ribbons2{display:flex;flex-direction:column;gap:3px}
+.arena.duel.v2 .ribbon{font-size:11px;padding:2px 9px 2px 6px}
+.arena.duel.v2 .shieldmark{right:-6px!important;top:6px!important;font-size:13px!important;padding:2px 6px!important;z-index:6}
+.arena.duel.v2 .sickmark{top:34%!important;font-size:11px}
+
+/* 6. 墓地（左）とデッキ（右）：アイコン＋枚数（両者） */
+.arena.duel.v2 .piles{position:absolute!important;inset:26px 0 0 0!important;display:block!important;pointer-events:none;z-index:1}
+.arena.duel.v2 .pile-grave,.arena.duel.v2 .pile-deck{position:absolute!important;top:50%;translate:0 -60%;width:32px!important;height:46px!important;margin:0}
+.arena.duel.v2 .pile-grave{left:-2px}
+.arena.duel.v2 .pile-deck{right:-2px}
+.arena.duel.v2 .pile-grave .gc-n,.arena.duel.v2 .pile-deck .pc{display:none}
+.arena.duel.v2 .plab{position:absolute;left:50%;top:calc(100% + 4px);transform:translateX(-50%);padding:1px 7px;border-radius:999px;background:#f1e2bfe6;color:#2a1c08;font:800 10px/1.4 sans-serif;white-space:nowrap;box-shadow:0 2px 4px #0008}
+
+/* 4. 神殿：中央の帯に、両者分を上下に。神殿アイコン＋残り枚数 */
+.arena.duel.v2 .shrinerow{display:flex!important;justify-content:center;align-items:center;position:relative;min-height:46px}
+.arena.duel.v2 .zone .shrine{display:flex!important;align-items:center;gap:10px;padding:2px 4px!important;border:0!important;background:none!important}
+.arena.duel.v2 .zone .shrine .pile{display:flex;gap:6px}
+.arena.duel.v2 .zone .shrine .back{width:32px!important;height:40px!important;border-radius:5px;border:1.5px solid #c9a65a!important;
+ background:linear-gradient(#1c2f6e,#0e1a44)!important;box-shadow:0 3px 6px #000a;position:relative}
+.arena.duel.v2 .zone .shrine .back:after{content:"";position:absolute;inset:7px 6px;background:no-repeat center/contain url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24'%3E%3Cpath d='M2 8 12 3l10 5v2H2zM4 11h2v7H4zm4 0h2v7H8zm6 0h2v7h-2zm4 0h2v7h-2zM2 19h20v2H2z' fill='%23e8c878'/%3E%3C/svg%3E")}
+.arena.duel.v2 .zone .shrine .keep{height:40px!important;font-size:12px}
+.arena.duel.v2 .zone .shrine .cnt{display:flex;align-items:baseline;gap:4px;opacity:1;color:#f3e6c4}
+.arena.duel.v2 .zone .shrine .cnt small{font:700 13px/1 "Shippori Mincho B1",serif}
+.arena.duel.v2 .zone .shrine .cnt b{font:800 24px/1 "Shippori Mincho B1",serif!important}
+/* 自分の神殿の行：左に主神の技、右にアタック */
+.arena.duel.v2 .zone.mine .atkbtn{position:absolute!important;right:0!important;top:2px!important;left:auto!important;bottom:auto!important;z-index:7;min-height:40px;padding:4px 12px!important}
+.arena.duel.v2 .v2skill{position:absolute;left:0;top:2px;z-index:7;display:flex;flex-direction:column;gap:4px;max-width:118px}
+.arena.duel.v2 .v2skill button{min-height:40px;padding:3px 10px;border-radius:12px;font-size:12px;line-height:1.2}
+
+/* 中央：番・ターン・小さなボタン。選択中の説明はここに重ねる */
+.arena.duel.v2 .mid{position:relative;display:flex!important;flex-wrap:nowrap!important;align-items:center;justify-content:space-between;gap:6px!important;min-height:44px;padding:4px 0!important}
+.arena.duel.v2 .mid:before{display:none!important}
+.arena.duel.v2 .mid .round{margin-right:auto;font-size:11px;color:#e8dcc0;white-space:nowrap}
+.arena.duel.v2 .mid .turnchip{white-space:nowrap;font-size:12px;padding:3px 10px}
+.arena.duel.v2 .mid button{min-height:32px;padding:2px 8px;font-size:11px;white-space:nowrap;flex:none}
+.arena.duel.v2 .mid .surr,.arena.duel.v2 .mid .sndbtn{min-width:34px}
+.arena.duel.v2 .mid .sndbtn svg{width:18px;height:18px}
+.arena.duel.v2 .mid>.detail{position:absolute;left:0;right:0;top:50%;transform:translateY(-50%);z-index:30;min-height:0;margin:0;padding:6px 10px;border-radius:12px;background:#071618f2;border:1px solid #c9a65a;box-shadow:0 8px 20px #000c;
+ display:grid;grid-template-columns:minmax(0,1fr) auto;align-items:center;gap:2px 8px}
+.arena.duel.v2 .mid>.detail p{grid-column:1}
+.arena.duel.v2 .mid>.detail .long{max-height:none;font-size:12px}
+.arena.duel.v2 .mid>.detail .long em{display:none}
+.arena.duel.v2 .mid>.detail .long br{display:none}
+.arena.duel.v2 .mid>.detail .acts{grid-column:2;grid-row:1/span 2;display:flex;gap:6px}
+.arena.duel.v2 .mid>.detail .acts button{min-height:36px;padding:2px 10px}
+
+/* 7. 操作バー：左に自分の神力（大きく）、中央に進化、右にターン終了（大きく） */
+.arena.duel.v2 .near{display:block!important;padding:4px 0 0!important;border:0!important;background:none!important}
+.arena.duel.v2 .dock{display:grid!important;grid-template-columns:minmax(0,1fr) auto minmax(0,1fr)!important;grid-template-areas:"mn ev en"!important;align-items:center;gap:8px!important}
+.arena.duel.v2 .dock>.manazone{grid-area:mn;justify-self:stretch;min-height:50px;justify-content:center}
+.arena.duel.v2 .dock>.manazone .mnum b{font-size:30px}
+.arena.duel.v2 .dock>.manazone .mnum i{font-size:20px}
+.arena.duel.v2 .dock>.detail{display:none!important}
+.arena.duel.v2 .dock>.v2evo{grid-area:ev}
+.arena.duel.v2 .dock>.ends{grid-area:en;justify-self:stretch;display:block!important}
+.arena.duel.v2 .dock>.ends .surr,.arena.duel.v2 .dock>.ends .sndbtn{display:none!important}
+.arena.duel.v2 .dock>.ends button.end{width:100%;min-height:50px;border-radius:999px;font:800 18px/1 "Shippori Mincho B1",serif;letter-spacing:.08em;
+ background:linear-gradient(#2f8a5e,#14583a);border:2px solid #c9e8b0;color:#fff;box-shadow:0 4px 12px #000a}
+.arena.duel.v2 .dock>.ends button.end:disabled{background:linear-gradient(#36463f,#202b26);border-color:#6c7c70;color:#aab6ae}
+.arena.duel.v2 .v2evo{min-width:96px;min-height:50px;padding:2px 16px;border-radius:16px;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:1px;
+ background:linear-gradient(#3a2a6e,#1d1546);border:2px solid #b79cff;color:#f3ecff;box-shadow:0 4px 12px #000a;clip-path:polygon(10% 0,90% 0,100% 50%,90% 100%,10% 100%,0 50%);font-family:"Shippori Mincho B1",serif}
+.arena.duel.v2 .v2evo b{font-size:19px;letter-spacing:.12em}
+.arena.duel.v2 .v2evo small{font-size:10px;color:#d8ccff}
+.arena.duel.v2 .v2evo.gold{background:linear-gradient(#ffe39a,#d29b35);border-color:#fff3c4;color:#2d1c04}
+.arena.duel.v2 .v2evo.gold small{color:#5a3a08}
+.arena.duel.v2 .v2evo:disabled{opacity:.6}
+
+/* 8. 手札：扇形（並べ方は fanHand のまま） */
+.arena.duel.v2 .handrail{margin-top:6px;position:relative}
+
+/* 低い画面：余白を詰める */
+@media (max-height:720px){
+ .arena.duel.v2{--hw:min(118px,calc((min(100vw,600px) - 128px)/2.6),max(60px,calc((100svh - 480px)/2.4)))}
+ .arena.duel.v2 .zone.foe .gods,.arena.duel.v2 .zone.mine .gods{padding-top:22px}
+ .arena.duel.v2 .unit .gtag{top:-21px!important;font-size:11px!important}
+ .arena.duel.v2 .v2st{height:24px;font-size:16px}.arena.duel.v2 .unit.is-hero .v2st{height:27px;font-size:18px}
+ .arena.duel.v2 .shrinerow{min-height:40px}.arena.duel.v2 .zone .shrine .back{width:26px!important;height:34px!important}
+ .arena.duel.v2 .mid{min-height:38px}
+ .arena.duel.v2 .dock>.manazone,.arena.duel.v2 .v2evo,.arena.duel.v2 .dock>.ends button.end{min-height:44px}}
+
+body:has(.arena.duel.v2){background:#04120f}
+.finalbanner{width:max-content;max-width:90vw;text-align:center}
+@media (max-height:450px){.arena.duel.v2{overflow-y:auto}}
