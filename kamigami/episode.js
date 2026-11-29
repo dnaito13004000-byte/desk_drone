@@ -24,7 +24,7 @@ const EP1_STEPS=[
   auto:()=>epAutoStrike(ep1Ally(),null)},
  {enter:()=>{let h=heroOf(c),me=heroOf(p);if(h&&me)h.hp=Math.min(h.hp,atkOf(me));render()},hl:()=>epAtk(()=>heroOf(p),()=>heroOf(c)),say:'とどめは<b>ライガ</b>！「アタック」→ ライガ → 相手の主神',wait:()=>ending==='勝利',
   auto:()=>epAutoStrike(heroOf(p),heroOf(c))}];
-const EP1={key:'ep1',no:'第1話',title:'はじまりの一手',
+const EP1={key:'ep1',thumb:'story/thumb/ep1.webp',no:'第1話',title:'はじまりの一手',
  intro:Array.from({length:16},(_,i)=>'story/ep1/p'+String(i+1).padStart(2,'0')+'.webp'),
  battle:{type:'guided',hero:2,foe:{id:0,stage:0,shrines:1},rival:'クラスメイト',note:'ゼウスが基本を1手ずつ教えてくれる練習バトルです。',steps:EP1_STEPS,
   quietFoe:true,  // 相手は攻撃せず、神殿が割れても静かに手札へ（破殿解放は第2話で教える）
@@ -43,7 +43,7 @@ const EP2_STEPS=[
   auto:async()=>{let b=document.querySelector('.handzoom.breach .hz-btn.gold:not([disabled])');if(b)b.click()}},
  {enter:epMark,hl:()=>null,say:'これが<b>破殿解放</b>！　ピンチがチャンスになるよ',wait:()=>turn===p&&!busy&&!document.querySelector('.handzoom')&&epHeld(2500),noNext:true},
  {say:'あとは自由に戦ってみよう。相手の神殿をぜんぶ割って、主神を倒せば勝ち！',last:true}];
-const EP2={key:'ep2',no:'第2話',title:'割れた神殿',
+const EP2={key:'ep2',thumb:'story/thumb/ep2.webp',no:'第2話',title:'割れた神殿',
  intro:Array.from({length:12},(_,i)=>'story/ep2/p'+String(i+1).padStart(2,'0')+'.webp'),
  battle:{type:'guided',hero:2,foe:{id:0,stage:0,shrines:2},rival:'クラスメイト',note:'神殿と破殿解放をおぼえる一戦。ゼウスが1手ずつ教えてくれます。',steps:EP2_STEPS,
   earlyBreak:true,   // 相手の主神は最初の番に悠真の神殿をねらう
@@ -65,7 +65,7 @@ const EP3_STEPS=[
  {hl:()=>epAtk(()=>heroOf(p),()=>null),say:'押されても、<b>ライガ</b>で攻撃！',wait:()=>p.gauge>=3&&ep3NoZoom(),auto:()=>epAutoStrike(heroOf(p),null)},
  {hl:()=>'[onclick*="ascendUI(p)"]',say:'ゲージ<b>3</b>＋神力<b>3</b>がそろった！「<b>進化</b>」を押そう',wait:()=>p.stage>=1&&ep3NoZoom(),auto:()=>ascendUI(p)},
  {say:'雷鼓解放ライガ！　ここから逆転だ。自由に戦って勝とう！',last:true}];
-const EP3={key:'ep3',no:'第3話',title:'はじめての進化',
+const EP3={key:'ep3',thumb:'story/thumb/ep3.webp',no:'第3話',title:'はじめての進化',
  intro:Array.from({length:12},(_,i)=>'story/ep3/p'+String(i+1).padStart(2,'0')+'.webp'),
  battle:{type:'guided',hero:2,foe:{id:3,stage:0,shrines:3},rival:'汐見伊吹',note:'格上の伊吹先輩（奔流）との一戦。ゼウスが進化までを教えてくれます。',steps:EP3_STEPS,
   keepShrine:()=>p.stage===0?3:1, // 進化までは神殿を割らない（ゲージはライガの攻撃だけでたまる）。進化後も最後の1枚は割らない
@@ -82,14 +82,14 @@ const EP3={key:'ep3',no:'第3話',title:'はじめての進化',
  finale:[],
  outro:Array.from({length:4},(_,i)=>'story/ep3/p'+String(i+13).padStart(2,'0')+'.webp')};
 // 第4話：日常回（バトルなし）。四コマ01→02→03 → 大ゴマ04 → 四コマ05 で完了
-const EP4={key:'ep4',no:'第4話',title:'森を守る人',
+const EP4={key:'ep4',thumb:'story/thumb/ep4.webp',no:'第4話',title:'森を守る人',
  intro:Array.from({length:12},(_,i)=>'story/ep4/p'+String(i+1).padStart(2,'0')+'.webp'),
  battle:null,
  big:[],   // 04_big_forest（小鳥を癒す葵とコダマ）：画像が届いたら 'story/ep4/big1.webp' を入れる
  finale:[],
  outro:Array.from({length:4},(_,i)=>'story/ep4/p'+String(i+13).padStart(2,'0')+'.webp')};
 // 第5話「試合」：半チュートリアル（最初だけ特性の説明、あとは自由）。コダマはN→R→SRまで必ず進化
-const EP5={key:'ep5',no:'第5話',title:'試合',
+const EP5={key:'ep5',thumb:'story/thumb/ep5.webp',no:'第5話',title:'試合',
  intro:Array.from({length:8},(_,i)=>'story/ep5/p'+String(i+1).padStart(2,'0')+'.webp'),
  battle:{type:'story',hero:2,foe:{id:5,stage:0,shrines:2},rival:'榊原葵',note:'葵とコダマ（大地）との本気の一戦。長期戦は不利、速く決めよう！',
   setup(){p.gauge=1},
@@ -203,7 +203,7 @@ function epHint(html,key){if(!html||!window.__epBattle||ending)return;if(key){if
 storyMenu=function(){EPV=null;window.__ep=null;window.__storyBattle=null;window.__epBattle=null;tag.textContent='';let e=epSave();
  app.innerHTML='<div class="scene storymenu"><div class="sc-bg dim"></div><div class="sc-frame"></div><header class="sc-head"><button class="btn-back" onclick="home()">‹ ホーム</button><b>ストーリー</b><span>'+EPISODES.filter(x=>e[x.key]).length+' / '+EPISODES.length+'話</span></header>'
   +'<div class="sm-body">'+EPISODES.map(x=>{let done=!!e[x.key],open=epUnlocked(x),st=done?'clear':open?'open':'lock';
-   return '<button class="sm-ch ep '+st+'" '+(open?'onclick="epOpen(\''+x.key+'\')"':'disabled')+' style="background-image:linear-gradient(90deg,#05070fe6 30%,#05070f66),url('+x.intro[0]+')"><small>'+x.no+'</small><b>'+x.title+'</b><em>'+(done?'クリア済み（もう一度読む）':open?'読む':'前の話をクリアすると開く')+'</em></button>'}).join('')
+   return '<button class="sm-ch ep '+st+'" '+(open?'onclick="epOpen(\''+x.key+'\')"':'disabled')+' style="background-image:linear-gradient(90deg,#05070fd9 0%,#05070f80 34%,#05070f00 60%),url('+(x.thumb||x.intro[0])+')"><small>'+x.no+'</small><b>'+x.title+'</b><em>'+(done?'クリア済み（もう一度読む）':open?'読む':'前の話をクリアすると開く')+'</em></button>'}).join('')
   +'<p class="sm-note">つづきの話は準備中です。</p></div></div>'}
 
 // ==== 話ごとのバトル演出（第3話：ゲージ案内・進化の案内・進化の瞬間に大ゴマ）====

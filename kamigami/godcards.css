@@ -729,3 +729,5 @@ small.al-ruby{margin:0 0 1px}
 @keyframes spDissolveOut{from{opacity:1}to{opacity:0}}
 .cm-splash.out{transition:opacity .7s ease;opacity:0}
 @media (prefers-reduced-motion:reduce){.cm-splash .sp-frame{animation:spDissolveOut 1.2s ease reverse both}.cm-splash .sp-frame.pan img{animation:none;width:100%;height:auto}}
+/* ストーリー一覧のサムネ：横長の絵を丸ごと見せる */
+.sm-ch.ep{aspect-ratio:2720/800;min-height:0;align-content:end;background-position:center}
