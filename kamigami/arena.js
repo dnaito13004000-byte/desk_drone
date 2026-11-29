@@ -1401,7 +1401,7 @@ let v2sel=-1,v2menu=false;
 function v2Act(a){let u=p.units.find(x=>x.uid===v2sel);if(a==='close'){v2sel=-1;render();return}if(!u){v2sel=-1;render();return}
  if(a==='info'){v2sel=-1;render();unitZoom(p,u);return}
  if(a==='atk'){v2sel=-1;attacker=u.uid;sel=-1;skillMode=null;render()}}
-function v2Evo(){let txt=p.stage===0?'進化：神力'+ASCEND.evolve.cost+'と、進化ゲージ'+ASCEND.evolve.gauge+'（いま'+p.gauge+'/'+ASCEND.evolve.gauge+'）が必要。ゲージは主神が攻撃を当てるたび・自分の神殿が割れたときに1増える。'
+function v2Evo(){let h=heroOf(p);if(h&&!busy&&!ending){unitZoom(p,h);return}let txt=p.stage===0?'進化：神力'+ASCEND.evolve.cost+'と、進化ゲージ'+ASCEND.evolve.gauge+'（いま'+p.gauge+'/'+ASCEND.evolve.gauge+'）が必要。ゲージは主神が攻撃を当てるたび・自分の神殿が割れたときに1増える。'
   :p.stage===1?'覚醒：神力'+ASCEND.awaken.cost+'が必要。自分の神殿が1枚でも割れたあとにできる'+(p.shrineBroken?'（条件はそろっている）':'（まだ自分の神殿は割れていない）')+'。':'主神はもう最終形態です。';
  document.querySelectorAll('.v2tip').forEach(x=>x.remove());let t=document.createElement('div');t.className='v2tip';t.setAttribute('role','status');t.textContent=txt;t.onclick=()=>t.remove();document.body.appendChild(t);setTimeout(()=>t.remove(),4200)}
 function v2Layout(){if(ending||typeof p==='undefined'||!p)return;let ar=document.querySelector('.arena.duel');if(!ar)return;ar.classList.add('v2');
@@ -1424,9 +1424,11 @@ function v2Layout(){if(ending||typeof p==='undefined'||!p)return;let ar=document
  let sk=acts.filter(b=>!isAsc(b)&&!isStop(b));acts.filter(b=>isAsc(b)||!isStop(b)).forEach(b=>b.remove());
  // 進化ボタン：できるときは ascendUI(p)。できないときは押すと条件を表示（ボタンの大きさは変えない）
  let ev=document.createElement('button');ev.className='v2evo';let can=p.stage===0?canEvolve(p):p.stage===1?canAwaken(p):false,free=turn===p&&!busy&&!ending;
- let lab=p.stage===0?'進化':p.stage===1?'覚醒':'最終形態';ev.innerHTML='<b>'+lab+'</b>';
- if(free&&can){ev.setAttribute('onclick','ascendUI(p)');ev.classList.add('gold');ev.setAttribute('aria-label',lab+'（神力'+(p.stage===0?ASCEND.evolve.cost:ASCEND.awaken.cost)+'）')}
- else{ev.setAttribute('onclick','v2Evo()');ev.classList.add('off');ev.setAttribute('aria-label',lab+'の条件を見る')}
+ let lab=p.stage===0?'進化':p.stage===1?'覚醒':'最終形態';ev.innerHTML='<b>'+lab+'</b>';let okNow=free&&can&&!window.__ascLock;
+ if(okNow){ev.setAttribute('onclick','ascendUI(p)');ev.classList.add('can');ev.setAttribute('aria-label',lab+'（神力'+(p.stage===0?ASCEND.evolve.cost:ASCEND.awaken.cost)+'）')}
+ else{ev.setAttribute('onclick','v2Evo()');ev.classList.add('off');ev.setAttribute('aria-label',lab+'の条件を見る（主神の詳細）')}
+ // 進化できるようになった瞬間だけ一度光らせ、その後は静かな点灯
+ if(okNow&&!v2fx.canPrev)v2fx.canFlash=Date.now();v2fx.canPrev=okNow;if(okNow&&Date.now()-v2fx.canFlash<1200)ev.classList.add('flash');
  dock.insertBefore(ev,ends||null);
  // 選んだ自分の神の操作（下の操作エリア）
  let su=p.units.find(x=>x.uid===v2sel);
@@ -1440,13 +1442,45 @@ function v2Layout(){if(ending||typeof p==='undefined'||!p)return;let ar=document
  else if(det&&!det.classList.contains('idle'))dock.classList.add('acting');
  // 手番・ターン数は上の小さな表示。オート・ログ・遊び方・音量・降参はメニューから
  let auto=!!window.__autoBattle,tb=document.createElement('div');tb.className='v2turn'+(turn===p?' mine':'');tb.textContent=(turn===p?'自分の番':'相手の番')+'・'+round+'ターン目'+(auto?'・オート中':'');ar.appendChild(tb);
- let mb=document.createElement('button');mb.className='v2menubtn'+(v2menu?' on':'');mb.setAttribute('aria-label','メニュー（オート・ログ・遊び方・音量・降参）');mb.setAttribute('aria-expanded',v2menu);
- mb.innerHTML='<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 6h16M4 12h16M4 18h16" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"/></svg>';mb.onclick=e=>{e.stopPropagation();v2menu=!v2menu;render()};ar.appendChild(mb);
+ let mb=document.createElement('button');mb.className='v2gear'+(v2menu?' on':'');mb.setAttribute('aria-label','メニュー（オート対戦・対戦ログ・遊び方・音量・降参）');mb.setAttribute('aria-expanded',v2menu);
+ mb.innerHTML='<i aria-hidden="true"><svg viewBox="0 0 24 24"><path d="M12 8.6a3.4 3.4 0 1 0 0 6.8 3.4 3.4 0 0 0 0-6.8z" fill="none" stroke="currentColor" stroke-width="1.8"/><path d="M10.3 2.8h3.4l.5 2.6 1.6.9 2.5-.9 1.7 2.9-2 1.8v1.8l2 1.8-1.7 2.9-2.5-.9-1.6.9-.5 2.6h-3.4l-.5-2.6-1.6-.9-2.5.9-1.7-2.9 2-1.8v-1.8l-2-1.8 1.7-2.9 2.5.9 1.6-.9z" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linejoin="round"/></svg></i>';
+ mb.onclick=e=>{e.stopPropagation();v2menu=!v2menu;render()};ar.appendChild(mb);
+ // メニューの外をタップしたら閉じるだけ（下の手札などには通さない）
+ if(v2menu){let bk=document.createElement('div');bk.className='v2menuback';const close=e=>{e.preventDefault();e.stopPropagation();v2menu=false;render()};bk.addEventListener('click',close);bk.addEventListener('pointerdown',e=>e.stopPropagation());ar.appendChild(bk)}
  let menu=document.createElement('div');menu.className='v2menu';menu.hidden=!v2menu;menu.setAttribute('role','menu');
- const lab2={autobtn:auto?'オートを止める':'オート（AIにまかせる）',logbtn:'対戦ログ',midhelp:'遊び方',surr:'降参する'};
+ const lab2={autobtn:auto?'オート対戦を止める':'オート対戦',logbtn:'対戦ログ',midhelp:'遊び方',surr:'降参する'};
  for(const sel2 of ['.autobtn','.logbtn','.midhelp','.sndbtn','.surr']){let b=ar.querySelector(sel2);if(!b)continue;let k=sel2.slice(1);if(lab2[k])b.textContent=lab2[k];else if(k==='sndbtn')b.insertAdjacentHTML('beforeend','<span>音量</span>');b.setAttribute('role','menuitem');menu.appendChild(b)}
  menu.addEventListener('click',()=>{v2menu=false;setTimeout(()=>{if(!v2menu)document.querySelectorAll('.v2menu').forEach(x=>x.hidden=true);document.querySelectorAll('.v2menubtn').forEach(x=>{x.classList.remove('on');x.setAttribute('aria-expanded','false')})},0)},true);
  ar.appendChild(menu);
+ v2Effects(ar);
  // 手札の扇は、並べ替えたあとの幅で並べ直す（見本に合わせて浅めに）
  try{fanHand();document.querySelectorAll('.arena.duel.v2 .handrail .spell').forEach(b=>{let r=parseFloat(b.style.getPropertyValue('--rot'))||0,d=parseFloat(b.style.getPropertyValue('--dy'))||0;b.style.setProperty('--rot',(r*.55)+'deg');b.style.setProperty('--dy',(d*.5)+'px')})}catch(e){}}
 {const rv=render;render=function(){let r=rv.apply(this,arguments);try{v2Layout()}catch(e){console.error(e)}return r}}
+
+// ==== 演出：進化ポイント獲得（主神→上辺のゲージへ短い金の光、増えた丸が灯り、その横に小さな＋1）／SR成立（カードがわずかに浮き、虹箔が枠を一周、属性の光を一度）====
+const v2fx={g:{},st:{},side:null,canPrev:false,canFlash:0,lift:{}};
+const V2_ELEM={2:'#fff3a0',5:'#8dff9a',0:'#ff8a3a',3:'#7fe3ff',10:'#c38aff'};
+function v2Effects(ar){if(v2fx.side!==p){v2fx.side=p;v2fx.g={};v2fx.st={};v2fx.canPrev=false;v2fx.lift={}}
+ for(const s of [p,c]){if(!s)continue;let k=s===p?'p':'c',h=heroOf(s),e=h&&document.getElementById('u'+h.uid);
+  let g0=v2fx.g[k],st0=v2fx.st[k];v2fx.g[k]=s.gauge;v2fx.st[k]=s.stage;if(!e)continue;
+  if(v2fx.lift[k]&&Date.now()<v2fx.lift[k])e.classList.add('v2lift');
+  if(calm())continue;
+  if(g0!=null&&s.stage===0&&s.gauge>g0)v2GaugeFx(e,s.gauge);
+  if(st0!=null&&st0<2&&s.stage===2){v2fx.lift[k]=Date.now()+1600;e.classList.add('v2lift');v2SrFx(e,s)}}}
+function v2GaugeFx(e,n){let dot=e.querySelectorAll('.gtag i')[n-1];if(!dot)return;let a=e.getBoundingClientRect(),b=dot.getBoundingClientRect(),L=fxLayer();
+ let x0=a.left+a.width/2,y0=a.top+a.height*.32,x1=b.left+b.width/2,y1=b.top+b.height/2,len=Math.hypot(x1-x0,y1-y0),ang=Math.atan2(y1-y0,x1-x0)*180/Math.PI;
+ let ray=document.createElement('i');ray.className='v2ray';ray.style.cssText='left:'+x0+'px;top:'+y0+'px;width:'+len+'px;transform:rotate('+ang+'deg)';L.appendChild(ray);setTimeout(()=>ray.remove(),520);
+ let plus=document.createElement('b');plus.className='v2plus';plus.textContent='+1';plus.style.cssText='left:'+(b.left+b.width/2+2)+'px;top:'+(b.top-13)+'px';L.appendChild(plus);setTimeout(()=>plus.remove(),1100);
+ dot.classList.add('v2lit')}
+function v2SrFx(e,s){let r=e.getBoundingClientRect(),L=fxLayer(),col=s.route==='asura'?'#ff5a3a':(V2_ELEM[s.id]||'#ffe9a0');
+ let o=document.createElement('div');o.className='v2srfx'+(s.id===2&&s.route!=='asura'?' bolt':'');o.style.cssText='left:'+(r.left-4)+'px;top:'+(r.top-4)+'px;width:'+(r.width+8)+'px;height:'+(r.height+8)+'px;--el:'+col;
+ o.innerHTML='<i class="foil"></i><i class="aura"></i>'+(s.id===2&&s.route!=='asura'?'<svg class="zig" viewBox="0 0 40 120" aria-hidden="true"><path d="M24 0 8 54h12L10 120 34 46H21z" fill="#fffbd0"/></svg>':'');
+ L.appendChild(o);setTimeout(()=>o.remove(),1700)}
+// 大きな「進化ゲージ+1」の文字は出さない（主神カード上の小さな演出に置き換え）
+{const pq=pop;pop=function(t){if(t==='進化ゲージ+1')return;return pq.apply(this,arguments)}}
+// 進化の連打で二重に発動しないように
+{const au=ascendUI;ascendUI=async function(f){if(f===p){if(window.__ascLock)return;window.__ascLock=true}try{return await au.apply(this,arguments)}finally{if(f===p){window.__ascLock=false;try{render()}catch(e){}}}}}
+// 主神の詳細に、進化・覚醒の条件と現在値
+{const us=unitStatus;unitStatus=function(f,u){let t=us.apply(this,arguments);try{if(u&&u.hero&&f){
+  if(f.stage===0)t.push('進化の条件：神力'+ASCEND.evolve.cost+'（いま'+f.mp+'）・進化ゲージ'+ASCEND.evolve.gauge+'（いま'+f.gauge+'/'+ASCEND.evolve.gauge+'）'+(f===p&&canEvolve(f)?' → いま進化できる':''));
+  else if(f.stage===1)t.push('覚醒の条件：神力'+ASCEND.awaken.cost+'（いま'+f.mp+'）・自分の神殿が1枚以上割れている（'+(f.shrineBroken?'満たしている':'まだ')+'）'+(f===p&&canAwaken(f)?' → いま覚醒できる':''))}}catch(e){}return t}}

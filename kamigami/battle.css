@@ -169,3 +169,62 @@ body:has(.arena.duel.v2){background:#04120f}
 @media (max-height:450px){.arena.duel.v2{overflow-y:auto}}
 /* 自分のカード列は見本の高さ（中心約59％）へ少し下げ、操作エリアとの間を詰める */
 .arena.duel.v2>.zone.mine>.gods{padding-top:calc(22px + 1.8svh)!important}
+
+/* ==== 2026-11-30 調整2：細身の操作列・主神を大きく・演出は主神カードに・補助メニューは左下の⚙ ==== */
+/* カード：外側の金枠と内側の余白はなし（カード本体の枠を使う）。状態があるときだけ縁を一段明るく */
+.arena.duel.v2 .unit:before{inset:0!important;border:0!important;box-shadow:none!important;border-radius:8px}
+.arena.duel.v2 .unit.ready:before{border:1.5px solid #ffe9a0cc!important;box-shadow:0 0 6px #ffd76a99!important}
+.arena.duel.v2 .unit.picked:before,.arena.duel.v2 .unit.v2picked:before{border:2px solid #fff3c4!important;box-shadow:0 0 10px #ffe08acc!important}
+.arena.duel.v2 .unit.target:before{border:1.5px solid #ffb08a!important;box-shadow:0 0 8px #ff9c7acc!important}
+.arena.duel.v2 .unit.is-hero:before{border-color:transparent}
+.arena.duel.v2 .unit.is-hero.ready:before{border-color:#ffe9a0cc!important}
+/* 状態バッジはカードの端：召喚酔いは左下（名前帯の直上）、招雷などは左上、シールドは右上 */
+.arena.duel.v2 .sickmark{left:3px!important;transform:none!important;bottom:calc(var(--w)*.48)!important}
+/* 主神が少し浮く（SR成立時） */
+.arena.duel.v2 .unit.v2lift{translate:0 -5px;transition:translate .35s ease-out}
+
+/* 神力・進化・ターン終了：細身の一列。役割で強弱、大きさと位置は状態で変えない */
+.arena.duel.v2 .dock{grid-template-columns:auto minmax(0,.85fr) minmax(0,1.25fr)!important;gap:10px!important;padding:0 4px}
+.arena.duel.v2 .dock>.manazone{height:auto;background:none!important;border:0!important;box-shadow:none!important;padding:0 2px!important;gap:6px;justify-content:flex-start}
+.arena.duel.v2 .dock>.manazone .slot.base{width:16px!important;height:16px!important}
+.arena.duel.v2 .dock>.manazone .mnum small{font-size:12px;color:#e8dcc0}
+.arena.duel.v2 .dock>.manazone .mnum b{font-size:24px;text-shadow:0 1px 3px #000}
+.arena.duel.v2 .dock>.manazone .mnum i{font-size:16px;text-shadow:0 1px 3px #000}
+.arena.duel.v2 .v2evo,.arena.duel.v2 .dock>.ends button.end{height:46px!important;min-height:0!important;border-radius:12px!important;border-width:1.5px!important;border-style:solid!important;
+ font:700 16px/1 "Shippori Mincho B1",serif!important;letter-spacing:.08em;clip-path:none!important;box-shadow:0 3px 8px #0009!important;padding:0 10px!important;width:100%}
+.arena.duel.v2 .v2evo b{font-size:16px;font-weight:700;letter-spacing:.12em}
+.arena.duel.v2 .v2evo.off{opacity:1;background:#0d1c1fd9!important;border-color:#3e4d50!important;color:#c9c2d8!important}
+.arena.duel.v2 .v2evo.can{background:linear-gradient(#3b2472,#25154c)!important;border-color:#e8c46a!important;color:#fff4d8!important;box-shadow:0 0 0 1px #e8c46a33,0 0 10px #e8c46a55,0 3px 8px #0009!important}
+.arena.duel.v2 .v2evo.can.flash{animation:v2evoFlash 1.1s ease-out 1}
+@keyframes v2evoFlash{0%{box-shadow:0 0 0 0 #ffe08a,0 0 0 #ffe08a}35%{box-shadow:0 0 0 3px #ffe08acc,0 0 22px #ffd76a}100%{box-shadow:0 0 0 1px #e8c46a33,0 0 10px #e8c46a55}}
+.arena.duel.v2 .dock>.ends button.end{background:linear-gradient(#2a7a52,#165a3a)!important;border-color:#9fdcb4!important;color:#fff!important;letter-spacing:.06em}
+.arena.duel.v2 .dock>.ends button.end:disabled{background:#12241ccc!important;border-color:#2c4636!important;color:#86a090!important;box-shadow:none!important}
+
+/* 補助メニュー：左下の⚙（見た目は小さく、タップ領域は44×44） */
+.arena.duel.v2 .v2menubtn{display:none!important}
+.arena.duel.v2 .v2gear{position:absolute;left:2px;bottom:max(4px,env(safe-area-inset-bottom));z-index:30;width:44px;height:44px;padding:0;display:grid;place-items:center;background:none;border:0;color:#e8dcc0}
+.arena.duel.v2 .v2gear i{display:grid;place-items:center;width:30px;height:30px;border-radius:50%;background:#0a1d20d9;border:1px solid #c9a65a88;box-shadow:0 2px 6px #000a}
+.arena.duel.v2 .v2gear svg{width:18px;height:18px}
+.arena.duel.v2 .v2gear.on i{background:#c99a3c;color:#2a1a04}
+.arena.duel.v2 .v2menu{top:auto!important;right:auto!important;left:8px;bottom:calc(max(4px,env(safe-area-inset-bottom)) + 50px);z-index:41}
+.arena.duel.v2 .v2menuback{position:fixed;inset:0;z-index:29;background:#0006}
+/* 手札は⚙と押し分けられるよう左右に余白（中央はそのまま） */
+.arena.duel.v2 .handrail{margin:4px 46px 0!important;padding-bottom:env(safe-area-inset-bottom)}
+
+/* 演出 */
+#fx .v2ray{position:fixed;height:3px;transform-origin:0 50%;border-radius:3px;background:linear-gradient(90deg,#fff6c000,#ffe08a,#fffbe6);box-shadow:0 0 8px #ffd76a;pointer-events:none;z-index:90;animation:v2ray .5s ease-out forwards}
+@keyframes v2ray{0%{clip-path:inset(0 100% 0 0);opacity:1}55%{clip-path:inset(0 0 0 0);opacity:1}100%{clip-path:inset(0 0 0 100%);opacity:0}}
+#fx .v2plus{position:fixed;z-index:91;color:#ffe9a0;font:900 12px/1 sans-serif;text-shadow:0 1px 3px #000,0 0 6px #ffd76a;pointer-events:none;animation:v2plus 1.1s ease-out forwards}
+@keyframes v2plus{0%{opacity:0;transform:translateY(3px)}20%{opacity:1;transform:none}80%{opacity:1}100%{opacity:0;transform:translateY(-6px)}}
+.arena.duel.v2 .gtag i.v2lit{box-shadow:0 0 8px 2px #ffe08a!important}
+#fx .v2srfx{position:fixed;z-index:89;pointer-events:none;border-radius:11px}
+#fx .v2srfx .foil{position:absolute;inset:0;border-radius:inherit;padding:3px;background:conic-gradient(from var(--a,0deg),#ff6ad5,#9fe3ff,#ffd35a,#7dffb0,#ff6ad5);
+ -webkit-mask:linear-gradient(#000 0 0) content-box,linear-gradient(#000 0 0);-webkit-mask-composite:xor;mask-composite:exclude;animation:v2foil 1.4s linear 1 forwards}
+@property --a{syntax:'<angle>';inherits:false;initial-value:0deg}
+@keyframes v2foil{0%{--a:0deg;opacity:0}12%{opacity:1}85%{opacity:1}100%{--a:360deg;opacity:0}}
+#fx .v2srfx .aura{position:absolute;inset:-14px;border-radius:20px;background:radial-gradient(closest-side,transparent 70%,var(--el) 86%,transparent 100%);opacity:0;animation:v2aura 1.2s ease-out .15s 1 forwards}
+@keyframes v2aura{0%{opacity:0;transform:scale(.96)}30%{opacity:.85}100%{opacity:0;transform:scale(1.06)}}
+#fx .v2srfx .zig{position:absolute;right:-14px;top:-18px;width:22px;height:66px;filter:drop-shadow(0 0 6px #fff3a0) drop-shadow(0 0 12px #b9a2ff);opacity:0;animation:v2zig .7s ease-out .2s 1 forwards}
+@keyframes v2zig{0%{opacity:0}15%{opacity:1}40%{opacity:.3}55%{opacity:1}100%{opacity:0}}
+@media (prefers-reduced-motion:reduce){#fx .v2ray,#fx .v2srfx{display:none}}
+.arena.duel.v2 .v2menu button{margin:0!important}
