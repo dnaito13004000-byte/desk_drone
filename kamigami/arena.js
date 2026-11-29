@@ -284,7 +284,7 @@ function render(){if(ending){resultScreen();return}
  +'<section class="zone mine'+(p.shrines.length?'':' final')+'" id="dropzone">'+'<button class="atkbtn'+(canAttackAny()?' lit':'')+(attackMode?' on':'')+'" onclick="attackBtn()"'+(canAttackAny()?'':' disabled')+' aria-label="アタック"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M14.5 3 21 3 21 9.5 11 19.5 8.5 17zM5 15l4 4-2 2-1.5-1.5L4 21l-1-1 1.5-1.5L3 17z" fill="currentColor"/></svg><b>'+(attackMode?'攻撃先を選ぶ':'アタック')+'</b></button>'+'<div class="shrinerow">'+shrine(p)+'</div><div class="gods" style="--n:'+Math.max(1,p.units.length)+'">'+soldiers(p)+'</div></section>'
  +'<footer class="near"><div class="dock">'+mana(p)+dock+'<div class="ends">'+btn('ターン終了','endTurnUI()',!free,'end')+'<button class="surr" onclick="surrenderUI()" aria-label="降参する（バトルをやめる）">降参</button>'+btn(soundCfg().muted?'<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 9h4l5-4v14l-5-4H4zM16 9l5 6M21 9l-5 6" fill="none" stroke="currentColor" stroke-width="2"/></svg>':'<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 9h4l5-4v14l-5-4H4zM16 8.5a5 5 0 0 1 0 7M18.5 6a8.5 8.5 0 0 1 0 12" fill="none" stroke="currentColor" stroke-width="2"/></svg>','soundOpen=!soundOpen;render()','','helpbtn sndbtn')+'</div></div>'
  +'<div class="handrail">'+p.hand.map((k,i)=>'<button draggable="true" ondragstart="event.dataTransfer.setData(\'text/plain\',\''+i+'\')" class="spell uspell'+(sel===i?' selected':'')+(free&&legal(p,k)?'':' cant')+'" onclick="cardPick('+i+')" aria-label="'+info(k)[0]+'">'+ucard(k,{stage:(isSum(k)&&+k.slice(1)===p.id)?p.stage:undefined,showCost:true,cost:costOf(k),cantPay:p.mp<costOf(k)})+'</button>').join('')+'</div></footer>'
- +(soundOpen?soundPanel():'')+(help?'<div class="notes"><b>遊び方</b><p>手札をタップ →「召喚する／使う」か「神力に置く」。自分の神カード → 上の相手の神カード（または相手の神殿）の順にタップして攻撃。神同士は同時にダメージを与えます。中央の神殿3枚をすべて割ったら最終決戦。相手のしもべを全滅させると主神を攻撃できます。相手の主神の体力を0にしたら勝ち。</p><p><b>攻撃できる相手</b>　攻撃できるのは、相手のしもべと、中央にある神殿だけです。神殿をすべて割り、さらに相手のしもべを全滅させると、相手の主神を攻撃できます。主神の体力を0にしたら勝ちです。すり抜けを持つカードは、神殿を無視して主神を攻撃できます（しもべが残っていると攻撃できません）。</p><p><b>破殿解放</b>　神殿が割れたとき、そのカードをコストなしで使えます（破殿解放）。使わなければ手札に加わります。</p><p><b>召喚酔い</b>　場に出たターンは攻撃できません（速攻を持つカードは例外です）。主神もおたがい1ターン目は攻撃できません。</p><p><b>主神は倒れない</b>（神殿が残っている間）　倒れるダメージを受けると、代わりに神殿が1枚割れて主神は全回復します。神殿が0枚のときに倒れると負け。</p><p>手札は毎ターン1枚まで神力に置けます。呪文の効果は、手札をタップすると全文と用語の説明が見られます。</p><p>まん中の天候（☀晴れ／☂雨）をタップすると、いまの天候で何が起きるかが分かります。</p><p>くわしいルールはホームの「遊び方」へ。</p>'+btn('閉じる','help=false;render()')+'</div>':'')+'</div>';arrived='';
+ +(soundOpen?soundPanel():'')+(help?'<div class="notes"><b>遊び方</b><p>手札をタップ →「召喚する／使う」か「神力に置く」。自分の神カードをタップ →「攻撃する」→ 上の相手の神カード（または相手の神殿）をタップして攻撃。主神の技も、主神をタップすると出ます。右上のメニューから、オート・ログ・音量・降参。神同士は同時にダメージを与えます。中央の神殿3枚をすべて割ったら最終決戦。相手のしもべを全滅させると主神を攻撃できます。相手の主神の体力を0にしたら勝ち。</p><p><b>攻撃できる相手</b>　攻撃できるのは、相手のしもべと、中央にある神殿だけです。神殿をすべて割り、さらに相手のしもべを全滅させると、相手の主神を攻撃できます。主神の体力を0にしたら勝ちです。すり抜けを持つカードは、神殿を無視して主神を攻撃できます（しもべが残っていると攻撃できません）。</p><p><b>破殿解放</b>　神殿が割れたとき、そのカードをコストなしで使えます（破殿解放）。使わなければ手札に加わります。</p><p><b>召喚酔い</b>　場に出たターンは攻撃できません（速攻を持つカードは例外です）。主神もおたがい1ターン目は攻撃できません。</p><p><b>主神は倒れない</b>（神殿が残っている間）　倒れるダメージを受けると、代わりに神殿が1枚割れて主神は全回復します。神殿が0枚のときに倒れると負け。</p><p>手札は毎ターン1枚まで神力に置けます。呪文の効果は、手札をタップすると全文と用語の説明が見られます。</p><p>まん中の天候（☀晴れ／☂雨）をタップすると、いまの天候で何が起きるかが分かります。</p><p>くわしいルールはホームの「遊び方」へ。</p>'+btn('閉じる','help=false;render()')+'</div>':'')+'</div>';arrived='';
  let zone=document.getElementById('dropzone');zone.ondragover=e=>e.preventDefault();zone.ondrop=e=>{e.preventDefault();let raw=e.dataTransfer.getData('text/plain'),i=Number(raw);if(raw!==''&&free&&isSum(p.hand[i])){busy=true;doPlay(p,i).then(()=>{busy=false;render()})}}}
 
 // ====================================================================
@@ -1391,34 +1391,62 @@ Object.assign(SP,{
   ai:f=>{let L=mates(foeOf(f)),kill=L.filter(u=>u.hp<=1&&!(u.shield>0)&&!u.ward).length,strip=L.filter(u=>u.shield>0).length;return kill>=1||L.length>=2||strip>=1?'none':null}}});
 // ==== 2026-11-30 対戦画面レイアウト v2（見せ方だけ。ルール・操作の仕組みは変えない。CSS は battle.css）====
 // 描いたあとで並べ替えるだけ：id（u123・shrine2 など）とボタンの onclick はそのまま
+// ・中央の常設操作列はなし：手番は上の小さな表示、オート・ログ・遊び方・音量・降参はメニューから
+// ・自分の神をタップ → 下の操作エリアに「くわしく／攻撃する／主神の技」。攻撃先選び・技の対象選びの説明も下の操作エリア
+let v2sel=-1,v2menu=false;
+{const pk=pick;pick=function(uid){let u=p&&p.units.find(x=>x.uid===uid);
+ if(u&&!(skillMode&&skillMode.side==='ally')&&!attackMode&&attacker<0&&turn===p&&!busy&&!ending){v2sel=v2sel===uid?-1:uid;sel=-1;render();return}
+ v2sel=-1;return pk.apply(this,arguments)}}
+{const cp=cardPick;cardPick=function(){v2sel=-1;return cp.apply(this,arguments)}}
+function v2Act(a){let u=p.units.find(x=>x.uid===v2sel);if(a==='close'){v2sel=-1;render();return}if(!u){v2sel=-1;render();return}
+ if(a==='info'){v2sel=-1;render();unitZoom(p,u);return}
+ if(a==='atk'){v2sel=-1;attacker=u.uid;sel=-1;skillMode=null;render()}}
+function v2Evo(){let txt=p.stage===0?'進化：神力'+ASCEND.evolve.cost+'と、進化ゲージ'+ASCEND.evolve.gauge+'（いま'+p.gauge+'/'+ASCEND.evolve.gauge+'）が必要。ゲージは主神が攻撃を当てるたび・自分の神殿が割れたときに1増える。'
+  :p.stage===1?'覚醒：神力'+ASCEND.awaken.cost+'が必要。自分の神殿が1枚でも割れたあとにできる'+(p.shrineBroken?'（条件はそろっている）':'（まだ自分の神殿は割れていない）')+'。':'主神はもう最終形態です。';
+ document.querySelectorAll('.v2tip').forEach(x=>x.remove());let t=document.createElement('div');t.className='v2tip';t.setAttribute('role','status');t.textContent=txt;t.onclick=()=>t.remove();document.body.appendChild(t);setTimeout(()=>t.remove(),4200)}
 function v2Layout(){if(ending||typeof p==='undefined'||!p)return;let ar=document.querySelector('.arena.duel');if(!ar)return;ar.classList.add('v2');
- // 場：主神は中央、しもべは左右。各カードの下に大きな攻・体。状態のマークはカードの上にまとめる
+ if(turn!==p||busy||attacker>=0||skillMode||!p.units.some(u=>u.uid===v2sel))v2sel=-1;
+ // 場：主神は中央、しもべは左右。各カードの下に大きな攻・体。状態のマークはカードの端に
  for(const s of [p,c]){if(!s)continue;let n=0;for(const u of s.units){let e=document.getElementById('u'+u.uid);if(!e)continue;
   e.classList.toggle('is-hero',!!u.hero);e.classList.remove('slot-l','slot-r');if(!u.hero){e.classList.add(n%2===0?'slot-l':'slot-r');n++}
+  e.classList.toggle('v2picked',u.uid===v2sel);
   if(!e.querySelector('.v2st'))e.insertAdjacentHTML('beforeend','<span class="v2st'+(u.weak?' weak':'')+(u.hp<u.max?' hurt':'')+'" aria-hidden="true"><b class="a">'+ICON_SWORD+atkOf(u)+'</b><b class="h">'+ICON_HEART+Math.max(0,u.hp)+'</b></span>');
   let rib=[...e.querySelectorAll(':scope>.ribbon,:scope>.ribbons2')];if(rib.length){let box=e.querySelector(':scope>.v2marks');if(!box){box=document.createElement('span');box.className='v2marks';e.appendChild(box)}rib.forEach(x=>box.appendChild(x))}}}
- // 墓地（左）・デッキ（右）：場の左右へ。枚数のラベル
+ // 墓地（左下）・デッキ（右下）：小さな束＋実枚数
  for(const [side,f] of [['foe',c],['mine',p]]){let z=ar.querySelector('.zone.'+side),g=z&&z.querySelector(':scope>.gods'),pl=z&&z.querySelector('.piles');if(!g||!pl)continue;if(pl.parentNode!==g)g.appendChild(pl);
   let gv=pl.querySelector('.pile-grave'),dk=pl.querySelector('.pile-deck');
   if(gv&&!gv.querySelector('.plab'))gv.insertAdjacentHTML('beforeend','<small class="plab">墓地 '+(f.grave||[]).length+'</small>');
   if(dk&&!dk.querySelector('.plab'))dk.insertAdjacentHTML('beforeend','<small class="plab">デッキ '+f.deck.length+'</small>')}
  let dock=ar.querySelector('.dock'),mid=ar.querySelector('.mid'),zm=ar.querySelector('.zone.mine');if(!dock||!mid||!zm)return;
  let det=dock.querySelector(':scope>.detail'),ends=dock.querySelector(':scope>.ends');
- // 主神の技・進化：説明欄から取り出す（同じボタンが2つにならないよう、元の場所からは外す）
+ // 主神の技・進化のボタンは説明欄から外す（技は「主神を選んだとき」、進化は操作エリアの中央）
  let acts=det?[...det.querySelectorAll('.acts button')]:[],isAsc=b=>(b.getAttribute('onclick')||'')==='ascendUI(p)',isStop=b=>{let o=b.getAttribute('onclick')||'';return o==='attacker=-1;render()'||o==='skillMode=null;render()'||/^inspect\(/.test(o)};
- let asc=acts.filter(isAsc),sk=acts.filter(b=>!isAsc(b)&&!isStop(b));
- let slot=zm.querySelector(':scope>.v2skill');if(!slot){slot=document.createElement('div');slot.className='v2skill';zm.insertBefore(slot,zm.firstChild)}slot.innerHTML='';sk.forEach(b=>slot.appendChild(b));
- asc.forEach(b=>b.remove());
- let ev=dock.querySelector(':scope>.v2evo');if(ev)ev.remove();ev=document.createElement('button');ev.className='v2evo';
- let can=p.stage===0?canEvolve(p):p.stage===1?canAwaken(p):false,free=turn===p&&!busy&&!ending;
- if(p.stage<2){ev.setAttribute('onclick','ascendUI(p)');ev.innerHTML='<b>'+(p.stage===0?'進化':'覚醒')+'</b><small>'+(p.stage===0?'神力'+ASCEND.evolve.cost+'（ゲージ'+p.gauge+'/'+ASCEND.evolve.gauge+'）':'神力'+ASCEND.awaken.cost+(p.shrineBroken?'':'（神殿が割れたら）'))+'</small>';
-  ev.setAttribute('aria-label',(p.stage===0?'進化':'覚醒')+' 神力'+(p.stage===0?ASCEND.evolve.cost:ASCEND.awaken.cost));if(!(free&&can))ev.disabled=true;else ev.classList.add('gold')}
- else{ev.innerHTML='<b>覚醒済み</b><small>最終形態</small>';ev.disabled=true}
+ let sk=acts.filter(b=>!isAsc(b)&&!isStop(b));acts.filter(b=>isAsc(b)||!isStop(b)).forEach(b=>b.remove());
+ // 進化ボタン：できるときは ascendUI(p)。できないときは押すと条件を表示（ボタンの大きさは変えない）
+ let ev=document.createElement('button');ev.className='v2evo';let can=p.stage===0?canEvolve(p):p.stage===1?canAwaken(p):false,free=turn===p&&!busy&&!ending;
+ let lab=p.stage===0?'進化':p.stage===1?'覚醒':'最終形態';ev.innerHTML='<b>'+lab+'</b>';
+ if(free&&can){ev.setAttribute('onclick','ascendUI(p)');ev.classList.add('gold');ev.setAttribute('aria-label',lab+'（神力'+(p.stage===0?ASCEND.evolve.cost:ASCEND.awaken.cost)+'）')}
+ else{ev.setAttribute('onclick','v2Evo()');ev.classList.add('off');ev.setAttribute('aria-label',lab+'の条件を見る')}
  dock.insertBefore(ev,ends||null);
- // 降参・音は中央の帯へ
- if(ends){for(const b of ends.querySelectorAll('.surr,.sndbtn'))mid.appendChild(b)}
- // 選択中・技の対象選びの説明は中央の帯に重ねる（待機中の案内文は出さない）
- if(det&&!det.classList.contains('idle'))mid.appendChild(det);
- // 手札の扇は、並べ替えたあとの幅で並べ直す
- try{fanHand()}catch(e){}}
+ // 選んだ自分の神の操作（下の操作エリア）
+ let su=p.units.find(x=>x.uid===v2sel);
+ if(su){let canA=!su.used&&su.hp>0&&!sickOf(p,su),hero=!!su.hero&&!!GOD_CARDS[su.id],nm=hero?stageOf(su.id,routeStage(p)).name:titles[su.id]+' '+names[su.id];
+  let why=canA?'':su.used?'このターンは攻撃済み':sickOf(p,su)?'召喚酔い（次の自分のターンから攻撃できる）':'今は攻撃できない';
+  let box=document.createElement('div');box.className='v2act';
+  box.innerHTML='<p class="v2a-nm"><b>'+nm+'</b><small>'+(why||'攻撃するか、技を使う')+'</small></p><div class="v2a-btns">'
+   +'<button class="v2a atk" '+(canA?'':'disabled ')+'onclick="v2Act(\'atk\')">攻撃する</button><button class="v2a" onclick="v2Act(\'info\')">くわしく</button><button class="v2a x" onclick="v2Act(\'close\')" aria-label="選択をやめる">×</button></div>';
+  if(hero&&sk.length){let bt=box.querySelector('.v2a-btns');sk.forEach(b=>{b.classList.add('v2a','skill');bt.insertBefore(b,bt.querySelector('.v2a:not(.atk)'))})}
+  dock.appendChild(box);dock.classList.add('acting')}
+ else if(det&&!det.classList.contains('idle'))dock.classList.add('acting');
+ // 手番・ターン数は上の小さな表示。オート・ログ・遊び方・音量・降参はメニューから
+ let auto=!!window.__autoBattle,tb=document.createElement('div');tb.className='v2turn'+(turn===p?' mine':'');tb.textContent=(turn===p?'自分の番':'相手の番')+'・'+round+'ターン目'+(auto?'・オート中':'');ar.appendChild(tb);
+ let mb=document.createElement('button');mb.className='v2menubtn'+(v2menu?' on':'');mb.setAttribute('aria-label','メニュー（オート・ログ・遊び方・音量・降参）');mb.setAttribute('aria-expanded',v2menu);
+ mb.innerHTML='<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 6h16M4 12h16M4 18h16" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"/></svg>';mb.onclick=e=>{e.stopPropagation();v2menu=!v2menu;render()};ar.appendChild(mb);
+ let menu=document.createElement('div');menu.className='v2menu';menu.hidden=!v2menu;menu.setAttribute('role','menu');
+ const lab2={autobtn:auto?'オートを止める':'オート（AIにまかせる）',logbtn:'対戦ログ',midhelp:'遊び方',surr:'降参する'};
+ for(const sel2 of ['.autobtn','.logbtn','.midhelp','.sndbtn','.surr']){let b=ar.querySelector(sel2);if(!b)continue;let k=sel2.slice(1);if(lab2[k])b.textContent=lab2[k];else if(k==='sndbtn')b.insertAdjacentHTML('beforeend','<span>音量</span>');b.setAttribute('role','menuitem');menu.appendChild(b)}
+ menu.addEventListener('click',()=>{v2menu=false;setTimeout(()=>{if(!v2menu)document.querySelectorAll('.v2menu').forEach(x=>x.hidden=true);document.querySelectorAll('.v2menubtn').forEach(x=>{x.classList.remove('on');x.setAttribute('aria-expanded','false')})},0)},true);
+ ar.appendChild(menu);
+ // 手札の扇は、並べ替えたあとの幅で並べ直す（見本に合わせて浅めに）
+ try{fanHand();document.querySelectorAll('.arena.duel.v2 .handrail .spell').forEach(b=>{let r=parseFloat(b.style.getPropertyValue('--rot'))||0,d=parseFloat(b.style.getPropertyValue('--dy'))||0;b.style.setProperty('--rot',(r*.55)+'deg');b.style.setProperty('--dy',(d*.5)+'px')})}catch(e){}}
 {const rv=render;render=function(){let r=rv.apply(this,arguments);try{v2Layout()}catch(e){console.error(e)}return r}}

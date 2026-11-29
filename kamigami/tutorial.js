@@ -4,7 +4,7 @@
 // 光らせる場所は「いま押すべき1か所」を毎回計算する（カードの拡大が開いていればその中のボタン、など）
 const zoomKey=()=>{let z=document.querySelector('.handzoom:not(.confirm):not(.breach):not(.unitzoom)');return z&&sel>=0?p.hand[sel]:null};
 function playTarget(k,then,btn){let zk=zoomKey();if(zk===k)return btn||'.handzoom .hz-btn.gold';if(zk||document.querySelector('.handzoom.unitzoom,.gdetail'))return '.handzoom [data-a=close],.gdetail .gd-close';if(skillMode&&skillMode.spell===k&&then)return then();return handSel(k)}
-function attackTargetFor(getU){if(document.querySelector('.handzoom.breach [data-a=ok]'))return '.handzoom.breach [data-a=ok]';if(busy)return null;if(document.querySelector('.handzoom.unitzoom'))return '.handzoom [data-a=atk]:not([disabled]),.handzoom [data-a=close]';let u=getU();if(!u)return null;if(attacker===u.uid)return c.shrines.length?'#shrine'+c.id:'#u'+heroOf(c).uid;if(attacker>=0||attackMode)return '#u'+u.uid;return '.atkbtn'}
+function attackTargetFor(getU){if(document.querySelector('.handzoom.breach [data-a=ok]'))return '.handzoom.breach [data-a=ok]';if(busy)return null;if(document.querySelector('.handzoom.unitzoom'))return '.handzoom [data-a=atk]:not([disabled]),.handzoom [data-a=close]';let u=getU();if(!u)return null;if(attacker===u.uid)return c.shrines.length?'#shrine'+c.id:'#u'+heroOf(c).uid;if(attacker>=0||attackMode)return '#u'+u.uid;if(typeof v2sel!=='undefined'&&v2sel===u.uid)return '.v2act .v2a.atk';return '#u'+u.uid}
 const myHero=()=>heroOf(p),myGanza=()=>p.units.find(u=>u.id===6);
 async function autoAttack(u){document.querySelectorAll('.handzoom').forEach(x=>x.remove());if(!u)return;attackMode=false;attacker=u.uid;u.used=false;await target(c.shrines.length?0:heroOf(c).uid)}
 const TUT_STEPS=[
@@ -19,7 +19,7 @@ const TUT_STEPS=[
  {hl:()=>'#u'+myGanza().uid,say:'出したばかりのしもべは<b>召喚酔い</b>。このターンは攻撃できなくて、次の自分のターンから戦えるよ。'},
  {hl:()=>playTarget('bolt',()=>unitSel(p,6)),say:'相手のしもべガンザは、次の相手の番に攻撃してくるかもしれない。<br>「<b>招雷</b>」は、味方1体が<b>次に受けるダメージを0</b>にする守りの呪文なんだ。招雷を使って、自分の<b>ガンザ</b>をタップして守ろう！',wait:()=>{let g=myGanza();return !!g&&!!g.ward},
   auto:async()=>{closeHandZoom();skillMode=null;let i=p.hand.indexOf('bolt'),g=myGanza();if(i>=0&&g)await castSpell(p,i,g);else if(g){g.ward=true;render()}}},
- {hl:()=>attackTargetFor(myHero),say:'次は攻撃だよ。光っている所を順に：「<b>アタック</b>」→ 中央の相手の<b>神殿</b>。ライガで攻撃するよ。',wait:()=>c.shrines.length<2&&!busy&&!document.querySelector('.handzoom'),
+ {hl:()=>attackTargetFor(myHero),say:'次は攻撃だよ。光っている所を順に：<b>ライガ</b> →「<b>攻撃する</b>」→ 相手の<b>神殿</b>。',wait:()=>c.shrines.length<2&&!busy&&!document.querySelector('.handzoom'),
   auto:()=>autoAttack(myHero())},
  {hl:()=>'#u'+myHero().uid,say:'神殿を1枚割ったね！ 割られた神殿のカードは、持ち主がコストなしで使えるんだ（<b>破殿解放</b>）。<br>そしてライガの<b>進化ゲージ</b>がたまりました（攻撃を当てるたびに1増え、3で満タン）。'},
  {hl:()=>document.querySelector('.handzoom.confirm')?'.handzoom [data-a=end]':'.ends button.end',say:'このターンはここまで。「<b>ターン終了</b>」を押してね。',wait:()=>turn===c,
@@ -28,10 +28,10 @@ const TUT_STEPS=[
  {hl:()=>'button[onclick="ascendUI(p)"]',say:'相棒の番だよ。神力が回復したね。<br>進化ゲージが満タンだから、神力3で<b>主神を進化</b>できるよ。光っている「<b>進化</b>」を押してみて！',wait:()=>p.stage>=1&&!busy,
   auto:async()=>{document.querySelectorAll('.handzoom').forEach(x=>x.remove());p.gauge=Math.max(p.gauge,ASCEND.evolve.gauge);p.mp=Math.max(p.mp,ASCEND.evolve.cost);await ascendUI(p)}},
  {enter:()=>{let h=heroOf(c),me=heroOf(p);if(h&&me)h.hp=Math.min(h.hp,Math.max(1,atkOf(me)));render()},hl:()=>'#u'+myHero().uid,say:'わぁ、ライガが<b>解放形態</b>に進化した！ 攻撃力と体力が上がって、スキルも強くなるんだ。<br>さらに神殿が割られたあとなら、もう一段階「<b>覚醒</b>」もできるよ。'},
- {hl:()=>attackTargetFor(myGanza),say:'召喚酔いが解けたガンザで攻撃だよ。「<b>アタック</b>」→ <b>ガンザ</b> → 相手の<b>神殿</b>。これが最後の神殿！',wait:()=>c.shrines.length===0&&!busy&&!document.querySelector('.handzoom'),
+ {hl:()=>attackTargetFor(myGanza),say:'召喚酔いが解けたガンザで攻撃だよ。<b>ガンザ</b> →「<b>攻撃する</b>」→ 相手の<b>神殿</b>。これが最後の神殿！',wait:()=>c.shrines.length===0&&!busy&&!document.querySelector('.handzoom'),
   auto:()=>autoAttack(myGanza())},
  {enter:()=>{mates(c).forEach(u=>u.hp=0);c.units=c.units.filter(u=>u.hero||u.hp>0);render()},hl:()=>'#u'+heroOf(c).uid,say:'相手の神殿がぜんぶ割れたよ。<b>最終決戦</b>だ！<br>神殿がなくなって、しもべもいない側は、主神が攻撃の対象になるんだ。主神の体力が0になったら負けだよ。'},
- {hl:()=>attackTargetFor(myHero),say:'進化したライガで、相手の<b>主神コダマ</b>にとどめの一撃だ！<br>「アタック」→ ライガ → 相手のコダマ。',wait:()=>ending==='勝利',
+ {hl:()=>attackTargetFor(myHero),say:'進化したライガで、相手の<b>主神コダマ</b>にとどめの一撃だ！<br>ライガ →「攻撃する」→ 相手のコダマ。',wait:()=>ending==='勝利',
   auto:()=>autoAttack(myHero())}
 ];
 let TUT=null;

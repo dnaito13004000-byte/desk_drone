@@ -7,7 +7,7 @@
 const epHeld=ms=>Date.now()-(window.__epStepT||0)>ms,epMark=()=>{window.__epStepT=Date.now()};
 const ep1Ally=()=>p.units.find(u=>u.id==='sky-7'&&u.hp>0),ep1Foe=()=>c.units.find(u=>!u.hero&&u.hp>0);
 function epAtk(getU,getV){if(busy)return null;if(document.querySelector('.handzoom.unitzoom'))return '.handzoom [data-a=atk]:not([disabled]),.handzoom [data-a=close]';let u=getU();if(!u)return null;let v=getV&&getV();
- if(attacker===u.uid)return v?'#u'+v.uid:'#shrine'+c.id;if(attacker>=0||attackMode)return '#u'+u.uid;return '.atkbtn'}
+ if(attacker===u.uid)return v?'#u'+v.uid:'#shrine'+c.id;if(attacker>=0||attackMode)return '#u'+u.uid;if(typeof v2sel!=='undefined'&&v2sel===u.uid)return '.v2act .v2a.atk';return '#u'+u.uid}
 async function epAutoStrike(u,v){document.querySelectorAll('.handzoom').forEach(x=>x.remove());if(!u)return;attackMode=false;attacker=-1;await strike(p,u,c,v||null);render()}
 const EP1_STEPS=[
  {say:'ぼくはゼウス。悠真、まずは<b>基本</b>をいっしょにやってみよう！'},
@@ -15,14 +15,14 @@ const EP1_STEPS=[
   auto:async()=>{closeHandZoom();let i=p.hand.indexOf('sun');if(i>=0)await chargeUI(p,i)}},
  {hl:()=>playTarget('sky-1'),say:'神力を使って<b>しもべ</b>を出そう。「雲紡ぎのアヤ」をタップして「<b>召喚する</b>」',wait:()=>p.units.some(u=>u.id==='sky-1'),
   auto:async()=>{closeHandZoom();let i=p.hand.indexOf('sky-1');if(i>=0)await doPlay(p,i)}},
- {hl:()=>epAtk(ep1Ally,ep1Foe),say:'しもべで<b>攻撃</b>！「アタック」→ 自分の<b>霙神</b> → 相手の<b>しもべ</b>',wait:()=>!ep1Foe()&&!busy&&!document.querySelector('.handzoom'),
+ {hl:()=>epAtk(ep1Ally,ep1Foe),say:'しもべで<b>攻撃</b>！自分の<b>霙神</b> →「<b>攻撃する</b>」→ 相手の<b>しもべ</b>',wait:()=>!ep1Foe()&&!busy&&!document.querySelector('.handzoom'),
   auto:()=>epAutoStrike(ep1Ally(),ep1Foe())},
  {hl:()=>document.querySelector('.handzoom.confirm')?'.handzoom [data-a=end]':'.ends button.end',say:'このターンはここまで。「<b>ターン終了</b>」',wait:()=>turn===c,
   auto:async()=>{document.querySelectorAll('.handzoom').forEach(x=>x.remove());if(turn===p&&!busy)enemyTurn()}},
  {enter:epMark,hl:()=>null,say:'相手の番だよ。相手の主神は、まん中の<b>神殿</b>に守られているんだ',wait:()=>turn===p&&!busy&&!document.querySelector('.handzoom')&&epHeld(3000),noNext:true},
- {hl:()=>epAtk(ep1Ally,()=>null),say:'まず<b>しもべ</b>で神殿を割ろう。「アタック」→ <b>霙神</b> → 相手の<b>神殿</b>',wait:()=>c.shrines.length===0&&!busy&&!document.querySelector('.handzoom'),
+ {hl:()=>epAtk(ep1Ally,()=>null),say:'まず<b>しもべ</b>で神殿を割ろう。<b>霙神</b> →「<b>攻撃する</b>」→ 相手の<b>神殿</b>',wait:()=>c.shrines.length===0&&!busy&&!document.querySelector('.handzoom'),
   auto:()=>epAutoStrike(ep1Ally(),null)},
- {enter:()=>{let h=heroOf(c),me=heroOf(p);if(h&&me)h.hp=Math.min(h.hp,atkOf(me));render()},hl:()=>epAtk(()=>heroOf(p),()=>heroOf(c)),say:'とどめは<b>ライガ</b>！「アタック」→ ライガ → 相手の主神',wait:()=>ending==='勝利',
+ {enter:()=>{let h=heroOf(c),me=heroOf(p);if(h&&me)h.hp=Math.min(h.hp,atkOf(me));render()},hl:()=>epAtk(()=>heroOf(p),()=>heroOf(c)),say:'とどめは<b>ライガ</b>！ライガ →「攻撃する」→ 相手の主神',wait:()=>ending==='勝利',
   auto:()=>epAutoStrike(heroOf(p),heroOf(c))}];
 const EP1={key:'ep1',thumb:'story/thumb/ep1.webp',no:'第1話',title:'はじまりの一手',
  intro:Array.from({length:16},(_,i)=>'story/ep1/p'+String(i+1).padStart(2,'0')+'.webp'),
@@ -57,7 +57,7 @@ const EP2={key:'ep2',thumb:'story/thumb/ep2.webp',no:'第2話',title:'割れた�
 const ep3NoZoom=()=>!busy&&!document.querySelector('.handzoom,.cm-splash');
 const EP3_STEPS=[
  {say:'伊吹先輩は奔流使い。しもべを凍らせたり、手札に戻したりしてくるよ'},
- {hl:()=>epAtk(()=>heroOf(p),()=>null),say:'<b>ライガ</b>で神殿を攻撃！「アタック」→ ライガ → 相手の神殿',wait:()=>p.gauge>=2&&ep3NoZoom(),auto:()=>epAutoStrike(heroOf(p),null)},
+ {hl:()=>epAtk(()=>heroOf(p),()=>null),say:'<b>ライガ</b>で神殿を攻撃！ライガ →「攻撃する」→ 相手の神殿',wait:()=>p.gauge>=2&&ep3NoZoom(),auto:()=>epAutoStrike(heroOf(p),null)},
  {hl:()=>'#u'+heroOf(p).uid,say:'ライガの攻撃が当たると<b>進化ゲージ</b>がたまる！　いま <b>2/3</b>'},
  {hl:()=>document.querySelector('.handzoom.confirm')?'.handzoom [data-a=end]':'.ends button.end',say:'「<b>ターン終了</b>」',wait:()=>turn===c,
   auto:async()=>{document.querySelectorAll('.handzoom').forEach(x=>x.remove());if(turn===p&&!busy)enemyTurn()}},
