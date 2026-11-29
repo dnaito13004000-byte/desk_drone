@@ -731,3 +731,15 @@ small.al-ruby{margin:0 0 1px}
 @media (prefers-reduced-motion:reduce){.cm-splash .sp-frame{animation:spDissolveOut 1.2s ease reverse both}.cm-splash .sp-frame.pan img{animation:none;width:100%;height:auto}}
 /* ストーリー一覧のサムネ：横長の絵を丸ごと見せる */
 .sm-ch.ep{aspect-ratio:2720/800;min-height:0;align-content:end;background-position:center}
+/* 分岐進化の選択 */
+.branchpick{position:fixed;inset:0;z-index:140;display:grid;place-items:center;background:#000a;animation:hintIn .25s ease-out both}
+.branchpick .bp-in{width:min(94vw,440px);display:grid;justify-items:center;gap:10px;padding:16px 12px;border-radius:16px;border:1.5px solid #e8c878;background:#0b1416f5;color:#f6efdc;text-align:center}
+.bp-ttl{margin:0;font:900 20px "Shippori Mincho B1",serif;color:#ffe08a}.bp-sub{margin:0;font-size:12px;opacity:.85}
+.bp-row{display:grid;grid-template-columns:1fr 1fr;gap:10px;width:100%}
+.bp-row button{display:grid;justify-items:center;gap:4px;padding:8px 6px;border-radius:12px;border:1.5px solid #e8c87888;background:#111d20;color:#f6efdc;font:inherit}
+.bp-row button .gc{width:100%}.bp-row b{font:900 15px "Shippori Mincho B1",serif;color:#ffe08a}.bp-row small{font-size:11px}
+.bp-cancel{border:1px solid #fff4;background:none;color:#ddd;border-radius:99px;padding:5px 16px;font-size:12px}
+/* 金剛不壊・修羅滅天のマーク */
+.kongomark,.shuramark{position:absolute;left:50%;translate:-50% 0;z-index:6;pointer-events:none;padding:1px 8px;border-radius:99px;font:900 11px "Shippori Mincho B1",serif;letter-spacing:.1em;white-space:nowrap}
+.kongomark{top:30%;font-size:13px;padding:2px 12px;background:linear-gradient(#fff6d0,#e8b93a);color:#5a3200;border:1.5px solid #fff;box-shadow:0 0 10px #ffd76acc}
+.shuramark{bottom:26%;background:#7a0d0dcc;color:#ffd9b0;border:1px solid #ff8a5a}

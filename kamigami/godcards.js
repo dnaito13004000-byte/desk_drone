@@ -533,3 +533,20 @@ for(const t of TERMS)if(t[0]==='蘇生')t[1]='墓地のしもべを場に戻す�
 BASE_COLOR.draw='';BASE_COLOR.mirror='';   // 神託は色なし（全色のデッキに入れられる）
 const monoOK=(hero,id)=>{let c=colorOf(id);return !c||(GOD_CARDS[hero]&&c===GOD_CARDS[hero].type)};
 TERMS.push(['単色','デッキは主神1柱と、その主神の色のしもべ・呪文だけで組む。他の色は入れられない。色なしのカード（神託・覚醒の神鏡）だけは、どの色のデッキにも入れられる。']);
+
+// ==== 2026-11-29 カグラの分岐進化「アスラルート」（友人考案）====
+// stages[3]＝R 炎鎖解放アスラ、stages[4]＝SR 日月修羅神アスラ。N（幼神カグラ）は共通。
+// 試合中の形態は f.stage（0/1/2）のまま、f.route==='asura' のとき表示・効果に 3/4 を使う（routeStage）
+STAGE_FILES[3]='04-asura-R.webp';STAGE_FILES[4]='05-asura-SR.webp';
+STAGE_RULE[3]=STAGE_RULE[1];STAGE_RULE[4]=STAGE_RULE[2];
+{const ASURA_TEXT='技（神力{cost}）：①修羅滅天：しもべを倒すたび、もう1回攻撃できる／②金剛不壊：次の相手のターン、受けるダメージを1度だけ0';
+ GOD_CARDS[0].stages[3]={rank:'R',name:'炎鎖解放アスラ',atk:4,hp:11,skill:'修羅滅天／金剛不壊',cost:2,fx:{asura:true},text:ASURA_TEXT,route:'asura'};
+ GOD_CARDS[0].stages[4]={rank:'SR',name:'日月修羅神アスラ',atk:5,hp:14,skill:'修羅滅天／金剛不壊',cost:2,fx:{asura:true},text:ASURA_TEXT,route:'asura'};}
+READING['炎鎖解放アスラ']='エンサカイホウアスラ';READING['日月修羅神アスラ']='ニチゲツシュラシンアスラ';
+const routeStage=f=>f&&f.route==='asura'&&f.stage>0?f.stage+2:(f?f.stage:0);
+const logicalStage=st=>st>2?st-2:st;
+{const rt0=ruleText;ruleText=function(st){return rt0.call(this,st>2?st-2:st)}}
+TERMS.push(['分岐進化','主神がN→Rに進化するとき、進化先を選べること。選んだ進化先は、その試合のあいだ変わらない（R→SRの覚醒も同じルートで進む）。いまはカグラだけが選べる。'],
+ ['アスラルート','カグラの分岐進化。炎鎖解放アスラ（R 攻4／体11）→ 日月修羅神アスラ（SR 攻5／体14）。技は修羅滅天か金剛不壊のどちらか1つを選んで使う（神力2・1ターンに1回）。しもべ・呪文は烈火のまま。'],
+ ['修羅滅天','アスラの技①。このターン、アスラ自身の攻撃で相手のしもべを墓地へ送るたび、もう1回攻撃できる。追加の攻撃でも同じように続けられる。追加の攻撃は相手のしもべか神殿をねらえる（主神は最終決戦のときだけ）。'],
+ ['金剛不壊','アスラの技②。次の相手のターン、アスラが受けるダメージを1度だけ0にする。軽減（シールド）より先に効き、そのときシールドは減らない。残っている間はアスラに「金剛」のマークが出る。']);

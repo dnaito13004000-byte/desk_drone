@@ -205,7 +205,7 @@ function howto(){tag.textContent='';
  const sec=(h,body)=>'<section class="ht-sec"><h3>'+h+'</h3>'+body+'</section>';
  app.innerHTML='<div class="scene howto"><div class="sc-bg dim"></div><div class="sc-frame"></div>'
  +'<header class="sc-head"><button class="sc-back" onclick="home()" aria-label="ホームへ">‹</button><b>遊び方</b><span></span></header><div class="ht-body">'
- +'<button class="btn-gold-s ht-tut" onclick="tutorialStart()">チュートリアルをはじめる</button>'+sec('勝ち方','<p>攻撃できるのは、相手のしもべと、中央にある神殿だけです。</p><p>神殿をすべて割ると、相手の主神を攻撃できます。主神の体力を0にしたら勝ちです（<b>最終決戦</b>）。</p><p>すり抜けを持つカードは、神殿を無視して主神を攻撃できます。</p><p><b>破殿解放</b>：神殿が割れたとき、そのカードをコストなしで使えます（破殿解放）。使わなければ手札に加わります。主神の身代わりで割れたときも同じ。</p><p><b>主神は倒れない。倒れる代わりに神殿が1枚割れる</b>（主神は最大体力まで回復する。神殿が0枚のときに倒れると負け）。</p>')
+ +'<button class="btn-gold-s ht-tut" onclick="tutorialStart()">チュートリアルをはじめる</button>'+sec('勝ち方','<p>攻撃できるのは、相手のしもべと、中央にある神殿だけです。</p><p>神殿をすべて割ると、相手の主神を攻撃できます。主神の体力を0にしたら勝ちです（<b>最終決戦</b>）。</p><p>すり抜けを持つカードは、神殿を無視して主神を攻撃できます。</p><p><b>分岐進化（アスラルート）</b>：カグラはN→Rへ進化するとき、神ルート（炎拳解放カグラ）かアスラルート（炎鎖解放アスラ）を選べます。選んだルートは試合中変わらず、覚醒も同じルートで進みます（日月修羅神アスラ）。アスラの技（神力2・1ターンに1回）は、①修羅滅天（このターン、アスラ自身の攻撃で相手のしもべを倒すたびにもう1回攻撃できる）か、②金剛不壊（次の相手のターン、受けるダメージを1度だけ0）のどちらかを選んで使います。</p><p><b>破殿解放</b>：神殿が割れたとき、そのカードをコストなしで使えます（破殿解放）。使わなければ手札に加わります。主神の身代わりで割れたときも同じ。</p><p><b>主神は倒れない。倒れる代わりに神殿が1枚割れる</b>（主神は最大体力まで回復する。神殿が0枚のときに倒れると負け）。</p>')
  +sec('神力','<p>カードを使うためのポイント。どのカードもコストぶんの神力を払って使う。</p><ul><li>手札を毎ターン1枚まで「神力に置く」と、神力の最大値が1増える。</li><li>自分のターンの始めに、最大値まで回復する。</li><li>最大値（<b>供給量</b>）は「神力に置く」と主神コダマの技で増える。しもべや呪文の「神力を回復」は、使った神力を最大値まで戻す（最大値は増えない）。</li></ul>')
  +sec('ターンの流れ','<ol><li>ターン開始：神力が回復し、山札から1枚引く。</li><li>手札を1枚まで神力に置ける。</li><li>しもべを召喚したり、呪文を使ったりする。</li><li>自分の神で攻撃する（1体につき1回）。場に出たターンは攻撃できません（速攻を持つカードは例外です）。主神もおたがい1ターン目は攻撃できない。相手のしもべか、中央の相手の神殿をねらう（神殿がなくなったら相手の主神）。神どうしは、おたがいに攻撃力ぶんのダメージを与える。</li><li>「ターン終了」を押すと相手の番。</li></ol>')
  +sec('進化と覚醒','<ul><li><b>進化</b>：主神が通常攻撃を当てるたびに進化ゲージが1増える。自分の神殿が割れたときも、進化ゲージが1増えます。'+ASCEND.evolve.gauge+'たまると、神力'+ASCEND.evolve.cost+'を払って進化できる。</li><li><b>覚醒</b>：進化した主神は、自分の神殿が1枚でも割られたあと（身代わりで割れた場合も含む）、神力'+ASCEND.awaken.cost+'を払って覚醒できる。</li><li>形が変わると攻撃力・体力が上がり、スキルも強くなる。</li><li><b>主神の技</b>（神力を払って使うもの）は、どの主神も<b>1ターンに1回まで</b>。ターン開始時に自動で起きる効果は技ではない。</li><li>先攻の1ターン目だけは、大地の神力を増やす・回復する効果（主神コダマの技を含む）は使えない。</li></ul>')
@@ -257,3 +257,15 @@ album=withLazy(album);
 {const rp=rollPack;rollPack=function(){let r=rp.apply(this,arguments);try{warmSrcs(srcsOf(r.map(x=>card(x)).join('')))}catch(e){}return r}}
 {const rv=revealStep;revealStep=function(){let x=save.pending&&save.pending[0];if(!x||typeof warmSrcs!=='function')return rv.apply(this,arguments);
  warmSrcs(srcsOf(card(x)),1200).then(()=>{if(save.pending[0]!==x)return;rv();let im=app.querySelector('.rv-stage .face.front img');if(im&&im.decode)im.decode().catch(()=>{})})}}
+
+// ==== 2026-11-29 図鑑：カグラの分岐進化「アスラルート」を表示（所持の判定はカグラのR・SRと同じ。セーブ形式は変えない）====
+{const al0=album;album=function(){let r=al0.apply(this,arguments);try{let g=document.querySelector('.al-gods');if(!g)return r;
+ let rows=[...g.querySelectorAll('.al-godrow')],kg=rows.find(x=>x.textContent.includes('カグラ'));if(!kg)return r;
+ let after=kg;for(let i=0;i<3;i++)after=after.nextElementSibling||after;
+ let own=f=>save.cards.some(x=>x[0]===0&&(x[1]==='R'||x[1]==='SR'?x[1]:'N')===f);
+ let html='<p class="al-godrow">　└ 分岐進化　アスラルート<em class="'+(own('R')||own('SR')?'own':'no')+'">カグラのR・SRで解放</em></p>'
+  +[['R',3],['SR',4]].map(([f,st])=>{let o=own(f);return '<button class="'+(o?'':'locked')+'" onclick="godDetail(0,'+st+')">'+gcard(0,st,null,'mini')+'<span><small class="al-ruby">'+readingOf(stageOf(0,st).name)+'</small>'+f+'　'+stageOf(0,st).name+'<b class="'+(o?'fown':'fno')+'">'+(o?'所持':'未所持')+'</b></span></button>'}).join('');
+ after.insertAdjacentHTML('afterend',html)}catch(e){console.error(e)}return r}}
+// 詳細画面：アスラRの「次の形態」はアスラSR
+{const gd=godDetail;godDetail=function(id,st,live){let r=gd.apply(this,arguments);try{if(id===0&&st>=3){let n=document.querySelector('.gd-next');let t='<p class="gd-next">'+(st===3?'次の形態：'+stageOf(0,4).name+'（攻'+stageOf(0,4).atk+' / 体'+stageOf(0,4).hp+'）':'分岐進化：アスラルート（カグラから）')+'</p>';
+  if(n)n.outerHTML=t;else{let e=document.querySelector('.gd-evo');if(e)e.insertAdjacentHTML('afterend',t)}}}catch(e){}return r}}

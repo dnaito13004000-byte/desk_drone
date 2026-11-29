@@ -25,14 +25,14 @@ async function subFx(){let list=subLog;subLog=[];if(calm())return;
   if(card){crack(card);await pause(200);sfx('shrine');breakCard(card,e.side===c);let r=body(card,.5);pop('神殿が身代わりになった！',r.x,r.y+(e.side===p?-60:60),0,'shrine');let cn=row.querySelector('.cnt b');if(cn)cn.textContent=e.side.shrines.length}
   if(hn){let h=heroOf(e.side);if(h)drain(hn,h);let r=body(hn,.4);pop('全回復',r.x,r.y,1,'heal')}
   await pause(650)}}
-function heroFx(f){return GOD_CARDS[f.id]?stageOf(f.id,f.stage).fx:{}}
+function heroFx(f){return GOD_CARDS[f.id]?stageOf(f.id,routeStage(f)).fx:{}}
 function fxOf(f,u){return u&&u.hero?heroFx(f):{}}
 const atkOf=u=>Math.max(0,(u.setAtk!=null?u.setAtk:u.atk+(u.tmpAtk||0)+(u.id===11?subaruBonus(u):0)+(typeof sunAura==='function'?sunAura(u):0))-(u.weak||0));// 2026-11-28：ナギ・アカツキの天候ボーナスは廃止。星神スバル＝墓地のしもべの数（最大+3）
 function maxAttacks(f,u){return (fxOf(f,u).attacks||(u&&u.id==='water-7'?2:1))+(u&&u.extraAtt||0)}
 function canEvolve(f){let h=heroOf(f);return !!h&&f.stage===0&&f.gauge>=ASCEND.evolve.gauge&&f.mp>=ASCEND.evolve.cost}
 function canAwaken(f){let h=heroOf(f);return !!h&&f.stage===1&&f.shrineBroken&&f.mp>=ASCEND.awaken.cost}
 // 進化（N→R）・覚醒（R→SR）：最大体力が増えた分だけ現在体力も増える（全回復はしない）
-function ascend(f){let h=heroOf(f),cost=f.stage===0?ASCEND.evolve.cost:ASCEND.awaken.cost;f.mp-=cost;f.stage++;let s=stageOf(f.id,f.stage),grow=s.hp-h.max;h.max=s.hp;h.hp+=grow;h.atk=s.atk;if(s.fx.shadow&&f.stage===1)h.shadow=true;
+function ascend(f){let h=heroOf(f),cost=f.stage===0?ASCEND.evolve.cost:ASCEND.awaken.cost;f.mp-=cost;f.stage++;let s=stageOf(f.id,routeStage(f)),grow=s.hp-h.max;h.max=s.hp;h.hp+=grow;h.atk=s.atk;if(s.fx.shadow&&f.stage===1)h.shadow=true;
  latest=(f.stage===1?'進化！ ':'覚醒！ ')+s.name+'（攻'+s.atk+' / 体'+h.hp+'）'}
 async function ascendUI(f){if(!(canEvolve(f)||canAwaken(f))||(f===p&&busy))return;ascend(f);busy=true;attacker=-1;skillMode=null;
  render();sfx('awaken');
@@ -43,7 +43,7 @@ async function ascendUI(f){if(!(canEvolve(f)||canAwaken(f))||(f===p&&busy))retur
  busy=f===c;render()}
 // 主神の技（雷撃・芽吹き・冥火）：1ターンに1回、神力を払って対象を選ぶ
 let skillMode=null;
-function skillOf(f){let h=heroOf(f);if(!h)return null;let s=stageOf(f.id,f.stage),x=s.fx,name=x.bolt?'雷撃':x.heal?'芽吹き':x.fox?'冥火':null;
+function skillOf(f){let h=heroOf(f);if(!h)return null;let s=stageOf(f.id,routeStage(f)),x=s.fx,name=x.bolt?'雷撃':x.heal?'芽吹き':x.fox?'冥火':null;
  if(!name)return null;return {name,kind:x.bolt?'bolt':x.heal?'heal':'fox',n:x.bolt||x.heal||x.fox,cost:s.cost||1,side:x.heal?'ally':'foe'}}
 function canSkill(f){let k=skillOf(f);return !!k&&!f.skillUsed&&f.mp>=k.cost}
 async function useSkill(f,v){let k=skillOf(f),d=f===p?c:p;if(!k||!canSkill(f)||!v)return;f.mp-=k.cost;f.skillUsed=true;skillMode=null;let wasBusy=busy;busy=true;
@@ -88,7 +88,7 @@ function whyNot(f,k){if(legal(f,k))return '';let need=costOf(k)-f.mp;if(need>0)r
  if(isSum(k))return '場がいっぱい（3体まで）';if(k==='bolt')return weather!=='雨'?'天候が「雨」のときだけ使える':'攻撃できる敵がいない';if(k==='guard')return '守る味方がいない';if(k==='draw')return '山札がない';return '今は使えない'}
 function closeHandZoom(){document.querySelectorAll('.handzoom:not(.ask):not(.breach)').forEach(x=>x.remove());sel=-1;render()}
 function handZoom(i){if(document.querySelector('.handzoom.ask,.handzoom.breach'))return;document.querySelectorAll('.handzoom').forEach(x=>x.remove());let k=p.hand[i];if(!k)return;
- let g=isSum(k),key=g?sumId(k):k,isHero=g&&typeof key==='number'&&!!GOD_CARDS[key],full=isHero?stageText(key,p.stage):g?cardFull(key):cardFull(k),why=whyNot(p,k),name=g?titles[key]+' '+names[key]:spellName(k);
+ let g=isSum(k),key=g?sumId(k):k,isHero=g&&typeof key==='number'&&!!GOD_CARDS[key],full=isHero?stageText(key,routeStage(p)):g?cardFull(key):cardFull(k),why=whyNot(p,k),name=g?titles[key]+' '+names[key]:spellName(k);
  let o=document.createElement('div');o.className='handzoom';o.setAttribute('role','dialog');o.setAttribute('aria-label',name+'の拡大表示');
  o.innerHTML='<div class="hz-in"><div class="hz-card">'+ucard(k,{showCost:true,cost:costOf(k),cantPay:p.mp<costOf(k)})+'</div><div class="hz-text"><p class="hz-kind">'+(isHero?'主神':g?'しもべ':'呪文')+' ／ '+(colorOf(key)||'色なし')+' ／ コスト'+(k==='scroll'?'X':costOf(k))+'　<small>いまの神力 '+p.mp+'</small></p><p class="hz-eff">'+full+'</p>'+(termList(full+(g?'しもべ':''))?'<details class="hz-terms"><summary>用語の説明</summary>'+termList(full+(g?'しもべ':''))+'</details>':'')+'</div>'
  +'<div class="hz-acts"><button class="hz-btn gold" data-a="use"'+(why?' disabled':'')+'>'+(g?'召喚する':'使う')+'</button>'+(why?'<small class="hz-why">'+why+'</small>':'')
@@ -239,10 +239,10 @@ const marks={ready:'<svg viewBox="0 0 100 24"><ellipse cx="50" cy="12" rx="46" r
  target:'<svg viewBox="0 0 100 100" preserveAspectRatio="none"><path d="M2 22V2h22M76 2h22v20M98 78v20H76M24 98H2V78" fill="none" stroke="#ffb08a" stroke-width="4" vector-effect="non-scaling-stroke" stroke-linecap="round" stroke-linejoin="round"/></svg>'};
 function soldiers(f){return f.units.map(u=>{let ally=f===p,mine=turn===p&&!ending,hero=!!u.hero&&!!GOD_CARDS[u.id],awake=hero&&f.evolved,sk=skillMode&&mine&&!busy,
  st=sk?((skillMode.side==='ally')===ally?'target':''):ally?(attacker===u.uid?'picked':mine&&!u.used&&!busy&&sickOf(f,u)?'sick':mine&&!u.used&&!busy?(attackMode?'ready glow':'ready'):mine&&u.used?'used':''):(attacker>=0&&(!u.hero||(!heroLocked(p,selectedGod(attacker),c)&&firstHit(selectedGod(attacker))))?'target':attacker>=0?'walled':''),w=Math.max(0,u.hp)/u.max*100+'%',fresh=awake&&!f.awakeShown;if(fresh){f.awakeShown=true;setTimeout(()=>sfx('awaken'),0)}
- let face=hero?gcard(u.id,f.stage,{atk:atkOf(u),hp:u.hp,max:u.max,weak:u.weak},'',true).replace(/<\/span>$/,costBadge({cost:1})+'</span>')
+ let face=hero?gcard(u.id,routeStage(f),{atk:atkOf(u),hp:u.hp,max:u.max,weak:u.weak},'',true).replace(/<\/span>$/,costBadge({cost:1})+'</span>')
   :ucard(u.id,{live:{atk:atkOf(u),hp:u.hp,max:u.max,weak:u.weak}});
  let tagline=hero?'<span class="gtag'+(f.gaugeFlash&&Date.now()-f.gaugeFlash<1600?' flash':'')+'">'+(f.stage===0?'進化 '+Array.from({length:ASCEND.evolve.gauge},(_,i)=>'<i class="'+(i<f.gauge?'on':'')+(f.gaugeFlash&&Date.now()-f.gaugeFlash<1600&&i===f.gauge-1?' new':'')+'"></i>').join(''):f.stage===1?'覚醒 <i class="'+(f.shrineBroken?'on':'')+'"></i>'+(f.shrineBroken?'可':'神殿待ち'):'最終')+'</span>':'';
- return '<button id="u'+u.uid+'" aria-label="'+(hero?stageOf(u.id,f.stage).name:titles[u.id]+' '+names[u.id])+' 攻撃'+atkOf(u)+' 体力'+u.hp+(st==='picked'?' 選択中':st==='target'?' 対象にする':st==='used'?' 行動済み':'')+'" class="unit '+st+' herocard'+(arrived===u.uid?' summon':'')+(awake?' awake':'')+(fresh?' awaking':'')+(hero&&f.burst?' charged':'')+(u.ward?' warded':'')+'" onclick="'+(ally?'pick':'target')+'('+u.uid+')"><span class="mark m-'+st+'">'+(st==='target'?marks.target:'')+'</span>'+face+(u.ward?'<em class="ribbon ward">招雷</em>':'')+(ally&&mine&&sickOf(f,u)&&!u.used?'<em class="sickmark">召喚酔い</em>':'')+(u.hero?'<span class="lives'+(f.shrines.length?'':' none')+'" title="命＝神殿の残り" aria-label="命（神殿）残り'+f.shrines.length+'">'+(f.shrines.length?Array.from({length:f.shrines.length},()=>'<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M2 5c6 1.5 14 1.5 20 0v2.6c-1 .3-2 .5-3 .6V10h-2V8.4c-1.3.1-2.7.2-4 .2s-2.7-.1-4-.2V10H7V8.2c-1-.1-2-.3-3-.6zM4 10h16v2h-2.5v9h-2.2v-9H8.7v9H6.5v-9H4z" fill="currentColor"/></svg>').join(''):'命なし')+'</span>':'')+tagline+(fresh?'<i class="lightburst"></i>':'')+'</button>'}).join('')}
+ return '<button id="u'+u.uid+'" aria-label="'+(hero?stageOf(u.id,routeStage(f)).name:titles[u.id]+' '+names[u.id])+' 攻撃'+atkOf(u)+' 体力'+u.hp+(st==='picked'?' 選択中':st==='target'?' 対象にする':st==='used'?' 行動済み':'')+'" class="unit '+st+' herocard'+(arrived===u.uid?' summon':'')+(awake?' awake':'')+(fresh?' awaking':'')+(hero&&f.burst?' charged':'')+(u.ward?' warded':'')+'" onclick="'+(ally?'pick':'target')+'('+u.uid+')"><span class="mark m-'+st+'">'+(st==='target'?marks.target:'')+'</span>'+face+(u.ward?'<em class="ribbon ward">招雷</em>':'')+(ally&&mine&&sickOf(f,u)&&!u.used?'<em class="sickmark">召喚酔い</em>':'')+(u.hero?'<span class="lives'+(f.shrines.length?'':' none')+'" title="命＝神殿の残り" aria-label="命（神殿）残り'+f.shrines.length+'">'+(f.shrines.length?Array.from({length:f.shrines.length},()=>'<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M2 5c6 1.5 14 1.5 20 0v2.6c-1 .3-2 .5-3 .6V10h-2V8.4c-1.3.1-2.7.2-4 .2s-2.7-.1-4-.2V10H7V8.2c-1-.1-2-.3-3-.6zM4 10h16v2h-2.5v9h-2.2v-9H8.7v9H6.5v-9H4z" fill="currentColor"/></svg>').join(''):'命なし')+'</span>':'')+tagline+(fresh?'<i class="lightburst"></i>':'')+'</button>'}).join('')}
 function costOf(k){return isSum(k)?1:(moves[k]?moves[k][1]:1)}
 function heroActs(){if(turn!==p||busy||ending||!heroOf(p))return '';let o='',k=skillOf(p);
  if(k)o+=btn(p.skillUsed?k.name+'（使用済み）':k.name+' · 神力'+k.cost,'skillMode=skillOf(p);attacker=-1;render()',!canSkill(p));
@@ -275,8 +275,8 @@ function render(){if(ending){resultScreen();return}
  let k=p.hand[sel],free=turn===p&&!busy,selected=selectedGod(attacker);
  let mineTurn=turn===p&&!ending,wait=turn===c||busy,dock;
  if(skillMode&&free)dock='<div class="detail"><p><b>'+skillMode.name+'</b>　<span>神力'+skillMode.cost+'</span></p><p class="long">'+(skillMode.prompt?skillMode.prompt:skillMode.spell==='guard'?'守る味方の神カードをタップ':skillMode.side==='ally'?'回復する味方の神カードをタップ':'対象の相手の神カードをタップ')+'</p><div class="acts">'+btn('やめる','skillMode=null;render()')+'</div></div>';
- else if(selected){let hs=selected.hero&&GOD_CARDS[selected.id],nm=hs?stageOf(selected.id,p.stage).name:titles[selected.id]+' '+names[selected.id],ma=maxAttacks(p,selected);
-  dock='<div class="detail"><p><b>'+nm+'</b>　<span>⚔'+atkOf(selected)+' ♥'+selected.hp+(ma>1?'　攻撃 '+(selected.att||0)+'/'+ma:'')+'</span></p><p class="long">攻撃先をタップ：上の相手の神カード、または相手の神殿。'+(hs?'<br><em>'+stageText(selected.id,p.stage)+'</em>':'')+'</p><div class="acts">'+btn('やめる','attacker=-1;render()')+(hs?btn('くわしく','inspect(p,selectedGod('+selected.uid+'))'):'')+heroActs()+'</div></div>'}
+ else if(selected){let hs=selected.hero&&GOD_CARDS[selected.id],nm=hs?stageOf(selected.id,routeStage(p)).name:titles[selected.id]+' '+names[selected.id],ma=maxAttacks(p,selected);
+  dock='<div class="detail"><p><b>'+nm+'</b>　<span>⚔'+atkOf(selected)+' ♥'+selected.hp+(ma>1?'　攻撃 '+(selected.att||0)+'/'+ma:'')+'</span></p><p class="long">攻撃先をタップ：上の相手の神カード、または相手の神殿。'+(hs?'<br><em>'+stageText(selected.id,routeStage(p))+'</em>':'')+'</p><div class="acts">'+btn('やめる','attacker=-1;render()')+(hs?btn('くわしく','inspect(p,selectedGod('+selected.uid+'))'):'')+heroActs()+'</div></div>'}
  else dock='<div class="detail idle"><p class="long">'+(wait?'相手の番です…':attackMode?'光っている自分の神をタップ → 攻撃先（相手の神か神殿）をタップ':'手札をタップで大きく表示・召喚／アタックか自分の神をタップで攻撃／相手の神をタップで詳細')+'</p>'+(free?'<div class="acts">'+heroActs()+'</div>':'')+'</div>';
  app.innerHTML='<div class="arena duel'+(weather==='雨'?' rain':'')+(mineTurn&&!busy?' my-turn':' their-turn')+'">'
  +'<header class="opp"><span class="who">'+titles[c.id]+' '+names[c.id]+'</span>'+backs(c.hand.length)+'<span class="stat"><small>手札</small><b>'+c.hand.length+'</b></span>'+mana(c)+'</header>'
@@ -462,8 +462,8 @@ function unitStatus(f,u){let t=[],mine=f===p;if(u.hero&&f.stage===0)t.push('進�
  if((u.tmpAtk||0)>0)t.push('このターン攻撃力+'+u.tmpAtk);if(u.setAtk!=null)t.push('このターン攻撃力は'+u.setAtk);if((u.extraAtt||0)>0)t.push('このターンもう1回攻撃できる');
  if(u.hero)t.push('命（神殿）残り'+f.shrines.length);return t}
 function unitZoom(f,u){if(document.querySelector('.handzoom.ask,.handzoom.breach'))return;document.querySelectorAll('.handzoom').forEach(x=>x.remove());let hero=u.hero&&GOD_CARDS[u.id],live={atk:atkOf(u),hp:u.hp,max:u.max,weak:u.weak};
- let name=hero?stageOf(u.id,f.stage).name:cardLabel(handKey(u.id)),full=hero?stageText(u.id,f.stage)+'<br><small>'+ruleText(f.stage)+'</small>':cardFull(u.id),st=unitStatus(f,u);
- let face=hero?gcard(u.id,f.stage,live,''):ucard(typeof u.id==='number'?u.id:u.id,{live});
+ let name=hero?stageOf(u.id,routeStage(f)).name:cardLabel(handKey(u.id)),full=hero?stageText(u.id,routeStage(f))+'<br><small>'+ruleText(f.stage)+'</small>':cardFull(u.id),st=unitStatus(f,u);
+ let face=hero?gcard(u.id,routeStage(f),live,''):ucard(typeof u.id==='number'?u.id:u.id,{live});
  let can=f===p&&turn===p&&!busy&&!ending&&!u.used&&u.hp>0&&!sickOf(p,u);
  let o=document.createElement('div');o.className='handzoom unitzoom';o.setAttribute('role','dialog');o.setAttribute('aria-label',name+'の詳細');
  o.innerHTML='<div class="hz-in"><div class="hz-card">'+face+'</div><div class="hz-text"><p class="hz-kind">'+(f===p?'自分':'相手')+'の'+(hero?'主神':'しもべ')+' ／ '+(hero?GOD_CARDS[u.id].type:colorOf(u.id)||'色なし')+(hero?'':' ／ コスト'+cardCost(typeof u.id==='number'?u.id:u.id))+'</p>'
@@ -711,7 +711,7 @@ resolveStrike=function(f,u,d,v){let x=fxOf(f,u),wasWeak=v&&weakened(v)?Math.min(
 t_pierce=function(f,u){return !!u&&((u.id==='water-2'&&weather==='雨')||u.id==='water-6'||!!u.pierce)};
 
 // ---- 主神の技（1ターンに1回、神力を払う）----
-skillOf=function(f){let h=heroOf(f);if(!h||!GOD_CARDS[f.id])return null;let s=stageOf(f.id,f.stage),x=s.fx,cost=s.cost||1;
+skillOf=function(f){let h=heroOf(f);if(!h||!GOD_CARDS[f.id])return null;let s=stageOf(f.id,routeStage(f)),x=s.fx,cost=s.cost||1;
  if(x.barrier)return {kind:'barrier',name:'結界',n:x.barrier,cost,side:'ally'};
  if(x.bind)return {kind:'bind',name:s.skill,cost,side:'foe'};
  if(x.grow)return {kind:'grow',name:s.skill,n:x.grow,heal:x.selfHeal||0,cost,side:'self'};
@@ -1151,7 +1151,7 @@ weatherWant=function(f){let d=foeOf(f),mx=Math.max(0,...d.units.map(u=>atkOf(u))
 // ==== 烈火の強化（2026-11-28 BS）：攻撃の制限を外す ====
 // 獅子王（カグラSR）：2回目の攻撃も神殿に打てる（主神は今まで通り、相手の神殿が全部割れた最終決戦のときだけ）
 // 二の太刀：味方1体は、このターンもう1回攻撃できる。その追加の攻撃は、相手の軽減（シールド・招雷）を無視する（対象は今まで通りしもべのみ）
-const kaguraSR=u=>!!u&&u.hero&&u.id===0&&(()=>{let s=ownerOf(u);return !!s&&s.stage===2})();
+const kaguraSR=u=>!!u&&u.hero&&u.id===0&&(()=>{let s=ownerOf(u);return !!s&&s.stage===2&&s.route!=='asura'})();
 const isNinoHit=u=>!!u&&!!u.ninoAt&&(u.att||0)+1>=u.ninoAt;
 firstHit=function(u){if(!u)return true;if(isNinoHit(u))return false;if(kaguraSR(u))return true;return !(u.att>0)};
 {const rs4=resolveStrike;resolveStrike=function(f,u,d,v){let nino=isNinoHit(u),hid=null,ward=null;
@@ -1276,3 +1276,56 @@ function warmSrcs(srcs,cap){let ps=[];for(const src of srcs){let im=_preImgs.get
 // 画面に出ている<img>そのものも解凍を待つ
 function warmDom(root,cap){let L=[...(root||document).querySelectorAll('img')].filter(i=>i.src);let ps=L.map(i=>i.decode?i.decode().catch(()=>{}):Promise.resolve());
  return Promise.race([Promise.all(ps),new Promise(r=>setTimeout(r,cap||1500))])}
+
+// ==== 2026-11-29 カグラの分岐進化「アスラルート」（友人考案）====
+// N→R の進化のときに進化先を選ぶ（神ルート＝炎拳解放カグラ／アスラルート＝炎鎖解放アスラ）。選んだらその試合中は固定、覚醒も同じルート
+const BRANCHES={0:[{route:'god',label:'神ルート',st:1},{route:'asura',label:'アスラルート',st:3}]};
+const ST=()=>window.__S||null;
+function branchPick(f){return new Promise(res=>{let L=BRANCHES[f.id];
+ if(isAI(f)||window.__epBattle||window.__epTut){let r=(window.__epBattle||window.__epTut)?'god':(Math.random()<.5?'god':'asura');return res(r)}
+ let o=document.createElement('div');o.className='branchpick';o.setAttribute('role','dialog');
+ o.innerHTML='<div class="bp-in"><p class="bp-ttl">進化先をえらぶ</p><p class="bp-sub">分岐進化：選んだ進化先はこの試合のあいだ変わりません（覚醒も同じルート）</p><div class="bp-row">'
+  +L.map(b=>'<button data-r="'+b.route+'">'+gcard(f.id,b.st,null,'mini')+'<b>'+b.label+'</b><small>'+stageOf(f.id,b.st).name+'（攻'+stageOf(f.id,b.st).atk+' / 体'+stageOf(f.id,b.st).hp+'）</small></button>').join('')
+  +'</div><button class="bp-cancel">やめる</button></div>';
+ o.querySelectorAll('[data-r]').forEach(b=>b.onclick=()=>{o.remove();res(b.dataset.r)});o.querySelector('.bp-cancel').onclick=()=>{o.remove();res(null)};document.body.appendChild(o)})}
+{const au=ascendUI;ascendUI=async function(f){
+ if(f&&BRANCHES[f.id]&&f.stage===0&&!f.route&&canEvolve(f)&&!(f===p&&busy)){let r=await branchPick(f);if(!r)return;f.route=r;
+  let S=ST();if(S){S.route=S.route||{};let k=(f===p?'p':'c')+':'+r;S.route[k]=(S.route[k]||0)+1}
+  if(r==='asura'){window.__noAwakenVideo=true;try{return await au.apply(this,arguments)}finally{window.__noAwakenVideo=false}}}
+ else if(f&&f.route==='asura'&&f.stage===1&&canAwaken(f)){window.__noAwakenVideo=true;try{return await au.apply(this,arguments)}finally{window.__noAwakenVideo=false}}
+ return au.apply(this,arguments)}}
+{const pv=playAwakenVideo;playAwakenVideo=function(){if(window.__noAwakenVideo)return Promise.resolve(false);return pv.apply(this,arguments)}}
+{const s0=start;start=function(){let r=s0.apply(this,arguments);try{for(const s of [p,c])if(s){s.route=null;s.shura=false}}catch(e){}return r}}
+// 獅子王（神ルートSR）の「2回目も神殿へ」はアスラには付かない
+// 修羅滅天の追加攻撃は、通常の攻撃と同じ対象（しもべ・神殿。主神は最終決戦のときだけ）
+{const fh=firstHit;firstHit=function(u){if(u&&u.hero&&u.id===0){let s=ownerOf(u);if(s&&s.route==='asura'&&s.shura&&(u.extraAtt||0)>0)return true}return fh.apply(this,arguments)}}
+// 技：修羅滅天／金剛不壊（神力2、1ターンに1回、どちらか1つ）
+{const so=skillOf;skillOf=function(f){let h=f&&heroOf(f);if(h&&f.route==='asura'&&f.stage>0){let s=stageOf(f.id,routeStage(f));return {kind:'asura',name:'修羅滅天／金剛不壊',cost:s.cost||2,side:'self'}}return so.apply(this,arguments)}}
+function asuraUse(mode){let k=skillOf(p);if(!k||k.kind!=='asura'||!canSkill(p)||busy)return;runSkill(p,k,{mode})}
+{const rk=runSkill;runSkill=async function(f,k,P){if(!k||k.kind!=='asura')return rk.apply(this,arguments);
+ let h=heroOf(f),S=ST();f.mp-=k.cost;f.skillUsed=true;skillMode=null;let was=busy;busy=true;render();const el=u=>u&&document.getElementById('u'+u.uid);
+ if(P.mode===2){h.kongo=true;latest='金剛不壊！ 次の相手のターン、'+stageOf(f.id,routeStage(f)).name+'が受けるダメージを1度だけ0にする';if(S)S.kongo=(S.kongo||0)+1;sfx('summon');await skillFx(el(h),'guard','金剛不壊','guard')}
+ else{f.shura=true;latest='修羅滅天！ このターン、相手のしもべを倒すたびにもう1回攻撃できる';if(S)S.shura=(S.shura||0)+1;sfx('awaken');await skillFx(el(h),'bolt','修羅滅天','')}
+ busy=was;render()}}
+{const ha=heroActs;heroActs=function(){let o=ha.apply(this,arguments),k=skillOf(p);if(!k||k.kind!=='asura')return o;
+ let one=btn(p.skillUsed?k.name+'（使用済み）':k.name+' · 神力'+k.cost,'skillMode=skillOf(p);attacker=-1;render()',!canSkill(p));
+ let two=p.skillUsed?btn('技（使用済み）','',true):btn('①修羅滅天 · 神力'+k.cost,'asuraUse(1)',!canSkill(p),canSkill(p)?'gold':'')+btn('②金剛不壊 · 神力'+k.cost,'asuraUse(2)',!canSkill(p),canSkill(p)?'gold':'');
+ return o.includes(one)?o.replace(one,two):two+o}}
+// 修羅滅天：このカード自身の攻撃で相手のしもべを墓地へ送るたび、追加で1回攻撃できる（連鎖）
+{const rs=resolveStrike;resolveStrike=function(f,u,d,v){let r=rs.apply(this,arguments);
+ try{if(f&&f.shura&&u&&u.hero&&u===heroOf(f)&&v&&!v.hero&&v.hp<=0&&!ending){u.extraAtt=(u.extraAtt||0)+1;u.used=false;latest+='　修羅滅天：もう1回攻撃できる';let S=ST();if(S)S.shuraExtra=(S.shuraExtra||0)+1}}catch(e){}return r}}
+// 金剛不壊：次の相手のターン、受けるダメージを1度だけ0（シールドより先に効き、シールドは減らない）
+{const hk=hurt;hurt=function(v,n){if(n>0&&v&&v.kongo){let s=ownerOf(v);if(s&&turn!==s){v.kongo=false;zeroWhy='金剛不壊';latest+='　金剛不壊：ダメージを0にした';let S=ST();if(S)S.kongoHit=(S.kongoHit||0)+1;return 0}}return hk.apply(this,arguments)}}
+{const bg=begin;begin=function(f){if(f){f.shura=false;let h=heroOf(f);if(h&&h.kongo)h.kongo=false}return bg.apply(this,arguments)}}
+{const us=unitStatus;unitStatus=function(f,u){let t=us.apply(this,arguments);if(u&&u.kongo)t.unshift('金剛不壊：次の相手のターン、受けるダメージを1度だけ0');if(u&&u.hero&&f&&f.shura)t.unshift('修羅滅天：しもべを倒すたびにもう1回攻撃できる');return t}}
+{const rr=render;render=function(){let r=rr.apply(this,arguments);try{for(const s of [p,c]){let h=s&&heroOf(s);if(!h)continue;let e=document.getElementById('u'+h.uid);if(!e)continue;
+  if(h.kongo&&!e.querySelector('.kongomark')){let m=document.createElement('i');m.className='kongomark';m.textContent='金剛';e.appendChild(m)}
+  if(s.shura&&!e.querySelector('.shuramark')){let m=document.createElement('i');m.className='shuramark';m.textContent='修羅';e.appendChild(m)}}}catch(e){}return r}}
+// AI：①は「この主神の攻撃で倒せる相手のしもべがいる」とき、②は「大きな攻撃で倒されそう」なとき
+function asuraDanger(f){let d=foeOf(f),h=heroOf(f);if(!h||f.shrines.length)return false;let A=d.units.filter(u=>!u.bindNext).map(atkOf),tot=A.reduce((a,b)=>a+b,0),mx=Math.max(0,...A);return mx>=h.hp||tot>=h.hp}
+{const ap=aiSkillPlan;aiSkillPlan=function(f,k,ph){if(!k||k.kind!=='asura')return ap.apply(this,arguments);let h=heroOf(f),d=foeOf(f);
+ let canHit=h&&!h.used&&h.hp>0&&!sickOf(f,h),kill=canHit&&mates(d).some(x=>x.hp>0&&!x.ward&&!x.shadow&&x.hp<=atkOf(h));
+ if(ph==='post'&&kill)return {mode:1};if(asuraDanger(f))return {mode:2};return null}}
+{const aa=aiAttack;aiAttack=async function(f){let r=await aa.apply(this,arguments);try{let k=skillOf(f);if(!ending&&k&&k.kind==='asura'&&canSkill(f)&&asuraDanger(f))await runSkill(f,k,{mode:2})}catch(e){}return r}}
+// 対戦の画像の先読みにアスラの2枚も入れる
+{const pb=preloadBattleArt;preloadBattleArt=function(){let r=pb.apply(this,arguments);try{if([p,c].some(s=>s&&s.id===0))for(const st of [3,4]){let i=new Image();i.src=cardImg(0,st)}}catch(e){}return r}}
