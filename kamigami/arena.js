@@ -134,7 +134,7 @@ const SFX_ON=true;    // dist/sfx/ に置いた音だけが鳴る（ファイル
 function sfx(key){if(!SFX_ON)return;let s=soundCfg();if(s.muted||!(s.volume>0))return;let base=sfxLoad(key);if(base.dead)return;try{let a=base.cloneNode();a.volume=Math.min(1,s.volume);let pr=a.play();if(pr)pr.catch(()=>{})}catch(e){}}
 function setVolume(v){let s=soundCfg();s.volume=Math.max(0,Math.min(1,v/100));if(s.volume>0)s.muted=false;persist();let lab=document.querySelector('.soundpanel output');if(lab)lab.textContent=Math.round(s.volume*100)}
 function toggleMute(){let s=soundCfg();s.muted=!s.muted;persist();render();if(!s.muted)sfx('hit')}
-function soundPanel(){let s=soundCfg(),v=Math.round(s.volume*100);return '<div class="soundpanel" role="dialog" aria-label="音の設定（BGM・効果音）"><b>音（BGM・効果音）</b><label>音量 <output>'+v+'</output><input type="range" min="0" max="100" step="5" value="'+v+'" oninput="setVolume(this.value)" onchange="sfx(\'hit\')"></label>'+btn(s.muted?'ミュート中（タップで解除）':'ミュートする','toggleMute()','',s.muted?'gold':'')+btn('閉じる','soundOpen=false;render()')+'</div>'}
+function soundPanel(){let s=soundCfg(),v=Math.round(s.volume*100);return '<div class="soundpanel" role="dialog" aria-label="音の設定（BGM・効果音）"><b>音（BGM・効果音）</b><label>音量 <output>'+v+'</output><input type="range" min="0" max="100" step="5" value="'+v+'" oninput="setVolume(this.value)" onchange="sfx(\'hit\')"></label>'+btn(s.muted?'ミュート中（タップで解除）':'ミュートする','toggleMute()','',s.muted?'gold':'')+(typeof isLite==='function'?btn(isLite()?'軽量化モード：ON（タップでOFF）':'軽量化モード：OFF（タップでON）','setLite(!isLite());render()','',isLite()?'gold':'')+(isLite()?'<small class="lite-note">軽量化モード中は、音・召喚動画・常時アニメーションを止めています</small>':''):'')+btn('閉じる','soundOpen=false;render()')+'</div>'}
 // ---- 覚醒ムービー：dist/video/ に置いた神ごとの召喚エフェクト動画を全画面で再生。無い神は従来の覚醒演出 ----
 const AWAKEN_VIDEO={2:'video/awaken-thunder.mp4',1:'video/awaken-water.mp4',5:'video/awaken-forest.mp4',6:'video/awaken-rock.mp4'};
 function playAwakenVideo(id){let src=AWAKEN_VIDEO[id];if(!src||calm())return Promise.resolve(false);
@@ -1408,3 +1408,34 @@ function playSrVideo(id){return new Promise(res=>{let v=srVideoEl(id),o=document
   if(!L.length){if(d.shrines.length&&firstHit(u))v=null;else{u.used=true;return}}
   else{let a=atkOf(u);v=L.sort((x,y)=>((y.hp<=a&&!y.ward)-(x.hp<=a&&!x.ward))||threat(y)-threat(x))[0]}}
  return sk.call(this,f,u,d,v)}}
+// ==== 2026-11-29 軽量化モード（発熱・電池を抑える。演出と音だけを変え、ルール・進行・勝敗は変えない）====
+// 設定はセーブとは別のキー（kamigami-lite）に保存＝セーブの形式は変えない。切り替えはその場で反映
+const LITE_KEY='kamigami-lite';
+function isLite(){try{let v=localStorage.getItem(LITE_KEY);if(v!==null)return v==='1'}catch(e){}return !!window.__lite}
+function applyLite(){let on=isLite();document.documentElement.classList.toggle('lite',on);
+ if(on){try{bgmStopFinal();if(bgm.el)bgm.el.pause()}catch(e){}document.querySelectorAll('.asura-video video,.awakenvideo video').forEach(v=>{try{v.pause()}catch(e){}})}
+ else{try{if(bgm.want==='battle'&&!ending&&document.querySelector('.arena.duel'))bgmPlayBattle()}catch(e){}}}
+function setLite(on){window.__lite=!!on;try{localStorage.setItem(LITE_KEY,on?'1':'0')}catch(e){}applyLite()}
+applyLite();
+// 音：効果音もBGMも鳴らさない（OFFに戻すと対戦中ならBGMを続きから再開）
+{const s0=sfx;sfx=function(){if(isLite())return;return s0.apply(this,arguments)}}
+{const pb=bgmPlayBattle;bgmPlayBattle=function(){if(isLite())return;return pb.apply(this,arguments)}}
+// 召喚エフェクト動画（アスラを含む全て）→ 静止画の大ゴマ（ディゾルブ表示）に置き換える
+const SR_STILL={2:'raiga',5:'kodama',0:'kagura',3:'hayate',10:'oboro'};
+const srStills=id=>SR_STILL[id]?['story/summon/'+SR_STILL[id]+'-1.webp','story/summon/'+SR_STILL[id]+'-2.webp']:[];
+const ASURA_STILLS=['story/asura/big1.webp','story/asura/big2.webp'];
+{const ps=playSrVideo;playSrVideo=function(id){if(isLite()&&typeof epSplash==='function')return epSplash(srStills(id),900).then(()=>true);return ps.apply(this,arguments)}}
+{const pa=playAsuraVideo;playAsuraVideo=function(){if(isLite()&&typeof epSplash==='function')return epSplash(ASURA_STILLS,900);return pa.apply(this,arguments)}}
+{const pv=playAwakenVideo;playAwakenVideo=function(){if(isLite())return Promise.resolve(false);return pv.apply(this,arguments)}}
+// 軽量化モード中は動画を先読みしない（静止画を先読み）
+{const sv=srVideoEl;srVideoEl=function(id){if(isLite()&&!window.__srPlaying)return null;return sv.apply(this,arguments)}}
+{const av=asuraVideoEl;asuraVideoEl=function(){if(isLite()&&!window.__asuraPlaying)return null;return av.apply(this,arguments)}}
+{const s1=start;start=function(){let r=s1.apply(this,arguments);try{if(isLite()&&typeof epPreload==='function')[p,c].forEach(s=>{if(!s)return;epPreload(srStills(s.id));if(s.id===0)epPreload(ASURA_STILLS)})}catch(e){}return r}}
+// 設定画面（ホームの歯車）
+function settingsOpen(){document.querySelectorAll('.settings-modal').forEach(x=>x.remove());let o=document.createElement('div');o.className='settings-modal';o.setAttribute('role','dialog');o.setAttribute('aria-label','設定');
+ const draw=()=>{let on=isLite();o.innerHTML='<div class="st-in"><p class="st-ttl">設定</p>'
+  +'<div class="st-row"><div class="st-txt"><b>軽量化モード</b><small>発熱・電池の消費を抑えます。音（BGM・効果音）、召喚エフェクト動画、光や粒子などの常時アニメーションを止めます。ゲームの内容は変わりません。</small></div>'
+  +'<button class="st-toggle'+(on?' on':'')+'" role="switch" aria-checked="'+on+'" aria-label="軽量化モード"><i></i></button></div>'
+  +'<button class="st-close">閉じる</button></div>';
+  o.querySelector('.st-toggle').onclick=()=>{setLite(!isLite());draw()};o.querySelector('.st-close').onclick=()=>o.remove()};
+ o.onclick=e=>{if(e.target===o)o.remove()};draw();document.body.appendChild(o)}

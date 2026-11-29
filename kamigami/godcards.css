@@ -773,3 +773,28 @@ small.al-ruby{margin:0 0 1px}
 .asura-video video{animation:avIn .9s ease-in-out both}
 @keyframes avBg{from{background:#0000}to{background:#000}}
 @keyframes avIn{0%{opacity:0;filter:blur(10px) brightness(1.4)}100%{opacity:1;filter:none}}
+/* ==== 2026-11-29 軽量化モード ==== */
+/* 常時アニメーション（発光・粒子・ゆらめき・点滅）は1回で止める。1回きりの演出（出現・攻撃など）はそのまま */
+html.lite *,html.lite *::before,html.lite *::after{animation-iteration-count:1!important}
+html.lite .tpack:not(.torn):not(.empty){animation:pkIn .7s cubic-bezier(.2,.8,.3,1) both!important}
+/* 大ゴマ：ぼかしを使わない単純なフェード */
+html.lite .cm-splash .sp-frame{animation-name:liteFade!important}
+html.lite .cm-splash .sp-bgimg{filter:none!important}
+html.lite .asura-video video{animation-name:liteFade!important}
+@keyframes liteFade{from{opacity:0}to{opacity:1}}
+.soundpanel .lite-note{font-size:12px;color:#d8cfb6;line-height:1.5}
+/* 設定画面 */
+.settings-modal{position:fixed;inset:0;z-index:160;display:grid;place-items:center;background:#05061acc;padding:20px}
+.settings-modal .st-in{width:min(92vw,360px);display:grid;gap:16px;padding:20px 18px;border-radius:14px;background:linear-gradient(180deg,#1d1852,#141038);border:1px solid #d9b45a;color:#f4eedd;box-shadow:0 14px 40px #000a}
+.settings-modal .st-ttl{margin:0;font:700 20px/1 "Shippori Mincho B1","Yu Mincho",serif;letter-spacing:.14em;color:#f3d98a;text-align:center}
+.settings-modal .st-row{display:flex;align-items:center;gap:14px}
+.settings-modal .st-txt{flex:1;display:grid;gap:6px}
+.settings-modal .st-txt b{font-size:16px}
+.settings-modal .st-txt small{font-size:12px;line-height:1.6;color:#d8cfb6}
+.settings-modal .st-toggle{flex:none;position:relative;width:58px;height:34px;border-radius:999px;border:1px solid #d9b45a;background:#2b2660;cursor:pointer;padding:0}
+.settings-modal .st-toggle i{position:absolute;top:3px;left:3px;width:26px;height:26px;border-radius:50%;background:#cfc7e8;transition:left .15s}
+.settings-modal .st-toggle.on{background:linear-gradient(#ffe39a,#d29b35)}
+.settings-modal .st-toggle.on i{left:27px;background:#fff}
+.settings-modal .st-close{min-height:46px;border-radius:10px;border:1px solid #d9b45a;background:#221d58;color:#f4eedd;font-weight:900;font-size:15px;cursor:pointer}
+.h4-gear{flex:none;display:grid;place-items:center;width:34px;height:34px;margin-left:2px;border:1px solid #d9b45a66;border-radius:50%;background:#1b1650;color:var(--h4gold,#e8c878);cursor:pointer;padding:0}
+.h4-gear .ic{width:20px;height:20px}

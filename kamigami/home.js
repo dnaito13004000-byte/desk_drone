@@ -39,6 +39,7 @@ const CROWN='<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M3 18h18l1-11-
 const TORII='<svg class="ic" viewBox="0 0 32 28" aria-hidden="true"><path d="M2 4.5c5 1.6 23 1.6 28 0M5 9.5h22M9 6v20M23 6v20M16 9.5v-4" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round"/></svg>';
 const IC_BOOK='<svg class="ic" viewBox="0 0 32 28" aria-hidden="true"><path d="M16 7c-3-2.2-7.5-2.6-12-1.6v17c4.5-1 9-.6 12 1.6 3-2.2 7.5-2.6 12-1.6v-17C23.5 4.4 19 4.8 16 7zM16 7v17" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linejoin="round"/></svg>';
 const IC_CARDS='<svg class="ic" viewBox="0 0 32 28" aria-hidden="true"><rect x="12" y="4" width="13" height="19" rx="2" transform="rotate(10 18 13)" fill="none" stroke="currentColor" stroke-width="1.8"/><rect x="6" y="5" width="13" height="19" rx="2" transform="rotate(-8 12 14)" fill="none" stroke="currentColor" stroke-width="1.8"/></svg>';
+const IC_GEAR='<svg class="ic" viewBox="0 0 24 24" aria-hidden="true"><path d="M12 8.6a3.4 3.4 0 1 0 0 6.8 3.4 3.4 0 0 0 0-6.8z" fill="none" stroke="currentColor" stroke-width="1.7"/><path d="M10.3 2.8h3.4l.5 2.6 1.6.9 2.5-.9 1.7 2.9-2 1.8v1.8l2 1.8-1.7 2.9-2.5-.9-1.6.9-.5 2.6h-3.4l-.5-2.6-1.6-.9-2.5.9-1.7-2.9 2-1.8v-1.8l-2-1.8 1.7-2.9 2.5.9 1.6-.9z" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linejoin="round"/></svg>';
 const IC_HELP='<svg class="ic" viewBox="0 0 32 28" aria-hidden="true"><circle cx="16" cy="14" r="11" fill="none" stroke="currentColor" stroke-width="1.8"/><path d="M12.4 11.2c.4-2.2 2-3.4 3.9-3.4 2.2 0 3.8 1.4 3.8 3.3 0 2.6-3.6 2.8-3.6 5.4" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"/><circle cx="16.5" cy="20.4" r="1.2" fill="currentColor"/></svg>';
 const IC_PACK='<svg class="ic" viewBox="0 0 32 28" aria-hidden="true"><path d="M8 4.5l16-1.8 1.4 21-16 1.8z" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linejoin="round"/><path d="M8.6 8l16-1.8M10 21.8l16-1.8" fill="none" stroke="currentColor" stroke-width="1.4"/><circle cx="17" cy="14" r="3.6" fill="none" stroke="currentColor" stroke-width="1.6"/><path d="M17 10.4c1.6 1 1.6 2.6 0 3.6s-1.6 2.6 0 3.6" fill="none" stroke="currentColor" stroke-width="1.3"/></svg>';
 function wallet(){return '<div class="wallet"><span class="w-tk">'+TICKET+'<small>チケット</small><b>'+packLabel()+'</b></span><span class="w-sh">'+SHARD+'<small>神の欠片</small><b>'+save.shards+'</b></span><span class="w-wn">'+CROWN+'<small>通算勝利</small><b>'+save.wins+'</b></span></div>'}
@@ -69,7 +70,7 @@ function card(x,cls=''){let id=x[0],hero=GOD_CARDS[id]&&SET_ALL.heroes.includes(
 function home(){if(save.starterPending){starter();return}tag.textContent='';chooseOpen=false;zoom=null;
  app.innerHTML='<div class="scene home home4">'
  // 1. ヘッダー：鳥居＋雷鳴の社／チケット・神の欠片（所持数はセーブから）
- +'<header class="h4-head"><div class="h4-brand">'+TORII+'<i></i><span>雷鳴の社</span></div>'
+ +'<header class="h4-head"><div class="h4-brand">'+TORII+'<i></i><span>雷鳴の社</span><button class="h4-gear" onclick="settingsOpen()" aria-label="設定">'+IC_GEAR+'</button></div>'
  +'<div class="h4-chips"><span class="h4-chip">'+TICKET+'<small>チケット</small><b>'+packLabel()+'</b></span><span class="h4-chip sh">'+SHARD+'<small>神の欠片</small><b>'+save.shards+'</b></span></div></header>'
  // 2. メインビジュアル（5人の集合絵。ロゴは絵に含まれている）
  +'<div class="h4-visual" id="h4visual"><img class="h4-art" id="h4art" src="art/home-hero-sq.webp" alt="神々の一手　5人の神子"><p class="h4-wins">通算勝利 <b>'+save.wins+'</b></p></div>'
@@ -279,7 +280,7 @@ function p3dTilt(w){let st=w.closest('.pk-stage')||w,raf=0,tx=0,ty=0;
  const ori=e=>{if(!document.body.contains(w)){removeEventListener('deviceorientation',ori);return}if(e.gamma==null)return;set(e.gamma/25,(e.beta-45)/25)};
  addEventListener('deviceorientation',ori);
  // 何もしていないときは、ゆっくり光が流れる
- let t0=performance.now();const idle=()=>{if(!document.body.contains(w))return;if(!w.matches(':hover')&&!w.classList.contains('torn')){let t=(performance.now()-t0)/1000;w.style.setProperty('--hp',(Math.sin(t*.6)*35).toFixed(1)+'%');w.style.setProperty('--gx',(50+Math.sin(t*.5)*30).toFixed(1)+'%')}setTimeout(()=>requestAnimationFrame(idle),60)};if(!calm())idle()}
+ let t0=performance.now();const idle=()=>{if(!document.body.contains(w))return;if(!w.matches(':hover')&&!w.classList.contains('torn')&&!(typeof isLite==='function'&&isLite())){let t=(performance.now()-t0)/1000;w.style.setProperty('--hp',(Math.sin(t*.6)*35).toFixed(1)+'%');w.style.setProperty('--gx',(50+Math.sin(t*.5)*30).toFixed(1)+'%')}setTimeout(()=>requestAnimationFrame(idle),60)};if(!calm())idle()}
 
 // ==== 2026-11-29 パックを指で動かす：本体をドラッグで大きく傾ける／上のギザギザを横になぞってちぎる（指について紙がめくれる）====
 {const pk0=pack;pack=function(){let r=pk0.apply(this,arguments);try{p3dDrag()}catch(e){console.error(e)}return r}}
