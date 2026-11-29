@@ -768,3 +768,8 @@ small.al-ruby{margin:0 0 1px}
 .asura-video.out{transition:opacity .3s;opacity:0}
 .unit.asura-flash{animation:asuraFlash .9s ease-out}
 @keyframes asuraFlash{0%{filter:brightness(2.6) saturate(1.4) drop-shadow(0 0 18px #ffb347)}100%{filter:none}}
+/* 召喚動画の始まりはディゾルブ（盤面から溶けるように切り替わる） */
+.asura-video{animation:avBg .9s ease both}
+.asura-video video{animation:avIn .9s ease-in-out both}
+@keyframes avBg{from{background:#0000}to{background:#000}}
+@keyframes avIn{0%{opacity:0;filter:blur(10px) brightness(1.4)}100%{opacity:1;filter:none}}
