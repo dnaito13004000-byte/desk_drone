@@ -1291,7 +1291,7 @@ function branchPick(f){return new Promise(res=>{let L=BRANCHES[f.id];
 {const au=ascendUI;ascendUI=async function(f){
  if(f&&BRANCHES[f.id]&&f.stage===0&&!f.route&&canEvolve(f)&&!(f===p&&busy)){let r=await branchPick(f);if(!r)return;f.route=r;
   let S=ST();if(S){S.route=S.route||{};let k=(f===p?'p':'c')+':'+r;S.route[k]=(S.route[k]||0)+1}
-  if(r==='asura'){window.__noAwakenVideo=true;try{return await au.apply(this,arguments)}finally{window.__noAwakenVideo=false}}}
+  if(r==='asura'){window.__noAwakenVideo=true;let res;try{res=await au.apply(this,arguments)}finally{window.__noAwakenVideo=false}await asuraChain(f);return res}}
  else if(f&&f.route==='asura'&&f.stage===1&&canAwaken(f)){window.__noAwakenVideo=true;try{return await au.apply(this,arguments)}finally{window.__noAwakenVideo=false}}
  return au.apply(this,arguments)}}
 {const pv=playAwakenVideo;playAwakenVideo=function(){if(window.__noAwakenVideo)return Promise.resolve(false);return pv.apply(this,arguments)}}
@@ -1300,7 +1300,7 @@ function branchPick(f){return new Promise(res=>{let L=BRANCHES[f.id];
 // 修羅滅天の追加攻撃は、通常の攻撃と同じ対象（しもべ・神殿。主神は最終決戦のときだけ）
 {const fh=firstHit;firstHit=function(u){if(u&&u.hero&&u.id===0){let s=ownerOf(u);if(s&&s.route==='asura'&&s.shura&&(u.extraAtt||0)>0)return true}return fh.apply(this,arguments)}}
 // 技：修羅滅天／金剛不壊（神力2、1ターンに1回、どちらか1つ）
-{const so=skillOf;skillOf=function(f){let h=f&&heroOf(f);if(h&&f.route==='asura'&&f.stage>0){let s=stageOf(f.id,routeStage(f));return {kind:'asura',name:'修羅滅天／金剛不壊',cost:s.cost||2,side:'self'}}return so.apply(this,arguments)}}
+{const so=skillOf;skillOf=function(f){let h=f&&heroOf(f);if(h&&f.route==='asura'&&f.stage===1)return null;if(h&&f.route==='asura'&&f.stage>1){let s=stageOf(f.id,routeStage(f));return {kind:'asura',name:'修羅滅天／金剛不壊',cost:s.cost||2,side:'self'}}return so.apply(this,arguments)}}
 function asuraUse(mode){let k=skillOf(p);if(!k||k.kind!=='asura'||!canSkill(p)||busy)return;runSkill(p,k,{mode})}
 {const rk=runSkill;runSkill=async function(f,k,P){if(!k||k.kind!=='asura')return rk.apply(this,arguments);
  let h=heroOf(f),S=ST();f.mp-=k.cost;f.skillUsed=true;skillMode=null;let was=busy;busy=true;render();const el=u=>u&&document.getElementById('u'+u.uid);
@@ -1329,3 +1329,13 @@ function asuraDanger(f){let d=foeOf(f),h=heroOf(f);if(!h||f.shrines.length)retur
 {const aa=aiAttack;aiAttack=async function(f){let r=await aa.apply(this,arguments);try{let k=skillOf(f);if(!ending&&k&&k.kind==='asura'&&canSkill(f)&&asuraDanger(f))await runSkill(f,k,{mode:2})}catch(e){}return r}}
 // 対戦の画像の先読みにアスラの2枚も入れる
 {const pb=preloadBattleArt;preloadBattleArt=function(){let r=pb.apply(this,arguments);try{if([p,c].some(s=>s&&s.id===0))for(const st of [3,4]){let i=new Image();i.src=cardImg(0,st)}}catch(e){}return r}}
+
+// ==== 2026-11-29 炎鎖解放アスラ（R）：進化したターン、相手のしもべすべてに3ダメージ／そのターンは攻撃の反撃ダメージを受けない ====
+async function asuraChain(f){let h=heroOf(f),d=foeOf(f);if(!h||f.route!=='asura'||f.stage!==1||ending)return;h.noCounter=f.turns;
+ let L=mates(d).filter(u=>u.hp>0),was=busy;busy=true;let n=0;
+ for(const u of L){let k=hurt(u,3);zeroWhy='';n++;if(!calm()){let e=document.getElementById('u'+u.uid);if(e){let r=body(e,.45);burst('bolt',r.x,r.y);struck(e);pop(k?'−'+k:'0',r.x,body(e,.2).y,Math.max(1,k))}}}
+ latest='炎鎖！ 相手のしもべすべてに3ダメージ（このターン、アスラは反撃ダメージを受けない）';let S=window.__S;if(S){S.chain=(S.chain||0)+1;S.chainHit=(S.chainHit||0)+n}
+ if(!calm()&&n){sfx('hit');await pause(520)}settle(d);busy=was;render()}
+{const rs=resolveStrike;resolveStrike=function(f,u,d,v){let keep=null;if(u&&u.hero&&f&&f.route==='asura'&&f.stage===1&&u.noCounter===f.turns&&v)keep=u.hp;
+ let r=rs.apply(this,arguments);if(keep!=null&&u.hp<keep){u.hp=keep;latest+='　炎鎖：反撃ダメージを受けない'}return r}}
+{const us=unitStatus;unitStatus=function(f,u){let t=us.apply(this,arguments);if(u&&u.hero&&f&&f.route==='asura'&&f.stage===1&&u.noCounter===f.turns)t.unshift('炎鎖：このターン、攻撃の反撃ダメージを受けない');return t}}
