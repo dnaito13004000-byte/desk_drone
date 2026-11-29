@@ -704,3 +704,14 @@ small.al-ruby{margin:0 0 1px}
 .ep-modal .em-in{width:min(88vw,360px);display:grid;justify-items:center;gap:10px;padding:18px 16px 16px;border-radius:16px;border:1.5px solid #e8c878;background:#0b1416f5;box-shadow:0 10px 30px #000c;text-align:center;color:#f6efdc}
 .ep-modal img{width:72px;height:72px;object-fit:cover;object-position:top;border-radius:50%;background:#1a2a3a}
 .ep-modal p{margin:0;font-size:14px;line-height:1.6}.ep-modal p b:first-child{display:block;color:#ffe08a;font-size:12px;letter-spacing:.1em}
+
+/* ==== 2026-11-29 揺れをすべてなくす：コマはまっすぐ滑ってピタッと止まる／大ゴマは揺れずにそのまま出る ==== */
+.cm-panel.from-r{animation:cmSlideR .42s cubic-bezier(.2,.7,.25,1) both}
+.cm-panel.from-l{animation:cmSlideL .42s cubic-bezier(.2,.7,.25,1) both}
+@keyframes cmSlideR{from{transform:translateX(105%);opacity:0}to{transform:none;opacity:1}}
+@keyframes cmSlideL{from{transform:translateX(-105%);opacity:0}to{transform:none;opacity:1}}
+.cm-splash.hit .sp-stage{animation:none}
+.cm-splash.hit .sp-flash{animation:none}
+.cm-splash.hit .sp-stage img{animation:spIn .25s ease-out both}
+.cm-splash .sp-stage.pan img{animation:spIn .25s ease-out both,spPan var(--pt) cubic-bezier(.45,0,.55,1) .35s both}
+@keyframes spIn{from{opacity:0}to{opacity:1}}

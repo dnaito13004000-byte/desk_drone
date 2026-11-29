@@ -81,7 +81,14 @@ const EP3={key:'ep3',no:'第3話',title:'はじめての進化',
   afterEvolve(){const hot=['water-1','water-2','water-4','water-6','water-7','water-8','g7'];const sw=L=>L.map(k=>hot.includes(k)?'water-5':k);c.deck=sw(c.deck);c.hand=sw(c.hand)}},
  finale:[],
  outro:Array.from({length:4},(_,i)=>'story/ep3/p'+String(i+13).padStart(2,'0')+'.webp')};
-const EPISODES=[EP1,EP2,EP3];
+// 第4話：日常回（バトルなし）。四コマ01→02→03 → 大ゴマ04 → 四コマ05 で完了
+const EP4={key:'ep4',no:'第4話',title:'森を守る人',
+ intro:Array.from({length:12},(_,i)=>'story/ep4/p'+String(i+1).padStart(2,'0')+'.webp'),
+ battle:null,
+ big:[],   // 04_big_forest（小鳥を癒す葵とコダマ）：画像が届いたら 'story/ep4/big1.webp' を入れる
+ finale:[],
+ outro:Array.from({length:4},(_,i)=>'story/ep4/p'+String(i+13).padStart(2,'0')+'.webp')};
+const EPISODES=[EP1,EP2,EP3,EP4];
 const epByKey=k=>EPISODES.find(e=>e.key===k);
 function epSave(){let s=storySave();if(!s.ep)s.ep={};return s.ep}
 function epUnlocked(ep){let i=EPISODES.indexOf(ep);return i<=0||!!epSave()[EPISODES[i-1].key]}
@@ -122,11 +129,13 @@ function epSplash(list,hold){hold=hold||2800;return new Promise(res=>{if(!list||
    // 横長の大ゴマを縦画面で出すときは、高さいっぱいに広げて左→右へゆっくり流す（全体が見えるように）
    let ar=(c.img.naturalWidth||1)/(c.img.naturalHeight||1),va=innerWidth/innerHeight,pan=ar>va*1.6;st.classList.toggle('pan',pan);
    if(pan){let w=innerHeight*.78*ar,dx=Math.max(0,w-innerWidth);st.style.setProperty('--pw',w+'px');st.style.setProperty('--dx',-dx+'px');st.style.setProperty('--pt',(hold+600)+'ms')}
-   o.querySelector('.sp-bgimg').style.backgroundImage='url('+src+')';o.classList.remove('hit');void o.offsetWidth;o.classList.add('hit');try{navigator.vibrate?.(40)}catch(e){}
+   o.querySelector('.sp-bgimg').style.backgroundImage='url('+src+')';o.classList.remove('hit');void o.offsetWidth;o.classList.add('hit');
    t0=Date.now();tm=setTimeout(next,pan?hold+600:hold)})};
  o.addEventListener('click',()=>{if(Date.now()-t0>900)next()});next()})}
 // ---- 入口・流れ ----
-function epOpen(key){let ep=epByKey(key||'ep1');if(!ep||!epUnlocked(ep))return;EPCUR=ep;epPreload(ep.finale);epComic(ep,ep.intro,()=>epBattleIntro(ep))}
+function epOpen(key){let ep=epByKey(key||'ep1');if(!ep||!epUnlocked(ep))return;EPCUR=ep;epPreload(ep.finale);epPreload(ep.big);epPreload(ep.outro);
+ if(!ep.battle){epComic(ep,ep.intro,()=>epSplash(ep.big).then(()=>{if(ep.outro.length)epComic(ep,ep.outro,()=>epComplete(ep));else epComplete(ep)}));return}
+ epComic(ep,ep.intro,()=>epBattleIntro(ep))}
 function epBattleIntro(ep){tag.textContent='';epPreload(ep.finale);epPreload(ep.outro);let B=ep.battle,foeId=B.type==='tutorial'?B.foe:B.foe.id;
  app.innerHTML='<div class="scene epvs"><div class="sc-bg dim"></div><div class="sc-frame"></div><div class="ev-in">'
   +'<p class="ev-kicker">STORY BATTLE</p><h2 class="ev-title">'+ep.no+'　'+ep.title+'</h2>'
