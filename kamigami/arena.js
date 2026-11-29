@@ -218,7 +218,7 @@ async function strike(f,u,d,v){let node=document.getElementById('u'+u.uid),tgt=d
  if(keep){let now=[...document.querySelectorAll('#shrine'+d.id+' .back')];now.forEach((c,i)=>{if(keep[i]==null)return;let dx2=keep[i]-c.getBoundingClientRect().left;if(Math.abs(dx2)>.5)c.animate([{transform:'translateX('+dx2+'px)'},{transform:'none'}],{duration:340,easing:'cubic-bezier(.2,.8,.3,1)'})})}
  f.hitInfo=null;await shrineReveal(f,u,d);await shrineReveal(d,u,f)}
 const c_=()=>c;
-async function target(uid){let v0=c.units.find(x=>x.uid===uid);if(skillMode&&skillMode.side==='foe'&&v0&&turn===p&&!busy){if(skillMode.spell)await castSpell(p,skillMode.i,v0);else await useSkill(p,v0);return}if(attacker<0&&v0){inspect(c,v0);return}let u=selectedGod(attacker),v=c.units.find(x=>x.uid===uid);if(!u||u.used||sickOf(p,u)||turn!==p||busy||ending||(uid&&!v))return;if(!v&&!c.shrines.length){latest='相手の神殿はもうありません。相手の主神を攻撃しましょう（最終決戦）';render();return}if(v&&v.hero&&heroLocked(p,u,c)){latest='神殿が残っている間は、主神を攻撃できません';render();return}if((!v||v.hero)&&!firstHit(u)){latest='2回目の攻撃は、相手のしもべにしかできません';render();return}if(v&&v.dodge&&!u.hero){latest=names[v.id]+'はしもべの攻撃の対象にならない（空蝉の歩法）';render();return}busy=true;await strike(p,u,c,v);busy=false;if(!canAttackAny())attackMode=false;render()}
+async function target(uid){let v0=c.units.find(x=>x.uid===uid);if(skillMode&&skillMode.side==='foe'&&v0&&turn===p&&!busy){if(skillMode.spell)await castSpell(p,skillMode.i,v0);else await useSkill(p,v0);return}if(attacker<0&&v0){inspect(c,v0);return}let u=selectedGod(attacker),v=c.units.find(x=>x.uid===uid);if(!u||u.used||sickOf(p,u)||turn!==p||busy||ending||(uid&&!v))return;if(!v&&!c.shrines.length){latest='相手の神殿はもうありません。相手の主神を攻撃しましょう（最終決戦）';render();return}if(v&&v.hero&&heroLocked(p,u,c)){latest=c.shrines.length&&!t_pierce(p,u)?'神殿が残っている間は、主神を攻撃できません':'相手のしもべが残っている間は、主神を攻撃できません';render();return}if((!v||v.hero)&&!firstHit(u)){latest='2回目の攻撃は、相手のしもべにしかできません';render();return}if(v&&v.dodge&&!u.hero){latest=names[v.id]+'はしもべの攻撃の対象にならない（空蝉の歩法）';render();return}busy=true;await strike(p,u,c,v);busy=false;if(!canAttackAny())attackMode=false;render()}
 async function enemyTurn(){if(turn!==p||busy||ending)return;busy=true;begin(c);latest='相手の番';render();await pause(350);
  if(c.hand.length>1&&c.max<5){let i=c.hand.findIndex((x,i)=>c.hand.indexOf(x)<i);await chargeUI(c,i>=0?i:c.hand.length-1)}
  if(canAwaken(c)||canEvolve(c)){await ascendUI(c);await pause(250)}
@@ -285,7 +285,7 @@ function render(){if(ending){resultScreen();return}
  +'<section class="zone mine'+(p.shrines.length?'':' final')+'" id="dropzone">'+'<button class="atkbtn'+(canAttackAny()?' lit':'')+(attackMode?' on':'')+'" onclick="attackBtn()"'+(canAttackAny()?'':' disabled')+' aria-label="アタック"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M14.5 3 21 3 21 9.5 11 19.5 8.5 17zM5 15l4 4-2 2-1.5-1.5L4 21l-1-1 1.5-1.5L3 17z" fill="currentColor"/></svg><b>'+(attackMode?'攻撃先を選ぶ':'アタック')+'</b></button>'+'<div class="shrinerow">'+shrine(p)+'</div><div class="gods" style="--n:'+Math.max(1,p.units.length)+'">'+soldiers(p)+'</div></section>'
  +'<footer class="near"><div class="dock">'+mana(p)+dock+'<div class="ends">'+btn('ターン終了','endTurnUI()',!free,'end')+'<button class="surr" onclick="surrenderUI()" aria-label="降参する（バトルをやめる）">降参</button>'+btn(soundCfg().muted?'<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 9h4l5-4v14l-5-4H4zM16 9l5 6M21 9l-5 6" fill="none" stroke="currentColor" stroke-width="2"/></svg>':'<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 9h4l5-4v14l-5-4H4zM16 8.5a5 5 0 0 1 0 7M18.5 6a8.5 8.5 0 0 1 0 12" fill="none" stroke="currentColor" stroke-width="2"/></svg>','soundOpen=!soundOpen;render()','','helpbtn sndbtn')+'</div></div>'
  +'<div class="handrail">'+p.hand.map((k,i)=>'<button draggable="true" ondragstart="event.dataTransfer.setData(\'text/plain\',\''+i+'\')" class="spell uspell'+(sel===i?' selected':'')+(free&&legal(p,k)?'':' cant')+'" onclick="cardPick('+i+')" aria-label="'+info(k)[0]+'">'+ucard(k,{stage:(isSum(k)&&+k.slice(1)===p.id)?p.stage:undefined,showCost:true,cost:costOf(k),cantPay:p.mp<costOf(k)})+'</button>').join('')+'</div></footer>'
- +(soundOpen?soundPanel():'')+(help?'<div class="notes"><b>遊び方</b><p>手札をタップ →「召喚する／使う」か「神力に置く」。自分の神カード → 上の相手の神カード（または相手の神殿）の順にタップして攻撃。神同士は同時にダメージを与えます。中央の神殿3枚をすべて割ったら最終決戦。相手の主神の体力を0にしたら勝ち。</p><p><b>攻撃できる相手</b>　攻撃できるのは、相手のしもべと、中央にある神殿だけです。神殿をすべて割ると、相手の主神を攻撃できます。主神の体力を0にしたら勝ちです。すり抜けを持つカードは、神殿を無視して主神を攻撃できます。</p><p><b>破殿解放</b>　神殿が割れたとき、そのカードをコストなしで使えます（破殿解放）。使わなければ手札に加わります。</p><p><b>召喚酔い</b>　場に出たターンは攻撃できません（速攻を持つカードは例外です）。主神もおたがい1ターン目は攻撃できません。</p><p><b>主神は倒れない</b>（神殿が残っている間）　倒れるダメージを受けると、代わりに神殿が1枚割れて主神は全回復します。神殿が0枚のときに倒れると負け。</p><p>手札は毎ターン1枚まで神力に置けます。呪文の効果は、手札をタップすると全文と用語の説明が見られます。</p><p>まん中の天候（☀晴れ／☂雨）をタップすると、いまの天候で何が起きるかが分かります。</p><p>くわしいルールはホームの「遊び方」へ。</p>'+btn('閉じる','help=false;render()')+'</div>':'')+'</div>';arrived='';
+ +(soundOpen?soundPanel():'')+(help?'<div class="notes"><b>遊び方</b><p>手札をタップ →「召喚する／使う」か「神力に置く」。自分の神カード → 上の相手の神カード（または相手の神殿）の順にタップして攻撃。神同士は同時にダメージを与えます。中央の神殿3枚をすべて割ったら最終決戦。相手のしもべを全滅させると主神を攻撃できます。相手の主神の体力を0にしたら勝ち。</p><p><b>攻撃できる相手</b>　攻撃できるのは、相手のしもべと、中央にある神殿だけです。神殿をすべて割り、さらに相手のしもべを全滅させると、相手の主神を攻撃できます。主神の体力を0にしたら勝ちです。すり抜けを持つカードは、神殿を無視して主神を攻撃できます（しもべが残っていると攻撃できません）。</p><p><b>破殿解放</b>　神殿が割れたとき、そのカードをコストなしで使えます（破殿解放）。使わなければ手札に加わります。</p><p><b>召喚酔い</b>　場に出たターンは攻撃できません（速攻を持つカードは例外です）。主神もおたがい1ターン目は攻撃できません。</p><p><b>主神は倒れない</b>（神殿が残っている間）　倒れるダメージを受けると、代わりに神殿が1枚割れて主神は全回復します。神殿が0枚のときに倒れると負け。</p><p>手札は毎ターン1枚まで神力に置けます。呪文の効果は、手札をタップすると全文と用語の説明が見られます。</p><p>まん中の天候（☀晴れ／☂雨）をタップすると、いまの天候で何が起きるかが分かります。</p><p>くわしいルールはホームの「遊び方」へ。</p>'+btn('閉じる','help=false;render()')+'</div>':'')+'</div>';arrived='';
  let zone=document.getElementById('dropzone');zone.ondragover=e=>e.preventDefault();zone.ondrop=e=>{e.preventDefault();let raw=e.dataTransfer.getData('text/plain'),i=Number(raw);if(raw!==''&&free&&isSum(p.hand[i])){busy=true;doPlay(p,i).then(()=>{busy=false;render()})}}}
 
 // ====================================================================
@@ -451,7 +451,8 @@ async function gaugeUp(f){let h=heroOf(f);if(!h||f.stage!==0||f.gauge>=ASCEND.ev
 // すり抜け：神殿を無視して主神を攻撃できる＝風翼解放ハヤテ・蒼翼神ハヤテ（進化後）・雨の間の瀬渡りのカワセミ神・水面抜きの対象
 function t_pierce(f,u){return !!u&&((u.hero&&f.id===3&&f.stage>=1)||(u.id==='water-2'&&weather==='雨')||u.id==='water-6'||!!u.pierce)}
 // 相手の神殿が残っている間は、主神を通常攻撃の対象にできない（攻撃できるのは相手のしもべと神殿）
-function heroLocked(f,u,d){return !!u&&d.shrines.length>0&&!t_pierce(f,u)}
+// 2026-11-29：主神を攻撃できるのは、神殿をすべて割り、かつ相手のしもべを全滅させたあと（すり抜けは神殿だけ無視。しもべは無視できない）
+function heroLocked(f,u,d){return !!u&&((d.shrines.length>0&&!t_pierce(f,u))||(mates(d).length>0&&!(window.__pierceAll&&t_pierce(f,u))))}
 function walled(f,u,d){return heroLocked(f,u,d)}
 
 // ---- 場のカードの拡大表示：タップで大きく。今の攻撃力・体力・状態・効果の全文・用語。自分の神なら「この神で攻撃する」 ----
@@ -482,7 +483,7 @@ function surrender(){if(ending)return;skillMode=null;attacker=-1;attackMode=fals
 
 // ==== 最終決戦：神殿がすべて割れた側は、主神が攻撃対象になる。主神の体力が0になった側の負け ====
 function finalCheck(){for(const s of [p,c]){if(!s||ending||s.shrines.length||s.finalShown)continue;s.finalShown=true;let b=document.createElement('div');b.className='finalbanner';
- b.innerHTML='<b>最終決戦！</b><small>'+(s===c?'相手の神殿がすべて割れた。相手の主神をねらえ！':'自分の神殿がすべて割れた。主神を守りきれ！')+'</small>';document.body.appendChild(b);setTimeout(()=>b.remove(),2200)}}
+ b.innerHTML='<b>最終決戦！</b><small>'+(s===c?'相手の神殿がすべて割れた。しもべを倒して主神をねらえ！':'自分の神殿がすべて割れた。主神を守りきれ！')+'</small>';document.body.appendChild(b);setTimeout(()=>b.remove(),2200)}}
 // しもべのコスト（正本 2026-11-25）。呪文は変更なし
 const ALLY_COST={1:3,6:3,4:3,7:3,8:4,9:3,11:4,'sky-1':2,'sky-2':4,'earth-1':3,'earth-2':4,'fire-1':2,'fire-2':3,'water-1':2,'water-2':3,'mystic-1':3,'mystic-2':5};
 for(const [k,v] of Object.entries(ALLY_COST))if(typeof EXP_CARDS!=='undefined'&&EXP_CARDS[k])EXP_CARDS[k].cost=v;
@@ -1399,3 +1400,9 @@ function playSrVideo(id){return new Promise(res=>{let v=srVideoEl(id),o=document
   return r}
  return au.apply(this,arguments)}}
 {const s0=start;start=function(){let r=s0.apply(this,arguments);try{[p,c].forEach(s=>{if(s&&SR_VIDEO[s.id])srVideoEl(s.id)})}catch(e){}return r}}
+// 2026-11-29：しもべが残っている間に主神へ向かった攻撃（AIの最終決戦判定など）は、しもべへ向け直す。狙えるしもべがいなければ攻撃しない
+{const sk=strike;strike=async function(f,u,d,v){
+ if(u&&v&&v.hero&&heroLocked(f,u,d)){let L=mates(d).filter(x=>!(x.dodge&&!u.hero));
+  if(!L.length){if(d.shrines.length&&firstHit(u))v=null;else{u.used=true;return}}
+  else{let a=atkOf(u);v=L.sort((x,y)=>((y.hp<=a&&!y.ward)-(x.hp<=a&&!x.ward))||threat(y)-threat(x))[0]}}
+ return sk.call(this,f,u,d,v)}}

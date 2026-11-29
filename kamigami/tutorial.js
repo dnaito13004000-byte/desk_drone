@@ -8,7 +8,7 @@ function attackTargetFor(getU){if(document.querySelector('.handzoom.breach [data
 const myHero=()=>heroOf(p),myGanza=()=>p.units.find(u=>u.id===6);
 async function autoAttack(u){document.querySelectorAll('.handzoom').forEach(x=>x.remove());if(!u)return;attackMode=false;attacker=u.uid;u.used=false;await target(c.shrines.length?0:heroOf(c).uid)}
 const TUT_STEPS=[
- {say:'やっほー、『神々の一手』へようこそ！　ぼくはゼウス、相棒に戦い方を教えるね。<br>攻撃できるのは、相手の<b>しもべ</b>と、中央の<b>神殿</b>だけ。神殿をすべて割ると<b>最終決戦</b>、相手の主神の体力を0にしたら勝ちだよ。実際に勝つところまで一緒にやってみよう！'},
+ {say:'やっほー、『神々の一手』へようこそ！　ぼくはゼウス、相棒に戦い方を教えるね。<br>攻撃できるのは、相手の<b>しもべ</b>と、中央の<b>神殿</b>だけ。神殿をすべて割ると<b>最終決戦</b>。相手のしもべも全滅させたら主神を攻撃できて、体力を0にしたら勝ちだよ。実際に勝つところまで一緒にやってみよう！'},
  {hl:()=>'#u'+myHero().uid,say:'これが相棒の<b>主神・幼神ライガ</b>だよ。主神は手札から出すんじゃなくて、<b>試合のはじめから場の後方に召喚されてる</b>んだ。相手の主神（コダマ）も同じなんだ。'},
  {hl:()=>'#shrine'+c.id,say:'場の中央に並ぶのが相手の<b>神殿</b>（伏せたカード）。本番は3枚だけど、練習だから2枚にしてあるよ。神殿が残っている間は、相手の主神を攻撃できないんだ。'},
  {hl:()=>'.manazone.mine',say:'カードを使うには<b>神力</b>がいるよ。いまは4。毎ターン、最大まで回復するんだ。'},
@@ -26,13 +26,13 @@ const TUT_STEPS=[
  {hl:()=>'#u'+myHero().uid,say:'神殿を1枚割ったね！ 割られた神殿のカードは、持ち主がコストなしで使えるんだ（<b>破殿解放</b>）。<br>そしてライガの<b>進化ゲージ</b>がたまりました（攻撃を当てるたびに1増え、3で満タン）。'},
  {hl:()=>document.querySelector('.handzoom.confirm')?'.handzoom [data-a=end]':'.ends button.end',say:'このターンはここまで。「<b>ターン終了</b>」を押してね。',wait:()=>turn===c,
   auto:async()=>{document.querySelectorAll('.handzoom').forEach(x=>x.remove());if(turn===p&&!busy)enemyTurn()}},
- {hl:()=>document.querySelector('.handzoom.ask')?'.handzoom.ask .hz-btn':document.querySelector('.handzoom.breach')?'.handzoom.breach .hz-btn.gold:not([disabled]),.handzoom.breach [data-a=hand],.handzoom.breach .hz-btn.tgt':null,say:'相手の番だよ……。相手も相棒の神殿を狙ってくるよ。<br>神殿を割られたら、出てきたカードを「使う」か「手札に加える」か選べるからね。',wait:()=>turn===p&&!busy&&!document.querySelector('.handzoom'),noNext:true},
+ {hl:()=>document.querySelector('.handzoom.ask')?'.handzoom.ask .hz-btn':document.querySelector('.handzoom.breach')?'.handzoom.breach .hz-btn.gold:not([disabled]),.handzoom.breach [data-a=hand],.handzoom.breach .hz-btn.tgt':null,say:'相手の番だよ……。相手のガンザが攻撃してきても、招雷で守ったガンザはダメージ0。<b>反撃</b>で倒せるよ！<br>神殿を割られたら、出てきたカードを「使う」か「手札に加える」か選べるからね。',wait:()=>turn===p&&!busy&&!document.querySelector('.handzoom'),noNext:true},
  {hl:()=>'button[onclick="ascendUI(p)"]',say:'相棒の番だよ。神力が回復したね。<br>進化ゲージが満タンだから、神力3で<b>主神を進化</b>できるよ。光っている「<b>進化</b>」を押してみて！',wait:()=>p.stage>=1&&!busy,
   auto:async()=>{document.querySelectorAll('.handzoom').forEach(x=>x.remove());p.gauge=Math.max(p.gauge,ASCEND.evolve.gauge);p.mp=Math.max(p.mp,ASCEND.evolve.cost);await ascendUI(p)}},
  {enter:()=>{let h=heroOf(c),me=heroOf(p);if(h&&me)h.hp=Math.min(h.hp,Math.max(1,atkOf(me)));render()},hl:()=>'#u'+myHero().uid,say:'わぁ、ライガが<b>解放形態</b>に進化した！ 攻撃力と体力が上がって、スキルも強くなるんだ。<br>さらに神殿が割られたあとなら、もう一段階「<b>覚醒</b>」もできるよ。'},
  {hl:()=>attackTargetFor(myGanza),say:'召喚酔いが解けたガンザで攻撃だよ。「<b>アタック</b>」→ <b>ガンザ</b> → 相手の<b>神殿</b>。これが最後の神殿！',wait:()=>c.shrines.length===0&&!busy&&!document.querySelector('.handzoom'),
   auto:()=>autoAttack(myGanza())},
- {hl:()=>'#u'+heroOf(c).uid,say:'相手の神殿がぜんぶ割れたよ。<b>最終決戦</b>だ！<br>神殿がなくなった側は、主神が攻撃の対象になるんだ。主神の体力が0になったら負けだよ。'},
+ {enter:()=>{mates(c).forEach(u=>u.hp=0);c.units=c.units.filter(u=>u.hero||u.hp>0);render()},hl:()=>'#u'+heroOf(c).uid,say:'相手の神殿がぜんぶ割れたよ。<b>最終決戦</b>だ！<br>神殿がなくなって、しもべもいない側は、主神が攻撃の対象になるんだ。主神の体力が0になったら負けだよ。'},
  {hl:()=>attackTargetFor(myHero),say:'進化したライガで、相手の<b>主神コダマ</b>にとどめの一撃だ！<br>「アタック」→ ライガ → 相手のコダマ。',wait:()=>ending==='勝利',
   auto:()=>autoAttack(myHero())}
 ];
@@ -74,3 +74,6 @@ function tutGuard(e){if(!TUT)return;let t=e.target;if(t.closest&&t.closest('.tut
 const TUT_EVENTS=['click','pointerdown','pointerup','mousedown','mouseup','touchstart','touchend','dragstart','dblclick','contextmenu'];
 function tutGuardOn(){TUT_EVENTS.forEach(ev=>document.addEventListener(ev,tutGuard,{capture:true,passive:false}))}
 function tutGuardOff(){TUT_EVENTS.forEach(ev=>document.removeEventListener(ev,tutGuard,{capture:true}))}
+
+// 2026-11-29：主神はしもべを全滅させないと攻撃できないので、練習では相手のガンザが守られた味方ガンザに攻撃して、反撃で倒れる流れにする
+{const aa=aiAttack;aiAttack=async function(f){if(window.__tutorial&&TUT&&f===c){let g=mates(c).find(u=>u.id===6&&!u.used&&!sickOf(c,u)),m=myGanza();if(g&&m&&m.ward&&!ending){await strike(c,g,p,m);render()}}return aa.apply(this,arguments)}}
