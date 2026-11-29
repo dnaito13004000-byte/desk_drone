@@ -100,7 +100,20 @@ const EP5={key:'ep5',thumb:'story/thumb/ep5.webp',no:'第5話',title:'試合',
   hints:{final:'相手の神殿はもうないよ。コダマを倒せば勝ち！'}},
  finale:['story/ep5/big5.webp'],
  outro:Array.from({length:8},(_,i)=>'story/ep5/p'+String(i+9).padStart(2,'0')+'.webp')};
-const EPISODES=[EP1,EP2,EP3,EP4,EP5];
+// 第6話「退屈な天才、流」：半チュートリアル（最初だけハヤテの戦い方を説明）。流のハヤテは対戦中に必ず進化（N→R）
+const EP6={key:'ep6',thumb:'story/thumb/ep6.webp',no:'第6話',title:'退屈な天才、流',
+ intro:Array.from({length:8},(_,i)=>'story/ep6/p'+String(i+1).padStart(2,'0')+'.webp'),
+ battle:{type:'story',hero:2,foe:{id:3,stage:0,shrines:2},rival:'早瀬流',note:'学校一速いと噂の転校生・流（ハヤテ／奔流）との一戦。崩される前に決めよう！',
+  setup(){p.gauge=1},           // 勝てるように：ライガの進化ゲージは1から
+  spareHero:()=>p.stage<2,       // ライガが天穿雷神になるまでは、相手は主神を直接ねらわない
+  keepShrine:()=>p.stage<2?1:0,  // 同じく天穿雷神になるまでは、最後の神殿1枚は割らない
+  forceFoeAscend:{evolveTurn:2,awakenTurn:99},   // ハヤテは2回目の番で進化（足りない神力・ゲージは補う）。覚醒はしない
+  foeEvolveSplash:['story/ep6/big1.webp','story/ep6/big2.webp'],
+  traitModal:'流くんのハヤテは、<b>水で縛って</b>攻撃を止めたり、<b>手札に戻したり</b>して、盤面を崩してくるよ。<br>崩される前に決めよう！',
+  hints:{final:'相手の神殿はもうないよ。ハヤテを倒せば勝ち！'}},
+ finale:[],
+ outro:Array.from({length:8},(_,i)=>'story/ep6/p'+String(i+9).padStart(2,'0')+'.webp')};
+const EPISODES=[EP1,EP2,EP3,EP4,EP5,EP6];
 const epByKey=k=>EPISODES.find(e=>e.key===k);
 function epSave(){let s=storySave();if(!s.ep)s.ep={};return s.ep}
 function epUnlocked(ep){let i=EPISODES.indexOf(ep);return i<=0||!!epSave()[EPISODES[i-1].key]}
@@ -148,7 +161,7 @@ function epSplash(list,hold){hold=hold||2800;const DIS=2000;return new Promise(r
    t0=Date.now();tm=setTimeout(next,DIS+(pan?hold+600:hold))})};
  o.addEventListener('click',()=>{if(Date.now()-t0>DIS)next()});next()})}
 // ---- 入口・流れ ----
-function epOpen(key){let ep=epByKey(key||'ep1');if(!ep||!epUnlocked(ep))return;EPCUR=ep;epPreload(ep.finale);epPreload(ep.big);epPreload(ep.outro);let B0=ep.battle;if(B0){epPreload(B0.evolveSplash);if(B0.srSplash){epPreload(B0.srSplash.foe);epPreload(B0.srSplash.me)}}
+function epOpen(key){let ep=epByKey(key||'ep1');if(!ep||!epUnlocked(ep))return;EPCUR=ep;epPreload(ep.finale);epPreload(ep.big);epPreload(ep.outro);let B0=ep.battle;if(B0){epPreload(B0.evolveSplash);epPreload(B0.foeEvolveSplash);if(B0.srSplash){epPreload(B0.srSplash.foe);epPreload(B0.srSplash.me)}}
  if(!ep.battle){epComic(ep,ep.intro,()=>epSplash(ep.big).then(()=>{if(ep.outro.length)epComic(ep,ep.outro,()=>epComplete(ep));else epComplete(ep)}));return}
  epComic(ep,ep.intro,()=>epBattleIntro(ep))}
 function epBattleIntro(ep){tag.textContent='';epPreload(ep.finale);epPreload(ep.outro);let B=ep.battle,foeId=B.type==='tutorial'?B.foe:B.foe.id;
@@ -256,6 +269,10 @@ new MutationObserver(()=>{let B=epCurBattle();if(!B||!B.guideBreach)return;let z
 {const bg=begin;begin=function(f){let r=bg.apply(this,arguments);try{let B=epCurBattle(),F=B&&B.forceFoeAscend;
  if(F&&f===c&&!ending){if(c.stage===0&&c.turns>=F.evolveTurn){c.gauge=Math.max(c.gauge||0,ASCEND.evolve.gauge);c.mp=Math.max(c.mp,ASCEND.evolve.cost)}
   else if(c.stage===1&&c.turns>=F.awakenTurn){c.shrineBroken=true;c.mp=Math.max(c.mp,ASCEND.awaken.cost)}}}catch(e){}return r}}
+{const au=ascendUI;ascendUI=async function(f){let B=epCurBattle();
+ if(B&&B.foeEvolveSplash&&f===c&&c.stage===0&&canEvolve(c)){document.querySelectorAll('.ep-hint,.ep-modal').forEach(x=>x.remove());let was=busy;busy=true;render();await epSplash(B.foeEvolveSplash,3000);busy=was;
+  window.__noAwakenVideo=true;try{return await au.apply(this,arguments)}finally{window.__noAwakenVideo=false}}
+ return au.apply(this,arguments)}}
 {const au=ascendUI;ascendUI=async function(f){let B=epCurBattle(),S=B&&B.srSplash;
  if(S&&f&&f.stage===1&&canAwaken(f)&&!(f===p&&busy)){let list=f===p?S.me:S.foe;document.querySelectorAll('.ep-hint,.ep-modal').forEach(x=>x.remove());
   let was=busy;busy=true;render();await epSplash(list,3000);busy=was;window.__noAwakenVideo=true;try{return await au.apply(this,arguments)}finally{window.__noAwakenVideo=false}}
