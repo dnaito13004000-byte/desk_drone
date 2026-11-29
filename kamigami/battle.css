@@ -337,3 +337,12 @@ body:has(.arena.duel.v2){background:#04120f}
 .arena.duel.v2 .v2i-mid span{font-size:10.5px;line-height:1.4}
 /* 選んだ手札は少しだけ持ち上げ、操作ボタンに重ねない */
 .arena.duel.v2 .handrail .spell.selected{transform:translateY(-6px) rotate(0deg)!important}
+
+/* ==== 2026-11-30 省エネ ==== */
+/* カードの光沢（流れる反射）は廃止 */
+.uc.r-R:after,.uc.r-SR:after,.tcard.r-R:after,.tcard.r-SR:after{display:none!important;animation:none!important}
+/* ぼかし・背景フィルタは使わず、半透明の色で */
+.arena.duel .spell.cant .gc>.veil,.arena.duel .spell.uspell:has(.nopay) .gc>.veil{-webkit-backdrop-filter:none!important;backdrop-filter:none!important;background:rgba(10,14,22,.42)!important}
+.cm-top{-webkit-backdrop-filter:none!important;backdrop-filter:none!important;background:#05070ff0!important}
+/* 画面が見えていない間（別アプリ・別タブ・画面オフ）は演出を止める */
+html.bg-paused *,html.bg-paused *:before,html.bg-paused *:after{animation-play-state:paused!important}
