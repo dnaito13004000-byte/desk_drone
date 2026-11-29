@@ -154,10 +154,12 @@ function epSplash(list,hold){hold=hold||2800;const DIS=2000;return new Promise(r
   let src=list[i++],c=epLoad(src);c.ready.then(()=>{let st=o.querySelector('.sp-stage');
    let fr=document.createElement('div');fr.className='sp-frame';let im=c.img.cloneNode();im.alt='';fr.appendChild(im);
    // 横長の大ゴマを縦画面で出すときは、高さいっぱいに広げて左→右へゆっくり流す（全体が見えるように）
-   let ar=(c.img.naturalWidth||1)/(c.img.naturalHeight||1),va=innerWidth/innerHeight,pan=ar>va*1.6;
-   if(pan){let w=innerHeight*.78*ar,dx=Math.max(0,w-innerWidth);fr.classList.add('pan');fr.style.setProperty('--pw',w+'px');fr.style.setProperty('--dx',-dx+'px');fr.style.setProperty('--pt',(hold+600)+'ms')}
+   // 画面いっぱいに絵だけを出す（はみ出した分は切る）。1枚ごとに動かし方を変える
+   let ar=(c.img.naturalWidth||1)/(c.img.naturalHeight||1),va=innerWidth/innerHeight,pan=ar>va*1.6,k=i-1;
+   const MOVES=pan?['spPanL','spPanR']:['spZoomOut','spZoomIn','spDriftL','spDriftR','spRise'];
+   let mv=MOVES[(k+(window.__spSeed||0))%MOVES.length];
+   fr.classList.add('fill');fr.style.setProperty('--mv',mv);fr.style.setProperty('--pt',(DIS+(pan?hold+600:hold)+400)+'ms');
    st.appendChild(fr);[...st.children].slice(0,-1).forEach(x=>{x.classList.add('leave');setTimeout(()=>x.remove(),DIS+100)});
-   let bg=o.querySelector('.sp-bgimg');bg.style.opacity=0;setTimeout(()=>{bg.style.backgroundImage='url('+src+')';bg.style.opacity=1},50);
    t0=Date.now();tm=setTimeout(next,DIS+(pan?hold+600:hold))})};
  o.addEventListener('click',()=>{if(Date.now()-t0>DIS)next()});next()})}
 // ---- 入口・流れ ----

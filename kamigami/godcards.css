@@ -749,3 +749,16 @@ small.al-ruby{margin:0 0 1px}
 .arena.duel .mid.hasauto .weather{position:static;translate:none;flex:none}
 .arena.duel .mid.hasauto{gap:4px}
 @media (max-width:370px){.arena.duel .mid.hasauto .turnchip{padding:2px 6px;font-size:11px}.arena.duel .mid.hasauto .weather{padding:1px 6px}.arena.duel .mid .autobtn{padding:2px 6px}}
+/* ==== 大ゴマ：画面いっぱいに絵だけ（周りのぼかし背景なし）／1枚ごとに違う動き ==== */
+.cm-splash .sp-bgimg{display:none}
+.cm-splash .sp-frame.fill{overflow:hidden}
+.cm-splash .sp-frame.fill img{position:absolute;inset:0;width:100%;height:100%;max-width:none;max-height:none;object-fit:cover;box-shadow:none;animation:var(--mv) var(--pt) cubic-bezier(.4,0,.6,1) both;will-change:transform}
+@keyframes spZoomOut{from{transform:scale(1.22)}to{transform:scale(1.02)}}
+@keyframes spZoomIn{from{transform:scale(1.02);transform-origin:50% 30%}to{transform:scale(1.25);transform-origin:50% 30%}}
+@keyframes spDriftL{from{transform:scale(1.14) translateX(5%)}to{transform:scale(1.14) translateX(-5%)}}
+@keyframes spDriftR{from{transform:scale(1.14) translateX(-5%)}to{transform:scale(1.14) translateX(5%)}}
+@keyframes spRise{from{transform:scale(1.16) translateY(6%)}to{transform:scale(1.16) translateY(-6%)}}
+/* 横長の絵は高さいっぱいにして横にすべらせる */
+@keyframes spPanL{from{object-position:0% 50%}to{object-position:100% 50%}}
+@keyframes spPanR{from{object-position:100% 50%}to{object-position:0% 50%}}
+@media (prefers-reduced-motion:reduce){.cm-splash .sp-frame.fill img{animation:none}}
