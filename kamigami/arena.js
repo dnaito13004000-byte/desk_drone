@@ -1435,7 +1435,8 @@ function v2Layout(){if(ending||typeof p==='undefined'||!p)return;let ar=document
  if(su){let canA=!su.used&&su.hp>0&&!sickOf(p,su),hero=!!su.hero&&!!GOD_CARDS[su.id],nm=hero?stageOf(su.id,routeStage(p)).name:titles[su.id]+' '+names[su.id];
   let why=canA?'':su.used?'このターンは攻撃済み':sickOf(p,su)?'召喚酔い（次の自分のターンから攻撃できる）':'今は攻撃できない';
   let box=document.createElement('div');box.className='v2act';
-  box.innerHTML='<p class="v2a-nm"><b>'+nm+'</b><small>'+(why||'攻撃するか、技を使う')+'</small></p><div class="v2a-btns">'
+  v2info.sel={nm,txt:(hero?stageText(su.id,routeStage(p)):cardFull(su.id)),sub:why,zoom:'u'};
+  box.innerHTML='<div class="v2a-btns">'
    +'<button class="v2a atk" '+(canA?'':'disabled ')+'onclick="v2Act(\'atk\')">攻撃する</button><button class="v2a" onclick="v2Act(\'info\')">くわしく</button><button class="v2a x" onclick="v2Act(\'close\')" aria-label="選択をやめる">×</button></div>';
   if(hero&&sk.length){let bt=box.querySelector('.v2a-btns');sk.forEach(b=>{b.classList.add('v2a','skill');bt.insertBefore(b,bt.querySelector('.v2a:not(.atk)'))})}
   dock.appendChild(box);dock.classList.add('acting')}
@@ -1484,3 +1485,40 @@ function v2SrFx(e,s){let r=e.getBoundingClientRect(),L=fxLayer(),col=s.route==='
 {const us=unitStatus;unitStatus=function(f,u){let t=us.apply(this,arguments);try{if(u&&u.hero&&f){
   if(f.stage===0)t.push('進化の条件：神力'+ASCEND.evolve.cost+'（いま'+f.mp+'）・進化ゲージ'+ASCEND.evolve.gauge+'（いま'+f.gauge+'/'+ASCEND.evolve.gauge+'）'+(f===p&&canEvolve(f)?' → いま進化できる':''));
   else if(f.stage===1)t.push('覚醒の条件：神力'+ASCEND.awaken.cost+'（いま'+f.mp+'）・自分の神殿が1枚以上割れている（'+(f.shrineBroken?'満たしている':'まだ')+'）'+(f===p&&canAwaken(f)?' → いま覚醒できる':''))}}catch(e){}return t}}
+
+// ==== 2026-11-30 自分の主神の下に「墓地｜カード効果｜デッキ」の1段。選んだカード（主神・しもべ・手札）の名前と効果をここに出す ====
+// 手札をタップ → 選択（中央欄に効果、操作列に「召喚する／使う・神力に置く・くわしく・×」）。くわしく＝今までの拡大表示
+const v2info={sel:null};
+{const cp=cardPick;cardPick=function(i){if(turn!==p||busy||ending||!p.hand[i])return;v2sel=-1;attacker=-1;attackMode=false;skillMode=null;sel=sel===i?-1:i;render()}}
+function v2Hand(a){let i=sel,k=p.hand[i];if(i<0||!k){sel=-1;render();return}
+ if(a==='close'){sel=-1;render();return}
+ if(a==='info'){handZoom(i);return}
+ if(a==='use'){if(whyNot(p,k))return;sel=-1;if(SP[k]&&SP[k].tgt)startSpell(i);else{busy=true;doPlay(p,i).then(()=>{busy=false;render()})}return}
+ if(a==='charge'){if(p.charged)return;sel=-1;chargeUI(p,i)}}
+function v2Info(ar){let zm=ar.querySelector('.zone.mine'),dock=ar.querySelector('.dock');if(!zm||!dock)return;
+ let row=document.createElement('div');row.className='v2info';
+ let pl=zm.querySelector('.piles'),gv=pl&&pl.querySelector('.pile-grave'),dk=pl&&pl.querySelector('.pile-deck');
+ let mid=document.createElement('button');mid.className='v2i-mid';mid.type='button';
+ // 中央欄の中身：選んだ神 → 選んだ手札 → 攻撃先・技の対象選びの説明
+ let info=null,det=dock.querySelector(':scope>.detail');
+ if(v2info.sel&&v2sel>=0)info=v2info.sel;
+ else if(sel>=0&&p.hand[sel]&&turn===p){let k=p.hand[sel],g=isSum(k),key=g?sumId(k):k;info={nm:g?titles[key]+' '+names[key]:spellName(k),txt:g?cardFull(key):cardFull(k),sub:(g?'しもべ':'呪文')+'・コスト'+(k==='scroll'?'X':costOf(k))+(whyNot(p,k)?'（'+whyNot(p,k)+'）':''),zoom:'h'}}
+ else if(det&&!det.classList.contains('idle')){let t=det.querySelector('p b'),l=det.querySelector('.long');info={nm:t?t.textContent:'',txt:l?l.textContent.replace(/\s+/g,' '):'',sub:''}}
+ if(info){mid.innerHTML='<b>'+info.nm+'</b>'+(info.sub?'<small>'+info.sub+'</small>':'')+'<span>'+String(info.txt||'').replace(/<br\s*\/?>/g,' ').replace(/<[^>]+>/g,'')+'</span>';mid.classList.add('on');
+  if(info.zoom==='h')mid.onclick=()=>v2Hand('info');else if(info.zoom==='u')mid.onclick=()=>v2Act('info');else mid.disabled=true}
+ else{mid.disabled=true;mid.setAttribute('aria-hidden','true')}
+ if(gv)row.appendChild(gv);row.appendChild(mid);if(dk)row.appendChild(dk);
+ zm.appendChild(row);
+ // 手札を選んでいるとき：操作列にその札の操作
+ if(sel>=0&&p.hand[sel]&&turn===p&&!busy&&v2sel<0&&attacker<0&&!skillMode){let k=p.hand[sel],g=isSum(k),why=whyNot(p,k);
+  let box=document.createElement('div');box.className='v2act';
+  box.innerHTML='<div class="v2a-btns"><button class="v2a skill" data-a="use"'+(why?' disabled':'')+' onclick="v2Hand(\'use\')">'+(g?'召喚する':'使う')+'</button><button class="v2a" data-a="charge"'+(p.charged?' disabled':'')+' onclick="v2Hand(\'charge\')">'+(p.charged?'置いた':'神力に置く')+'</button><button class="v2a" data-a="info" onclick="v2Hand(\'info\')">くわしく</button><button class="v2a x" data-a="close" onclick="v2Hand(\'close\')" aria-label="選択をやめる">×</button></div>';
+  dock.querySelectorAll(':scope>.v2act').forEach(x=>x.remove());dock.appendChild(box);dock.classList.add('acting')}
+ if(v2sel<0)v2info.sel=null}
+{const vl=v2Layout;v2Layout=function(){let r=vl.apply(this,arguments);try{let ar=document.querySelector('.arena.duel.v2');if(ar)v2Info(ar)}catch(e){console.error(e)}return r}}
+// 拡大表示を閉じたら、手札の選択も解除（今までどおり）
+// ---- 対戦BGM：2曲からランダム（対戦ごと） ----
+const BGM_LIST=['sfx/bgm-battle2.mp3','sfx/bgm-battle3.mp3'];
+{const bs=bgmBattleStart;bgmBattleStart=function(){let pick=BGM_LIST[Math.floor(Math.random()*BGM_LIST.length)];
+ if(BGM_FILES.battle!==pick){BGM_FILES.battle=pick;BGM_FILES.final=pick;let a=bgm.el;if(a){try{a.pause()}catch(e){}if(a._load){if(a._src){try{a._src.stop()}catch(e){}a._src=null}a._buf=null;a._loading=null;a.currentTime=0}else{a.src=pick;try{a.load()}catch(e){}}}}
+ return bs.apply(this,arguments)}}

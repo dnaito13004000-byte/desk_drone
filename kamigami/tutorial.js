@@ -3,7 +3,7 @@
 // 練習バトル：自分＝幼神ライガ（2ターン目の状態から）、相手＝幼神コダマ＋岩神ガンザ（体力2）、相手の神殿は2枚。
 // 光らせる場所は「いま押すべき1か所」を毎回計算する（カードの拡大が開いていればその中のボタン、など）
 const zoomKey=()=>{let z=document.querySelector('.handzoom:not(.confirm):not(.breach):not(.unitzoom)');return z&&sel>=0?p.hand[sel]:null};
-function playTarget(k,then,btn){let zk=zoomKey();if(zk===k)return btn||'.handzoom .hz-btn.gold';if(zk||document.querySelector('.handzoom.unitzoom,.gdetail'))return '.handzoom [data-a=close],.gdetail .gd-close';if(skillMode&&skillMode.spell===k&&then)return then();return handSel(k)}
+function playTarget(k,then,btn){let zk=zoomKey();if(zk===k)return btn||'.handzoom .hz-btn.gold';if(!zk&&sel>=0&&p.hand[sel]===k&&document.querySelector('.v2act [data-a=use]'))return btn?btn.replace('.handzoom','.v2act'):'.v2act [data-a=use]';if(zk||document.querySelector('.handzoom.unitzoom,.gdetail'))return '.handzoom [data-a=close],.gdetail .gd-close';if(skillMode&&skillMode.spell===k&&then)return then();return handSel(k)}
 function attackTargetFor(getU){if(document.querySelector('.handzoom.breach [data-a=ok]'))return '.handzoom.breach [data-a=ok]';if(busy)return null;if(document.querySelector('.handzoom.unitzoom'))return '.handzoom [data-a=atk]:not([disabled]),.handzoom [data-a=close]';let u=getU();if(!u)return null;if(attacker===u.uid)return c.shrines.length?'#shrine'+c.id:'#u'+heroOf(c).uid;if(attacker>=0||attackMode)return '#u'+u.uid;if(typeof v2sel!=='undefined'&&v2sel===u.uid)return '.v2act .v2a.atk';return '#u'+u.uid}
 const myHero=()=>heroOf(p),myGanza=()=>p.units.find(u=>u.id===6);
 async function autoAttack(u){document.querySelectorAll('.handzoom').forEach(x=>x.remove());if(!u)return;attackMode=false;attacker=u.uid;u.used=false;await target(c.shrines.length?0:heroOf(c).uid)}
