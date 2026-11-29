@@ -1257,15 +1257,15 @@ function graveCall(s){let L=(s.grave||[]).filter(k=>isSum(k)&&[1,2].includes(cos
   if(L.length)await strike(f,h,d,L[0])}}catch(e){console.error(e)}return aa9.apply(this,arguments)}}
 
 // ==== 2026-11-29 ターンチェンジの演出（約1秒。その間は操作を受け付けない）====
-function turnCut(side){if(window.__autoP||window.__tutorial||ending)return Promise.resolve();
+function turnCut(side){if(window.__autoP||(window.__tutorial&&!window.__epTut)||ending)return Promise.resolve();
  let mine=side===p,o=document.createElement('div');o.className='turncut '+(mine?'mine':'foe');o.setAttribute('role','status');
  o.innerHTML='<div class="tc-band"><i class="tc-line"></i><b>'+(mine?'あなたのターン':'相手のターン')+'</b><small>第'+round+'ターン</small><i class="tc-line"></i></div>';
  document.body.appendChild(o);
  return new Promise(res=>setTimeout(()=>{o.remove();res()},calm()?700:1000))}
 {const et=enemyTurn;enemyTurn=async function(){if(turn!==p||busy||ending)return;
- if(!window.__autoP&&!window.__tutorial){busy=true;render();await turnCut(c);busy=false}
+ if(!window.__autoP&&(!window.__tutorial||window.__epTut)){busy=true;render();await turnCut(c);busy=false}
  let r=await et.apply(this,arguments);
- if(!ending&&turn===p&&!window.__autoP&&!window.__tutorial){busy=true;await turnCut(p);busy=false;render()}
+ if(!ending&&turn===p&&!window.__autoP&&(!window.__tutorial||window.__epTut)){busy=true;await turnCut(p);busy=false;render()}
  return r}}
 
 // ==== 2026-11-29 カード絵を「解凍し終えてから」見せる（出た瞬間に黒くならないように）====
