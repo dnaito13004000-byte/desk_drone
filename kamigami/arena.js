@@ -635,7 +635,7 @@ function preloadBattleArt(){try{let keys=new Set();for(const f of [p,c])if(f){[.
 // ==== BGM（2026-11-28）：通常バトルBGM → 最終決戦BGM ====
 // 音源は dist/sfx/ の bgm-battle.mp3（通常バトル）と bgm-final.mp3（最終決戦）。音量・ミュートは効果音と共通の設定（save.sound）に従う
 // 最終決戦BGMは曲頭の一拍を落とさないよう、対戦開始時にデコードまで済ませておき、切替の瞬間に0秒から鳴らす（フェードなし）
-const BGM_FILES={battle:'sfx/bgm-battle.mp3',final:'sfx/bgm-final.mp3'};
+const BGM_FILES={battle:'sfx/bgm-battle2.mp3',final:'sfx/bgm-final.mp3'};
 const bgm={ctx:null,gain:null,el:null,elNode:null,elOk:false,buf:null,loading:null,src:null,mode:'',want:'',finalDone:false};
 function bgmLevel(){let s=soundCfg();return s.muted?0:Math.max(0,Math.min(1,s.volume))}
 function bgmCtx(){if(!bgm.ctx){let AC=window.AudioContext||window.webkitAudioContext;if(!AC)return null;try{bgm.ctx=new AC();bgm.gain=bgm.ctx.createGain();bgm.gain.gain.value=bgmLevel();bgm.gain.connect(bgm.ctx.destination)}catch(e){bgm.ctx=null;return null}}
