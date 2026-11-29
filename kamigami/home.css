@@ -319,3 +319,17 @@ body:has(.scene){background:#05080f;overflow:hidden}
 .h4-visual .h4-wins{position:absolute;right:20px;bottom:6px;z-index:2;margin:0;text-shadow:0 1px 3px #000c}
 .h4-main{padding-top:4px}
 .deckscreen .dk-notice{margin:0 0 4px;font-size:12px;color:#ffd98a;text-align:center}
+/* ==== 2026-11-29 立体パック（Blenderで描いた絵＋軽い光の効果）==== */
+.tpack{aspect-ratio:614/918;width:min(72vw,calc(62svh*.67),340px)}
+.tpack .p3d-tilt{position:relative;display:flex;flex-direction:column;width:100%;height:100%;transform:perspective(900px) rotateX(var(--rx,0deg)) rotateY(var(--ry,0deg));transition:transform .25s ease-out;transform-style:preserve-3d}
+.tpack .crimp.top{position:relative;flex:none;height:8.06%;background:none;overflow:visible;z-index:2}
+.tpack .crimp.top img,.tpack .pk-body img{display:block;width:100%;height:100%;object-fit:fill;pointer-events:none;user-select:none}
+.tpack .crimp.top .cut{position:absolute;left:0;bottom:6%;height:2px;width:0;background:linear-gradient(90deg,#fff,#ffe08a);box-shadow:0 0 8px #ffe08a;transition:width .08s}
+.tpack .pk-body{position:relative;flex:1;background:none;border:0;border-radius:0;overflow:hidden;box-shadow:none}
+.tpack .pk-body:before{display:none}
+/* ホロ：パックの形（透明部分を除く）にだけ乗せる */
+.tpack .p3d-holo,.tpack .p3d-glare{position:absolute;inset:0;pointer-events:none;-webkit-mask:url(art/pack3d-body.webp) center/100% 100% no-repeat;mask:url(art/pack3d-body.webp) center/100% 100% no-repeat}
+.tpack .p3d-holo{background:linear-gradient(115deg,transparent 20%,#ff6ad566 32%,#6ae4ff66 40%,#fff6a866 48%,#9b7bff55 56%,transparent 70%);background-size:220% 220%;background-position:calc(50% + var(--hp,0%)) 50%;mix-blend-mode:color-dodge;opacity:.55}
+.tpack .p3d-glare{background:radial-gradient(circle at var(--gx,50%) var(--gy,40%),#ffffffaa 0,#ffffff33 14%,transparent 38%);mix-blend-mode:overlay;opacity:.9}
+.tpack .pk-sheen,.tpack .pk-title{display:none}
+@media (prefers-reduced-motion:reduce){.tpack .p3d-tilt{transform:none}}

@@ -112,11 +112,12 @@ function pack(){tag.textContent='';zoom=null;if(save.pending.length){revealStep(
  app.innerHTML='<div class="scene packscreen"><div class="sc-bg dim"></div><div class="sc-rain"></div><div class="sc-frame"></div>'
  +'<header class="sc-head"><button class="btn-back" onclick="home()">‹ ホーム</button><b>第1弾　雷鳴の社</b><span class="pk-count">'+TICKET+'チケット <em id="tkn">'+packLabel()+'</em></span></header>'
  +'<div class="pk-stage"><button class="tpack'+(n?'':' empty')+'" id="wrapper" aria-label="雷鳴の社のパック。上のギザギザを横になぞるか、タップして開封" '+(n?'':'disabled')+'>'
- +'<span class="crimp top"><i class="cut"></i></span><span class="pk-body">'+packArt()+'<span class="pk-title">雷鳴の社</span><span class="pk-sheen"></span></span><span class="crimp bottom"></span></button></div>'
+ +'<span class="p3d-tilt"><span class="crimp top"><img src="art/pack3d-top.webp" alt="" draggable="false"><i class="cut"></i></span><span class="pk-body"><img src="art/pack3d-body.webp" alt="" draggable="false"><span class="p3d-holo"></span><span class="p3d-glare"></span></span></span></button></div>'
  +'<p class="pk-hint">'+(n?'上のギザギザを横になぞって開封（タップでも開きます）'+(UNLIMITED_PACKS?'':'　チケット1枚を使います'):'チケットがありません。チケットは対戦に勝つともらえます')+'</p>'+(n?'':'<button class="btn-gold-s" onclick="chooseGodFromPack()">対戦する</button>')
  +'<p class="pk-note">全'+SET_ALL.cards.length+'種（主神'+SET_ALL.heroes.length+'・しもべ'+SET_ALL.allies.length+'・呪文'+SET_ALL.spells.length+'）から5枚。主神1枚確定（主神枠の形態 N'+HERO_FORM_RATES.N+'%・R'+HERO_FORM_RATES.R+'%・SR'+HERO_FORM_RATES.SR+'%。同じ形態の2枚目以降は神の欠片5個に）<br>ほかの4枚の出やすさ N'+RARITY_RATES.N+'%・U'+RARITY_RATES.U+'%・R'+RARITY_RATES.R+'%'+(UNLIMITED_PACKS?'<br><span class="test-tag">実験中：パック無制限</span>':'')+'</p></div>';
  if(!n)return;
  let w=document.getElementById('wrapper'),x0=null,done=false,cut=w.querySelector('.cut');
+ p3dTilt(w);
  let open=()=>{if(done)return;done=true;navigator.vibrate?.(25);if(!UNLIMITED_PACKS){save.tickets--;let t=document.getElementById('tkn');if(t){t.textContent=save.tickets;t.animate([{transform:'scale(1.8)',color:'#ff9c7a'},{transform:'none'}],{duration:600})}}
   save.pending=rollPack();
   lastPack=[];persist();w.classList.add('torn');setTimeout(revealStep,calm()?0:900)};
@@ -269,3 +270,13 @@ album=withLazy(album);
 // 詳細画面：アスラRの「次の形態」はアスラSR
 {const gd=godDetail;godDetail=function(id,st,live){let r=gd.apply(this,arguments);try{if(id===0&&st>=3){let n=document.querySelector('.gd-next');let t='<p class="gd-next">'+(st===3?'次の形態：'+stageOf(0,4).name+'（攻'+stageOf(0,4).atk+' / 体'+stageOf(0,4).hp+'）':'分岐進化：アスラルート（カグラから）')+'</p>';
   if(n)n.outerHTML=t;else{let e=document.querySelector('.gd-evo');if(e)e.insertAdjacentHTML('afterend',t)}}}catch(e){}return r}}
+
+// ==== 2026-11-29 パック：Blenderで描いた立体パック＋指の動き・スマホの傾きでゆれる光（軽い2D効果だけ）====
+function p3dTilt(w){let st=w.closest('.pk-stage')||w,raf=0,tx=0,ty=0;
+ const set=(x,y)=>{tx=Math.max(-1,Math.min(1,x));ty=Math.max(-1,Math.min(1,y));if(raf)return;raf=requestAnimationFrame(()=>{raf=0;w.style.setProperty('--rx',(-ty*9).toFixed(2)+'deg');w.style.setProperty('--ry',(tx*12).toFixed(2)+'deg');w.style.setProperty('--gx',(50+tx*40).toFixed(1)+'%');w.style.setProperty('--gy',(40+ty*35).toFixed(1)+'%');w.style.setProperty('--hp',(tx*30+ty*20).toFixed(1)+'%')})};
+ st.addEventListener('pointermove',e=>{let r=w.getBoundingClientRect();set((e.clientX-r.left)/r.width*2-1,(e.clientY-r.top)/r.height*2-1)});
+ st.addEventListener('pointerleave',()=>set(0,0));
+ const ori=e=>{if(!document.body.contains(w)){removeEventListener('deviceorientation',ori);return}if(e.gamma==null)return;set(e.gamma/25,(e.beta-45)/25)};
+ addEventListener('deviceorientation',ori);
+ // 何もしていないときは、ゆっくり光が流れる
+ let t0=performance.now();const idle=()=>{if(!document.body.contains(w))return;if(!w.matches(':hover')&&!w.classList.contains('torn')){let t=(performance.now()-t0)/1000;w.style.setProperty('--hp',(Math.sin(t*.6)*35).toFixed(1)+'%');w.style.setProperty('--gx',(50+Math.sin(t*.5)*30).toFixed(1)+'%')}setTimeout(()=>requestAnimationFrame(idle),60)};if(!calm())idle()}
