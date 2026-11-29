@@ -1378,3 +1378,24 @@ function playAsuraVideo(){return new Promise(res=>{let v=asuraVideoEl(),o=docume
   return r}
  return au.apply(this,arguments)}}
 {const s0=start;start=function(){let r=s0.apply(this,arguments);try{if([p,c].some(s=>s&&s.id===0))asuraVideoEl()}catch(e){}return r}}
+// ---- SR覚醒の召喚エフェクト動画（ライガ・コダマ・カグラ・ハヤテ・オボロ）。スキップなし。アスラは別実装（上）で、ここでは扱わない ----
+const SR_VIDEO={2:'video/raiga_summon.mp4',5:'video/kodama_summon.mp4',0:'video/kagura_summon.mp4',3:'video/hayate_summon.mp4',10:'video/oboro_summon.mp4'};
+// 0秒の神ごとの効果音（専用音が来るまでの仮）：雷鳴→attack／地鳴り→shrine／爆炎→hit／水の渦→summon／不穏な低音→flip
+const SR_SFX0={2:'attack',5:'shrine',0:'hit',3:'summon',10:'flip'};
+const srVids={};
+function srVideoEl(id){if(srVids[id])return srVids[id];let src=SR_VIDEO[id];if(!src)return null;let v=document.createElement('video');v.src=src;v.preload='auto';v.muted=true;v.playsInline=true;v.setAttribute('playsinline','');v.setAttribute('webkit-playsinline','');v.setAttribute('muted','');try{v.load()}catch(e){}srVids[id]=v;return v}
+function playSrVideo(id){return new Promise(res=>{let v=srVideoEl(id),o=document.createElement('div');if(!v)return res(false);o.className='asura-video sr-video';o.setAttribute('role','dialog');o.setAttribute('aria-label',(names[id]||'')+' 覚醒');
+ o.appendChild(v);document.body.appendChild(o);let done=false,timers=[];
+ const fin=()=>{if(done)return;done=true;timers.forEach(clearTimeout);o.classList.add('out');setTimeout(()=>{try{v.pause()}catch(e){}o.remove();res(true)},300)};
+ const stop=e=>{e.stopPropagation();e.preventDefault()};['click','pointerdown','touchstart'].forEach(t=>o.addEventListener(t,stop,{passive:false}));
+ v.onended=fin;v.onerror=fin;try{v.currentTime=0}catch(e){}
+ let p0=v.play();const start=()=>{timers.push(setTimeout(()=>sfx(SR_SFX0[id]||'awaken'),0));timers.push(setTimeout(()=>{sfx('awaken');sfx('hit')},2000));timers.push(setTimeout(fin,(isFinite(v.duration)&&v.duration?v.duration:5.6)*1000+1500))};
+ if(p0&&p0.then)p0.then(start).catch(()=>{fin()});else start()})}
+{const au=ascendUI;ascendUI=async function(f){
+ if(f&&SR_VIDEO[f.id]&&f.route!=='asura'&&f.stage===1&&canAwaken(f)&&!(f===p&&busy)&&!calm()&&!window.__noAwakenVideo&&!window.__asuraPlaying&&!window.__srPlaying){
+  window.__srPlaying=true;let was=busy;busy=true;try{document.querySelectorAll('.ep-hint,.handzoom').forEach(x=>x.remove());render();await playSrVideo(f.id)}finally{busy=was;window.__srPlaying=false}
+  let r;window.__noAwakenVideo=true;try{r=await au.apply(this,arguments)}finally{window.__noAwakenVideo=false}
+  try{let h=heroOf(f),e=h&&document.getElementById('u'+h.uid);if(e){e.classList.remove('asura-flash');void e.offsetWidth;e.classList.add('asura-flash');setTimeout(()=>e.classList.remove('asura-flash'),900)}}catch(e){}
+  return r}
+ return au.apply(this,arguments)}}
+{const s0=start;start=function(){let r=s0.apply(this,arguments);try{[p,c].forEach(s=>{if(s&&SR_VIDEO[s.id])srVideoEl(s.id)})}catch(e){}return r}}
