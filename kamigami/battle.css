@@ -228,3 +228,39 @@ body:has(.arena.duel.v2){background:#04120f}
 @keyframes v2zig{0%{opacity:0}15%{opacity:1}40%{opacity:.3}55%{opacity:1}100%{opacity:0}}
 @media (prefers-reduced-motion:reduce){#fx .v2ray,#fx .v2srfx{display:none}}
 .arena.duel.v2 .v2menu button{margin:0!important}
+
+/* ==== 2026-11-30 調整3：バトルカードを表示領域の中で最大に ====
+   主神の幅 --hw は「横：しもべ0.85＋主神1＋しもべ0.85 が、墓地・デッキ・余白・間隔を除いた幅に収まる」と
+   「縦：2列のカード（進化表示込み）＋神殿・操作列・手札が収まる」の小さい方。召喚の有無では変えない（各陣営で同じ値） */
+.arena.duel.v2{
+ --hw:min(170px,calc((min(100vw,600px) - 12px - 84px - 12px)/2.7),calc((100svh - 392px)/2.94));
+ --mw:calc(var(--hw)*.85);
+ grid-template-rows:auto auto auto minmax(8px,1fr) auto auto minmax(4px,.45fr) auto auto minmax(0,.25fr)!important}
+.arena.duel.v2>.opp{grid-row:1}
+.arena.duel.v2>.zone.foe>.gods{grid-row:2}
+.arena.duel.v2>.zone.foe>.shrinerow{grid-row:3;padding:4px 0 0}
+.arena.duel.v2>.zone.mine>.shrinerow{grid-row:5;padding:0 0 2px}
+.arena.duel.v2>.zone.mine>.gods{grid-row:6;padding-top:21px!important}
+.arena.duel.v2>.near>.dock{grid-row:8}
+.arena.duel.v2>.near>.handrail{grid-row:9}
+.arena.duel.v2 .opp{padding-bottom:2px!important}
+.arena.duel.v2 .gods{padding-top:21px!important;column-gap:6px}
+/* iOS Safari ではボタン内の幅％が縮むので、カード本体・帯・選択枠はすべて --w（px）で決める */
+.arena.duel.v2 .unit{width:var(--w)!important;min-width:var(--w);max-width:var(--w)}
+.arena.duel.v2 .unit>.gc{width:var(--w)!important;min-width:var(--w)!important;max-width:none!important;margin:0 0 calc(var(--w)*-.3) 0!important}
+.arena.duel.v2 .unit>.v2st{width:var(--w);box-sizing:border-box}
+/* 手番は上部（相手のカード列の左上の空き）に小さく */
+.arena.duel.v2 .v2turn{top:auto!important;left:0!important}
+.arena.duel.v2 .gods>.v2turn{position:absolute;top:0!important;left:0!important;padding:2px 9px;font-size:10px}
+/* 墓地・デッキは小さく、各列の左右の端に */
+.arena.duel.v2 .pile-grave,.arena.duel.v2 .pile-deck{width:24px!important;height:33px!important;bottom:17px}
+.arena.duel.v2 .pile-grave{left:2px}.arena.duel.v2 .pile-deck{right:2px}
+.arena.duel.v2 .pile-grave .plab{left:-2px}.arena.duel.v2 .pile-deck .plab{right:-2px}
+.arena.duel.v2 .plab{font-size:9px;padding:1px 4px}
+.arena.duel.v2 .shrinerow{min-height:0}
+/* 墓地・デッキは幅32pxの細い列に収める（名前と枚数を2行に）→ その分カードを大きく */
+.arena.duel.v2{--hw:min(170px,calc((min(100vw,600px) - 12px - 64px - 12px)/2.7),calc((100svh - 392px)/2.94))}
+.arena.duel.v2 .pile-grave,.arena.duel.v2 .pile-deck{width:24px!important;height:33px!important;bottom:26px!important}
+.arena.duel.v2 .pile-grave{left:4px!important}.arena.duel.v2 .pile-deck{right:4px!important}
+.arena.duel.v2 .plab{left:50%!important;right:auto!important;transform:translateX(-50%);top:calc(100% + 2px);display:grid;justify-items:center;line-height:1.15;padding:1px 3px 2px;border-radius:6px;font-size:8.5px;min-width:26px}
+.arena.duel.v2 .plab b{font-size:10px}

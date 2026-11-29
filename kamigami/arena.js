@@ -1415,8 +1415,8 @@ function v2Layout(){if(ending||typeof p==='undefined'||!p)return;let ar=document
  // 墓地（左下）・デッキ（右下）：小さな束＋実枚数
  for(const [side,f] of [['foe',c],['mine',p]]){let z=ar.querySelector('.zone.'+side),g=z&&z.querySelector(':scope>.gods'),pl=z&&z.querySelector('.piles');if(!g||!pl)continue;if(pl.parentNode!==g)g.appendChild(pl);
   let gv=pl.querySelector('.pile-grave'),dk=pl.querySelector('.pile-deck');
-  if(gv&&!gv.querySelector('.plab'))gv.insertAdjacentHTML('beforeend','<small class="plab">墓地 '+(f.grave||[]).length+'</small>');
-  if(dk&&!dk.querySelector('.plab'))dk.insertAdjacentHTML('beforeend','<small class="plab">デッキ '+f.deck.length+'</small>')}
+  if(gv&&!gv.querySelector('.plab'))gv.insertAdjacentHTML('beforeend','<small class="plab">墓地<b>'+(f.grave||[]).length+'</b></small>');
+  if(dk&&!dk.querySelector('.plab'))dk.insertAdjacentHTML('beforeend','<small class="plab">デッキ<b>'+f.deck.length+'</b></small>')}
  let dock=ar.querySelector('.dock'),mid=ar.querySelector('.mid'),zm=ar.querySelector('.zone.mine');if(!dock||!mid||!zm)return;
  let det=dock.querySelector(':scope>.detail'),ends=dock.querySelector(':scope>.ends');
  // 主神の技・進化のボタンは説明欄から外す（技は「主神を選んだとき」、進化は操作エリアの中央）
@@ -1441,7 +1441,7 @@ function v2Layout(){if(ending||typeof p==='undefined'||!p)return;let ar=document
   dock.appendChild(box);dock.classList.add('acting')}
  else if(det&&!det.classList.contains('idle'))dock.classList.add('acting');
  // 手番・ターン数は上の小さな表示。オート・ログ・遊び方・音量・降参はメニューから
- let auto=!!window.__autoBattle,tb=document.createElement('div');tb.className='v2turn'+(turn===p?' mine':'');tb.textContent=(turn===p?'自分の番':'相手の番')+'・'+round+'ターン目'+(auto?'・オート中':'');ar.appendChild(tb);
+ let auto=!!window.__autoBattle,tb=document.createElement('div');tb.className='v2turn'+(turn===p?' mine':'');tb.textContent=(turn===p?'自分の番':'相手の番')+'・'+round+'ターン目'+(auto?'・オート中':'');let fg=ar.querySelector('.zone.foe>.gods');(fg||ar).appendChild(tb);
  let mb=document.createElement('button');mb.className='v2gear'+(v2menu?' on':'');mb.setAttribute('aria-label','メニュー（オート対戦・対戦ログ・遊び方・音量・降参）');mb.setAttribute('aria-expanded',v2menu);
  mb.innerHTML='<i aria-hidden="true"><svg viewBox="0 0 24 24"><path d="M12 8.6a3.4 3.4 0 1 0 0 6.8 3.4 3.4 0 0 0 0-6.8z" fill="none" stroke="currentColor" stroke-width="1.8"/><path d="M10.3 2.8h3.4l.5 2.6 1.6.9 2.5-.9 1.7 2.9-2 1.8v1.8l2 1.8-1.7 2.9-2.5-.9-1.6.9-.5 2.6h-3.4l-.5-2.6-1.6-.9-2.5.9-1.7-2.9 2-1.8v-1.8l-2-1.8 1.7-2.9 2.5.9 1.6-.9z" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linejoin="round"/></svg></i>';
  mb.onclick=e=>{e.stopPropagation();v2menu=!v2menu;render()};ar.appendChild(mb);
