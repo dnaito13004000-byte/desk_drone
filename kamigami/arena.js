@@ -63,7 +63,7 @@ function fighter(id){
  let f={id,deck,hand:[summon,'rain',theme,'guard'],shrines:deck.splice(0,3),max:1,mp:1,charged:false,seed:0,ready:false,evolved:false,burst:false,stage:0,gauge:0,shrineBroken:false,skillUsed:false,units:[]};
  f.units=[mk(f,id)];return f
 }
-function start(id){if(SFX_ON)Object.keys(SFX).forEach(sfxLoad);p=fighter(id);let F=window.__storyFoe;window.__storyFoe=null;c=fighter(F?F.id:(id===2?5:2));if(F)applyStoryFoe(c,F);skillMode=null;round=1;ending='';help=false;busy=false;history=[];latest='手札からしもべを召喚するか、味方の神を選んで攻撃。';begin(p);render()}
+function start(id){if(SFX_ON)Object.keys(SFX).forEach(sfxLoad);p=fighter(id);let F=window.__storyFoe;window.__storyFoe=null;c=fighter(F?F.id:(L=>L[Math.floor(Math.random()*L.length)])(SET_ALL.heroes.filter(h=>h!==id)));if(F)applyStoryFoe(c,F);skillMode=null;round=1;ending='';help=false;busy=false;history=[];latest='手札からしもべを召喚するか、味方の神を選んで攻撃。';begin(p);render()}
 function begin(f){turn=f;f.turns=(f.turns||0)+1;resetTurn(f);attackMode=false;f.charged=false;f.mp=f.max;f.units.forEach(u=>{u.used=false;u.att=0});turnStart(f);skillMode=null;if(f.deck.length)f.hand.push(f.deck.pop());if(!f.units.length&&!f.hand.some(k=>isSum(k)))f.hand.push('g'+f.id);sel=-1;attacker=-1}
 function charge(f,i){if(f.charged||i<0||i>=f.hand.length)return;f.hand.splice(i,1);f.max++;f.mp++;f.charged=true;sel=-1;latest='神力を1増やした。'}
 function info(k){if(isSum(k)){let id=+k.slice(1),g=GOD_CARDS[id]?stageOf(id,0):null;return [titles[id]+' '+names[id],'召喚 · 攻'+(g?g.atk:gods[id][0])+' / HP'+(g?g.hp:gods[id][1])]}return [moves[k][0],{rain:'1枚引く（シールドを持つ味方がいれば、もう1枚）',bolt:'味方1体の次に受けるダメージを0',seed:'神力を2回復',sun:'相手1体のシールドを取り除く',guard:'味方の次のダメージを0',draw:'山札から2枚引く'}[k]]}
