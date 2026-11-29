@@ -133,17 +133,20 @@ async function epNext(){let v=EPV;if(!v||v.busy||v.n>=v.list.length)return;v.bus
  setTimeout(()=>{if(EPV===v)v.busy=false},180)}
 // ---- 決め場面：大ゴマを全画面で1枚ずつ（汎用。第3話以降の初進化・分岐進化・SR顕現でも使う）----
 // 1枚ごとに hold ミリ秒（既定2.8秒）止める。0.9秒たてばタップで次へ進める
-function epSplash(list,hold){hold=hold||2800;return new Promise(res=>{if(!list||!list.length)return res();epPreload(list);
- let i=0,o=document.createElement('div');o.className='cm-splash';o.setAttribute('role','dialog');o.innerHTML='<div class="sp-bgimg"></div><div class="sp-stage"></div><i class="sp-flash"></i><span class="sp-tap">タップで次へ</span>';document.body.appendChild(o);
+function epSplash(list,hold){hold=hold||2800;const DIS=2000;return new Promise(res=>{if(!list||!list.length)return res();epPreload(list);
+ // 大ゴマ：黒から、ゆっくりディゾルブで現れる（揺れなし）。2枚目以降は前の絵から溶けるように切り替わる
+ let i=0,o=document.createElement('div');o.className='cm-splash';o.setAttribute('role','dialog');o.innerHTML='<div class="sp-bgimg"></div><div class="sp-stage"></div><span class="sp-tap">タップで次へ</span>';document.body.appendChild(o);
  let tm=null,t0=0;
- const next=()=>{clearTimeout(tm);if(i>=list.length){o.classList.add('out');setTimeout(()=>{o.remove();res()},320);return}
-  let src=list[i++],c=epLoad(src);c.ready.then(()=>{let st=o.querySelector('.sp-stage');st.innerHTML='';let im=c.img.cloneNode();im.alt='';st.appendChild(im);
+ const next=()=>{clearTimeout(tm);if(i>=list.length){o.classList.add('out');setTimeout(()=>{o.remove();res()},700);return}
+  let src=list[i++],c=epLoad(src);c.ready.then(()=>{let st=o.querySelector('.sp-stage');
+   let fr=document.createElement('div');fr.className='sp-frame';let im=c.img.cloneNode();im.alt='';fr.appendChild(im);
    // 横長の大ゴマを縦画面で出すときは、高さいっぱいに広げて左→右へゆっくり流す（全体が見えるように）
-   let ar=(c.img.naturalWidth||1)/(c.img.naturalHeight||1),va=innerWidth/innerHeight,pan=ar>va*1.6;st.classList.toggle('pan',pan);
-   if(pan){let w=innerHeight*.78*ar,dx=Math.max(0,w-innerWidth);st.style.setProperty('--pw',w+'px');st.style.setProperty('--dx',-dx+'px');st.style.setProperty('--pt',(hold+600)+'ms')}
-   o.querySelector('.sp-bgimg').style.backgroundImage='url('+src+')';o.classList.remove('hit');void o.offsetWidth;o.classList.add('hit');
-   t0=Date.now();tm=setTimeout(next,pan?hold+600:hold)})};
- o.addEventListener('click',()=>{if(Date.now()-t0>900)next()});next()})}
+   let ar=(c.img.naturalWidth||1)/(c.img.naturalHeight||1),va=innerWidth/innerHeight,pan=ar>va*1.6;
+   if(pan){let w=innerHeight*.78*ar,dx=Math.max(0,w-innerWidth);fr.classList.add('pan');fr.style.setProperty('--pw',w+'px');fr.style.setProperty('--dx',-dx+'px');fr.style.setProperty('--pt',(hold+600)+'ms')}
+   st.appendChild(fr);[...st.children].slice(0,-1).forEach(x=>{x.classList.add('leave');setTimeout(()=>x.remove(),DIS+100)});
+   let bg=o.querySelector('.sp-bgimg');bg.style.opacity=0;setTimeout(()=>{bg.style.backgroundImage='url('+src+')';bg.style.opacity=1},50);
+   t0=Date.now();tm=setTimeout(next,DIS+(pan?hold+600:hold))})};
+ o.addEventListener('click',()=>{if(Date.now()-t0>DIS)next()});next()})}
 // ---- 入口・流れ ----
 function epOpen(key){let ep=epByKey(key||'ep1');if(!ep||!epUnlocked(ep))return;EPCUR=ep;epPreload(ep.finale);epPreload(ep.big);epPreload(ep.outro);let B0=ep.battle;if(B0){epPreload(B0.evolveSplash);if(B0.srSplash){epPreload(B0.srSplash.foe);epPreload(B0.srSplash.me)}}
  if(!ep.battle){epComic(ep,ep.intro,()=>epSplash(ep.big).then(()=>{if(ep.outro.length)epComic(ep,ep.outro,()=>epComplete(ep));else epComplete(ep)}));return}
