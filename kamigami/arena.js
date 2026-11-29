@@ -843,9 +843,8 @@ afterStrike=function(f,u,d,v){f.atkCount=(f.atkCount||0)+1;if(v&&v.hero&&!u.hero
  settle(d,f)};
 // 自分のターンの終了時：潮神ナギ（攻撃しなかったら、敵のしもべ1体を次の相手のターン攻撃不可に）
 turnEndFx=function(f){if(!f||ending)return;let o=foeOf(f);for(const u of f.units)if(u.id===7&&u.hp>0&&!(u.att>0)){let t=mates(o).filter(x=>!x.bindNext).sort((a,b)=>atkOf(b)-atkOf(a))[0];if(t){bindFoe(f,t);latest+='　潮神ナギ：'+names[t.id]+'は次の相手のターンに攻撃できない'}}};
-// 自分のターン開始時：岩神ガンザ（神力1回復）／空蝉の歩法で墓地に送ったしもべが戻る
+// 自分のターン開始時：空蝉の歩法で墓地に送ったしもべが戻る
 {const ts2=turnStart;turnStart=function(f){let r=ts2.apply(this,arguments);if(!f||ending)return r;
- for(const u of f.units)if(u.id===6&&u.hp>0)gainMana(f,1,'岩神ガンザ');
  if(f.utsusemi&&f.utsusemi.length){let L=f.utsusemi;f.utsusemi=[];for(const k of L){let u=revive(f,k);if(u)startNotes.push({uid:u.uid,label:'空蝉',text:'空蝉の歩法：'+names[u.id]+'が場に戻った'})}}
  return r}}
 
@@ -983,7 +982,7 @@ shrineCutName=function(){return '軽減'};
 {const sb=substitute;substitute=function(side){let n=side&&side.shrines?side.shrines.length:0,r=sb.apply(this,arguments);if(side&&side.shrineSh&&side.shrines.length<n)side.shrineSh.splice(0,n-side.shrines.length);return r}}
 // 自分のターン開始時の付け直し：雷壁（味方全員−1）／天守（味方全員と神殿すべて−2）
 {const ts3=turnStart;turnStart=function(f){let r=ts3.apply(this,arguments);if(!f||ending)return r;let x=heroFx(f);
- if(x.wall){f.units.forEach(u=>addBarrier(u,'wall',x.wall))}if(x.shrineWall)addShrineShield(f,x.shrineWall);return r}}
+ if(x.wall&&f.units.some(u=>u.hp>0&&(u.shield||0)<x.wall)&&f.mp>=2){f.mp-=2;f.units.forEach(u=>{if(u.hp>0)addBarrier(u,'wall',x.wall)});startNotes.push({uid:(heroOf(f)||{}).uid,label:f.stage>=2?'天守':'雷壁',text:(f.stage>=2?'天守':'雷壁')+'：神力2を払って、味方全員にシールド（−'+x.wall+'）'});let S=window.__S;if(S){S.wallPay=(S.wallPay||0)+1}}return r}}
 {const ap=aiSkillPlan;aiSkillPlan=function(f,k,ph){let pl=ap.apply(this,arguments);if(pl&&k.kind==='barrier'&&pl.t&&(pl.t.shield||0)>=k.n){let L=f.units.filter(u=>u.hp>0&&(u.shield||0)<k.n).sort((a,b)=>(b.hero?1:0)-(a.hero?1:0)||threat(b)-threat(a));pl=L.length?{t:L[0]}:null}return pl}}
 // AIの攻撃：軽減は1回で消える前提。相手に盾があれば、攻撃力の低い味方から先に当てて盾を外し、強い味方で倒す
 {const prevAttack=aiAttack;aiAttack=async function(f){let d=foeOf(f);
@@ -1551,3 +1550,23 @@ const BGM_LIST=['sfx/bgm-battle2.mp3','sfx/bgm-battle3.mp3'];
 // ---- BGMの音量を少し下げる（効果音はそのまま）。音量の設定値に 0.7 を掛ける ----
 {const bl=bgmLevel;bgmLevel=function(){return bl.apply(this,arguments)*0.7}}
 try{bgmApply()}catch(e){}
+
+// ==== 2026-11-30 CY：シールドは主神・しもべだけ（神殿には付かない）／守護 神力2／ガンザは登場時に神力1回復／二の太刀のAI ====
+// 神殿のシールドはなくす（すでに付いているものも、この版から取り除く）
+addShrineShield=function(){};shrineCut=function(){return 0};
+{const b0=begin;begin=function(f){for(const s of [p,c])if(s){s.shrineSh=null;s.shrineBar=0}return b0.apply(this,arguments)}}
+// 守護：コスト1→2（効果はそのまま）
+moves.guard[1]=2;
+// 岩神ガンザ：登場したとき、神力を1回復（最大まで）
+{const oe=onEnter;onEnter=function(f,u){let r=oe.apply(this,arguments);try{if(u&&u.id===6&&f.mp<f.max){f.mp+=1;latest+='　岩神ガンザ：神力を1回復';manaUpHook(f);let S=window.__S;if(S)S.ganzaMana=(S.ganzaMana||0)+1}}catch(e){}return r}}
+// AI：ガンザを先に出して1戻し、もう1枚出せるなら、それを優先する
+{const ap=aiPlay;aiPlay=async function(f,post){if(!post&&!ending){for(let j=0;j<3;j++){let gi=f.hand.findIndex(k=>k==='g6'&&legal(f,k));if(gi<0||f.mp>=f.max+2)break;
+   let after=f.mp-costOf('g6')+1,rest=f.hand.filter((k,i)=>i!==gi),next=rest.some(k=>costOf(k)<=after&&(isSum(k)?f.units.length+1<3:!!SP[k]&&(!SP[k].can||SP[k].can(f))));
+   if(!next)break;await castSpell(f,gi);render();await pause(calm()?0:240);break}}
+ return ap.apply(this,arguments)}}
+// 二の太刀のAI：追加攻撃で相手を倒せるとき、または追加攻撃で神殿にダメージが通る（追加攻撃が神殿を狙える）ときに使う
+{const a0=SP['fire-4'].ai;SP['fire-4'].ai=f=>{let t=a0(f);if(t)return t;let d=foeOf(f);if(!d.shrines.length)return null;
+  let L=mates(f).filter(u=>u.hp>0&&(u.att||0)>=1&&!u.ninoAt);for(const u of L){let save={extraAtt:u.extraAtt,ninoAt:u.ninoAt,used:u.used};u.extraAtt=(u.extraAtt||0)+1;u.ninoAt=maxAttacks(f,u);let ok=firstHit(u);Object.assign(u,save);if(ok)return u}return null}}
+// 計測用（シミュレーション）：守護・二の太刀の使用、二の太刀の追加攻撃
+{const pl=play;play=function(f,i,t){let k=f.hand[i],r=pl.apply(this,arguments);try{let S=window.__S;if(S&&r){if(k==='guard')S.guard=(S.guard||0)+1;if(k==='fire-4')S.nino=(S.nino||0)+1}}catch(e){}return r}}
+{const st=strike;strike=async function(f,u){try{let S=window.__S;if(S&&u&&isNinoHit(u))S.ninoHit=(S.ninoHit||0)+1}catch(e){}return st.apply(this,arguments)}}
