@@ -264,3 +264,41 @@ body:has(.arena.duel.v2){background:#04120f}
 .arena.duel.v2 .pile-grave{left:4px!important}.arena.duel.v2 .pile-deck{right:4px!important}
 .arena.duel.v2 .plab{left:50%!important;right:auto!important;transform:translateX(-50%);top:calc(100% + 2px);display:grid;justify-items:center;line-height:1.15;padding:1px 3px 2px;border-radius:6px;font-size:8.5px;min-width:26px}
 .arena.duel.v2 .plab b{font-size:10px}
+
+/* ==== 2026-11-30 調整4：自分の主神を中央付近で最も大きく、相手陣は少し奥に ====
+   上の相手情報・下の操作列と手札を先に取り、その間（バトル場）を 相手40％：自分60％ に配分（grid の 4fr / 6fr）
+   主神の幅：自分 --hw、相手 --fhw＝自分の82％。しもべは各陣営の主神の85％で下ぞろえ。召喚の有無で変えない */
+.arena.duel.v2{
+ --B:calc(85svh - 138px);                                   /* バトル場の高さの見積もり（相手情報・操作列・手札を除く） */
+ --hw:min(170px,calc((min(100vw,600px) - 88px)/2.7),calc((var(--B)*.4 - 62px)/1.205),calc((var(--B)*.6 - 64px)/1.47));
+ --fhw:calc(var(--hw)*.82);
+ grid-template-rows:auto minmax(0,4fr) minmax(0,6fr) auto auto minmax(0,.2fr)!important}
+.arena.duel.v2>.zone{display:flex!important;flex-direction:column;min-height:0;gap:0!important}
+.arena.duel.v2>.zone.foe{grid-row:2;justify-content:center}
+.arena.duel.v2>.zone.mine{grid-row:3;justify-content:flex-start}
+.arena.duel.v2>.zone>.gods,.arena.duel.v2>.zone>.shrinerow{grid-row:auto!important}
+.arena.duel.v2>.near>.dock{grid-row:4}
+.arena.duel.v2>.near>.handrail{grid-row:5}
+/* 相手陣：進化・主神・神殿を詰める */
+.arena.duel.v2 .zone.foe .unit{--w:calc(var(--fhw)*.85)}
+.arena.duel.v2 .zone.foe .unit.is-hero{--w:var(--fhw)}
+.arena.duel.v2>.zone.foe>.gods{padding-top:19px!important}
+.arena.duel.v2>.zone.foe>.shrinerow{padding:3px 0 0}
+.arena.duel.v2 .zone.foe .shrine .back{width:clamp(18px,5.6vw,26px)!important;height:clamp(25px,7.8vw,35px)!important}
+.arena.duel.v2 .zone.foe .shrine .cnt b{font-size:19px!important}
+/* 自分陣：神殿→進化→主神を上寄せ（余りは主神の下） */
+.arena.duel.v2>.zone.mine>.shrinerow{padding:6px 0 2px}
+.arena.duel.v2>.zone.mine>.gods{padding-top:20px!important}
+/* 召喚酔いでも絵は本来の明るさ。バッジと控えめな枠色で伝える */
+.arena.duel.v2 .unit.sick .gc{filter:none!important}
+.arena.duel.v2 .unit.sick .gc>.veil{background:none!important}
+.arena.duel.v2 .unit.sick:before{border:1.5px solid #9fb4e0aa!important;box-shadow:none!important}
+/* 相手のカードも本来の色（攻撃先を選んでいる間だけ、狙えないカードを少し控えめに） */
+.arena.duel.v2 .zone.foe .unit .gc{filter:none}
+.arena.duel.v2 .zone.foe .unit.walled .gc{filter:brightness(.8) saturate(.85)!important}
+.arena.duel.v2 .zone.foe .unit.walled .gc>.veil{background:none!important}
+.arena.duel.v2>.zone{container-type:normal!important;border:0!important;background:none!important;box-shadow:none!important;padding:0!important;border-radius:0;overflow:visible}
+.arena.duel.v2>.zone:before,.arena.duel.v2>.zone:after{display:none!important}
+.arena.duel.v2>.zone>.gods,.arena.duel.v2>.zone>.shrinerow{align-self:stretch!important;flex:none}
+.arena.duel.v2{--hw:min(170px,calc((min(100vw,600px) - 98px)/2.7),calc((var(--B)*.4 - 62px)/1.205),calc((var(--B)*.6 - 64px)/1.47))}
+.arena.duel.v2 .plab{min-width:24px;padding:1px 2px 2px}
