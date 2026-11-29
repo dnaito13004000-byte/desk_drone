@@ -88,7 +88,19 @@ const EP4={key:'ep4',no:'第4話',title:'森を守る人',
  big:[],   // 04_big_forest（小鳥を癒す葵とコダマ）：画像が届いたら 'story/ep4/big1.webp' を入れる
  finale:[],
  outro:Array.from({length:4},(_,i)=>'story/ep4/p'+String(i+13).padStart(2,'0')+'.webp')};
-const EPISODES=[EP1,EP2,EP3,EP4];
+// 第5話「試合」：半チュートリアル（最初だけ特性の説明、あとは自由）。コダマはN→R→SRまで必ず進化
+const EP5={key:'ep5',no:'第5話',title:'試合',
+ intro:Array.from({length:8},(_,i)=>'story/ep5/p'+String(i+1).padStart(2,'0')+'.webp'),
+ battle:{type:'story',hero:2,foe:{id:5,stage:0,shrines:2},rival:'榊原葵',note:'葵とコダマ（大地）との本気の一戦。長期戦は不利、速く決めよう！',
+  setup(){p.gauge=1},
+  spareHero:()=>p.stage<2,   // ライガが天穿雷神になるまでは、相手は主神を直接ねらわない   // 勝てるように：ライガの進化ゲージは1から（コダマの神殿は2枚）
+  forceFoeAscend:{evolveTurn:2,awakenTurn:4},   // コダマは2回目の番で進化、4回目の番で覚醒（足りない神力・ゲージは補う）
+  srSplash:{foe:['story/ep5/big1.webp','story/ep5/big2.webp'],me:['story/ep5/big3.webp','story/ep5/big4.webp']},
+  traitModal:'葵ちゃんのコダマは<b>供給</b>が増える。<br>ターンが進むほど神力が増えていくんだ。<br><b>長期戦は不利</b>、速く決めよう！',
+  hints:{final:'相手の神殿はもうないよ。コダマを倒せば勝ち！'}},
+ finale:['story/ep5/big5.webp'],
+ outro:Array.from({length:8},(_,i)=>'story/ep5/p'+String(i+9).padStart(2,'0')+'.webp')};
+const EPISODES=[EP1,EP2,EP3,EP4,EP5];
 const epByKey=k=>EPISODES.find(e=>e.key===k);
 function epSave(){let s=storySave();if(!s.ep)s.ep={};return s.ep}
 function epUnlocked(ep){let i=EPISODES.indexOf(ep);return i<=0||!!epSave()[EPISODES[i-1].key]}
@@ -133,7 +145,7 @@ function epSplash(list,hold){hold=hold||2800;return new Promise(res=>{if(!list||
    t0=Date.now();tm=setTimeout(next,pan?hold+600:hold)})};
  o.addEventListener('click',()=>{if(Date.now()-t0>900)next()});next()})}
 // ---- 入口・流れ ----
-function epOpen(key){let ep=epByKey(key||'ep1');if(!ep||!epUnlocked(ep))return;EPCUR=ep;epPreload(ep.finale);epPreload(ep.big);epPreload(ep.outro);
+function epOpen(key){let ep=epByKey(key||'ep1');if(!ep||!epUnlocked(ep))return;EPCUR=ep;epPreload(ep.finale);epPreload(ep.big);epPreload(ep.outro);let B0=ep.battle;if(B0){epPreload(B0.evolveSplash);if(B0.srSplash){epPreload(B0.srSplash.foe);epPreload(B0.srSplash.me)}}
  if(!ep.battle){epComic(ep,ep.intro,()=>epSplash(ep.big).then(()=>{if(ep.outro.length)epComic(ep,ep.outro,()=>epComplete(ep));else epComplete(ep)}));return}
  epComic(ep,ep.intro,()=>epBattleIntro(ep))}
 function epBattleIntro(ep){tag.textContent='';epPreload(ep.finale);epPreload(ep.outro);let B=ep.battle,foeId=B.type==='tutorial'?B.foe:B.foe.id;
@@ -195,7 +207,7 @@ storyMenu=function(){EPV=null;window.__ep=null;window.__storyBattle=null;window.
 const epCurBattle=()=>{let ep=epByKey(window.__epBattle)||epByKey(window.__epTut);return ep?ep.battle:null};
 {const ap=aiSkillPlan;aiSkillPlan=function(f,k,ph){let B=epCurBattle();if(B&&B.bindMinions&&f===c&&k&&k.kind==='bind'){let t=mates(p).filter(u=>!u.bindNext&&atkOf(u)>=1).sort((a,b)=>atkOf(b)-atkOf(a))[0];return t?{t}:null}return ap.apply(this,arguments)}}
 {const sk=strike;strike=async function(f,u,d,v){let B=epCurBattle();
- let ks=B&&(typeof B.keepShrine==='function'?B.keepShrine():B.keepShrine);if(B&&ks&&f===c&&d===p&&((!v&&p.shrines.length<=ks)||(v&&v.hero&&B.spareHero))){let t=mates(p).filter(x=>x.hp>0&&!x.dodge).sort((a,b)=>a.hp-b.hp)[0];if(!t){u.used=true;return}v=t}
+ let ks=B&&(typeof B.keepShrine==='function'?B.keepShrine():B.keepShrine);if(B&&(ks||B.spareHero)&&f===c&&d===p&&((!v&&p.shrines.length<=ks)||(v&&v.hero&&(typeof B.spareHero==='function'?B.spareHero():B.spareHero)))){let t=mates(p).filter(x=>x.hp>0&&!x.dodge).sort((a,b)=>a.hp-b.hp)[0];if(!t){u.used=true;return}v=t}
  return sk.call(this,f,u,d,v)}}
 {const pv=playAwakenVideo;playAwakenVideo=function(){if(window.__noAwakenVideo)return Promise.resolve(false);return pv.apply(this,arguments)}}
 {const au=ascendUI;ascendUI=async function(f){let B=epCurBattle();
@@ -234,3 +246,14 @@ new MutationObserver(()=>{let B=epCurBattle();if(!B||!B.guideBreach)return;let z
 {for(const n of ['epComic','epComplete','epLose','epBattleIntro']){const f0=window[n];window[n]=function(){window.__epScene=true;return f0.apply(this,arguments)}}}
 {const h0=home;home=function(){window.__epScene=false;return h0.apply(this,arguments)}}
 {const m0=storyMenu;storyMenu=function(){window.__epScene=false;return m0.apply(this,arguments)}}
+
+// ==== 第5話：特性の説明（最初だけ）・コダマの強制進化・SR覚醒の瞬間に大ゴマ ====
+{const sb=epStartBattle;epStartBattle=function(key){let r=sb.apply(this,arguments);let ep=epByKey(key),B=ep&&ep.battle;
+ if(B&&B.traitModal){setTimeout(()=>{if(!ending&&window.__epBattle===key)epModal(B.traitModal)},calm()?300:2400)}return r}}
+{const bg=begin;begin=function(f){let r=bg.apply(this,arguments);try{let B=epCurBattle(),F=B&&B.forceFoeAscend;
+ if(F&&f===c&&!ending){if(c.stage===0&&c.turns>=F.evolveTurn){c.gauge=Math.max(c.gauge||0,ASCEND.evolve.gauge);c.mp=Math.max(c.mp,ASCEND.evolve.cost)}
+  else if(c.stage===1&&c.turns>=F.awakenTurn){c.shrineBroken=true;c.mp=Math.max(c.mp,ASCEND.awaken.cost)}}}catch(e){}return r}}
+{const au=ascendUI;ascendUI=async function(f){let B=epCurBattle(),S=B&&B.srSplash;
+ if(S&&f&&f.stage===1&&canAwaken(f)&&!(f===p&&busy)){let list=f===p?S.me:S.foe;document.querySelectorAll('.ep-hint,.ep-modal').forEach(x=>x.remove());
+  let was=busy;busy=true;render();await epSplash(list,3000);busy=was;window.__noAwakenVideo=true;try{return await au.apply(this,arguments)}finally{window.__noAwakenVideo=false}}
+ return au.apply(this,arguments)}}
