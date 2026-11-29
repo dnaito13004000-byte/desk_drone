@@ -1339,3 +1339,19 @@ async function asuraChain(f){let h=heroOf(f),d=foeOf(f);if(!h||f.route!=='asura'
 {const rs=resolveStrike;resolveStrike=function(f,u,d,v){let keep=null;if(u&&u.hero&&f&&f.route==='asura'&&f.stage===1&&u.noCounter===f.turns&&v)keep=u.hp;
  let r=rs.apply(this,arguments);if(keep!=null&&u.hp<keep){u.hp=keep;latest+='　炎鎖：反撃ダメージを受けない'}return r}}
 {const us=unitStatus;unitStatus=function(f,u){let t=us.apply(this,arguments);if(u&&u.hero&&f&&f.route==='asura'&&f.stage===1&&u.noCounter===f.turns)t.unshift('炎鎖：このターン、攻撃の反撃ダメージを受けない');return t}}
+
+// ==== 2026-11-29 実験用：オートバトル（ボタン1つで自分の番もAIが動かす／もう一度押すと止まる）====
+window.__autoBattle=false;let autoBusy=false;
+function toggleAuto(){window.__autoBattle=!window.__autoBattle;latest=window.__autoBattle?'オート：自分の番もAIが動かします（もう一度押すと止まる）':'オートを止めました';render()}
+async function autoMyTurn(){if(autoBusy)return;autoBusy=true;let f=p;window.__autoP=true;
+ try{if(f.hand.length>1&&f.max<5){let i=f.hand.findIndex((x,i)=>f.hand.indexOf(x)<i);await chargeUI(f,i>=0?i:f.hand.length-1)}
+  render();if(!ending&&(canAwaken(f)||canEvolve(f)))await ascendUI(f);
+  if(!ending){aiPhase='pre';if(canSkill(f))await useSkill(f,null)}
+  if(!ending)await aiPlay(f,false);if(!ending)await aiAttack(f);if(!ending){await aiPlay(f,true);await aiAttack(f)}}
+ catch(e){console.error(e)}finally{window.__autoP=false;attacker=-1;attackMode=false;skillMode=null;autoBusy=false}
+ if(!ending&&window.__autoBattle&&turn===p){document.querySelectorAll('.handzoom').forEach(x=>x.remove());render();enemyTurn()}}
+setInterval(()=>{if(!window.__autoBattle)return;if(ending||window.__tutorial||!document.querySelector('.arena.duel')){if(ending||!document.querySelector('.arena.duel'))window.__autoBattle=false;return}
+ // 相手の番に出る確認（破殿解放など）は自動で選ぶ
+ let z=document.querySelector('.handzoom.breach .hz-btn.gold:not([disabled]),.handzoom.breach [data-a=hand],.handzoom [data-a=ok],.ep-modal button');if(z){z.click();return}
+ if(turn===p&&!busy&&!autoBusy&&!document.querySelector('.cm-splash,.branchpick'))autoMyTurn()},400);
+{const rr=render;render=function(){let r=rr.apply(this,arguments);try{let m=document.querySelector('.arena.duel .mid');if(m&&!window.__tutorial&&!m.querySelector('.autobtn')){let b=document.createElement('button');b.className='autobtn'+(window.__autoBattle?' on':'');b.textContent=window.__autoBattle?'オート中':'オート';b.setAttribute('aria-pressed',window.__autoBattle);b.onclick=e=>{e.stopPropagation();toggleAuto()};let h=m.querySelector('.logbtn,.midhelp');m.insertBefore(b,h||null);m.classList.add('hasauto')}}catch(e){}return r}}
