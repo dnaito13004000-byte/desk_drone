@@ -1358,3 +1358,11 @@ setInterval(()=>{if(!window.__autoBattle)return;if(ending||window.__tutorial||!d
 
 // ==== 2026-11-29 バトルの音楽は「遊城十代のテーマ」1曲だけ（最終決戦でも切り替えない）====
 bgmFinal=function(){};BGM_FILES.final=BGM_FILES.battle;
+
+// ==== 2026-11-29 日月修羅神アスラの顕現：覚醒の瞬間に大ゴマ（引き→寄り）をディゾルブで表示 ====
+const ASURA_SPLASH=['story/asura/big1.webp','story/asura/big2.webp'];
+{const au=ascendUI;ascendUI=async function(f){
+ if(f&&f.id===0&&f.route==='asura'&&f.stage===1&&canAwaken(f)&&!(f===p&&busy)&&!calm()&&typeof epSplash==='function'&&!window.__asuraSplashing){
+  window.__asuraSplashing=true;let was=busy;busy=true;try{document.querySelectorAll('.ep-hint,.handzoom').forEach(x=>x.remove());render();await epSplash(ASURA_SPLASH,3000)}finally{busy=was;window.__asuraSplashing=false}}
+ return au.apply(this,arguments)}}
+{const s0=start;start=function(){let r=s0.apply(this,arguments);try{if([p,c].some(s=>s&&s.id===0)&&typeof epPreload==='function')epPreload(ASURA_SPLASH)}catch(e){}return r}}
