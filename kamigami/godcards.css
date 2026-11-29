@@ -762,3 +762,9 @@ small.al-ruby{margin:0 0 1px}
 @keyframes spPanL{from{object-position:0% 50%}to{object-position:100% 50%}}
 @keyframes spPanR{from{object-position:100% 50%}to{object-position:0% 50%}}
 @media (prefers-reduced-motion:reduce){.cm-splash .sp-frame.fill img{animation:none}}
+/* 日月修羅神アスラ 召喚エフェクト動画（全画面・スキップ不可） */
+.asura-video{position:fixed;inset:0;z-index:150;background:#000;display:grid;place-items:center;animation:spFadeBg .25s ease both}
+.asura-video video{width:100%;height:100%;object-fit:cover;pointer-events:none}
+.asura-video.out{transition:opacity .3s;opacity:0}
+.unit.asura-flash{animation:asuraFlash .9s ease-out}
+@keyframes asuraFlash{0%{filter:brightness(2.6) saturate(1.4) drop-shadow(0 0 18px #ffb347)}100%{filter:none}}

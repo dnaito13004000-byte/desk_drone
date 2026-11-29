@@ -1359,10 +1359,22 @@ setInterval(()=>{if(!window.__autoBattle)return;if(ending||window.__tutorial||!d
 // ==== 2026-11-29 バトルの音楽は「遊城十代のテーマ」1曲だけ（最終決戦でも切り替えない）====
 bgmFinal=function(){};BGM_FILES.final=BGM_FILES.battle;
 
-// ==== 2026-11-29 日月修羅神アスラの顕現：覚醒の瞬間に大ゴマ（引き→寄り）をディゾルブで表示 ====
-const ASURA_SPLASH=['story/asura/big1.webp','story/asura/big2.webp'];
+// ==== 2026-11-29 日月修羅神アスラの顕現：覚醒の瞬間に召喚エフェクト動画（約4.7秒・スキップ不可）====
+// 0秒＝鎖の千切れる音（神殿が割れる音を流用）／2秒＝重低音＋炎（覚醒の音＋打撃音を重ねて仮当て）。終わったら盤面のアスラが一瞬光る
+const ASURA_VIDEO='video/asura_summon.mp4';let asuraVid=null;
+function asuraVideoEl(){if(asuraVid)return asuraVid;let v=document.createElement('video');v.src=ASURA_VIDEO;v.preload='auto';v.muted=true;v.playsInline=true;v.setAttribute('playsinline','');v.setAttribute('webkit-playsinline','');v.setAttribute('muted','');try{v.load()}catch(e){}asuraVid=v;return v}
+function playAsuraVideo(){return new Promise(res=>{let v=asuraVideoEl(),o=document.createElement('div');o.className='asura-video';o.setAttribute('role','dialog');o.setAttribute('aria-label','日月修羅神アスラ 顕現');
+ o.appendChild(v);document.body.appendChild(o);let done=false,timers=[];
+ const fin=()=>{if(done)return;done=true;timers.forEach(clearTimeout);o.classList.add('out');setTimeout(()=>{try{v.pause()}catch(e){}o.remove();res()},300)};
+ const stop=e=>{e.stopPropagation();e.preventDefault()};['click','pointerdown','touchstart'].forEach(t=>o.addEventListener(t,stop,{passive:false}));
+ v.onended=fin;v.onerror=fin;try{v.currentTime=0}catch(e){}
+ let p0=v.play();const start=()=>{timers.push(setTimeout(()=>sfx('shrine'),0));timers.push(setTimeout(()=>{sfx('awaken');sfx('hit')},2000));timers.push(setTimeout(fin,(isFinite(v.duration)&&v.duration?v.duration:4.8)*1000+1500))};
+ if(p0&&p0.then)p0.then(start).catch(()=>{fin()});else start()})}
 {const au=ascendUI;ascendUI=async function(f){
- if(f&&f.id===0&&f.route==='asura'&&f.stage===1&&canAwaken(f)&&!(f===p&&busy)&&!calm()&&typeof epSplash==='function'&&!window.__asuraSplashing){
-  window.__asuraSplashing=true;let was=busy;busy=true;try{document.querySelectorAll('.ep-hint,.handzoom').forEach(x=>x.remove());render();await epSplash(ASURA_SPLASH,3000)}finally{busy=was;window.__asuraSplashing=false}}
+ if(f&&f.id===0&&f.route==='asura'&&f.stage===1&&canAwaken(f)&&!(f===p&&busy)&&!calm()&&!window.__asuraPlaying){
+  window.__asuraPlaying=true;let was=busy;busy=true;try{document.querySelectorAll('.ep-hint,.handzoom').forEach(x=>x.remove());render();await playAsuraVideo()}finally{busy=was;window.__asuraPlaying=false}
+  let r=await au.apply(this,arguments);
+  try{let h=heroOf(f),e=h&&document.getElementById('u'+h.uid);if(e){e.classList.remove('asura-flash');void e.offsetWidth;e.classList.add('asura-flash');setTimeout(()=>e.classList.remove('asura-flash'),900)}}catch(e){}
+  return r}
  return au.apply(this,arguments)}}
-{const s0=start;start=function(){let r=s0.apply(this,arguments);try{if([p,c].some(s=>s&&s.id===0)&&typeof epPreload==='function')epPreload(ASURA_SPLASH)}catch(e){}return r}}
+{const s0=start;start=function(){let r=s0.apply(this,arguments);try{if([p,c].some(s=>s&&s.id===0))asuraVideoEl()}catch(e){}return r}}
