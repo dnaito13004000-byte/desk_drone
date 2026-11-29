@@ -280,3 +280,19 @@ function p3dTilt(w){let st=w.closest('.pk-stage')||w,raf=0,tx=0,ty=0;
  addEventListener('deviceorientation',ori);
  // 何もしていないときは、ゆっくり光が流れる
  let t0=performance.now();const idle=()=>{if(!document.body.contains(w))return;if(!w.matches(':hover')&&!w.classList.contains('torn')){let t=(performance.now()-t0)/1000;w.style.setProperty('--hp',(Math.sin(t*.6)*35).toFixed(1)+'%');w.style.setProperty('--gx',(50+Math.sin(t*.5)*30).toFixed(1)+'%')}setTimeout(()=>requestAnimationFrame(idle),60)};if(!calm())idle()}
+
+// ==== 2026-11-29 パックを指で動かす：本体をドラッグで大きく傾ける／上のギザギザを横になぞってちぎる（指について紙がめくれる）====
+{const pk0=pack;pack=function(){let r=pk0.apply(this,arguments);try{p3dDrag()}catch(e){console.error(e)}return r}}
+function p3dDrag(){let w=document.getElementById('wrapper');if(!w||w.disabled)return;let openFn=w.onclick,top=w.querySelector('.crimp.top'),cut=w.querySelector('.cut'),tilt=w.querySelector('.p3d-tilt');
+ w.onpointerdown=w.onpointermove=w.onpointerup=w.onclick=null;
+ let st=null,done=false,moved=false;
+ const setRot=(rx,ry)=>{w.style.setProperty('--rx',rx.toFixed(1)+'deg');w.style.setProperty('--ry',ry.toFixed(1)+'deg');w.style.setProperty('--gx',(50+ry*2.2).toFixed(1)+'%');w.style.setProperty('--gy',(40-rx*2).toFixed(1)+'%');w.style.setProperty('--hp',(ry*1.6+rx).toFixed(1)+'%')};
+ const peel=k=>{cut.style.width=(k*100)+'%';top.style.transformOrigin='100% 100%';top.style.transform=k?'rotate('+(-k*24)+'deg) translate('+(k*6)+'px,'+(-k*14)+'px)':'';top.style.clipPath=k?'inset(0 0 0 0)':'';};
+ const finish=()=>{if(done)return;done=true;w.classList.add('dragging');peel(0);top.style.transform='';w.classList.remove('dragging');openFn&&openFn.call(w)};
+ w.addEventListener('pointerdown',e=>{if(done)return;let r=w.getBoundingClientRect();st={x:e.clientX,y:e.clientY,tear:e.clientY-r.top<r.height*.25,w:r.width,h:r.height,t:Date.now()};moved=false;w.setPointerCapture(e.pointerId);w.classList.add('dragging')});
+ w.addEventListener('pointermove',e=>{if(!st||done)return;let dx=e.clientX-st.x,dy=e.clientY-st.y;if(Math.abs(dx)+Math.abs(dy)>6)moved=true;
+  if(st.tear){let k=Math.min(1,Math.abs(dx)/(st.w*.6));peel(k);if(k>=1){st=null;finish()}}
+  else setRot(Math.max(-28,Math.min(28,-dy/st.h*70)),Math.max(-32,Math.min(32,dx/st.w*80)))});
+ const up=e=>{if(!st||done){st=null;return}let tap=!moved&&Date.now()-st.t<400;w.classList.remove('dragging');
+  if(st.tear&&!tap)peel(0);if(!st.tear)setRot(0,0);st=null;if(tap)finish()};
+ w.addEventListener('pointerup',up);w.addEventListener('pointercancel',up)}

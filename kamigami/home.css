@@ -333,3 +333,9 @@ body:has(.scene){background:#05080f;overflow:hidden}
 .tpack .p3d-glare{background:radial-gradient(circle at var(--gx,50%) var(--gy,40%),#ffffffaa 0,#ffffff33 14%,transparent 38%);mix-blend-mode:overlay;opacity:.9}
 .tpack .pk-sheen,.tpack .pk-title{display:none}
 @media (prefers-reduced-motion:reduce){.tpack .p3d-tilt{transform:none}}
+/* ドラッグ中は指にぴったりついていく（離すとふわっと戻る） */
+.tpack.dragging .p3d-tilt{transition:none}
+.tpack .p3d-tilt{transition:transform .45s cubic-bezier(.2,.8,.3,1)}
+.tpack.dragging{animation-play-state:paused}
+.tpack .crimp.top{transition:transform .25s ease-out}
+.tpack.dragging .crimp.top{transition:none}
