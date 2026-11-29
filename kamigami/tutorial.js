@@ -17,9 +17,7 @@ const TUT_STEPS=[
  {hl:()=>playTarget('g6'),say:'神力が5になったね！　次はしもべを呼ぼう。手札の<b>岩神ガンザ</b>（コスト3）をタップして「<b>召喚する</b>」！',wait:()=>!!myGanza(),
   auto:async()=>{closeHandZoom();let i=p.hand.indexOf('g6');if(i>=0)await doPlay(p,i)}},
  {hl:()=>'#u'+myGanza().uid,say:'出したばかりのしもべは<b>召喚酔い</b>。このターンは攻撃できなくて、次の自分のターンから戦えるよ。'},
- {hl:()=>playTarget('rain'),say:'まん中の<b>天候</b>はいま「晴れ」。手札の「<b>雨乞い</b>」を使って、雨にしよう！',wait:()=>weather==='雨',
-  auto:async()=>{closeHandZoom();let i=p.hand.indexOf('rain');if(i>=0)await doPlay(p,i);else sky('雨')}},
- {hl:()=>playTarget('bolt',()=>unitSel(p,6)),say:'相手のしもべガンザは、次の相手の番に攻撃してくるかもしれない。<br>雨なら「<b>招雷</b>」が使えるよ。味方1体が<b>次に受けるダメージを0</b>にする守りの呪文なんだ。招雷を使って、自分の<b>ガンザ</b>をタップして守ろう！',wait:()=>{let g=myGanza();return !!g&&!!g.ward},
+ {hl:()=>playTarget('bolt',()=>unitSel(p,6)),say:'相手のしもべガンザは、次の相手の番に攻撃してくるかもしれない。<br>「<b>招雷</b>」は、味方1体が<b>次に受けるダメージを0</b>にする守りの呪文なんだ。招雷を使って、自分の<b>ガンザ</b>をタップして守ろう！',wait:()=>{let g=myGanza();return !!g&&!!g.ward},
   auto:async()=>{closeHandZoom();skillMode=null;let i=p.hand.indexOf('bolt'),g=myGanza();if(i>=0&&g)await castSpell(p,i,g);else if(g){g.ward=true;render()}}},
  {hl:()=>attackTargetFor(myHero),say:'次は攻撃だよ。光っている所を順に：「<b>アタック</b>」→ 中央の相手の<b>神殿</b>。ライガで攻撃するよ。',wait:()=>c.shrines.length<2&&!busy&&!document.querySelector('.handzoom'),
   auto:()=>autoAttack(myHero())},
@@ -43,7 +41,7 @@ function tutorialStart(){if(typeof start!=='function')return;TUT_STEPS.forEach(x
  window.__storyFoe={id:5,stage:0,shrines:2,deck:['seed','seed','seed','seed','seed','seed','seed','seed']};
  start(2);window.__noIntro=ni;
  // 練習用に場を整える（2ターン目の状態。自分の主神はもう攻撃でき、進化ゲージは2/3）
- p.turns=2;round=2;p.max=p.mp=4;p.charged=false;p.hand=['draw','g6','rain','bolt'];p.gauge=2;weather='晴れ';c.shrines=['seed','seed'];c.hand=['seed'];
+ p.turns=2;round=2;p.max=p.mp=4;p.charged=false;p.hand=['draw','g6','bolt'];p.gauge=2;c.shrines=['seed','seed'];c.hand=['seed'];
  let g=mk(c,6);g.hp=2;g.bornTurn=-5;c.units.push(g);c.turns=1;render();
  TUT={i:0,el:null,ring:null,timer:null,allow:null};tutGuardOn();tutDraw();TUT.timer=setInterval(tutTick,150)}
 function tutDraw(){if(TUT)TUT.t=0;let s=TUT_STEPS[TUT.i];if(s.enter&&!s._done){s._done=1;try{s.enter()}catch(e){}}if(!TUT.el){TUT.el=document.createElement('div');TUT.el.className='tut-box';document.body.appendChild(TUT.el);TUT.ring=document.createElement('div');TUT.ring.className='tut-ring';document.body.appendChild(TUT.ring)}
@@ -63,7 +61,7 @@ function tutEnd(skip){if(!TUT)return;clearInterval(TUT.timer);tutGuardOff();docu
  if(skip&&!ending){latest='チュートリアルをスキップしました。このまま練習バトルを続けられます。';render()}}
 function tutorialResult(){let won=ending==='勝利';if(TUT)tutEnd(false);save.tutorialDone=true;persist();tag.textContent='';
  app.innerHTML='<div class="scene resultscreen '+(won?'win':'lose')+'"><div class="sc-bg dim"></div><div class="sc-frame"></div><div class="rs-in"><p class="rs-sub">チュートリアル</p><h2 class="rs-title">'+(won?'勝利！':'おつかれさま')+'</h2>'
- +'<p class="rs-why">'+(won?'チュートリアル完了！ 神力・召喚・天候・神殿・破殿解放・進化・最終決戦、これで基本はばっちりだよ、相棒！':'練習バトルはここまで。基本の流れ、つかめたかな？')+'<br>次は「対戦する」で本番、「ストーリー」で神々との物語へ。</p>'
+ +'<p class="rs-why">'+(won?'チュートリアル完了！ 神力・召喚・呪文・神殿・破殿解放・進化・最終決戦、これで基本はばっちりだよ、相棒！':'練習バトルはここまで。基本の流れ、つかめたかな？')+'<br>次は「対戦する」で本番、「ストーリー」で神々との物語へ。</p>'
  +'<div class="rs-actions"><button class="btn-gold-s" onclick="window.__tutorial=false;ending=\'\';home()">ホームへ</button><button class="btn-navy" onclick="ending=\'\';tutorialStart()">もう一度</button></div></div></div>'}
 function tutPos(s,mid){let p0=s.pos||(s.top?'low':mid==null?'top':mid<innerHeight*0.5?'low':'top');TUT.el.classList.toggle('low',p0==='low');TUT.el.classList.toggle('mid',p0==='mid')}
 

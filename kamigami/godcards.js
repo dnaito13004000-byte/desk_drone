@@ -198,9 +198,6 @@ function statIcon(kind,v,weak,max,OV){let O=OV||CARD_LAYOUT.outerBoundsPx||{atta
 
 // ==== 用語説明（パック・図鑑・対戦の詳細で共通）====
 const TERMS=[
- ['天候','場全体の天気。「晴れ」か「雨」のどちらか。対戦は「晴れ」から始まり、呪文「雨乞い」「雲払い」で変わる。'],
- ['晴れ','天候「晴れ」：陽神アカツキの攻撃力が+1される。'],
- ['雨','天候「雨」：潮神ナギの攻撃力が+1される。呪文「招雷」が使えるようになる。'],
  ['神力','カードを使うためのポイント。手札を毎ターン1枚まで「神力に置く」と、最大値が1増える。自分のターンの始めに最大まで回復する。'],
  ['進化ゲージ','主神が通常攻撃を当てるたびに1増える。自分の神殿が割れたときも、進化ゲージが1増えます。'+ASCEND.evolve.gauge+'たまると、神力'+ASCEND.evolve.cost+'を払って進化できる。'],
  ['覚醒','進化した主神は、自分の神殿が1枚でも割られたあと（身代わりで割れた場合も含む）、神力'+ASCEND.awaken.cost+'を払って覚醒できる。'],
@@ -210,7 +207,7 @@ const TERMS=[
  ['ダメージ','体力が減ること。体力が0になった神は場から退く。神どうしで戦うと、おたがいに攻撃力ぶんのダメージを与える（反撃）。'],
  ['山札','まだ引いていないカードの束。自分のターンの始めに1枚引く。']
 ];
-// 文中に出てくる用語だけを並べる（「雨乞い」の「雨」も天候の説明として出す）
+// 文中に出てくる用語だけを並べる
 function termsIn(text){let t=String(text||'').replace(/<[^>]+>/g,'');return TERMS.filter(([w])=>t.includes(w)||(w==='進化ゲージ'&&/進化/.test(t))||(w==='ダメージ'&&/反撃/.test(t)))}
 function termList(text,extra){let list=termsIn(text+(extra||''));return list.length?'<dl class="terms"><dt class="th">用語</dt>'+list.map(([w,d])=>'<dt>'+w+'</dt><dd>'+d+'</dd>').join('')+'</dl>':''}
 function cardFull(k){let t=CARD_TABLE[k]||{};if(t.full)return t.full;let id=typeof k==='number'?k:(/^g(\d+)$/.exec(k)||[])[1];
@@ -223,16 +220,6 @@ function cardInfo(k){let m=/^g(\d+)$/.exec(k);if(m)k=+m[1];if(typeof k==='number
  d.innerHTML='<div class="gd-in">'+ucard(ally?k:k,{cls:'big'})+'<div class="gd-text"><p class="gd-rank">'+(ally?'しもべ ／ '+types[k]:'呪文 ／ コスト'+(k==='scroll'?'X':(moves[k]?moves[k][1]:1)))+' ／ '+(t.r||'N')+'</p>'+rubyP(name)+'<h3>'+name+'</h3>'
  +(g?'<p class="gd-stat">⚔︎ 攻撃力 '+g[0]+'　♥ 体力 '+g[1]+'</p>':'')
  +'<p class="gd-eff">'+full+'</p>'+note+termList(full+(ally?'しもべ':''))
- +'<button class="gd-close" onclick="closeGodDetail()">閉じる</button></div></div>';
- d.onclick=e=>{if(e.target===d)closeGodDetail()};document.body.appendChild(d)}
-// 対戦中：天候表示をタップ → 今の天候の効果と、変わると何が起きるか
-function weatherInfo(){closeGodDetail();let now=typeof weather!=='undefined'?weather:'晴れ',other=now==='雨'?'晴れ':'雨';
- let eff={'晴れ':['攻めの天気。陽神アカツキがいると味方全体の攻撃力+1。','主神ライガの軽減は働かない。呪文「招雷」は使えない。'],'雨':['守りの天気。主神ライガの結界・雷壁・天守と、霹靂を喰う天狗の軽減が働く。','呪文「招雷」が使える。']};
- let d=document.createElement('div');d.className='gdetail wdetail';d.setAttribute('role','dialog');d.setAttribute('aria-label','天候の説明');
- d.innerHTML='<div class="gd-in"><div class="gd-text"><p class="gd-rank">天候（おたがい共通）</p><h3>'+(now==='雨'?'☂ いまは「雨」':'☀ いまは「晴れ」')+'</h3>'
- +'<ul class="wlist">'+eff[now].map(x=>'<li>'+x+'</li>').join('')+'</ul>'
- +'<p class="gd-evo">「'+other+'」に変わると</p><ul class="wlist">'+eff[other].map(x=>'<li>'+x+'</li>').join('')+'</ul>'
- +'<p class="gd-next">天候を変える呪文：「雨乞い」で雨、「雲払い」で晴れ。</p>'
  +'<button class="gd-close" onclick="closeGodDetail()">閉じる</button></div></div>';
  d.onclick=e=>{if(e.target===d)closeGodDetail()};document.body.appendChild(d)}
 
@@ -550,3 +537,34 @@ TERMS.push(['分岐進化','主神がN→Rに進化するとき、進化先を�
  ['アスラルート','カグラの分岐進化。炎鎖解放アスラ（R 攻4／体11）→ 日月修羅神アスラ（SR 攻5／体14）。Rは進化したターンに「炎鎖」が発動する。SRの技は修羅滅天か金剛不壊のどちらか1つを選んで使う（神力2・1ターンに1回）。しもべ・呪文は烈火のまま。'],['炎鎖','炎鎖解放アスラの効果。進化したターン、相手のしもべすべてに3ダメージ。そのターン、アスラは攻撃したときの反撃ダメージを受けない。'],
  ['修羅滅天','日月修羅神アスラ（SR）の技①。このターン、アスラ自身の攻撃で相手のしもべを墓地へ送るたび、もう1回攻撃できる。追加の攻撃でも同じように続けられる。追加の攻撃は相手のしもべか神殿をねらえる（主神は最終決戦のときだけ）。'],
  ['金剛不壊','日月修羅神アスラ（SR）の技②。次の相手のターン、アスラが受けるダメージを1度だけ0にする。軽減（シールド）より先に効き、そのときシールドは減らない。残っている間はアスラに「金剛」のマークが出る。']);
+
+// ==== 2026-11-29 CT：天気（晴れ／雨）を廃止。天気に依存していた効果は、天象の軸「シールド」に変換（名前・レア・コスト・攻撃力・体力はそのまま）====
+(()=>{let R=GOD_CARDS[2].stages;
+ R[0].text='結界（神力{cost}）：味方1体にシールド（次に受けるダメージ−{barrier}）を付ける';
+ R[1].text='雷壁：自分のターン開始時、味方全員にシールド（次に受けるダメージ−{wall}）を付ける。結界（神力{cost}）は、味方1体にシールド−{barrier}';
+ R[2].text='天守：自分のターン開始時、味方全員と自分の神殿すべてにシールド（次に受けるダメージ−{wall}）を付ける。結界（神力{cost}）は、味方1体にシールド−{barrier}';})();
+{const CT_TEXT={
+ 'sky-2':'登場したとき、味方全体にシールド（次に受けるダメージ−1）を付ける。',
+ 'sky-1':'登場したとき、味方1体にシールド（次に受けるダメージ−1）を付ける。',
+ 'sky-7':'登場したとき、1枚引く。シールドを持つ味方がいれば、このしもべは攻撃力+2（この試合の間）。',
+ 'sky-6':'登場したとき、自分にシールド（次に受けるダメージ−1）を付ける。シールドがある間、攻撃力+2。',
+ 8:'シールドを持つ味方の攻撃力+1。',
+ rain:'1枚引く。シールドを持つ味方がいれば、もう1枚引く。',
+ sun:'相手のカード1体のシールドを取り除く。',
+ 'sky-3':'味方1体にシールドがなければシールド（次に受けるダメージ−1）を付け、あれば、このターンの間その味方の攻撃力+2。',
+ 'sky-8':'自分の主神にシールド（次に受けるダメージ−2）を付ける。',
+ bolt:'味方1体が次に受けるダメージを0にする。',
+ 'sky-4':'自分の味方1体のシールドを取り除く。取り除いたら、山札から2枚引く。',
+ 'sky-5':'敵のしもべ全てに1ダメージ。',
+ 'water-2':'呪文を使ったターン、このしもべは神殿を無視して敵の主神を攻撃できる（すり抜け）。'};
+ const CT_SHORT={8:'シールドを持つ味方 攻撃力+1',rain:'1枚引く（シールド持ちがいれば+1枚）',sun:'相手1体のシールドを取り除く',bolt:'味方の次のダメージを0'};
+ for(const [k0,t] of Object.entries(CT_TEXT)){let k=/^\d+$/.test(k0)?+k0:k0;NEW_TEXT[k]=t;if(CT_SHORT[k])NEW_SHORT[k]=CT_SHORT[k];
+  if(EXP_CARDS[k])EXP_CARDS[k].text=t;if(CARD_TABLE[k]){CARD_TABLE[k].full=t;CARD_TABLE[k].short=EXP_CARDS[k]?t:(CT_SHORT[k]||t)}
+  if(typeof moves!=='undefined'&&moves[k])moves[k][2]=t}}
+// 用語：天気の項目はなし。シールドを足し、軽減・結界・すり抜けから天気の記述を外す
+for(let i=TERMS.length-1;i>=0;i--)if(['天候','晴れ','雨'].includes(TERMS[i][0]))TERMS.splice(i,1);
+for(const t of TERMS){
+ if(t[0]==='軽減')t[1]='シールドのこと。「次に受けるダメージ−N」の効果。次にダメージを受けたとき、その分だけ減って消える。受けるまではターンが終わっても残る。1体に付けられるのは1つだけで、大きい方に置き換わる。';
+ if(t[0]==='結界')t[1]='主神ライガの技。味方1体にシールド（次に受けるダメージ−N）を付ける。';
+ if(t[0]==='すり抜け')t[1]=t[1].replace('雨の間の瀬渡りのカワセミ神','呪文を使ったターンの瀬渡りのカワセミ神');}
+TERMS.push(['シールド','天象の守り。「次に受けるダメージ−N」（盾の印と数字で表示）。次にダメージを受けたとき（攻撃・効果・呪文どれでも）、その分だけ減って消える。受けるまではターンが終わっても残る。1体に1つだけで、大きい方に置き換わる。シールドを持つ味方は、陽神アカツキ・霙神・雨乞い・嵐呼の雷獣の条件になる。']);

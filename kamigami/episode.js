@@ -28,7 +28,7 @@ const EP1={key:'ep1',thumb:'story/thumb/ep1.webp',no:'第1話',title:'はじま�
  intro:Array.from({length:16},(_,i)=>'story/ep1/p'+String(i+1).padStart(2,'0')+'.webp'),
  battle:{type:'guided',hero:2,foe:{id:0,stage:0,shrines:1},rival:'クラスメイト',note:'ゼウスが基本を1手ずつ教えてくれる練習バトルです。',steps:EP1_STEPS,
   quietFoe:true,  // 相手は攻撃せず、神殿が割れても静かに手札へ（破殿解放は第2話で教える）
-  setup(){p.turns=1;round=1;p.max=p.mp=1;p.charged=false;p.hand=['sun','sky-1','sky-2'];p.gauge=0;weather='晴れ';heroOf(p).bornTurn=-5;
+  setup(){p.turns=1;round=1;p.max=p.mp=1;p.charged=false;p.hand=['sun','sky-1','sky-2'];p.gauge=0;heroOf(p).bornTurn=-5;
    let a=mk(p,sumId('sky-7'));a.bornTurn=-5;p.units.push(a);
    c.hand=[];c.max=c.mp=0;c.firstMpBonus=false;c.mpBonusOn=false;c.gauge=0;c.shrines=['fire-8'];let e=mk(c,sumId('fire-1'));e.bornTurn=-5;c.units.push(e);c.turns=1}},
  finale:[],outro:[]};

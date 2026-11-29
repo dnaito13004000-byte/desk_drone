@@ -177,10 +177,6 @@ html{-webkit-text-size-adjust:100%;text-size-adjust:100%}
 .gdetail .terms{margin:10px 0 0;padding:10px 12px;border-radius:10px;background:#0b1a1ccc;border:1px solid #e8c06044;text-align:left;font:600 14px/1.6 "Shippori Mincho B1",serif;color:#efe6cf}
 .gdetail .terms dt{margin-top:6px;color:#ffe08a;font-weight:900}.gdetail .terms dt.th{margin:0 0 2px;color:#cdb98a;font-size:12px;letter-spacing:.2em}
 .gdetail .terms dd{margin:0 0 0 .2em}
-.wdetail .gd-in{grid-template-columns:1fr!important;max-width:min(92vw,420px)}
-.wdetail .wlist{margin:4px 0 10px;padding-left:1.2em;text-align:left;font:700 16px/1.6 "Shippori Mincho B1",serif;color:#fff6dc}
-.arena.duel button.weather{cursor:pointer;color:inherit;font-family:inherit;min-height:32px}
-.arena.duel button.weather i{display:inline-grid;place-items:center;width:16px;height:16px;margin-left:2px;border-radius:50%;background:#e8c06033;font-style:normal;font-size:11px;color:#ffe08a}
 .duel .ribbon.ward{background:#2f7fb8}
 .duel .unit.warded .gc{box-shadow:0 0 0 2px #8fd0ff,0 0 14px #59b4ffaa}
 .detail a.more{display:inline-block;margin-top:2px;color:#ffe08a;text-decoration:underline;cursor:pointer;font-weight:800}
@@ -590,9 +586,8 @@ small.al-ruby{margin:0 0 1px}
 /* 中央バー：1段（左＝手番、中央＝天候、右＝ターン数・ログ・？） */
 .arena.duel .mid{display:flex;align-items:center;justify-content:flex-start;gap:5px;padding:0;flex-wrap:nowrap;min-height:30px}
 .arena.duel .mid .turnchip{flex:none;font-size:12px;padding:2px 10px;letter-spacing:.03em}
-.arena.duel .mid .weather{position:absolute;left:50%;top:50%;translate:-50% -50%;min-height:28px;padding:1px 10px;font-size:12px;white-space:nowrap}
 .arena.duel .mid .round{margin-left:auto;font-size:11px;white-space:nowrap}
-@media (max-width:370px){.arena.duel .mid .round{font-size:10px}.arena.duel .mid .turnchip{padding:2px 8px}.arena.duel .mid .weather{padding:1px 8px}}
+@media (max-width:370px){.arena.duel .mid .round{font-size:10px}.arena.duel .mid .turnchip{padding:2px 8px}}
 .arena.duel .mid .logbtn,.arena.duel .mid .midhelp{flex:none;margin:0;padding:2px 9px;min-height:26px;font-size:11px;border-radius:99px;border:1px solid rgba(201,178,122,.55);background:rgba(10,20,22,.6);color:#f3e7c4}
 .arena.duel .mid .midhelp{padding:2px 8px;font-weight:900}
 .arena.duel .mid .say{display:none}
@@ -615,7 +610,7 @@ small.al-ruby{margin:0 0 1px}
 @media (max-height:740px){
  .arena.duel .pile-deck,.arena.duel .pile-grave{width:26px;height:36px}
  .arena.duel .zone .shrinerow{min-height:36px}
- .arena.duel .mid{min-height:26px}.arena.duel .mid .weather{min-height:24px}.arena.duel .mid .logbtn,.arena.duel .mid .midhelp{min-height:24px}
+ .arena.duel .mid{min-height:26px}.arena.duel .mid .logbtn,.arena.duel .mid .midhelp{min-height:24px}
 }
 .arena.duel .zone.foe .unit.herocard{height:min(100cqh,calc((100cqw - (var(--n,1) - 1)*2.5cqw)/var(--n,1)*1.5))!important}
 .arena.duel .near{grid-template-columns:minmax(0,1fr)}.arena.duel .dock{min-width:0}
@@ -746,9 +741,8 @@ small.al-ruby{margin:0 0 1px}
 /* 実験用：オートボタン */
 .arena.duel .mid .autobtn{flex:none;margin:0;padding:2px 9px;min-height:26px;font-size:11px;font-weight:800;border-radius:99px;border:1px solid #7ad0ff88;background:#0a1a24cc;color:#bfe8ff}
 .arena.duel .mid .autobtn.on{background:linear-gradient(#4fc3ff,#1677b8);color:#fff;border-color:#bfe8ff;box-shadow:0 0 10px #4fc3ffaa}
-.arena.duel .mid.hasauto .weather{position:static;translate:none;flex:none}
 .arena.duel .mid.hasauto{gap:4px}
-@media (max-width:370px){.arena.duel .mid.hasauto .turnchip{padding:2px 6px;font-size:11px}.arena.duel .mid.hasauto .weather{padding:1px 6px}.arena.duel .mid .autobtn{padding:2px 6px}}
+@media (max-width:370px){.arena.duel .mid.hasauto .turnchip{padding:2px 6px;font-size:11px}.arena.duel .mid .autobtn{padding:2px 6px}}
 /* ==== 大ゴマ：画面いっぱいに絵だけ（周りのぼかし背景なし）／1枚ごとに違う動き ==== */
 .cm-splash .sp-bgimg{display:none}
 .cm-splash .sp-frame.fill{overflow:hidden}

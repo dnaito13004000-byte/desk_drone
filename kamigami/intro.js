@@ -67,7 +67,7 @@ function playIntro(){
    if(units.length)sfx('summon');await wait(600);if(run.done)return}
 
   // 6. 開始の合図
-  let sign=add('intro-sign','<b>対戦開始</b><span>先攻：'+(turn===p?'あなた':'相手')+'　／　天候：'+(weather==='雨'?'☂ 雨':'☀ 晴れ')+'</span>',layer);
+  let sign=add('intro-sign','<b>対戦開始</b><span>先攻：'+(turn===p?'あなた':'相手')+'</span>',layer);
   anim(sign,[{transform:'scale(1.6)',opacity:0},{transform:'scale(1)',opacity:1,offset:.25},{transform:'scale(1)',opacity:1,offset:.8},{transform:'scale(.96)',opacity:0}],{duration:900,easing:'ease-out',fill:'forwards'});
   await wait(900);run.finish()})();
 }
