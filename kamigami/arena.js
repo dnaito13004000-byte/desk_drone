@@ -1355,3 +1355,6 @@ setInterval(()=>{if(!window.__autoBattle)return;if(ending||window.__tutorial||!d
  let z=document.querySelector('.handzoom.breach .hz-btn.gold:not([disabled]),.handzoom.breach [data-a=hand],.handzoom [data-a=ok],.ep-modal button');if(z){z.click();return}
  if(turn===p&&!busy&&!autoBusy&&!document.querySelector('.cm-splash,.branchpick'))autoMyTurn()},400);
 {const rr=render;render=function(){let r=rr.apply(this,arguments);try{let m=document.querySelector('.arena.duel .mid');if(m&&!window.__tutorial&&!m.querySelector('.autobtn')){let b=document.createElement('button');b.className='autobtn'+(window.__autoBattle?' on':'');b.textContent=window.__autoBattle?'オート中':'オート';b.setAttribute('aria-pressed',window.__autoBattle);b.onclick=e=>{e.stopPropagation();toggleAuto()};let h=m.querySelector('.logbtn,.midhelp');m.insertBefore(b,h||null);m.classList.add('hasauto')}}catch(e){}return r}}
+
+// ==== 2026-11-29 バトルの音楽は「遊城十代のテーマ」1曲だけ（最終決戦でも切り替えない）====
+bgmFinal=function(){};BGM_FILES.final=BGM_FILES.battle;
