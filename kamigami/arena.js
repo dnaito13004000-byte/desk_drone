@@ -272,7 +272,7 @@ function burstMana(el){let r=el.getBoundingClientRect(),g=document.createElement
 function art(k){return isSum(k)?portraits[+k.slice(1)]:['sun','seed'].includes(k)?portraits[k==='sun'?8:5]:'art/'+k+'.webp'}
 // ==== 2026-11-30 省エネ：盤面の描き直しは「変わったところだけ」。同じカード・同じ画像の要素はそのまま使う ====
 function v2morph(host,html){let t=document.createElement('template');t.innerHTML=html;v2mChildren(host,t.content)}
-function v2mSame(a,b){if(a.nodeType!==b.nodeType)return false;if(a.nodeType!==1)return true;if(a.tagName!==b.tagName)return false;let ia=a.getAttribute('id'),ib=b.getAttribute('id');return (ia||'')===(ib||'')}
+function v2mSame(a,b){if(a.nodeType!==b.nodeType)return false;if(a.nodeType!==1)return true;if(a.tagName!==b.tagName)return false;if(a.tagName==='IMG'&&a.getAttribute('src')!==b.getAttribute('src'))return false;if(a.tagName==='BUTTON'&&(a.getAttribute('aria-label')||'')!==(b.getAttribute('aria-label')||''))return false;let ia=a.getAttribute('id'),ib=b.getAttribute('id');return (ia||'')===(ib||'')}
 function v2mChildren(live,next){let L=[...live.childNodes],N=[...next.childNodes];
  for(let i=0;i<N.length;i++){let n=N[i],l=L[i];
   if(!l){live.appendChild(n);continue}
@@ -634,7 +634,7 @@ function preloadBattleArt(){try{let keys=new Set();for(const f of [p,c])if(f){[.
   for(const g of nar.querySelectorAll('.unit .gc,.handrail .spell .gc'))if(!g.querySelector(':scope>.veil'))g.insertAdjacentHTML('beforeend','<i class="veil" aria-hidden="true"></i>')}
  return r}}
 // 読み込みが終わっていない絵だけ、読み込み完了まで隠しておく（裏面が見える）
-{const rLd=render;render=function(){let r=rLd.apply(this,arguments);let ar=document.querySelector('.arena.duel');if(ar)for(const im of ar.querySelectorAll('.gc>img')){if(!im.complete||!im.naturalWidth){im.classList.add('ld');im.addEventListener('load',()=>im.classList.remove('ld'),{once:true});im.addEventListener('error',()=>im.classList.remove('ld'),{once:true})}}return r}}
+{const rLd=render;render=function(){let r=rLd.apply(this,arguments);let ar=document.querySelector('.arena.duel');if(ar)for(const im of ar.querySelectorAll('.gc>img')){if(!im.complete||!im.naturalWidth){im.classList.add('ld');im.addEventListener('load',()=>im.classList.remove('ld'),{once:true});im.addEventListener('error',()=>im.classList.remove('ld'),{once:true});setTimeout(()=>im.classList.remove('ld'),1500)}}return r}}
 
 // ==== BGM（2026-11-28）：通常バトルBGM → 最終決戦BGM ====
 // 音源は dist/sfx/ の bgm-battle.mp3（通常バトル）と bgm-final.mp3（最終決戦）。音量・ミュートは効果音と共通の設定（save.sound）に従う
