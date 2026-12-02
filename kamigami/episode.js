@@ -279,3 +279,6 @@ new MutationObserver(()=>{let B=epCurBattle();if(!B||!B.guideBreach)return;let z
  if(S&&f&&f.stage===1&&canAwaken(f)&&!(f===p&&busy)){let list=f===p?S.me:S.foe;document.querySelectorAll('.ep-hint,.ep-modal').forEach(x=>x.remove());
   let was=busy;busy=true;render();await epSplash(list,3000);busy=was;window.__noAwakenVideo=true;try{return await au.apply(this,arguments)}finally{window.__noAwakenVideo=false}}
  return au.apply(this,arguments)}}
+
+// ==== 2026-12-02 管理者モード（設定の⚙）：ストーリーの全話を開放。セーブ内容は変えない ====
+{const eu0=epUnlocked;epUnlocked=function(ep){return (typeof isAdmin==='function'&&isAdmin())||eu0.apply(this,arguments)}}

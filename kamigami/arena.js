@@ -1348,12 +1348,17 @@ const ASURA_STILLS=['story/asura/big1.webp','story/asura/big2.webp'];
 {const av=asuraVideoEl;asuraVideoEl=function(){if(isLite()&&!window.__asuraPlaying)return null;return av.apply(this,arguments)}}
 {const s1=start;start=function(){let r=s1.apply(this,arguments);try{if(isLite()&&typeof epPreload==='function')[p,c].forEach(s=>{if(!s)return;epPreload(srStills(s.id));if(s.id===0)epPreload(ASURA_STILLS)})}catch(e){}return r}}
 // 設定画面（ホームの歯車）
+// ==== 2026-12-02 管理者モード：ストーリー全章を開放（端末ごとの設定。セーブには入れない） ====
+function isAdmin(){try{return localStorage.getItem('kamigami-admin')==='1'}catch(e){return false}}
+function setAdmin(v){try{v?localStorage.setItem('kamigami-admin','1'):localStorage.removeItem('kamigami-admin')}catch(e){}}
 function settingsOpen(){document.querySelectorAll('.settings-modal').forEach(x=>x.remove());let o=document.createElement('div');o.className='settings-modal';o.setAttribute('role','dialog');o.setAttribute('aria-label','設定');
  const draw=()=>{let on=isLite();o.innerHTML='<div class="st-in"><p class="st-ttl">設定</p>'
   +'<div class="st-row"><div class="st-txt"><b>軽量化モード</b><small>発熱・電池の消費を抑えます。音（BGM・効果音）、召喚エフェクト動画、光や粒子などの常時アニメーションを止めます。ゲームの内容は変わりません。</small></div>'
   +'<button class="st-toggle'+(on?' on':'')+'" role="switch" aria-checked="'+on+'" aria-label="軽量化モード"><i></i></button></div>'
+  +'<div class="st-row"><div class="st-txt"><b>管理者モード</b><small>ストーリーの全話を開放します（前の話をクリアしていなくても遊べます）。クリア記録などのセーブ内容は変わりません。</small></div>'
+  +'<button class="st-toggle st-admin'+(isAdmin()?' on':'')+'" role="switch" aria-checked="'+isAdmin()+'" aria-label="管理者モード"><i></i></button></div>'
   +'<button class="st-close">閉じる</button></div>';
-  o.querySelector('.st-toggle').onclick=()=>{setLite(!isLite());draw()};o.querySelector('.st-close').onclick=()=>o.remove()};
+  o.querySelector('.st-toggle').onclick=()=>{setLite(!isLite());draw()};o.querySelector('.st-admin').onclick=()=>{setAdmin(!isAdmin());draw();if(document.querySelector('.storymenu')&&typeof storyMenu==='function')storyMenu()};o.querySelector('.st-close').onclick=()=>o.remove()};
  o.onclick=e=>{if(e.target===o)o.remove()};draw();document.body.appendChild(o)}
 // ==== 2026-11-29 CT：天気（晴れ／雨）を廃止。天気に依存していた効果は、天象の軸「シールド」に変換 ====
 // シールド＝「次に受けるダメージ−N」（u.shield）。1体に1つ、大きい方に置き換わる。ダメージを受けたら消える
