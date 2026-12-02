@@ -38,6 +38,24 @@ const CSS=`
 @keyframes fxTitle{0%{opacity:0;transform:scale(1.35);filter:blur(8px) drop-shadow(0 0 14px rgba(255,200,80,.85))}100%{opacity:1;transform:scale(1);filter:blur(0) drop-shadow(0 0 14px rgba(255,200,80,.85)) drop-shadow(0 2px 0 #6b3c00)}}
 @keyframes fxCard{to{opacity:1;transform:none}}
 @keyframes fxSheen{0%{background-position:150% 0}60%,100%{background-position:-60% 0}}
+
+/* 10パックを順番に開ける */
+.p10open{position:fixed;inset:0;z-index:9000;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:14px;background:radial-gradient(circle at 50% 45%,rgba(40,24,80,.96),rgba(6,4,14,.98) 70%);cursor:pointer}
+.p10open .p10h{font:800 clamp(16px,4.6vw,20px)/1.3 "Noto Serif JP",serif;color:#ffe7a8;letter-spacing:.1em;text-shadow:0 0 12px rgba(255,190,80,.7)}
+.p10open .p10h b{font-size:1.3em;color:#fff}
+.p10open .p10packs{display:grid;grid-template-columns:repeat(5,1fr);gap:10px 8px;width:min(94vw,520px)}
+.p10open .mp{position:relative;display:flex;flex-direction:column;transition:filter .3s}
+.p10open .mp img{position:relative;width:100%;height:auto;display:block;pointer-events:none}
+.p10open .mp .mt{order:0;z-index:2}
+.p10open .mp .mb{order:1;margin-top:-1px}
+.p10open .mp.wait{filter:brightness(.55) saturate(.7)}
+.p10open .mp.cur{filter:brightness(1.15) drop-shadow(0 0 10px rgba(255,220,140,.9))}
+.p10open .mp .burst{position:absolute;left:50%;top:40%;width:160%;aspect-ratio:1;margin-left:-80%;transform:translateY(-50%);border-radius:50%;background:radial-gradient(circle,rgba(255,250,220,.95),rgba(255,210,120,.45) 35%,transparent 65%);opacity:0;pointer-events:none}
+.p10open .mp.sr .burst{background:radial-gradient(circle,rgba(255,255,255,1),rgba(255,140,220,.6) 25%,rgba(120,200,255,.45) 45%,transparent 68%)}
+.p10open .mp .got{position:absolute;left:50%;top:44%;z-index:4;transform:translateX(-50%);font:800 12px/1 sans-serif;box-shadow:0 2px 8px rgba(0,0,0,.6);white-space:nowrap;padding:3px 6px;border-radius:999px;background:#3a2a10;color:#ffe3a0;border:1px solid #e2b54a;opacity:0}
+.p10open .mp.sr .got{background:linear-gradient(90deg,#ff6bd6,#ffd36b,#6bffb0,#5fd8ff);color:#2a0b2a;border-color:#fff}
+.p10open .mp.opened .mb{filter:brightness(.8)}
+.p10open .p10skip{font:600 12px sans-serif;color:rgba(255,240,210,.7);letter-spacing:.15em}
 /* 10連 */
 .p10btn{margin-top:10px;display:inline-flex;align-items:center;gap:.4em;padding:.55em 1.3em;border-radius:999px;border:1px solid #ffe3a0;background:linear-gradient(180deg,#ff8a5b,#d2432c 55%,#9f2418);color:#fff;font:800 15px/1.2 "Noto Serif JP",serif;letter-spacing:.08em;box-shadow:0 0 0 2px rgba(0,0,0,.35),0 6px 18px rgba(210,67,44,.45);text-shadow:0 1px 0 rgba(0,0,0,.4)}
 .p10btn small{font:700 11px sans-serif;opacity:.9}
@@ -83,6 +101,24 @@ async function srShow(x,note){if(!lite()&&typeof playSrVideo==='function'&&typeo
 const can10=()=>typeof UNLIMITED_PACKS!=='undefined'&&UNLIMITED_PACKS||(save.tickets||0)>=10;
 function take10(x){let hero=isHeroX(x),isNew=hero?!ownForm(x[0],heroForm(x)):!save.cards.some(c=>c[0]===x[0]);
  if(hero&&!isNew){save.shards=(save.shards||0)+5;return [x,false,true]}save.cards.push(x);return [x,isNew]}
+
+// 10パックを1つずつちぎって開ける演出（SR入りのパックは虹色に光る）。タップで早送り
+function tear10(res,pn){return new Promise(done=>{if(lite()){done();return}
+ let body=pn===2?'art/pack3d-body-2.webp':'art/pack3d-body.webp',o=document.createElement('div');o.className='p10open';o.setAttribute('role','dialog');o.setAttribute('aria-label','10パック開封中');
+ o.innerHTML='<div class="p10h">10パック開封　<b id="p10n">0</b> / 10</div><div class="p10packs">'+res.map((pk,i)=>{let sr=pk.some(([x])=>isSR(x)),hr=pk.find(([x])=>isHeroX(x));
+  return '<div class="mp wait'+(sr?' sr':'')+'" data-i="'+i+'"><i class="burst"></i><img class="mb" src="'+body+'" alt=""><img class="mt" src="art/pack3d-top.webp" alt=""><span class="got">'+(sr?'SR!':(hr&&heroForm(hr[0])==='R'?'主神R':'5枚'))+'</span></div>'}).join('')+'</div><div class="p10skip">タップで早送り</div>';
+ document.body.appendChild(o);let fast=false;o.onclick=()=>{fast=true};
+ let ms=[...o.querySelectorAll('.mp')],k=0;
+ const step=()=>{if(k>=ms.length){setTimeout(()=>{o.animate([{opacity:1},{opacity:0}],{duration:250,fill:'forwards'}).finished.then(()=>{o.remove();done()})},fast?100:500);return}
+  let m=ms[k++],sr=m.classList.contains('sr'),t=fast?.35:1;m.classList.remove('wait');m.classList.add('cur');
+  document.getElementById('p10n').textContent=k;try{sfx('flip')}catch(e){}if(sr)navigator.vibrate?.([20,40,60]);
+  let top=m.querySelector('.mt'),bu=m.querySelector('.burst'),got=m.querySelector('.got');
+  top.animate([{transform:'none',opacity:1},{transform:'translate(18%,-70%) rotate(-18deg)',opacity:0}],{duration:420*t,easing:'cubic-bezier(.2,.7,.3,1)',fill:'forwards'});
+  bu.animate([{opacity:0,transform:'translateY(-50%) scale(.3)'},{opacity:1,offset:.35},{opacity:0,transform:'translateY(-50%) scale(1.2)'}],{duration:(sr?900:600)*t,easing:'ease-out',fill:'forwards'});
+  got.animate([{opacity:0,transform:'translate(-50%,6px)'},{opacity:1,transform:'translate(-50%,0)'}],{duration:300*t,delay:200*t,easing:'ease-out',fill:'forwards'});
+  setTimeout(()=>{m.classList.remove('cur');m.classList.add('opened')},450*t);
+  setTimeout(step,(sr?520:260)*t)};
+ setTimeout(step,250)})}
 let last10=null;
 window.open10=async function(){if(!can10()||save.pending&&save.pending.length)return;let btn=document.querySelector('.p10btn');if(btn)btn.disabled=true;
  if(!UNLIMITED_PACKS)save.tickets-=10;
@@ -90,8 +126,8 @@ window.open10=async function(){if(!can10()||save.pending&&save.pending.length)re
  let res=packs.map(pk=>pk.map(take10));persist();last10=res;
  try{warmSrcs(srcsOf(packs.flat().map(x=>card(x,'mini')).join('')))}catch(e){}
  navigator.vibrate?.(25);try{sfx('flip')}catch(e){}
- let w=document.getElementById('wrapper');if(w){w.classList.add('torn')}
- await new Promise(r=>setTimeout(r,lite()?0:700));
+ let pn=(()=>{try{return +localStorage.getItem('kamigami-lastpack')===2?2:1}catch(e){return 1}})();
+ await tear10(res,pn);
  // SRは1枚ずつド派手に
  for(const pk of res)for(const [x,n,sh] of pk)if(isSR(x))await srShow(x,sh?'所持済み → 神の欠片×5':(n?'新しく手に入れた！':''));
  result10()};
