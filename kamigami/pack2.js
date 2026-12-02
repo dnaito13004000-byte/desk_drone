@@ -189,7 +189,7 @@ Object.assign(SP,{
  if(k.p2==='anu'){if(P.rev){let k2=graveA(f).sort((a,b)=>cardCost(b)-cardCost(a))[0];revive(f,k2);soul(f,-3);latest+='　審判：魂3で'+cardLabel(k2)+'を場に戻した'}else{latest+='　審判：'+names[P.t.id]+'を破壊';P.t.ward=false;P.t.hp=0;if(x.judgeSoul)soul(f,1)}}
  if(k.p2==='odin'){drawN(f,x.drawN);latest+='　知恵の泉：'+x.drawN+'枚引いた'}
  if(k.p2==='loki'){if(P.feast){let L=f.units.filter(u=>u.tok);for(const u of L){u.hp=0;dmgHero(d,x.feast,'終焉の宴')}f.units=f.units.filter(u=>!u.tok);cnt('feast',L.length);latest+='　終焉の宴：幻影'+L.length+'体で敵の主神に'+(L.length*x.feast)+'ダメージ'}else{token(f,1);latest+='　化かし：幻影を出した'}}
- settle(d,f)}}
+ settle(d,f);if(!window.__NOR)try{render()}catch(e){}}}
 
 // ---- 人が使う主神の技（相手を選ぶ技は対象をタップ、選ばない技はボタンで即使う）----
 {const us=useSkill;useSkill=async function(f,v){let k=skillOf(f);if(!k||k.kind!=='p2'||isAI(f))return us.apply(this,arguments);if(!canSkill(f))return;let d=foeOf(f),x=k.x;
