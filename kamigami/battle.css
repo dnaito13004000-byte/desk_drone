@@ -346,3 +346,11 @@ body:has(.arena.duel.v2){background:#04120f}
 .cm-top{-webkit-backdrop-filter:none!important;backdrop-filter:none!important;background:#05070ff0!important}
 /* 画面が見えていない間（別アプリ・別タブ・画面オフ）は演出を止める */
 html.bg-paused *,html.bg-paused *:before,html.bg-paused *:after{animation-play-state:paused!important}
+/* ==== 第二弾『異国の神々たち』：魂の表示・パックの切り替え ==== */
+.arena.duel .p2soul{position:absolute;right:-.35em;top:18%;transform:none;z-index:6;padding:.1em .55em;border-radius:999px;font-size:clamp(10px,2.6vw,12px);font-weight:700;letter-spacing:.04em;color:#f3e6ff;background:linear-gradient(#5b2d86,#2c1546);border:1px solid #c9a0ff;white-space:nowrap;pointer-events:none}
+.pk-tabs{display:flex;gap:.5em;justify-content:center;align-items:flex-start;flex:0 0 auto;height:auto;margin:.4em auto .2em;position:relative;z-index:3}
+.pk-tabs button{height:auto;flex:0 0 auto;display:flex;flex-direction:column;align-items:center;min-width:8.5em;padding:.35em .9em;border-radius:10px;border:1px solid rgba(226,181,74,.45);background:rgba(20,16,40,.7);color:#e8dcc0;font:inherit;font-size:13px;line-height:1.25}
+.pk-tabs button small{font-size:10px;opacity:.75}
+.pk-tabs button.on{background:linear-gradient(#f3d27a,#b9862c);color:#2a1c05;border-color:#ffe9a8;font-weight:700}
+.packscreen.hastabs{grid-template-rows:auto auto 1fr auto auto}
+.pk-tabs button.on small{opacity:.85;color:#4a3108}
