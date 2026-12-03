@@ -1357,8 +1357,10 @@ function settingsOpen(){document.querySelectorAll('.settings-modal').forEach(x=>
   +'<button class="st-toggle'+(on?' on':'')+'" role="switch" aria-checked="'+on+'" aria-label="軽量化モード"><i></i></button></div>'
   +'<div class="st-row"><div class="st-txt"><b>管理者モード</b><small>ストーリーの全話を開放します（前の話をクリアしていなくても遊べます）。クリア記録などのセーブ内容は変わりません。</small></div>'
   +'<button class="st-toggle st-admin'+(isAdmin()?' on':'')+'" role="switch" aria-checked="'+isAdmin()+'" aria-label="管理者モード"><i></i></button></div>'
+  +(isAdmin()?'<div class="st-row st-sub"><div class="st-txt"><b>パラくんモード</b><small>バトルの音楽をすべて「十代のテーマ」にして、召喚・呪文などでボイスを流します（管理者モードの中の設定）。</small></div>'
+  +'<button class="st-toggle st-para'+(isPara()?' on':'')+'" role="switch" aria-checked="'+isPara()+'" aria-label="パラくんモード"><i></i></button></div>':'')
   +'<button class="st-close">閉じる</button></div>';
-  o.querySelector('.st-toggle').onclick=()=>{setLite(!isLite());draw()};o.querySelector('.st-admin').onclick=()=>{setAdmin(!isAdmin());draw();if(document.querySelector('.storymenu')&&typeof storyMenu==='function')storyMenu()};o.querySelector('.st-close').onclick=()=>o.remove()};
+  o.querySelector('.st-toggle').onclick=()=>{setLite(!isLite());draw()};o.querySelector('.st-admin').onclick=()=>{setAdmin(!isAdmin());draw();if(document.querySelector('.storymenu')&&typeof storyMenu==='function')storyMenu()};{let pb=o.querySelector('.st-para');if(pb)pb.onclick=()=>{setPara(!isPara());draw()}}o.querySelector('.st-close').onclick=()=>o.remove()};
  o.onclick=e=>{if(e.target===o)o.remove()};draw();document.body.appendChild(o)}
 // ==== 2026-11-29 CT：天気（晴れ／雨）を廃止。天気に依存していた効果は、天象の軸「シールド」に変換 ====
 // シールド＝「次に受けるダメージ−N」（u.shield）。1体に1つ、大きい方に置き換わる。ダメージを受けたら消える
@@ -1603,3 +1605,31 @@ function jvHook(v){if(!v||!jv.mine||!jvActive())return;jv.mine=false;let once=()
 {const au=ascendUI;ascendUI=async function(f){jv.mine=!!(f&&f===p);try{return await au.apply(this,arguments)}finally{jv.mine=false}}}
 // 十代のテーマが選ばれた対戦では、開始時にボイスを先読み
 {const bs=bgmBattleStart;bgmBattleStart=function(){let r=bs.apply(this,arguments);try{if(BGM_FILES.battle===JUDAI_BGM)jvLoad()}catch(e){}return r}}
+
+// ==== 2026-12-03 パラくんモード（管理者モードの中の設定。管理者モードがONのときだけ効く）====
+// ・バトルの音楽はすべて「遊城十代のテーマ」（bgm-battle2）
+// ・ボイス：自分の召喚の1・3・5…回目に「こい！神々のしもべ」、自分の呪文の2・4・6…回目に「呪文発動！」（1対戦ごとに数え直す）
+function isPara(){try{return isAdmin()&&localStorage.getItem('kamigami-para')==='1'}catch(e){return false}}
+function setPara(v){try{v?localStorage.setItem('kamigami-para','1'):localStorage.removeItem('kamigami-para')}catch(e){}}
+const PARA_VOICE={summon:'sfx/voice-para-summon.mp3',spell:'sfx/voice-para-spell.mp3'};
+const pv={buf:{},loading:{},n:{summon:0,spell:0}};
+function pvLoad(k){let ctx=bgmCtx();if(!ctx||!PARA_VOICE[k])return Promise.resolve(null);if(pv.buf[k])return Promise.resolve(pv.buf[k]);
+ if(!pv.loading[k])pv.loading[k]=fetch(PARA_VOICE[k]).then(r=>{if(!r.ok)throw 0;return r.arrayBuffer()}).then(ab=>new Promise((res,rej)=>ctx.decodeAudioData(ab,res,rej))).then(b=>{pv.buf[k]=b;return b}).catch(()=>{pv.loading[k]=null;return null});
+ return pv.loading[k]}
+// ボイスを鳴らす（音量設定・ミュート・軽量化モードに従う。声の間だけBGMを少し下げる）
+function voicePlay(b){try{let s=soundCfg(),ctx=bgmCtx();if(!b||!ctx||s.muted||!(s.volume>0)||(typeof isLite==='function'&&isLite()))return;
+ let g=ctx.createGain();g.gain.value=Math.min(1,s.volume);g.connect(ctx.destination);let src=ctx.createBufferSource();src.buffer=b;src.connect(g);
+ let t=ctx.currentTime,lv=bgmLevel();if(bgm.gain&&bgm.mode){bgm.gain.gain.cancelScheduledValues(t);bgm.gain.gain.setValueAtTime(lv,t);bgm.gain.gain.linearRampToValueAtTime(lv*0.45,t+0.12);
+  bgm.gain.gain.setValueAtTime(lv*0.45,t+b.duration);bgm.gain.gain.linearRampToValueAtTime(lv,t+b.duration+0.5)}
+ src.onended=()=>{try{src.disconnect();g.disconnect()}catch(e){}};src.start(t)}catch(e){}}
+function pvSay(k){if(!isPara())return;pvLoad(k).then(voicePlay)}
+// 音楽：パラくんモードなら毎回「十代のテーマ」
+{const bs=bgmBattleStart;bgmBattleStart=function(){pv.n={summon:0,spell:0};
+ if(isPara()){let pick=JUDAI_BGM;if(BGM_FILES.battle!==pick){BGM_FILES.battle=pick;BGM_FILES.final=pick;let a=bgm.el;if(a){try{a.pause()}catch(e){}if(a._load){if(a._src){try{a._src.stop()}catch(e){}a._src=null}a._buf=null;a._loading=null;a.currentTime=0}else{a.src=pick;try{a.load()}catch(e){}}}}
+  let L=BGM_LIST.slice();BGM_LIST.length=0;BGM_LIST.push(pick);try{return bs.apply(this,arguments)}finally{BGM_LIST.length=0;L.forEach(x=>BGM_LIST.push(x));Object.keys(PARA_VOICE).forEach(pvLoad)}}
+ return bs.apply(this,arguments)}}
+// 自分が手札からカードを使ったとき（神殿の破殿解放で使った場合も同じく数える）
+{const pl=play;play=function(f,i,t){let k=f&&f.hand&&f.hand[i],r=pl.apply(this,arguments);
+ try{if(r!==false&&r!==undefined&&f===p&&k&&!window.__NOR&&isPara()&&document.querySelector('.arena.duel')){
+  if(isSum(k)){pv.n.summon++;if(pv.n.summon%2===1)pvSay('summon')}else{pv.n.spell++;if(pv.n.spell%2===0)pvSay('spell')}}}catch(e){}
+ return r}}
