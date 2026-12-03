@@ -792,3 +792,9 @@ html.lite .asura-video video{animation-name:liteFade!important}
 .settings-modal .st-close{min-height:46px;border-radius:10px;border:1px solid #d9b45a;background:#221d58;color:#f4eedd;font-weight:900;font-size:15px;cursor:pointer}
 .h4-gear{flex:none;display:grid;place-items:center;width:34px;height:34px;margin-left:2px;border:1px solid #d9b45a66;border-radius:50%;background:#1b1650;color:var(--h4gold,#e8c878);cursor:pointer;padding:0}
 .h4-gear .ic{width:20px;height:20px}
+
+/* 2026-12-03 漫画の中の大ゴマ（第9話の決着など）：横から入らず、静かに浮かび上がる。縦横比はそのまま、切らない */
+.cm-panel.cm-big{animation:cmBigIn .9s ease both}
+@keyframes cmBigIn{from{opacity:0}}
+@media (prefers-reduced-motion:reduce){.cm-panel.cm-big{animation:none}}
+.cm-scroll.bigmode .cm-list{box-sizing:border-box;min-height:calc(100% - 90px);align-content:center}

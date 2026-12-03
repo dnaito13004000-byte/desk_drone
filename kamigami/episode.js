@@ -113,7 +113,13 @@ const EP6={key:'ep6',thumb:'story/thumb/ep6.webp',no:'第6話',title:'退屈な�
   hints:{final:'相手の神殿はもうないよ。ハヤテを倒せば勝ち！'}},
  finale:[],
  outro:Array.from({length:8},(_,i)=>'story/ep6/p'+String(i+9).padStart(2,'0')+'.webp')};
-const EPISODES=[EP1,EP2,EP3,EP4,EP5,EP6];
+// 第9話：再戦。バトル前は「片目のアップ」で止め、次のタップで対戦紹介へ。勝ったら無言の大ゴマ3枚（1枚1タップ・自動送りなし）→ 締めの漫画
+const EP9={key:'ep9',thumb:'story/thumb/ep9.webp',no:'第9話',title:'約束の一手',
+ intro:Array.from({length:8},(_,i)=>'story/ep9/p'+String(i+1).padStart(2,'0')+'.webp'),
+ battle:{type:'story',hero:2,foe:{id:0,stage:0,shrines:2},rival:'猛',note:'猛とカグラとの再戦。今度は、二発目まで見えている。'},
+ finale:[],
+ outro:['story/ep9/big1.webp','story/ep9/big2.webp','story/ep9/big3.webp'].concat(Array.from({length:8},(_,i)=>'story/ep9/p'+String(i+9).padStart(2,'0')+'.webp'))};
+const EPISODES=[EP1,EP2,EP3,EP4,EP5,EP6,EP9];
 const epByKey=k=>EPISODES.find(e=>e.key===k);
 function epSave(){let s=storySave();if(!s.ep)s.ep={};return s.ep}
 function epUnlocked(ep){let i=EPISODES.indexOf(ep);return i<=0||!!epSave()[EPISODES[i-1].key]}
@@ -130,7 +136,7 @@ function epComic(ep,list,done){tag.textContent='';epPreload(list);
  document.getElementById('cmSkip').onclick=e=>{e.stopPropagation();let v=EPV;EPV=null;v&&v.done()};
  document.getElementById('cmS').addEventListener('click',epTap);
  epNext()}
-function epAtBottom(){let s=document.getElementById('cmS');return !s||s.scrollTop+s.clientHeight>=s.scrollHeight-40}
+function epAtBottom(){let s=document.getElementById('cmS');return !s||s.classList.contains('bigmode')||s.scrollTop+s.clientHeight>=s.scrollHeight-40}
 function epTap(){let v=EPV;if(!v)return;
  // 読み返しで上にいるときは、まず最新のコマまで戻す
  if(!epAtBottom()){let s=document.getElementById('cmS');s.scrollTo({top:s.scrollHeight,behavior:'smooth'});return}
@@ -138,10 +144,13 @@ function epTap(){let v=EPV;if(!v)return;
  epNext()}
 async function epNext(){let v=EPV;if(!v||v.busy||v.n>=v.list.length)return;v.busy=true;
  let i=v.n++,src=v.list[i],c=epLoad(src);await c.ready;if(EPV!==v)return;
- let d=document.createElement('figure');d.className='cm-panel '+(i%2?'from-l':'from-r');
+ let d=document.createElement('figure');d.className='cm-panel '+(/\/big\d+\.webp$/.test(src)?'cm-big':(i%2?'from-l':'from-r'));
  let img=c.img.cloneNode();img.alt='';d.appendChild(img);
- let L=document.getElementById('cmL');if(!L)return;L.appendChild(d);
- let s=document.getElementById('cmS');requestAnimationFrame(()=>s.scrollTo({top:s.scrollHeight,behavior:'smooth'}));
+ let L=document.getElementById('cmL');if(!L)return;
+ // 大ゴマは1枚だけを画面に置く（無言の間）。大ゴマの次のコマからは、また新しい紙面で始める
+ {let big=d.classList.contains('cm-big'),S=document.getElementById('cmS');if(big||(S&&S.classList.contains('bigmode'))){L.innerHTML='';S&&S.classList.toggle('bigmode',big)}}
+ L.appendChild(d);
+ let s=document.getElementById('cmS');requestAnimationFrame(()=>s.scrollTo({top:s.classList.contains('bigmode')?0:s.scrollHeight,behavior:'smooth'}));
  document.getElementById('cmH').textContent=v.n>=v.list.length?'タップで先へ':'タップで次へ';
  setTimeout(()=>{if(EPV===v)v.busy=false},180)}
 // ---- 決め場面：大ゴマを全画面で1枚ずつ（汎用。第3話以降の初進化・分岐進化・SR顕現でも使う）----
@@ -193,7 +202,7 @@ function epLose(ep){tag.textContent='';window.__epBattle=null;ending='';
  app.innerHTML='<div class="scene resultscreen lose"><div class="sc-bg dim"></div><div class="sc-frame"></div><div class="rs-in"><p class="rs-sub">'+ep.no+'　'+ep.title+'</p><h2 class="rs-title">敗北</h2><p class="rs-why">もう一度挑戦できます（ペナルティはありません）。</p>'
   +'<div class="rs-actions"><button class="btn-gold-s" onclick="epStartBattle(\''+ep.key+'\')">再戦する</button><button class="btn-navy" onclick="window.__ep=null;storyMenu()">ストーリーへ戻る</button></div></div></div>'}
 function epComplete(ep){let e=epSave(),first=!e[ep.key];e[ep.key]=true;persist();tag.textContent='';let nx=EPISODES[EPISODES.indexOf(ep)+1];
- app.innerHTML='<div class="scene resultscreen win"><div class="sc-bg dim"></div><div class="sc-frame"></div><div class="rs-in"><p class="rs-sub">'+ep.no+'</p><h2 class="rs-title">'+ep.title+'</h2><p class="rs-why">'+(first?ep.no+' 完了！':ep.no+'を読み返しました。')+'</p>'
+ app.innerHTML='<div class="scene resultscreen win"><div class="sc-bg dim"></div><div class="sc-frame"></div><div class="rs-in"><p class="rs-sub">'+ep.no+'</p><h2 class="rs-title"'+(ep.title.length>4?' style="font-size:calc(84vw / '+ep.title.length+')"':'')+'>'+ep.title+'</h2><p class="rs-why">'+(first?ep.no+' 完了！':ep.no+'を読み返しました。')+'</p>'
   +'<div class="rs-actions">'+(nx?'<button class="btn-gold-s" onclick="epOpen(\''+nx.key+'\')">'+nx.no+'へ</button>':'')+'<button class="'+(nx?'btn-navy':'btn-gold-s')+'" onclick="storyMenu()">ストーリーへ</button><button class="btn-navy" onclick="home()">ホーム</button></div></div></div>'}
 // チュートリアル戦（第1話）の結果
 {const tr=tutorialResult;tutorialResult=function(){let ep=epByKey(window.__ep);if(!ep)return tr.apply(this,arguments);
