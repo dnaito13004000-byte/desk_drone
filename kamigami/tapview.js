@@ -109,6 +109,8 @@ setInterval(()=>{let o=document.querySelector('.tapview');if(o&&(ending||!docume
  function tgtMode(){if(!live()||ending||turn!==p)return null;if(skillMode&&skillMode.prompt)return {msg:skillMode.prompt,name:skillMode.name||''};
   if(attackMode&&attacker>=0){let u=typeof selectedGod==='function'?selectedGod(attacker):null;return {msg:'攻撃する相手をタップ',name:u?nm(u)+'で攻撃':'',atk:1}}return null}
  function sync(){let m=tgtMode(),a=document.querySelector('.arena.duel');document.documentElement.classList.toggle('tgt-mode',!!m);if(a){a.classList.toggle('tgt-mode',!!m);a.classList.toggle('tgt-atk',!!(m&&m.atk))}
+  // 自分の番：攻撃できる神に「⚔ 攻撃できる」、攻撃済み・召喚酔いの神は少し暗く
+  if(a)a.classList.toggle('atk-hint',!m&&turn===p&&!ending&&!window.__autoBattle&&!window.__tutorial);
   if(m){if(!bar||!bar.isConnected){bar=document.createElement('div');bar.className='tgt-bar';bar.setAttribute('role','status');document.body.appendChild(bar)}
    bar.innerHTML='<small>'+m.name+'</small><b>👆 '+m.msg+'</b><button type="button">やめる</button>';bar.querySelector('button').onclick=e=>{e.stopPropagation();skillMode=null;attacker=-1;attackMode=false;sel=-1;render()}}
   else if(bar){bar.remove();bar=null}}
@@ -132,6 +134,9 @@ setInterval(()=>{let o=document.querySelector('.tapview');if(o&&(ending||!docume
 .arena.duel.tgt-mode .unit.target:after{content:'タップ';position:absolute;left:50%;bottom:-10px;transform:translateX(-50%);padding:1px 10px;border-radius:999px;background:#ffd76a;color:#2a1a00;font-size:11px;font-weight:800;z-index:4;pointer-events:none;white-space:nowrap}
 .arena.duel.tgt-mode .shrine.target .back{box-shadow:0 0 0 3px #ffd76a,0 0 18px #ffd76a!important}
 @keyframes tgtRing{50%{box-shadow:0 0 0 5px #ffd76aaa,0 0 30px 10px #ffd76a!important}}
+.arena.duel.atk-hint .unit.ready:after{content:'⚔ 攻撃できる';position:absolute;left:50%;bottom:-11px;transform:translateX(-50%);padding:1px 9px;border-radius:999px;background:linear-gradient(180deg,#ffe7a8,#e0a93c);color:#2a1a00;font-size:11px;font-weight:800;white-space:nowrap;z-index:4;pointer-events:none;box-shadow:0 2px 6px #000a}
+.arena.duel.atk-hint .unit.ready:before{border:2px solid #ffe7a8!important;box-shadow:0 0 12px 2px #ffd76acc!important}
+.arena.duel.atk-hint .unit.used,.arena.duel.atk-hint .unit.sick{filter:brightness(.62) saturate(.75);transition:filter .25s}
 @media (prefers-reduced-motion:reduce){.tgt-bar,.arena.duel.tgt-mode .unit.target:before{animation:none}}
 `;document.head.appendChild(st);
 })();
