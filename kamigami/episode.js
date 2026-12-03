@@ -155,7 +155,19 @@ const EP10={key:'ep10',thumb:'story/ep10/sheet.webp#0,10168,1024,576,1024',thumb
  outroLose:['story/ep10/sheet.webp#0,3072,1024,384,1024','story/ep10/sheet.webp#0,3466,1024,327,1024','story/ep10/sheet.webp#0,3803,1024,364,1024','story/ep10/sheet.webp#0,4177,1024,431,1024','story/ep10/sheet.webp#0,4608,1024,451,1024','story/ep10/sheet.webp#0,5066,1024,360,1024','story/ep10/sheet.webp#0,5435,1024,392,1024','story/ep10/sheet.webp#0,5836,1024,308,1024'],
  outroWin:['story/ep10/sheet.webp#0,6144,1024,384,1024','story/ep10/sheet.webp#0,3466,1024,327,1024','story/ep10/sheet.webp#0,3803,1024,364,1024','story/ep10/sheet.webp#0,4177,1024,431,1024','story/ep10/sheet.webp#0,4608,1024,451,1024','story/ep10/sheet.webp#0,5066,1024,360,1024','story/ep10/sheet.webp#0,5435,1024,392,1024','story/ep10/sheet.webp#0,5836,1024,308,1024'],
  outro:['story/ep10/sheet.webp#0,3072,1024,384,1024','story/ep10/sheet.webp#0,3466,1024,327,1024','story/ep10/sheet.webp#0,3803,1024,364,1024','story/ep10/sheet.webp#0,4177,1024,431,1024','story/ep10/sheet.webp#0,4608,1024,451,1024','story/ep10/sheet.webp#0,5066,1024,360,1024','story/ep10/sheet.webp#0,5435,1024,392,1024','story/ep10/sheet.webp#0,5836,1024,308,1024']};
-const EPISODES=[EP1,EP2,EP3,EP4,EP5,EP6,EP7,EP8,EP9,EP10];
+// 第11話：来てよ、私たちの大会に。主役は榊原葵（コダマ）。隣地区の汐見伊吹（ハヤテ）との地区交流戦（勝ち負けどちらでも感想戦へ）
+// ラストは改訂版：チラシの裏（決勝の記録・同じ二人）→「今日のあの芽…」→「来てよ、私たちの大会に」→「うん。約束！」→ 転校生の話。
+// 旧原稿の「だったら今度は、うちの大会に来てよ」のコマと、悠真の「本社に届ける最初の声だ」のコマは、招待が二重にならないよう使わない
+const EP11={key:'ep11',thumb:'story/thumb/ep11.webp',thumbHasTitle:true,no:'第11話',title:'来てよ、私たちの大会に',
+ intro:['story/ep11/in.webp#4,3,1078,364','story/ep11/in.webp#3,378,1079,352','story/ep11/in.webp#4,741,1078,317','story/ep11/in.webp#0,1069,1086,377','story/ep11/in.webp#2,1450,939,411','story/ep11/in.webp#2,1872,939,404','story/ep11/in.webp#2,2287,939,401','story/ep11/in.webp#2,2699,939,419'],
+ battle:{type:'story',hero:5,player:'榊原葵',foe:{id:3,stage:0},rival:'汐見伊吹',note:'学校の温室脇での地区交流戦。隣地区から来た伊吹（ハヤテ）と、大地のコダマで向き合おう。',
+  practice:true,practiceLabel:'地区交流戦 終了',
+  noPack2:true,   // 第二弾「異国の神々」のカードは第14話から。この話の両デッキは既存の大地・奔流だけで組む
+  // 伊吹のハヤテが初めて攻撃した瞬間（ダメージの直前）に1回だけ。動画が読めないときは原画2枚を続けて表示
+  museOnFoeAttack:{video:'story/ep11/muse.mp4',anyTime:true,fade:600,hold:1600,skip:true,images:['story/ep11/muse1.webp','story/ep11/muse2.webp']}},
+ finale:[],
+ outro:['story/ep11/out.webp#1,1,939,413','story/ep11/out.webp#1,422,939,409','story/ep11/out.webp#2,840,938,410','story/ep11/out.webp#0,1256,939,415','story/ep11/out.webp#0,3344,1080,1560@solo','story/ep11/out.webp#0,4904,934,428','story/ep11/out.webp#0,5332,760,820','story/ep11/out.webp#4,2118,933,384','story/ep11/out.webp#4,2868,933,473']};
+const EPISODES=[EP1,EP2,EP3,EP4,EP5,EP6,EP7,EP8,EP9,EP10,EP11];
 const epByKey=k=>EPISODES.find(e=>e.key===k);
 function epSave(){let s=storySave();if(!s.ep)s.ep={};return s.ep}
 function epUnlocked(ep){let i=EPISODES.indexOf(ep);return i<=0||!!epSave()[EPISODES[i-1].key]}
@@ -179,8 +191,8 @@ function epTap(){let v=EPV;if(!v)return;
  if(v.n>=v.list.length){EPV=null;v.done();return}
  epNext()}
 async function epNext(){let v=EPV;if(!v||v.busy||v.n>=v.list.length)return;v.busy=true;
- let i=v.n++,src=v.list[i],c=epLoad(src);await c.ready;if(EPV!==v)return;
- let d=document.createElement('figure');d.className='cm-panel '+(/\/big\d+\.webp$/.test(src)?'cm-big':(i%2?'from-l':'from-r'));
+ let i=v.n++,src=v.list[i],solo=/@solo$/.test(src);src=src.replace(/@solo$/,'');let c=epLoad(src);await c.ready;if(EPV!==v)return;
+ let d=document.createElement('figure');d.className='cm-panel '+(solo||/\/big\d+\.webp$/.test(src)?'cm-big':(i%2?'from-l':'from-r'));
  let img=c.img.cloneNode();img.alt='';
  // 「原稿#x,y,幅,高さ」なら、原稿からそのコマだけを切り出して見せる（縦横比そのまま）
  let crop=/#(\d+),(\d+),(\d+),(\d+)(?:,\d+)?$/.exec(src);
@@ -218,7 +230,7 @@ function epOpen(key){let ep=epByKey(key||'ep1');if(!ep||!epUnlocked(ep))return;E
 function epBattleIntro(ep){tag.textContent='';epPreload(ep.finale);epPreload(ep.outro);let B=ep.battle,foeId=B.type==='tutorial'?B.foe:B.foe.id;
  app.innerHTML='<div class="scene epvs"><div class="sc-bg dim"></div><div class="sc-frame"></div><div class="ev-in">'
   +'<p class="ev-kicker">STORY BATTLE</p><h2 class="ev-title">'+ep.no+'　'+ep.title+'</h2>'
-  +'<div class="ev-cards"><div class="ev-side"><small>悠真</small>'+gcard(B.hero,0,null,'mini')+'</div><b class="ev-x">VS</b><div class="ev-side"><small>'+(B.rival||'相手')+'</small>'+gcard(foeId,0,null,'mini')+'</div></div>'
+  +'<div class="ev-cards"><div class="ev-side"><small>'+(B.player||'悠真')+'</small>'+gcard(B.hero,0,null,'mini')+'</div><b class="ev-x">VS</b><div class="ev-side"><small>'+(B.rival||'相手')+'</small>'+gcard(foeId,0,null,'mini')+'</div></div>'
   +'<p class="ev-note">'+B.note+'</p>'
   +'<div class="rs-actions"><button class="btn-gold-s" onclick="epStartBattle(\''+ep.key+'\')">バトル開始</button><button class="btn-navy" onclick="storyMenu()">ストーリーへ戻る</button></div></div></div>'}
 const TUT_ORIG=[...TUT_STEPS];
@@ -411,7 +423,7 @@ function epCropEl(src,cls){let m=/^(.*)#(\d+),(\d+),(\d+),(\d+)(?:,(\d+))?$/.exe
 {const sk=strike;strike=async function(f,u,d,v){let ep=epByKey(window.__epBattle),B=ep&&ep.battle;
  try{if(B&&B.museOnFoeAttack&&!window.__NOR){
   if(f===p&&u&&u.hero)window.__epRaigaHit=1;
-  else if(f===c&&u&&u.hero&&window.__epRaigaHit&&!window.__epBigShown&&!ending){window.__epBigShown=1;let wasBusy=busy;busy=true;
+  else if(f===c&&u&&u.hero&&(window.__epRaigaHit||B.museOnFoeAttack.anyTime)&&!window.__epBigShown&&!ending){window.__epBigShown=1;let wasBusy=busy;busy=true;
    document.querySelectorAll('.handzoom,.tapview,.ep-hint').forEach(x=>x.remove());await epBigPanels(B.museOnFoeAttack);busy=wasBusy}}}catch(e){}
  return sk.apply(this,arguments)}}
 {const sb=epStartBattle;epStartBattle=function(key){window.__epRaigaHit=0;let r=sb.apply(this,arguments);try{let B=epByKey(key)&&epByKey(key).battle;if(B&&B.museOnFoeAttack)epPreloadBig(B.museOnFoeAttack);if(B&&B.finishVideo)epPreloadBig(B.finishVideo)}catch(e){}return r}}
@@ -419,9 +431,14 @@ function epCropEl(src,cls){let m=/^(.*)#(\d+),(\d+),(\d+),(\d+)(?:,(\d+))?$/.exe
 {const rs=resultScreen;resultScreen=function(){let ep=epByKey(window.__epBattle);if(!ep||!ep.battle.practice)return rs.apply(this,arguments);
  if(window.__epPracDone)return;window.__epPracDone=1;window.__epSplashDone=true;let won=ending==='勝利';
  document.querySelectorAll('.ep-hint,.handzoom,.tapview').forEach(x=>x.remove());let a=document.querySelector('.arena.duel');if(a)a.style.pointerEvents='none';
- ep.outro=won?ep.outroWin:ep.outroLose;epPreload(ep.outro);
- const show=()=>{let o=document.createElement('div');o.className='ep-timeup';o.innerHTML='<div><b>'+(won?'勝ち':'負け')+'</b><span>練習試合 終了</span></div>';document.body.appendChild(o);
+ if(ep.outroWin&&ep.outroLose)ep.outro=won?ep.outroWin:ep.outroLose;epPreload(ep.outro);
+ const show=()=>{let o=document.createElement('div');o.className='ep-timeup';o.innerHTML='<div><b>'+(won?'勝ち':'負け')+'</b><span>'+(ep.battle.practiceLabel||'練習試合 終了')+'</span></div>';document.body.appendChild(o);
   setTimeout(()=>{o.classList.add('out');setTimeout(()=>{o.remove();epAfterWin(ep)},700)},2000)};
  // 決着の瞬間の動画 → 勝ち／負けの表示 → 感想戦
  if(ep.battle.finishVideo)epBigPanels(ep.battle.finishVideo).then(show);else show()}}
 {const sb=epStartBattle;epStartBattle=function(){window.__epPracDone=0;return sb.apply(this,arguments)}}
+
+// 第二弾のカードをまだ使わない話（第11話）：その話の対戦だけ、主神の標準デッキから第二弾のカードを抜き、同じ枚数を既存カードで埋める
+{const PACK2_RE=/^(zs|ps|an|od|lk)-/;const sd=standardDeck;standardDeck=function(id){let d=sd.apply(this,arguments);try{let ep=epByKey(window.__epBattle);
+ if(ep&&ep.battle.noPack2&&Array.isArray(d)){let keep=d.filter(k=>!(typeof k==='string'&&PACK2_RE.test(k))),pool=keep.filter(k=>!/^g\d+$/.test(k)),n=d.length-keep.length,cnt={};
+  keep.forEach(k=>cnt[k]=(cnt[k]||0)+1);let i=0;while(n>0&&pool.length&&i<500){let k=pool[i%pool.length];if((cnt[k]||0)<3){keep.push(k);cnt[k]=(cnt[k]||0)+1;n--}i++}return keep}}catch(e){}return d}}
