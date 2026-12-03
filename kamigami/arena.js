@@ -1608,11 +1608,10 @@ function jvHook(v){if(!v||!jv.mine||!jvActive())return;jv.mine=false;let once=()
 
 // ==== 2026-12-03 パラくんモード（管理者モードの中の設定。管理者モードがONのときだけ効く）====
 // ・バトルの音楽はすべて「遊城十代のテーマ」（bgm-battle2）
-// ・ボイス：自分の召喚の1・3・5…回目に「こい！神々のしもべ」、自分の呪文の2・4・6…回目に「呪文発動！」（1対戦ごとに数え直す）
+// ・ボイス：自分の召喚の2・4・6…回目に召喚ボイス、自分の呪文の2・4・6…回目に「呪文発動！」（1対戦ごとに数え直す）
 function isPara(){try{return isAdmin()&&localStorage.getItem('kamigami-para')==='1'}catch(e){return false}}
 function setPara(v){try{v?localStorage.setItem('kamigami-para','1'):localStorage.removeItem('kamigami-para')}catch(e){}}
-// summon（こい！神々のしもべ）は音源の割り当て待ち。ファイルを置いたらここにパスを書く
-const PARA_VOICE={start:'sfx/voice-para-start.mp3',turn:'sfx/voice-para-turn.mp3',end:'sfx/voice-para-end.mp3',evolve:'sfx/voice-para-evolve.mp3',summon:null,spell:'sfx/voice-para-spell.mp3'};
+const PARA_VOICE={start:'sfx/voice-para-start.mp3',turn:'sfx/voice-para-turn.mp3',end:'sfx/voice-para-end.mp3',evolve:'sfx/voice-para-evolve.mp3',summon:'sfx/voice-para-summon.mp3',spell:'sfx/voice-para-spell.mp3'};
 const pv={buf:{},loading:{},n:{summon:0,spell:0}};
 function pvLoad(k){let ctx=bgmCtx();if(!ctx||!PARA_VOICE[k])return Promise.resolve(null);if(pv.buf[k])return Promise.resolve(pv.buf[k]);
  if(!pv.loading[k])pv.loading[k]=fetch(PARA_VOICE[k]).then(r=>{if(!r.ok)throw 0;return r.arrayBuffer()}).then(ab=>new Promise((res,rej)=>ctx.decodeAudioData(ab,res,rej))).then(b=>{pv.buf[k]=b;return b}).catch(()=>{pv.loading[k]=null;return null});
@@ -1634,7 +1633,7 @@ function pvSay(k){if(!isPara())return;pvLoad(k).then(b=>{if(!b)return;let now=pe
 // 自分が手札からカードを使ったとき（神殿の破殿解放で使った場合も同じく数える）
 {const pl=play;play=function(f,i,t){let k=f&&f.hand&&f.hand[i],r=pl.apply(this,arguments);
  try{if(r!==false&&r!==undefined&&f===p&&k&&!window.__NOR&&isPara()&&document.querySelector('.arena.duel')){
-  if(isSum(k)){pv.n.summon++;if(pv.n.summon%2===1)pvSay('summon')}else{pv.n.spell++;if(pv.n.spell%2===0)pvSay('spell')}}}catch(e){}
+  if(isSum(k)){pv.n.summon++;if(pv.n.summon%2===0)pvSay('summon')}else{pv.n.spell++;if(pv.n.spell%2===0)pvSay('spell')}}}catch(e){}
  return r}}
 // パラくんモード：最初のタップでボイスを先読み（対戦開始ボイスの出だしを遅らせない）
 document.addEventListener('pointerdown',()=>{try{if(isPara())Object.keys(PARA_VOICE).forEach(pvLoad)}catch(e){}},{capture:true,passive:true});
