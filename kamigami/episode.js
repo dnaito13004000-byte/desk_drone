@@ -254,24 +254,17 @@ storyMenu=function(){EPV=null;window.__ep=null;window.__storyBattle=null;window.
   +'<div class="sm-body">'+EPISODES.map(x=>{let done=!!e[x.key],open=epUnlocked(x),st=done?'clear':open?'open':'lock';
    return '<button class="sm-ch ep '+st+'" '+(open?'onclick="epOpen(\''+x.key+'\')"':'disabled')+' style="background-image:linear-gradient(90deg,#05070fd9 0%,#05070f80 34%,#05070f00 60%),url('+(x.thumb||x.intro[0])+')"><small>'+x.no+'</small><b>'+x.title+'</b><em>'+(done?'クリア済み（もう一度読む）':open?'読む':'前の話をクリアすると開く')+'</em></button>'}).join('')
   +'<p class="sm-note">つづきの話は準備中です。</p></div></div>'}
-// 2026-12-03 話が増えて詰まってきたので、1話ずつ大きく見せる横スライドに。最初は「次に読む話」を表示
+// 2026-12-03 ストーリー一覧：横長のサムネを縦に並べ、縦スクロールで選ぶ（1話ずつゆとりを持って）。最初は「次に読む話」が見える位置に
 {const sm=storyMenu;storyMenu=function(){let r=sm.apply(this,arguments);try{let e=epSave(),body=document.querySelector('.storymenu .sm-body');if(!body)return r;
  let cur=EPISODES.findIndex(x=>epUnlocked(x)&&!e[x.key]);if(cur<0)cur=EPISODES.length-1;
- body.classList.add('ep-slide');
- body.innerHTML='<div class="ep-track" id="epTrack">'+EPISODES.map((x,i)=>{let done=!!e[x.key],open=epUnlocked(x),st=done?'clear':open?'open':'lock';
-   return '<section class="ep-card '+st+'" data-i="'+i+'"><button class="ep-art" '+(open?'onclick="epOpen(\''+x.key+'\')"':'disabled')+' aria-label="'+x.no+' '+x.title+'"><img src="'+(x.thumb||x.intro[0])+'" alt="" loading="'+(Math.abs(i-cur)<2?'eager':'lazy')+'">'+(st==='lock'?'<i class="ep-lock">🔒</i>':'')+'</button>'
-   +'<div class="ep-txt"><small>'+x.no+'</small><b>'+x.title+'</b><em>'+(done?'クリア済み':open?'まだ読んでいない話':'前の話をクリアすると開く')+'</em></div>'
-   +(open?'<button class="ep-go '+(done?'':'gold')+'" onclick="epOpen(\''+x.key+'\')">'+(done?'もう一度読む':'読む')+'</button>':'<button class="ep-go" disabled>まだ読めません</button>')+'</section>'}).join('')+'</div>'
-  +'<div class="ep-nav"><button class="ep-arrow" data-d="-1" aria-label="前の話">‹</button><div class="ep-dots">'+EPISODES.map((x,i)=>'<i data-i="'+i+'" class="'+(e[x.key]?'c':'')+'"></i>').join('')+'</div><button class="ep-arrow" data-d="1" aria-label="次の話">›</button></div>'
-  +'<p class="sm-note">左右にスライドして話をえらべます。つづきの話は準備中です。</p>';
- let T=body.querySelector('#epTrack'),cards=[...T.children],dots=[...body.querySelectorAll('.ep-dots i')];
- const idx=()=>{let m=T.scrollLeft+T.clientWidth/2,b=0,bd=1e9;cards.forEach((c,i)=>{let d=Math.abs(c.offsetLeft+c.offsetWidth/2-m);if(d<bd){bd=d;b=i}});return b};
- const mark=()=>{let k=idx();dots.forEach((d,i)=>d.classList.toggle('on',i===k));cards.forEach((c,i)=>c.classList.toggle('on',i===k))};
- const go=(i,sm)=>{i=Math.max(0,Math.min(cards.length-1,i));let c=cards[i];T.scrollTo({left:c.offsetLeft-(T.clientWidth-c.offsetWidth)/2,behavior:sm?'smooth':'auto'})};
- let raf=0;T.addEventListener('scroll',()=>{cancelAnimationFrame(raf);raf=requestAnimationFrame(mark)},{passive:true});
- body.querySelectorAll('.ep-arrow').forEach(b=>b.onclick=()=>go(idx()+(+b.dataset.d),true));
- dots.forEach((d,i)=>d.onclick=()=>go(i,true));
- requestAnimationFrame(()=>{go(cur,false);mark()})}catch(err){}return r}}
+ body.classList.add('ep-vlist');
+ body.innerHTML='<div class="ep-vtrack" id="epTrack">'+EPISODES.map((x,i)=>{let done=!!e[x.key],open=epUnlocked(x),st=done?'clear':open?'open':'lock';
+   return '<button class="ep-row '+st+(i===cur?' next':'')+'" data-i="'+i+'" '+(open?'onclick="epOpen(\''+x.key+'\')"':'disabled')+'>'
+   +'<span class="ep-thumb"><img src="'+(x.thumb||x.intro[0])+'" alt="" loading="'+(Math.abs(i-cur)<3?'eager':'lazy')+'"></span>'
+   +'<span class="ep-cap"><small>'+x.no+'</small><b>'+x.title+'</b><em>'+(done?'クリア済み・もう一度読む':open?'読む ›':'🔒 前の話をクリアすると開く')+'</em></span></button>'}).join('')
+  +'<p class="sm-note">つづきの話は準備中です。</p></div>';
+ let T=body.querySelector('#epTrack'),c=T.children[cur];
+ requestAnimationFrame(()=>{if(c&&cur>0)T.scrollTop=Math.max(0,c.offsetTop-T.clientHeight*0.25)})}catch(err){}return r}}
 
 // ==== 話ごとのバトル演出（第3話：ゲージ案内・進化の案内・進化の瞬間に大ゴマ）====
 const epCurBattle=()=>{let ep=epByKey(window.__epBattle)||epByKey(window.__epTut);return ep?ep.battle:null};

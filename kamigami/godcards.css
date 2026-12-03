@@ -847,3 +847,20 @@ html.lite .asura-video video{animation-name:liteFade!important}
 /* 原稿からコマを切り出して見せる（第7話） */
 .cm-panel .cm-crop{width:100%;overflow:hidden;line-height:0}
 .cm-panel .cm-crop img{display:block;max-width:none;height:auto}
+
+/* 2026-12-03 ストーリー一覧：横長サムネを縦に並べる（縦スクロール） */
+.sm-body.ep-vlist{display:flex;flex-direction:column;overflow:hidden;padding-left:0;padding-right:0}
+.ep-vtrack{flex:1;min-height:0;overflow-y:auto;overflow-x:hidden;padding:6px 14px 18px;display:flex;flex-direction:column;gap:14px;scroll-snap-type:y proximity;-webkit-overflow-scrolling:touch;overscroll-behavior-y:contain}
+.ep-row{position:relative;display:block;width:100%;flex:0 0 auto;padding:0;border:1px solid #d9b45a55;border-radius:16px;overflow:hidden;background:#05070f;text-align:left;scroll-snap-align:start;box-shadow:0 8px 22px #0008;cursor:pointer}
+.ep-row.next{border-color:#ffe7a8;box-shadow:0 0 0 2px #e8c46a66,0 8px 22px #0008}
+.ep-thumb{display:block;aspect-ratio:2.35/1;overflow:hidden}
+.ep-thumb img{width:100%;height:100%;object-fit:cover;object-position:right center;display:block}
+.ep-row.lock .ep-thumb img{filter:grayscale(1) brightness(.55)}
+.ep-cap{position:absolute;inset:0;display:flex;flex-direction:column;justify-content:center;gap:4px;padding:12px 16px;background:linear-gradient(90deg,#05070fe6 0%,#05070fa6 38%,#05070f00 66%)}
+.ep-cap small{color:#e8c46a;font-weight:700;letter-spacing:.1em;font-size:12px}
+.ep-cap b{color:#fff6df;font-size:clamp(20px,6.2vw,26px);line-height:1.2;text-shadow:0 2px 6px #000;max-width:62%}
+.ep-cap em{font-style:normal;font-size:12px;color:#ffe7a8}
+.ep-row.clear .ep-cap em{color:#9fe0a0}
+.ep-row.lock .ep-cap em{color:#c9c3b0}
+.ep-row.lock .ep-cap b{color:#c9c3b0}
+.ep-vlist .sm-note{text-align:center;margin:2px 0 0}

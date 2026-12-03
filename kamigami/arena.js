@@ -1691,3 +1691,17 @@ function pvLive(){return !window.__NOR&&!ending&&isPara()&&!!document.querySelec
 {const sk=strike;strike=function(f,u,d,v){try{if(pvLive()&&v){let hero=!!v.hero;if(f===c&&d===p)pvSay(hero?'hitHero':'hitUnit');else if(f===p&&d===c)pvSay(hero?'atkHero':'atkUnit')}}catch(e){}return sk.apply(this,arguments)}}
 // ④ 自分の神殿が割れた（枚数が減ったのを描画のたびに見る）
 {let lastSh=null,lastP=null;const rd=render;render=function(){try{if(p!==lastP){lastP=p;lastSh=p&&p.shrines?p.shrines.length:null}else if(p&&p.shrines){let n=p.shrines.length;if(lastSh!=null&&n<lastSh&&pvLive())pvSay('shrine');lastSh=n}}catch(e){}return rd.apply(this,arguments)}}
+
+// ==== 2026-12-03 ほかのアプリから戻ったときにBGMを確実に再開する ====
+// iPhoneでは戻った直後は音の仕組みがまだ止まったまま（中断中）のことがあるので、戻ってから何度か再開を試し、
+// それでもだめなら次のタップで必ず再開する。対戦中と結果画面（BGMを流し続ける画面）が対象
+function bgmWanted(){try{return (bgm.mode==='battle'||bgm.mode==='final')&&!document.hidden&&!!document.querySelector('.arena.duel,.resultscreen')&&!(typeof isLite==='function'&&isLite())}catch(e){return false}}
+function bgmKick(){if(!bgmWanted())return;try{let ctx=bgmCtx();if(ctx&&ctx.state!=='running')ctx.resume().catch(()=>{});
+ if(bgm.mode==='battle'){let a=bgm.el||bgmElement();if(a&&a.paused)bgmPlayBattle()}}catch(e){}}
+{let timers=[];const sched=()=>{timers.forEach(clearTimeout);timers=[0,350,1000,2200,4000].map(ms=>setTimeout(bgmKick,ms))};
+ document.addEventListener('visibilitychange',()=>{if(!document.hidden)sched()});
+ window.addEventListener('pageshow',sched);window.addEventListener('focus',sched);
+ // 次のタップでも再開（自動で戻らなかったときの保険）
+ ['pointerdown','touchend','click'].forEach(t=>document.addEventListener(t,()=>{if(bgmWanted()){let ctx=bgm.ctx;if((ctx&&ctx.state!=='running')||(bgm.mode==='battle'&&bgm.el&&bgm.el.paused))bgmKick()}},{capture:true,passive:true}));
+ // 音の仕組みが勝手に止まったとき（着信・ほかのアプリの音など）も、画面が出ていれば再開を試す
+ let hooked=null;setInterval(()=>{try{if(bgm.ctx&&hooked!==bgm.ctx){hooked=bgm.ctx;bgm.ctx.addEventListener('statechange',()=>{if(bgm.ctx.state!=='running'&&!document.hidden)sched()})}}catch(e){}},1000)}
