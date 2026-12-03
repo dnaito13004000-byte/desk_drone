@@ -111,6 +111,9 @@ setInterval(()=>{let o=document.querySelector('.tapview');if(o&&(ending||!docume
  function sync(){let m=tgtMode(),a=document.querySelector('.arena.duel');document.documentElement.classList.toggle('tgt-mode',!!m);if(a){a.classList.toggle('tgt-mode',!!m);a.classList.toggle('tgt-atk',!!(m&&m.atk))}
   // 自分の番：攻撃できる神に「⚔ 攻撃できる」、攻撃済み・召喚酔いの神は少し暗く
   if(a)a.classList.toggle('atk-hint',!m&&turn===p&&!ending&&!window.__autoBattle&&!window.__tutorial);
+  // 主神の効果（特技）がいま使えるあいだ、自分の主神を光らせ続ける（使ったり、神力が足りなくなったら消える）
+  try{let h=heroOf(p),el=h&&document.getElementById('u'+h.uid),on=!!(el&&!m&&turn===p&&!ending&&!busy&&!window.__autoBattle&&typeof canSkill==='function'&&canSkill(p));
+   document.querySelectorAll('.unit.fx-ready').forEach(x=>{if(x!==el||!on)x.classList.remove('fx-ready')});if(on)el.classList.add('fx-ready')}catch(e){}
   if(m){if(!bar||!bar.isConnected){bar=document.createElement('div');bar.className='tgt-bar';bar.setAttribute('role','status');document.body.appendChild(bar)}
    bar.innerHTML='<small>'+m.name+'</small><b>👆 '+m.msg+'</b><button type="button">やめる</button>';bar.querySelector('button').onclick=e=>{e.stopPropagation();skillMode=null;attacker=-1;attackMode=false;sel=-1;render()}}
   else if(bar){bar.remove();bar=null}}
@@ -137,6 +140,9 @@ setInterval(()=>{let o=document.querySelector('.tapview');if(o&&(ending||!docume
 .arena.duel.atk-hint .unit.ready:after{content:'⚔ 攻撃できる';position:absolute;left:50%;bottom:-11px;transform:translateX(-50%);padding:1px 9px;border-radius:999px;background:linear-gradient(180deg,#ffe7a8,#e0a93c);color:#2a1a00;font-size:11px;font-weight:800;white-space:nowrap;z-index:4;pointer-events:none;box-shadow:0 2px 6px #000a}
 .arena.duel.atk-hint .unit.ready:before{border:2px solid #ffe7a8!important;box-shadow:0 0 12px 2px #ffd76acc!important}
 .arena.duel.atk-hint .unit.used,.arena.duel.atk-hint .unit.sick{filter:brightness(.62) saturate(.75);transition:filter .25s}
-@media (prefers-reduced-motion:reduce){.tgt-bar,.arena.duel.tgt-mode .unit.target:before{animation:none}}
+.arena.duel.v2 .unit.fx-ready.is-hero:before,.arena.duel .unit.fx-ready.is-hero:before{border:2px solid #b9f0ff!important;box-shadow:0 0 0 2px #7fd8ff88,0 0 16px 4px #7fd8ffcc!important}
+.arena.duel .unit.fx-ready.is-hero,.arena.duel.atk-hint .unit.fx-ready.is-hero{filter:drop-shadow(0 0 8px #7fd8ff) drop-shadow(0 0 16px #b48cffaa);animation:fxReady 1.6s ease-in-out infinite}
+@keyframes fxReady{50%{filter:drop-shadow(0 0 14px #b9f0ff) drop-shadow(0 0 28px #b48cff)}}
+@media (prefers-reduced-motion:reduce){.arena.duel .unit.fx-ready.is-hero{animation:none}.tgt-bar,.arena.duel.tgt-mode .unit.target:before{animation:none}}
 `;document.head.appendChild(st);
 })();
