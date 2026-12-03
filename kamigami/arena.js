@@ -1357,7 +1357,7 @@ function settingsOpen(){document.querySelectorAll('.settings-modal').forEach(x=>
   +'<button class="st-toggle'+(on?' on':'')+'" role="switch" aria-checked="'+on+'" aria-label="軽量化モード"><i></i></button></div>'
   +'<div class="st-row"><div class="st-txt"><b>管理者モード</b><small>ストーリーの全話を開放します（前の話をクリアしていなくても遊べます）。クリア記録などのセーブ内容は変わりません。</small></div>'
   +'<button class="st-toggle st-admin'+(isAdmin()?' on':'')+'" role="switch" aria-checked="'+isAdmin()+'" aria-label="管理者モード"><i></i></button></div>'
-  +(isAdmin()?'<div class="st-row st-sub"><div class="st-txt"><b>パラくんモード</b><small>バトルの音楽をすべて「十代のテーマ」にして、召喚・呪文などでボイスを流します（管理者モードの中の設定）。</small></div>'
+  +(isAdmin()?'<div class="st-row st-sub"><div class="st-txt"><b>パラくんモード</b><small>バトルの始めはOST、自分の主神が覚醒したら「十代のテーマ」に切り替わります。召喚・呪文などでボイスも流します（管理者モードの中の設定）。</small></div>'
   +'<button class="st-toggle st-para'+(isPara()?' on':'')+'" role="switch" aria-checked="'+isPara()+'" aria-label="パラくんモード"><i></i></button></div>'
   +'<div class="st-row st-sub"><div class="st-txt"><b>ハシモモード</b><small>バトルの音楽をOSTに。自分の主神が覚醒したら「運命のテーマ」に切り替わります（パラくんモードとはどちらか一方）。</small></div>'
   +'<button class="st-toggle st-hashimo'+(isHashimo()?' on':'')+'" role="switch" aria-checked="'+isHashimo()+'" aria-label="ハシモモード"><i></i></button></div>':'')
@@ -1594,7 +1594,7 @@ const jv={buf:null,loading:null,mine:false};
 function jvLoad(){let ctx=bgmCtx();if(!ctx)return Promise.resolve(null);if(jv.buf)return Promise.resolve(jv.buf);
  if(!jv.loading)jv.loading=fetch(JUDAI_VOICE).then(r=>{if(!r.ok)throw 0;return r.arrayBuffer()}).then(ab=>new Promise((res,rej)=>ctx.decodeAudioData(ab,res,rej))).then(b=>{jv.buf=b;return b}).catch(()=>{jv.loading=null;return null});
  return jv.loading}
-function jvActive(){return BGM_FILES.battle===JUDAI_BGM&&!!bgm.mode&&!(typeof isLite==='function'&&isLite())}
+function jvActive(){return (BGM_FILES.battle===JUDAI_BGM||(typeof isPara==='function'&&isPara()))&&!!bgm.mode&&!(typeof isLite==='function'&&isLite())}
 function jvPlay(){try{let s=soundCfg();if(!jvActive()||s.muted||!(s.volume>0))return;jvLoad().then(b=>{let ctx=bgmCtx();if(!b||!ctx)return;
  let g=ctx.createGain();g.gain.value=Math.min(1,s.volume);g.connect(ctx.destination);let src=ctx.createBufferSource();src.buffer=b;src.connect(g);
  let t=ctx.currentTime,lv=bgmLevel();if(bgm.gain){bgm.gain.gain.cancelScheduledValues(t);bgm.gain.gain.setValueAtTime(lv,t);bgm.gain.gain.linearRampToValueAtTime(lv*0.45,t+0.15);
@@ -1629,7 +1629,7 @@ function pvSay(k){if(!isPara())return;pvLoad(k).then(b=>{if(!b)return;let now=pe
  if(at>now+30)setTimeout(()=>{if(isPara())voicePlay(b)},at-now);else voicePlay(b)})}
 // 音楽：パラくんモードなら毎回「十代のテーマ」
 {const bs=bgmBattleStart;bgmBattleStart=function(){pv.n={summon:0,spell:0};pv.endSaid=false;
- if(isPara()){let pick=JUDAI_BGM;if(BGM_FILES.battle!==pick){BGM_FILES.battle=pick;BGM_FILES.final=pick;let a=bgm.el;if(a){try{a.pause()}catch(e){}if(a._load){if(a._src){try{a._src.stop()}catch(e){}a._src=null}a._buf=null;a._loading=null;a.currentTime=0}else{a.src=pick;try{a.load()}catch(e){}}}}
+ if(isPara()){let pick=window.__paraStart||JUDAI_BGM;if(BGM_FILES.battle!==pick){BGM_FILES.battle=pick;BGM_FILES.final=pick;let a=bgm.el;if(a){try{a.pause()}catch(e){}if(a._load){if(a._src){try{a._src.stop()}catch(e){}a._src=null}a._buf=null;a._loading=null;a.currentTime=0}else{a.src=pick;try{a.load()}catch(e){}}}}
   let L=BGM_LIST.slice();BGM_LIST.length=0;BGM_LIST.push(pick);try{return bs.apply(this,arguments)}finally{BGM_LIST.length=0;L.forEach(x=>BGM_LIST.push(x));Object.keys(PARA_VOICE).forEach(pvLoad);pvSay('start')}}
  return bs.apply(this,arguments)}}
 // 自分が手札からカードを使ったとき（神殿の破殿解放で使った場合も同じく数える）
@@ -1718,16 +1718,59 @@ let hsOK=null;function hsCheck(){if(hsOK!==null)return;hsOK=false;Promise.all([H
 try{if(isHashimo())hsCheck()}catch(e){}
 document.addEventListener('pointerdown',()=>{try{if(isHashimo())hsCheck()}catch(e){}},{capture:true,passive:true});
 function hsSetBattle(src){let a=bgm.el;if(BGM_FILES.battle===src)return;BGM_FILES.battle=src;BGM_FILES.final=src;if(a){try{a.pause()}catch(e){}if(a._load){if(a._src){try{a._src.stop()}catch(e){}a._src=null}a._buf=null;a._loading=null;a.currentTime=0}else{a.src=src;try{a.load()}catch(e){}}}}
-// 運命のテーマ：曲頭を落とさないよう、対戦開始時にデコードまで済ませておく
-let hsBuf=null,hsLoading=null,hsOn=false;
-function hsPreload(){let ctx=bgmCtx();if(!ctx||hsBuf||hsLoading)return hsLoading;hsLoading=fetch(HS_AWAKEN).then(r=>{if(!r.ok)throw 0;return r.arrayBuffer()}).then(ab=>new Promise((res,rej)=>ctx.decodeAudioData(ab,res,rej))).then(b=>{hsBuf=b;return b}).catch(()=>{hsLoading=null;return null});return hsLoading}
-// 覚醒の瞬間：OSTを止めて、運命のテーマを0秒から（1試合1回）
+// ==== 2026-12-04 パラくんモード・ハシモモード共通：始めはOST、自分の主神が覚醒したら曲を切り替える（クロスフェード） ====
+// パラくん：OST → 十代のテーマ／ハシモ：OST → 運命のテーマ。覚醒後の曲は対戦開始時にデコードまで済ませておく
+const AWK_FADE=2.5;   // 曲と曲をつなぐ秒数
+let hsBufs={},hsLoad={},hsOn=false,hsAwkSrc='';
+function hsPreload(u){u=u||hsAwkSrc;let ctx=bgmCtx();if(!ctx||!u)return Promise.resolve(null);if(hsBufs[u])return Promise.resolve(hsBufs[u]);
+ if(!hsLoad[u])hsLoad[u]=fetch(u).then(r=>{if(!r.ok)throw 0;return r.arrayBuffer()}).then(ab=>new Promise((res,rej)=>ctx.decodeAudioData(ab,res,rej))).then(b=>{hsBufs[u]=b;return b}).catch(()=>{hsLoad[u]=null;return null});return hsLoad[u]}
+// 今のBGM（通常の曲）を小さくしながら、新しい曲を0秒から大きくしていく。終わったら古い曲を止める
+function bgmCrossTo(b){let ctx=bgmCtx();if(!ctx||!b)return;let t=ctx.currentTime,fade=(typeof isLite==='function'&&isLite())?0.05:AWK_FADE;
+ let gN=ctx.createGain();gN.gain.setValueAtTime(0.0001,t);gN.gain.linearRampToValueAtTime(1,t+fade);gN.connect(bgm.gain);
+ let s=ctx.createBufferSource();s.buffer=b;s.loop=true;s.connect(gN);s.start(t,0);bgm.srcT0=t;
+ let a=bgm.el,gO=ctx.createGain(),node=null;gO.gain.setValueAtTime(1,t);gO.gain.linearRampToValueAtTime(0.0001,t+fade);gO.connect(bgm.gain);
+ try{if(a&&a._src){node=a._src;node.disconnect();node.connect(gO)}else if(bgm.elNode&&bgm.elNode!==true){node=bgm.elNode;node.disconnect();node.connect(gO)}}catch(e){}
+ bgmStopFinal();bgm.src=s;bgm.mode='final';bgm.want='final';
+ setTimeout(()=>{try{if(a)a.pause()}catch(e){}try{if(bgm.elNode&&bgm.elNode!==true){bgm.elNode.disconnect();bgm.elNode.connect(bgm.gain)}}catch(e){}try{gO.disconnect()}catch(e){}},fade*1000+120)}
 function hsAwaken(){if(!hsOn||window.__hsAwk||ending||bgm.mode!=='battle')return;window.__hsAwk=1;
- const go=b=>{if(!b||ending||bgm.mode!=='battle')return;let ctx=bgmCtx();if(!ctx)return;bgmStopFinal();let s=ctx.createBufferSource();s.buffer=b;s.loop=true;s.connect(bgm.gain);bgmApply();
-  if(bgm.el)try{bgm.el.pause()}catch(e){}s.start(ctx.currentTime,0);bgm.src=s;bgm.mode='final';bgm.want='final'};
- if(hsBuf)go(hsBuf);else{let w=hsPreload();if(w)w.then(go)}}
+ const go=b=>{if(b&&!ending&&bgm.mode==='battle')bgmCrossTo(b)};let u=hsAwkSrc;if(hsBufs[u])go(hsBufs[u]);else hsPreload(u).then(go)}
 {const bs=bgmBattleStart;bgmBattleStart=function(){window.__hsAwk=0;hsOn=false;
- if(isHashimo()&&hsOK){hsOn=true;hsSetBattle(HS_BGM);let L=BGM_LIST.slice();BGM_LIST.length=0;BGM_LIST.push(HS_BGM);try{return bs.apply(this,arguments)}finally{BGM_LIST.length=0;L.forEach(x=>BGM_LIST.push(x));hsPreload()}}
+ let mode=isHashimo()?'hs':isPara()?'para':'';
+ if(mode&&hsOK){hsOn=true;hsAwkSrc=mode==='hs'?HS_AWAKEN:JUDAI_BGM;hsSetBattle(HS_BGM);let L=BGM_LIST.slice();BGM_LIST.length=0;BGM_LIST.push(HS_BGM);window.__paraStart=HS_BGM;
+  try{return bs.apply(this,arguments)}finally{window.__paraStart=null;BGM_LIST.length=0;L.forEach(x=>BGM_LIST.push(x));hsPreload()}}
  if(BGM_FILES.battle===HS_BGM)hsSetBattle(BGM_LIST[0]);
  return bs.apply(this,arguments)}}
 {const as=ascend;ascend=function(f){let st=f&&f.stage,r=as.apply(this,arguments);try{if(f===p&&st===1&&f.stage===2&&!window.__NOR)hsAwaken()}catch(e){}return r}}
+try{if(isPara())hsCheck()}catch(e){}
+document.addEventListener('pointerdown',()=>{try{if(isPara())hsCheck()}catch(e){}},{capture:true,passive:true});
+
+// ==== 2026-12-04 ほかのアプリから戻ったときのBGM再開（Claudeアプリの中で遊ぶ場合も） ====
+// アプリの中の画面では「画面に戻った」の知らせが届かないことがあるので、タイマーの止まり具合から「しばらく裏にいた」ことを見つける。
+// 戻ったら自動で再開を試し、鳴らなければ次のタップで、音の仕組みごと作り直して続きから鳴らし直す
+{let last=Date.now(),need=false;
+ const should=()=>{try{return (bgm.mode==='battle'||bgm.mode==='final')&&!!document.querySelector('.arena.duel,.resultscreen')&&!(typeof isLite==='function'&&isLite())&&!soundCfg().muted}catch(e){return false}};
+ // 鳴っている曲を、今の位置から鳴らし直す
+ function restart(){let ctx=bgm.ctx;if(!ctx)return;
+  if(bgm.mode==='battle'){let a=bgm.el||bgmElement();let pos=0;try{pos=a.currentTime||0}catch(e){}try{a.pause()}catch(e){}try{a.currentTime=pos}catch(e){}bgmPlayBattle()}
+  else if(bgm.mode==='final'&&bgm.src&&bgm.src.buffer){let b=bgm.src.buffer,t0=bgm.srcT0,pos=0;try{pos=t0!=null?(ctx.currentTime-t0)%b.duration:0}catch(e){}
+   try{bgm.src.onended=null;bgm.src.stop()}catch(e){}try{bgm.src.disconnect()}catch(e){}
+   let s=ctx.createBufferSource();s.buffer=b;s.loop=true;s.connect(bgm.gain);s.start(ctx.currentTime,Math.max(0,pos||0));bgm.src=s;bgm.srcT0=ctx.currentTime-(pos||0)}}
+ // 音の仕組みを作り直す（iPhoneで、戻ったあと音の仕組みが固まったままのとき）
+ function rebuild(){let old=bgm.ctx,a=bgm.el,pos=0,buf=bgm.src&&bgm.src.buffer,fpos=0;try{pos=a?a.currentTime||0:0}catch(e){}
+  try{if(bgm.src&&old&&bgm.srcT0!=null)fpos=(old.currentTime-bgm.srcT0)%(buf?buf.duration:1)}catch(e){}
+  try{if(a)a.pause()}catch(e){}try{if(bgm.src){bgm.src.onended=null;bgm.src.stop()}}catch(e){}bgm.src=null;
+  try{if(old&&old.close&&old.state!=='closed')old.close().catch(()=>{})}catch(e){}bgm.ctx=null;bgm.gain=null;
+  if(a&&!a._load){bgm.el=null;bgm.elNode=null}   // 通常の<audio>は新しい音の仕組みにつなぎ直すため作り直す
+  let ctx=bgmCtx();if(!ctx)return;
+  if(bgm.mode==='battle'){let e=bgmElement();try{e.currentTime=pos}catch(er){}bgmPlayBattle()}
+  else if(bgm.mode==='final'&&buf){try{let s=ctx.createBufferSource();s.buffer=buf;s.loop=true;s.connect(bgm.gain);s.start(ctx.currentTime,Math.max(0,fpos||0));bgm.src=s;bgm.srcT0=ctx.currentTime-(fpos||0)}catch(e){}}}
+ function revive(byTap){if(!should())return;let ctx=bgm.ctx||bgmCtx();if(!ctx)return;
+  let p0=ctx.state==='running'?Promise.resolve():ctx.resume().catch(()=>{});
+  p0.then(()=>{restart();if(byTap)setTimeout(()=>{if(should()&&bgm.ctx&&bgm.ctx.state!=='running')rebuild()},400)})}
+ // タイマーが3秒以上止まっていたら「裏にいた」とみなす
+ setInterval(()=>{let now=Date.now();if(now-last>3000){need=true;setTimeout(()=>revive(false),150)}last=now},1000);
+ document.addEventListener('visibilitychange',()=>{if(document.hidden)need=true;else setTimeout(()=>revive(false),200)});
+ window.addEventListener('pageshow',()=>{need=true;setTimeout(()=>revive(false),200)});
+ // 次のタップ：戻ってきてから最初のタップ、または音が止まっているときは必ず鳴らし直す
+ const tap=()=>{if(!should())return;let ctx=bgm.ctx,stuck=!ctx||ctx.state!=='running'||(bgm.mode==='battle'&&bgm.el&&bgm.el.paused);if(need||stuck){need=false;revive(true)}};
+ ['pointerdown','touchend'].forEach(t=>document.addEventListener(t,tap,{capture:true,passive:true}))}
