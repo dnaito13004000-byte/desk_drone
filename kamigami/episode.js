@@ -116,26 +116,37 @@ const EP6={key:'ep6',thumb:'story/thumb/ep6.webp',no:'第6話',title:'退屈な�
 // 第9話：再戦。バトル前は「片目のアップ」で止め、次のタップで対戦紹介へ。勝ったら無言の大ゴマ3枚（1枚1タップ・自動送りなし）→ 締めの漫画
 // 第7話：流との再戦。時間切れの引き分けで終わる話。バトル中、ライガの攻撃が初めてハヤテに当たった瞬間に大ゴマ（動画）
 const EP7={key:'ep7',thumb:'story/thumb/ep7.webp',no:'第7話',title:'はじめての敗北',
- intro:Array.from({length:8},(_,i)=>'story/ep7/p'+String(i+1).padStart(2,'0')+'.webp'),
+ // 四コマは原稿1枚のまま置き、コマの位置（x,y,幅,高さ）で切り出して1コマずつ見せる（ファイル数を増やさないため）
+ intro:['story/ep7/in.webp#37,0,1126,540','story/ep7/in.webp#37,566,1126,438','story/ep7/in.webp#37,1031,1126,439','story/ep7/in.webp#37,1496,1126,488','story/ep7/in.webp#30,1984,1060,530','story/ep7/in.webp#29,2545,1061,519','story/ep7/in.webp#30,3095,1060,510','story/ep7/in.webp#29,3636,1061,588'],
  battle:{type:'story',hero:2,foe:{id:3,stage:0},rival:'早瀬流',note:'流（ハヤテ）との再戦。手加減なしの本気の流に、時間切れまで食らいつこう。',
   setup(){c.gauge=1},                              // 難易度高め：ハヤテの進化ゲージは1から（神殿は通常どおり3枚、手加減なし）
   forceFoeAscend:{evolveTurn:2,awakenTurn:5},      // ハヤテは2回目の番で進化、5回目の番で覚醒
   draw:{rounds:6},                                 // 6ラウンドで時間切れ。途中で勝っても負けても、そこで引き分けとして終わる
   bigOnHeroHit:{video:'story/ep7/big.mp4',images:['story/ep7/big1.webp','story/ep7/big2.webp']}},
  finale:[],
- outro:Array.from({length:8},(_,i)=>'story/ep7/p'+String(i+9).padStart(2,'0')+'.webp')};
+ outro:['story/ep7/out.webp#65,23,1070,491','story/ep7/out.webp#65,540,1070,455','story/ep7/out.webp#65,1021,1070,437','story/ep7/out.webp#65,1484,1070,479','story/ep7/out.webp#61,1984,1077,498','story/ep7/out.webp#61,2509,1077,461','story/ep7/out.webp#61,2999,1077,475','story/ep7/out.webp#61,3503,1077,465']};
+// 第8話：鍛冶場の猛。火渡猛（カグラ）との格上戦。カグラの進化（N→R）は必ず起き、その瞬間に大ゴマ（動画・音あり）
+const EP8={key:'ep8',thumb:'story/thumb/ep8.webp',no:'第8話',title:'鍛冶場の猛',
+ intro:['story/ep8/in.webp#19,0,1128,483','story/ep8/in.webp#19,508,1128,471','story/ep8/in.webp#19,1004,1128,454','story/ep8/in.webp#19,1483,1128,501','story/ep8/in.webp#109,1984,980,497','story/ep8/in.webp#109,2503,980,411','story/ep8/in.webp#109,2938,980,517','story/ep8/in.webp#109,3478,980,490'],
+ battle:{type:'story',hero:2,foe:{id:0,stage:0},rival:'火渡猛',note:'鍛冶場の猛とカグラ（烈火）との一戦。力押しの格上相手に、どこまで食らいつけるか。',
+  setup(){c.gauge=1;if(p.shrines.length>2)p.shrines.pop()},   // 難易度高め：カグラの進化ゲージは1から、こちらの神殿は2枚（相手は3枚）
+  forceFoeAscend:{evolveTurn:2,awakenTurn:99},                 // カグラは2回目の番で必ず進化（炎拳解放カグラ）。覚醒はしない
+  bigOnFoeEvolve:{video:'story/ep8/big.mp4',sound:true,images:['story/ep8/big1.webp','story/ep8/big2.webp']},
+  loseContinue:true},                                         // 負けても「続きを読む」で四コマへ進める（その場で再戦も選べる）
+ finale:[],
+ outro:['story/ep8/out.webp#62,55,884,546','story/ep8/out.webp#62,628,884,503','story/ep8/out.webp#62,1158,884,557','story/ep8/out.webp#62,1742,884,571','story/ep8/out.webp#114,2377,972,462','story/ep8/out.webp#114,2855,972,479','story/ep8/out.webp#114,3351,972,466','story/ep8/out.webp#110,3833,976,514']};
 const EP9={key:'ep9',thumb:'story/thumb/ep9.webp',no:'第9話',title:'約束の一手',
  intro:Array.from({length:8},(_,i)=>'story/ep9/p'+String(i+1).padStart(2,'0')+'.webp'),
  battle:{type:'story',hero:2,foe:{id:0,stage:0,shrines:2},rival:'猛',note:'猛とカグラとの再戦。今度は、二発目まで見えている。'},
  finale:[],
  outro:['story/ep9/big1.webp','story/ep9/big2.webp','story/ep9/big3.webp'].concat(Array.from({length:8},(_,i)=>'story/ep9/p'+String(i+9).padStart(2,'0')+'.webp'))};
-const EPISODES=[EP1,EP2,EP3,EP4,EP5,EP6,EP7,EP9];
+const EPISODES=[EP1,EP2,EP3,EP4,EP5,EP6,EP7,EP8,EP9];
 const epByKey=k=>EPISODES.find(e=>e.key===k);
 function epSave(){let s=storySave();if(!s.ep)s.ep={};return s.ep}
 function epUnlocked(ep){let i=EPISODES.indexOf(ep);return i<=0||!!epSave()[EPISODES[i-1].key]}
 // ---- 画像の先読み（コマ送り・大ゴマで読み込まない）----
 const EP_CACHE={};
-function epLoad(src){if(!EP_CACHE[src]){let i=new Image();i.decoding='async';i.src=src;EP_CACHE[src]={img:i,ready:(i.decode?i.decode():new Promise(r=>{i.onload=i.onerror=r})).catch(()=>{})}}return EP_CACHE[src]}
+function epLoad(src){src=String(src).split('#')[0];if(!EP_CACHE[src]){let i=new Image();i.decoding='async';i.src=src;EP_CACHE[src]={img:i,ready:(i.decode?i.decode():new Promise(r=>{i.onload=i.onerror=r})).catch(()=>{})}}return EP_CACHE[src]}
 function epPreload(list){(list||[]).forEach(epLoad)}
 // ---- 四コマ（1コマずつ）----
 let EPV=null,EPCUR=null;
@@ -155,7 +166,11 @@ function epTap(){let v=EPV;if(!v)return;
 async function epNext(){let v=EPV;if(!v||v.busy||v.n>=v.list.length)return;v.busy=true;
  let i=v.n++,src=v.list[i],c=epLoad(src);await c.ready;if(EPV!==v)return;
  let d=document.createElement('figure');d.className='cm-panel '+(/\/big\d+\.webp$/.test(src)?'cm-big':(i%2?'from-l':'from-r'));
- let img=c.img.cloneNode();img.alt='';d.appendChild(img);
+ let img=c.img.cloneNode();img.alt='';
+ // 「原稿#x,y,幅,高さ」なら、原稿からそのコマだけを切り出して見せる（縦横比そのまま）
+ let crop=/#(\d+),(\d+),(\d+),(\d+)$/.exec(src);
+ if(crop&&img.naturalWidth){let[x,y,w,h]=crop.slice(1).map(Number),W=img.naturalWidth,box=document.createElement('div');box.className='cm-crop';box.style.aspectRatio=w+'/'+h;
+  img.style.width=(W/w*100)+'%';img.style.marginLeft=(-x/w*100)+'%';img.style.marginTop=(-y/w*100)+'%';box.appendChild(img);d.appendChild(box)}else d.appendChild(img);
  let L=document.getElementById('cmL');if(!L)return;
  // 大ゴマは1枚だけを画面に置く（無言の間）。大ゴマの次のコマからは、また新しい紙面で始める
  {let big=d.classList.contains('cm-big'),S=document.getElementById('cmS');if(big||(S&&S.classList.contains('bigmode'))){L.innerHTML='';S&&S.classList.toggle('bigmode',big)}}
@@ -333,12 +348,17 @@ function epBigPanels(o){return new Promise(done=>{let lite=typeof isLite==='func
   w.onclick=()=>{if(!fading&&!fin)step()};   // 見せている間のタップで次へ（溶けている最中は進めない）
   requestAnimationFrame(()=>requestAnimationFrame(step))};
  if(lite||!o.video){stills();return}
- let v=document.createElement('video');v.src=o.video;v.muted=true;v.playsInline=true;v.setAttribute('playsinline','');v.preload='auto';w.classList.add('vid');w.appendChild(v);
+ let v=(EP_VID[o.video]&&!EP_VID[o.video].parentNode)?EP_VID[o.video]:document.createElement('video');if(!v.src)v.src=o.video;v.muted=true;v.playsInline=true;v.setAttribute('playsinline','');v.preload='auto';try{v.currentTime=0}catch(e){}w.classList.add('vid');w.appendChild(v);
+ // 音つきの動画は、音量設定に合わせて音を出す（音が出せないときは無音で流す）
+ let snd=null;try{snd=soundCfg()}catch(e){}if(o.sound&&snd&&!snd.muted&&snd.volume>0){v.muted=false;v.volume=Math.min(1,snd.volume)}
  let started=false,to=setTimeout(()=>{if(!started){try{v.pause()}catch(e){}stills()}},3000);
  v.addEventListener('playing',()=>{started=true;clearTimeout(to);requestAnimationFrame(()=>w.classList.add('show'))},{once:true});
  v.addEventListener('ended',()=>close(),{once:true});
  v.addEventListener('error',()=>{if(!started){clearTimeout(to);stills()}},{once:true});
- let pr=v.play();if(pr&&pr.catch)pr.catch(()=>{if(!started){clearTimeout(to);stills()}})})}
+ let pr=v.play();if(pr&&pr.catch)pr.catch(()=>{if(started)return;if(!v.muted){v.muted=true;let p2=v.play();if(p2&&p2.catch)p2.catch(()=>{if(!started){clearTimeout(to);stills()}});return}clearTimeout(to);stills()})})}
+const EP_VID={};
+// バトル開始時に大ゴマの素材を先に読み込んでおく（出す瞬間に引っかからないように）
+function epPreloadBig(o){if(!o)return;epPreload(o.images||[]);if(o.video&&!EP_VID[o.video]&&!(typeof isLite==='function'&&isLite())){let v=document.createElement('video');v.preload='auto';v.muted=true;v.playsInline=true;v.setAttribute('playsinline','');v.src=o.video;try{v.load()}catch(e){}EP_VID[o.video]=v}}
 // ライガ（自分の主神）の攻撃が初めてハヤテ（相手の主神）に当たった瞬間：バトルを止めて大ゴマ → 再開
 {const sk=strike;strike=async function(f,u,d,v){let ep=epByKey(window.__epBattle),B=ep&&ep.battle,hp0=v&&v.hp,sh0=d&&d.shrines&&d.shrines.length;
  let r=await sk.apply(this,arguments);
@@ -346,7 +366,15 @@ function epBigPanels(o){return new Promise(done=>{let lite=typeof isLite==='func
   let wasBusy=busy;busy=true;document.querySelectorAll('.handzoom,.tapview,.ep-hint').forEach(x=>x.remove());
   await epBigPanels(B.bigOnHeroHit);busy=wasBusy;if(!ending)render()}}catch(e){}
  return r}}
-{const sb=epStartBattle;epStartBattle=function(){window.__epBigShown=0;window.__epDrawShown=0;return sb.apply(this,arguments)}}
+{const sb=epStartBattle;epStartBattle=function(key){window.__epBigShown=0;window.__epDrawShown=0;let r=sb.apply(this,arguments);try{let ep=epByKey(key),B=ep&&ep.battle;if(B){epPreloadBig(B.bigOnHeroHit);epPreloadBig(B.bigOnFoeEvolve);epPreload(ep.outro)}}catch(e){}return r}}
+// 第8話：相手の主神が進化した瞬間（進化の演出が終わったところ）でバトルを止めて大ゴマ → 再開
+{const au=ascendUI;ascendUI=async function(f){let ep=epByKey(window.__epBattle),B=ep&&ep.battle,st=f&&f.stage;let r=await au.apply(this,arguments);
+ try{if(B&&B.bigOnFoeEvolve&&f===c&&st===0&&c.stage===1&&!window.__epBigShown&&!ending&&!window.__NOR){window.__epBigShown=1;let wasBusy=busy;busy=true;
+  document.querySelectorAll('.handzoom,.tapview,.ep-hint').forEach(x=>x.remove());await epBigPanels(B.bigOnFoeEvolve);busy=wasBusy;if(!ending)render()}}catch(e){}
+ return r}}
+// 負けても先へ進める話（第8話）：敗北画面に「続きを読む」を足す
+{const el=epLose;epLose=function(ep){let r=el.apply(this,arguments);try{if(ep&&ep.battle.loseContinue){let A=document.querySelector('.resultscreen .rs-actions');if(A){let b=document.createElement('button');b.className='btn-navy';b.textContent='続きを読む';b.onclick=()=>epAfterWin(ep);A.insertBefore(b,A.children[1]||null)}
+  let why=document.querySelector('.resultscreen .rs-why');if(why)why.textContent='もう一度挑戦するか、このまま続きを読むかを選べます。'}}catch(e){}return r}}
 // 時間切れ：決めたラウンド数を終えて自分の番が来たら、引き分けで終わる
 {const bg=begin;begin=function(f){let r=bg.apply(this,arguments);try{let ep=epDrawB();if(ep&&f===p&&!ending&&round>ep.battle.draw.rounds){ending='引き分け';latest='時間切れ'}}catch(e){}return r}}
 // 決着（勝ち・負け・時間切れ）はすべて「引き分け」として、時間切れの表示 → 締めの四コマ → 完了

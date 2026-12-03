@@ -843,3 +843,7 @@ html.lite .asura-video video{animation-name:liteFade!important}
 @keyframes tuIn{to{opacity:1}}@keyframes tuOut{from{opacity:1}to{opacity:0}}
 .ep-timer{position:fixed;left:50%;top:calc(env(safe-area-inset-top,0px) + 54px);transform:translateX(-50%);z-index:60;pointer-events:none;padding:4px 12px;border-radius:999px;background:#0b1030e6;border:1px solid #e8c46a88;color:#ffe7a8;font-size:12px;font-weight:700;letter-spacing:.05em;white-space:nowrap}
 .ep-timer.last{border-color:#ff8a6a;color:#ffd0c0}
+
+/* 原稿からコマを切り出して見せる（第7話） */
+.cm-panel .cm-crop{width:100%;overflow:hidden;line-height:0}
+.cm-panel .cm-crop img{display:block;max-width:none;height:auto}
