@@ -159,14 +159,14 @@ const EP10={key:'ep10',thumb:'story/ep10/sheet.webp#0,10168,1024,576,1024',thumb
 // ラストは改訂版：チラシの裏（決勝の記録・同じ二人）→「今日のあの芽…」→「来てよ、私たちの大会に」→「うん。約束！」→ 転校生の話。
 // 旧原稿の「だったら今度は、うちの大会に来てよ」のコマと、悠真の「本社に届ける最初の声だ」のコマは、招待が二重にならないよう使わない
 const EP11={key:'ep11',thumb:'story/thumb/ep11.webp',thumbHasTitle:true,no:'第11話',title:'来てよ、私たちの大会に',
- intro:['story/ep11/in.webp#4,3,1078,364','story/ep11/in.webp#3,378,1079,352','story/ep11/in.webp#4,741,1078,317','story/ep11/in.webp#0,1069,1086,377','story/ep11/in.webp#2,1450,939,411','story/ep11/in.webp#2,1872,939,404','story/ep11/in.webp#2,2287,939,401','story/ep11/in.webp#2,2699,939,419'],
+ intro:['story/ep11/in.webp#4,3,1078,364','story/ep11/in.webp#3,378,1079,352','story/ep11/in.webp#4,741,1078,317','story/ep11/in.webp#0,1069,1086,377','story/ep11/in.webp#2,1450,939,411','story/ep11/in.webp#2,1872,939,403','story/ep11/in.webp#2,2287,939,401','story/ep11/in.webp#2,2699,939,419'],
  battle:{type:'story',hero:5,player:'榊原葵',foe:{id:3,stage:0},rival:'汐見伊吹',note:'学校の温室脇での地区交流戦。隣地区から来た伊吹（ハヤテ）と、大地のコダマで向き合おう。',
   practice:true,practiceLabel:'地区交流戦 終了',
   noPack2:true,   // 第二弾「異国の神々」のカードは第14話から。この話の両デッキは既存の大地・奔流だけで組む
-  // 伊吹のハヤテが初めて攻撃した瞬間（ダメージの直前）に1回だけ。動画が読めないときは原画2枚を続けて表示
-  museOnFoeAttack:{video:'story/ep11/muse.mp4',anyTime:true,fade:600,hold:1600,skip:true,images:['story/ep11/muse1.webp','story/ep11/muse2.webp']}},
+  // 決着の瞬間（勝ち・負けどちらでも）にMUSE動画（ハヤテの水流をコダマの根が分ける）→ 勝ち／負けの表示 → 感想戦。読めないときは原画2枚を続けて表示
+  finishVideo:{video:'story/ep11/muse.mp4',skip:true,fade:600,hold:1600,images:['story/ep11/muse1.webp','story/ep11/muse2.webp']}},
  finale:[],
- outro:['story/ep11/out.webp#1,1,939,413','story/ep11/out.webp#1,422,939,409','story/ep11/out.webp#2,840,938,410','story/ep11/out.webp#0,1256,939,415','story/ep11/out.webp#0,3344,1080,1560@solo','story/ep11/out.webp#0,4904,934,428','story/ep11/out.webp#0,5332,760,820','story/ep11/out.webp#4,2118,933,384','story/ep11/out.webp#4,2868,933,473']};
+ outro:['story/ep11/out.webp#1,1,939,416','story/ep11/out.webp#0,420,941,413','story/ep11/out.webp#1,842,938,411','story/ep11/out.webp#1,1261,938,411','story/ep11/out.webp#0,3344,1080,1560@solo','story/ep11/out.webp#0,4904,934,428','story/ep11/out.webp#0,5332,760,820','story/ep11/out.webp#3,2118,934,384','story/ep11/out.webp#4,2868,933,473']};
 const EPISODES=[EP1,EP2,EP3,EP4,EP5,EP6,EP7,EP8,EP9,EP10,EP11];
 const epByKey=k=>EPISODES.find(e=>e.key===k);
 function epSave(){let s=storySave();if(!s.ep)s.ep={};return s.ep}
