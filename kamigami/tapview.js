@@ -61,3 +61,77 @@ function view(kind,ref){let html='',name='',live='',more=null;
 // 勝負がついた・画面が変わったら閉じる
 setInterval(()=>{let o=document.querySelector('.tapview');if(o&&(ending||!document.querySelector('.arena.duel')))o.remove()},500);
 })();
+
+// ==== 2026-12-03 効果が起きたことを見えるように ＋ 対象を選ぶ場面をはっきりさせる ====
+(function(){
+ const live=()=>!window.__NOR&&!!document.querySelector('.arena.duel');
+ const nm=u=>{try{return names[u.id]||String(u.id)}catch(e){return '?'}};
+ const isTok=u=>!!(u&&(u.tok||(typeof EXP_CARDS!=='undefined'&&EXP_CARDS[u.id]&&EXP_CARDS[u.id].token)));
+ // 盤面の状態を取っておき、あとで比べて「何が起きたか」を言葉にする
+ function snapAll(){let S={};for(const f of [p,c]){if(!f)continue;S[f===p?'p':'c']={hand:f.hand.length,mp:f.mp,souls:f.souls||0,grave:(f.grave||[]).length,
+  units:f.units.map(u=>({u,hp:u.hp,atk:atkOf(u),bind:!!u.bindNext,cut:(typeof dmgCut==='function'?dmgCut(u):0)+(u.shield?1:0)+(u.bar?Object.keys(u.bar).length:0)}))}}return S}
+ function describe(A,B,self){let out=[];for(const k of ['p','c']){let a=A[k],b=B[k];if(!a||!b)continue;let f=k==='p'?p:c,mine=(f===self);
+  let before=new Map(a.units.map(x=>[x.u,x]));
+  for(const x of b.units){let o=before.get(x.u);if(!o){if(x.u!==self.__enterUnit)out.push((isTok(x.u)?'幻影':nm(x.u))+'が場に出た');continue}
+   if(x.hp<o.hp)out.push(nm(x.u)+'に'+(o.hp-x.hp)+'ダメージ');else if(x.hp>o.hp)out.push(nm(x.u)+'を'+(x.hp-o.hp)+'回復');
+   if(x.atk!==o.atk)out.push(nm(x.u)+'の攻撃力'+(x.atk>o.atk?'+':'')+(x.atk-o.atk));
+   if(x.bind&&!o.bind)out.push(nm(x.u)+'は次のターン攻撃できない');
+   if(x.cut>o.cut)out.push(nm(x.u)+'にシールド')}
+  for(const o of a.units)if(!b.units.some(x=>x.u===o.u))out.push(nm(o.u)+(o.u.hp<=0?'を倒した':'を手札に戻した'));
+  let dh=b.hand-a.hand;if(mine&&dh>0)out.push((b.grave<a.grave?'墓地から':'')+dh+'枚'+(b.grave<a.grave?'手札に戻した':'引いた'));
+  if(b.mp>a.mp)out.push('神力+'+(b.mp-a.mp));
+  if(b.souls>a.souls&&mine)out.push('魂+'+(b.souls-a.souls))}
+  return [...new Set(out)]}
+ // 効果の知らせ（画面上部に重ねて出る。揺れなし・フェードのみ）
+ let stack=null;function toast(side,title,lines){if(!live())return;if(!stack||!stack.isConnected){stack=document.createElement('div');stack.className='fx-stack';document.body.appendChild(stack)}
+  let t=document.createElement('div');t.className='fx-toast '+(side===p?'me':'foe');t.innerHTML='<b>'+(side===p?'':'相手の')+title+'</b>'+(lines.length?'<span>'+lines.slice(0,3).join('<br>')+'</span>':'');
+  stack.appendChild(t);while(stack.children.length>3)stack.firstChild.remove();setTimeout(()=>{t.classList.add('out');setTimeout(()=>t.remove(),500)},2600)}
+ // 選択の画面（askChoice）が閉じるまで待ってから比べる（自分で選ぶ効果も、選んだあとの結果を出す）
+ function afterAsk(fn){let n=0;const tick=()=>{if(document.querySelector('.handzoom.ask')&&n++<300){setTimeout(tick,150);return}setTimeout(fn,60)};setTimeout(tick,30)}
+ // 登場時
+ {const oe=onEnter;onEnter=function(f,u){if(!live()||!u||u.hero)return oe.apply(this,arguments);let A=snapAll(),hp=snap();f.__enterUnit=u;let r;try{r=oe.apply(this,arguments)}finally{}
+  afterAsk(()=>{try{let L=describe(A,snapAll(),f);f.__enterUnit=null;if(L.length){toast(f,cardLabel(handKey(u.id))+'：登場時の効果',L);try{render();diffFx(hp)}catch(e){}}}catch(e){}});return r}}
+ // ターン終了時
+ {const te=turnEndFx;turnEndFx=function(f){if(!live()||!f)return te.apply(this,arguments);let A=snapAll(),hp=snap(),r=te.apply(this,arguments);
+  try{let L=describe(A,snapAll(),f);if(L.length){toast(f,'ターン終了時の効果',L);try{diffFx(hp)}catch(e){}}}catch(e){}return r}}
+ // 自分のしもべの「敵1体」を選ぶ登場時効果（天翔ける神鷲・歌で惑わす海の魔女・深淵の大海獣）は、自分で対象を選ぶ（相手側は今までどおり自動）
+ const PICK={'zs-1':{t:'落雷1を落とす敵を選ぶ',hero:true},'ps-2':{t:'次の相手のターンに攻撃できなくする敵のしもべを選ぶ',hero:false,ok:x=>!x.bindNext},'ps-4':{t:'手札に戻す敵のしもべを選ぶ',hero:false}};
+ {const oe=onEnter;onEnter=function(f,u){let P=u&&PICK[u.id];if(!P||!f||autoSide(f)||!live())return oe.apply(this,arguments);
+  let d=foeOf(f),L=d.units.filter(x=>x.hp>0&&(P.hero||!x.hero)&&(!P.ok||P.ok(x)));if(L.length<=1)return oe.apply(this,arguments);
+  let id=u.id;u.id='__pending';let r;try{r=oe.apply(this,arguments)}finally{u.id=id}
+  runAsk(async()=>{let t=await askChoice(cardLabel(id)+'（登場時）',P.t,L.map(unitOpt));t=t||L[0];if(!t||!d.units.includes(t))return;let before=snap();
+   if(id==='zs-1'){let n=1+f.units.filter(x=>x.id==='zs-2'&&x.hp>0).length,x=hurt(t,n);latest+='　神鷲：'+names[t.id]+'に'+x}
+   else if(id==='ps-2')bindFoe(f,t);
+   else if(id==='ps-4'){d.units=d.units.filter(x=>x!==t);if(!(EXP_CARDS[t.id]&&EXP_CARDS[t.id].token))d.hand.push(handKey(t.id))}
+   try{settle(d,f)}catch(e){}render();try{await diffFx(before)}catch(e){}});return r}}
+ // 対象を選ぶ場面：上に大きな案内、選べる神を強く光らせ、選べないものを暗く
+ let bar=null;
+ function tgtMode(){if(!live()||ending||turn!==p)return null;if(skillMode&&skillMode.prompt)return {msg:skillMode.prompt,name:skillMode.name||''};
+  if(attackMode&&attacker>=0){let u=typeof selectedGod==='function'?selectedGod(attacker):null;return {msg:'攻撃する相手をタップ',name:u?nm(u)+'で攻撃':'',atk:1}}return null}
+ function sync(){let m=tgtMode(),a=document.querySelector('.arena.duel');document.documentElement.classList.toggle('tgt-mode',!!m);if(a){a.classList.toggle('tgt-mode',!!m);a.classList.toggle('tgt-atk',!!(m&&m.atk))}
+  if(m){if(!bar||!bar.isConnected){bar=document.createElement('div');bar.className='tgt-bar';bar.setAttribute('role','status');document.body.appendChild(bar)}
+   bar.innerHTML='<small>'+m.name+'</small><b>👆 '+m.msg+'</b><button type="button">やめる</button>';bar.querySelector('button').onclick=e=>{e.stopPropagation();skillMode=null;attacker=-1;attackMode=false;sel=-1;render()}}
+  else if(bar){bar.remove();bar=null}}
+ {const rd=render;render=function(){let r=rd.apply(this,arguments);try{sync()}catch(e){}return r}}
+ let st=document.createElement('style');st.textContent=`
+.fx-stack{position:fixed;left:50%;top:calc(env(safe-area-inset-top,0px) + 96px);transform:translateX(-50%);z-index:70;display:grid;gap:6px;width:min(92vw,420px);pointer-events:none}
+.fx-toast{padding:8px 14px;border-radius:12px;background:#0b1030ee;border:1px solid #e8c46a;color:#fff6df;box-shadow:0 6px 18px #000a;animation:fxIn .35s ease both;font-size:13px;line-height:1.45}
+.fx-toast.foe{border-color:#ff9c7a}
+.fx-toast b{display:block;color:#ffe7a8;font-size:14px}.fx-toast.foe b{color:#ffc4ad}
+.fx-toast span{display:block;color:#e8e2d0}
+.fx-toast.out{opacity:0;transition:opacity .5s}
+@keyframes fxIn{from{opacity:0}}
+.tgt-bar{position:fixed;left:50%;bottom:calc(env(safe-area-inset-bottom,0px) + 150px);transform:translateX(-50%);width:min(88vw,380px);box-sizing:border-box;z-index:65;display:grid;gap:4px;justify-items:center;padding:10px 18px 12px;border-radius:16px;background:#1a1405f0;border:2px solid #ffd76a;box-shadow:0 0 0 4px #ffd76a33,0 10px 30px #000c;text-align:center;pointer-events:auto;animation:tgtGlow 1.4s ease-in-out infinite}
+.tgt-bar small{color:#e8c46a;font-size:12px;font-weight:700}
+.tgt-bar b{color:#fff6df;font-size:17px;letter-spacing:.04em}
+.tgt-bar button{margin-top:4px;padding:4px 16px;border-radius:999px;border:1px solid #e8c46a88;background:#0b1030;color:#ffe7a8;font-size:13px}
+@keyframes tgtGlow{50%{box-shadow:0 0 0 6px #ffd76a55,0 10px 30px #000c}}
+.arena.duel.tgt-mode:not(.tgt-atk) .unit:not(.target):not(.picked),.arena.duel.tgt-atk .zone.foe .unit:not(.target),.arena.duel.tgt-atk .foe .unit:not(.target),.arena.duel.tgt-mode .shrine:not(.target){filter:brightness(.45) saturate(.6);transition:filter .25s}
+.arena.duel.tgt-mode .unit.target,.arena.duel.tgt-mode .shrine.target{filter:none;z-index:3}
+.arena.duel.tgt-mode .unit.target:before{border:3px solid #fff2a8!important;box-shadow:0 0 0 3px #ffd76a88,0 0 22px 6px #ffd76a!important;animation:tgtRing 1.1s ease-in-out infinite}
+.arena.duel.tgt-mode .unit.target:after{content:'タップ';position:absolute;left:50%;bottom:-10px;transform:translateX(-50%);padding:1px 10px;border-radius:999px;background:#ffd76a;color:#2a1a00;font-size:11px;font-weight:800;z-index:4;pointer-events:none;white-space:nowrap}
+.arena.duel.tgt-mode .shrine.target .back{box-shadow:0 0 0 3px #ffd76a,0 0 18px #ffd76a!important}
+@keyframes tgtRing{50%{box-shadow:0 0 0 5px #ffd76aaa,0 0 30px 10px #ffd76a!important}}
+@media (prefers-reduced-motion:reduce){.tgt-bar,.arena.duel.tgt-mode .unit.target:before{animation:none}}
+`;document.head.appendChild(st);
+})();
