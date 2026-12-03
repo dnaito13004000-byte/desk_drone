@@ -1741,6 +1741,9 @@ function hsAwaken(){if(!hsOn||window.__hsAwk||ending||bgm.mode!=='battle')return
  if(BGM_FILES.battle===HS_BGM)hsSetBattle(BGM_LIST[0]);
  return bs.apply(this,arguments)}}
 {const as=ascend;ascend=function(f){let st=f&&f.stage,r=as.apply(this,arguments);try{if(f===p&&st===1&&f.stage===2&&!window.__NOR)hsAwaken()}catch(e){}return r}}
+// パラくんモード：「覚醒できる」状態になった時点で十代のテーマへ（覚醒の演出のときには、もう十代のテーマが流れているように）
+{const rd=render;render=function(){let r=rd.apply(this,arguments);try{if(hsOn&&!window.__hsAwk&&hsAwkSrc===JUDAI_BGM&&!ending&&!window.__NOR&&p&&p.stage===1&&canAwaken(p))hsAwaken()}catch(e){}return r}}
+{const au=ascendUI;ascendUI=function(f){try{if(f===p&&hsOn&&hsAwkSrc===JUDAI_BGM&&p.stage===1)hsAwaken()}catch(e){}return au.apply(this,arguments)}}
 try{if(isPara())hsCheck()}catch(e){}
 document.addEventListener('pointerdown',()=>{try{if(isPara())hsCheck()}catch(e){}},{capture:true,passive:true});
 
