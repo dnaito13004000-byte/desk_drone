@@ -1358,9 +1358,11 @@ function settingsOpen(){document.querySelectorAll('.settings-modal').forEach(x=>
   +'<div class="st-row"><div class="st-txt"><b>管理者モード</b><small>ストーリーの全話を開放します（前の話をクリアしていなくても遊べます）。クリア記録などのセーブ内容は変わりません。</small></div>'
   +'<button class="st-toggle st-admin'+(isAdmin()?' on':'')+'" role="switch" aria-checked="'+isAdmin()+'" aria-label="管理者モード"><i></i></button></div>'
   +(isAdmin()?'<div class="st-row st-sub"><div class="st-txt"><b>パラくんモード</b><small>バトルの音楽をすべて「十代のテーマ」にして、召喚・呪文などでボイスを流します（管理者モードの中の設定）。</small></div>'
-  +'<button class="st-toggle st-para'+(isPara()?' on':'')+'" role="switch" aria-checked="'+isPara()+'" aria-label="パラくんモード"><i></i></button></div>':'')
+  +'<button class="st-toggle st-para'+(isPara()?' on':'')+'" role="switch" aria-checked="'+isPara()+'" aria-label="パラくんモード"><i></i></button></div>'
+  +'<div class="st-row st-sub"><div class="st-txt"><b>ハシモモード</b><small>バトルの音楽をOSTに。自分の主神が覚醒したら「運命のテーマ」に切り替わります（パラくんモードとはどちらか一方）。</small></div>'
+  +'<button class="st-toggle st-hashimo'+(isHashimo()?' on':'')+'" role="switch" aria-checked="'+isHashimo()+'" aria-label="ハシモモード"><i></i></button></div>':'')
   +'<button class="st-close">閉じる</button></div>';
-  o.querySelector('.st-toggle').onclick=()=>{setLite(!isLite());draw()};o.querySelector('.st-admin').onclick=()=>{setAdmin(!isAdmin());draw();if(document.querySelector('.storymenu')&&typeof storyMenu==='function')storyMenu()};{let pb=o.querySelector('.st-para');if(pb)pb.onclick=()=>{setPara(!isPara());draw()}}o.querySelector('.st-close').onclick=()=>o.remove()};
+  o.querySelector('.st-toggle').onclick=()=>{setLite(!isLite());draw()};o.querySelector('.st-admin').onclick=()=>{setAdmin(!isAdmin());draw();if(document.querySelector('.storymenu')&&typeof storyMenu==='function')storyMenu()};{let pb=o.querySelector('.st-para');if(pb)pb.onclick=()=>{let v=!isPara();setPara(v);if(v)setHashimo(false);draw()};let hb=o.querySelector('.st-hashimo');if(hb)hb.onclick=()=>{let v=!isHashimo();setHashimo(v);if(v)setPara(false);draw()}}o.querySelector('.st-close').onclick=()=>o.remove()};
  o.onclick=e=>{if(e.target===o)o.remove()};draw();document.body.appendChild(o)}
 // ==== 2026-11-29 CT：天気（晴れ／雨）を廃止。天気に依存していた効果は、天象の軸「シールド」に変換 ====
 // シールド＝「次に受けるダメージ−N」（u.shield）。1体に1つ、大きい方に置き換わる。ダメージを受けたら消える
@@ -1705,3 +1707,27 @@ function bgmKick(){if(!bgmWanted())return;try{let ctx=bgmCtx();if(ctx&&ctx.state
  ['pointerdown','touchend','click'].forEach(t=>document.addEventListener(t,()=>{if(bgmWanted()){let ctx=bgm.ctx;if((ctx&&ctx.state!=='running')||(bgm.mode==='battle'&&bgm.el&&bgm.el.paused))bgmKick()}},{capture:true,passive:true}));
  // 音の仕組みが勝手に止まったとき（着信・ほかのアプリの音など）も、画面が出ていれば再開を試す
  let hooked=null;setInterval(()=>{try{if(bgm.ctx&&hooked!==bgm.ctx){hooked=bgm.ctx;bgm.ctx.addEventListener('statechange',()=>{if(bgm.ctx.state!=='running'&&!document.hidden)sched()})}}catch(e){}},1000)}
+
+// ==== 2026-12-03 ハシモモード（管理者モードの中の設定。パラくんモードとはどちらか一方）====
+// バトルの音楽は OST（sfx/bgm-hashimo.mp3）。自分の主神が覚醒した瞬間に「運命のテーマ」（sfx/bgm-hashimo-awaken.mp3）へ切り替える。
+// 音源が置かれていないときは通常の音楽のまま
+function isHashimo(){try{return isAdmin()&&localStorage.getItem('kamigami-hashimo')==='1'}catch(e){return false}}
+function setHashimo(v){try{v?localStorage.setItem('kamigami-hashimo','1'):localStorage.removeItem('kamigami-hashimo')}catch(e){}}
+const HS_BGM='sfx/bgm-hashimo.mp3',HS_AWAKEN='sfx/bgm-hashimo-awaken.mp3';
+let hsOK=null;function hsCheck(){if(hsOK!==null)return;hsOK=false;Promise.all([HS_BGM,HS_AWAKEN].map(u=>fetch(u,{method:'HEAD'}).then(r=>r.ok).catch(()=>false))).then(a=>{hsOK=a.every(Boolean)})}
+try{if(isHashimo())hsCheck()}catch(e){}
+document.addEventListener('pointerdown',()=>{try{if(isHashimo())hsCheck()}catch(e){}},{capture:true,passive:true});
+function hsSetBattle(src){let a=bgm.el;if(BGM_FILES.battle===src)return;BGM_FILES.battle=src;BGM_FILES.final=src;if(a){try{a.pause()}catch(e){}if(a._load){if(a._src){try{a._src.stop()}catch(e){}a._src=null}a._buf=null;a._loading=null;a.currentTime=0}else{a.src=src;try{a.load()}catch(e){}}}}
+// 運命のテーマ：曲頭を落とさないよう、対戦開始時にデコードまで済ませておく
+let hsBuf=null,hsLoading=null,hsOn=false;
+function hsPreload(){let ctx=bgmCtx();if(!ctx||hsBuf||hsLoading)return hsLoading;hsLoading=fetch(HS_AWAKEN).then(r=>{if(!r.ok)throw 0;return r.arrayBuffer()}).then(ab=>new Promise((res,rej)=>ctx.decodeAudioData(ab,res,rej))).then(b=>{hsBuf=b;return b}).catch(()=>{hsLoading=null;return null});return hsLoading}
+// 覚醒の瞬間：OSTを止めて、運命のテーマを0秒から（1試合1回）
+function hsAwaken(){if(!hsOn||window.__hsAwk||ending||bgm.mode!=='battle')return;window.__hsAwk=1;
+ const go=b=>{if(!b||ending||bgm.mode!=='battle')return;let ctx=bgmCtx();if(!ctx)return;bgmStopFinal();let s=ctx.createBufferSource();s.buffer=b;s.loop=true;s.connect(bgm.gain);bgmApply();
+  if(bgm.el)try{bgm.el.pause()}catch(e){}s.start(ctx.currentTime,0);bgm.src=s;bgm.mode='final';bgm.want='final'};
+ if(hsBuf)go(hsBuf);else{let w=hsPreload();if(w)w.then(go)}}
+{const bs=bgmBattleStart;bgmBattleStart=function(){window.__hsAwk=0;hsOn=false;
+ if(isHashimo()&&hsOK){hsOn=true;hsSetBattle(HS_BGM);let L=BGM_LIST.slice();BGM_LIST.length=0;BGM_LIST.push(HS_BGM);try{return bs.apply(this,arguments)}finally{BGM_LIST.length=0;L.forEach(x=>BGM_LIST.push(x));hsPreload()}}
+ if(BGM_FILES.battle===HS_BGM)hsSetBattle(BGM_LIST[0]);
+ return bs.apply(this,arguments)}}
+{const as=ascend;ascend=function(f){let st=f&&f.stage,r=as.apply(this,arguments);try{if(f===p&&st===1&&f.stage===2&&!window.__NOR)hsAwaken()}catch(e){}return r}}
