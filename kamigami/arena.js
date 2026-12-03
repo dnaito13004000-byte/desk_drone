@@ -1582,3 +1582,24 @@ document.addEventListener('click',e=>{if(e.target.closest('.resultscreen button,
 setInterval(()=>{try{if(bgm.mode&&!document.querySelector('.arena.duel,.resultscreen'))bgmStop()}catch(e){}},400);
 // 結果画面でアプリから戻ったときも続きから
 document.addEventListener('visibilitychange',()=>{try{if(!document.hidden&&bgm.want==='battle'&&ending&&document.querySelector('.resultscreen')&&!(typeof isLite==='function'&&isLite()))bgmPlayBattle()}catch(e){}});
+
+// ==== 2026-12-03 覚醒ボイス：対戦BGMが「遊城十代のテーマ」（bgm-battle2）のとき、自分の主神の覚醒動画と同時にボイスを流す ====
+// 音源 sfx/voice-judai-awaken.mp3。Web Audioで鳴らす（iPhoneの消音スイッチ・音量設定・軽量化モードに従う）。声が埋もれないよう、ボイスの間だけBGMを少し下げる
+const JUDAI_BGM='sfx/bgm-battle2.mp3',JUDAI_VOICE='sfx/voice-judai-awaken.mp3';
+const jv={buf:null,loading:null,mine:false};
+function jvLoad(){let ctx=bgmCtx();if(!ctx)return Promise.resolve(null);if(jv.buf)return Promise.resolve(jv.buf);
+ if(!jv.loading)jv.loading=fetch(JUDAI_VOICE).then(r=>{if(!r.ok)throw 0;return r.arrayBuffer()}).then(ab=>new Promise((res,rej)=>ctx.decodeAudioData(ab,res,rej))).then(b=>{jv.buf=b;return b}).catch(()=>{jv.loading=null;return null});
+ return jv.loading}
+function jvActive(){return BGM_FILES.battle===JUDAI_BGM&&!!bgm.mode&&!(typeof isLite==='function'&&isLite())}
+function jvPlay(){try{let s=soundCfg();if(!jvActive()||s.muted||!(s.volume>0))return;jvLoad().then(b=>{let ctx=bgmCtx();if(!b||!ctx)return;
+ let g=ctx.createGain();g.gain.value=Math.min(1,s.volume);g.connect(ctx.destination);let src=ctx.createBufferSource();src.buffer=b;src.connect(g);
+ let t=ctx.currentTime,lv=bgmLevel();if(bgm.gain){bgm.gain.gain.cancelScheduledValues(t);bgm.gain.gain.setValueAtTime(lv,t);bgm.gain.gain.linearRampToValueAtTime(lv*0.45,t+0.15);
+  bgm.gain.gain.setValueAtTime(lv*0.45,t+b.duration);bgm.gain.gain.linearRampToValueAtTime(lv,t+b.duration+0.6)}
+ src.onended=()=>{try{src.disconnect();g.disconnect()}catch(e){}};src.start(t)})}catch(e){}}
+// 覚醒動画の映像が動き出した瞬間に鳴らす（自分の主神のときだけ）
+function jvHook(v){if(!v||!jv.mine||!jvActive())return;jv.mine=false;let once=()=>{v.removeEventListener('playing',once);jvPlay()};v.addEventListener('playing',once)}
+{const ps=playSrVideo;playSrVideo=function(id){try{if(document.querySelector('.arena.duel'))jvHook(srVideoEl(id))}catch(e){}return ps.apply(this,arguments)}}
+{const pa=playAsuraVideo;playAsuraVideo=function(){try{jvHook(asuraVideoEl())}catch(e){}return pa.apply(this,arguments)}}
+{const au=ascendUI;ascendUI=async function(f){jv.mine=!!(f&&f===p);try{return await au.apply(this,arguments)}finally{jv.mine=false}}}
+// 十代のテーマが選ばれた対戦では、開始時にボイスを先読み
+{const bs=bgmBattleStart;bgmBattleStart=function(){let r=bs.apply(this,arguments);try{if(BGM_FILES.battle===JUDAI_BGM)jvLoad()}catch(e){}return r}}
