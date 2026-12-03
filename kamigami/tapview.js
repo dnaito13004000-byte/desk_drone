@@ -114,6 +114,11 @@ setInterval(()=>{let o=document.querySelector('.tapview');if(o&&(ending||!docume
   // 主神の効果（特技）がいま使えるあいだ、自分の主神を光らせ続ける（使ったり、神力が足りなくなったら消える）
   try{let h=heroOf(p),el=h&&document.getElementById('u'+h.uid),on=!!(el&&!m&&turn===p&&!ending&&!busy&&!window.__autoBattle&&typeof canSkill==='function'&&canSkill(p));
    document.querySelectorAll('.unit.fx-ready').forEach(x=>{if(x!==el||!on)x.classList.remove('fx-ready')});if(on)el.classList.add('fx-ready')}catch(e){}
+  // 主神カードの左右に縦書きの札：左「効果発動可」、右「進化可／覚醒可」
+  try{document.querySelectorAll('.side-tag').forEach(x=>x.remove());let h=heroOf(p),el=h&&document.getElementById('u'+h.uid),show=!!(el&&!m&&turn===p&&!ending&&!busy&&!window.__autoBattle&&!window.__tutorial);
+   if(show){let L=typeof canSkill==='function'&&canSkill(p),R=p.stage===0?(canEvolve(p)?'進化可':''):p.stage===1?(canAwaken(p)?'覚醒可':''):'';
+    if(L){let t=document.createElement('span');t.className='side-tag l';t.textContent='効果発動可';el.appendChild(t)}
+    if(R){let t=document.createElement('span');t.className='side-tag r';t.textContent=R;el.appendChild(t)}}}catch(e){}
   if(m){if(!bar||!bar.isConnected){bar=document.createElement('div');bar.className='tgt-bar';bar.setAttribute('role','status');document.body.appendChild(bar)}
    bar.innerHTML='<small>'+m.name+'</small><b>👆 '+m.msg+'</b><button type="button">やめる</button>';bar.querySelector('button').onclick=e=>{e.stopPropagation();skillMode=null;attacker=-1;attackMode=false;sel=-1;render()}}
   else if(bar){bar.remove();bar=null}}
@@ -142,6 +147,9 @@ setInterval(()=>{let o=document.querySelector('.tapview');if(o&&(ending||!docume
 .arena.duel.atk-hint .unit.used,.arena.duel.atk-hint .unit.sick{filter:brightness(.62) saturate(.75);transition:filter .25s}
 .arena.duel.v2 .unit.fx-ready.is-hero:before,.arena.duel .unit.fx-ready.is-hero:before{border:2px solid #b9f0ff!important;box-shadow:0 0 0 2px #7fd8ff88,0 0 16px 4px #7fd8ffcc!important}
 .arena.duel .unit.fx-ready.is-hero,.arena.duel.atk-hint .unit.fx-ready.is-hero{filter:drop-shadow(0 0 8px #7fd8ff) drop-shadow(0 0 16px #b48cffaa);animation:fxReady 1.6s ease-in-out infinite}
+.side-tag{position:absolute;top:50%;transform:translateY(-50%);z-index:5;writing-mode:vertical-rl;text-orientation:upright;padding:8px 2px;border-radius:999px;font-size:11px;font-weight:800;letter-spacing:.12em;line-height:1;pointer-events:none;box-shadow:0 2px 8px #000b;white-space:nowrap}
+.side-tag.l{left:-12px;background:linear-gradient(180deg,#d6f6ff,#7fd8ff);color:#06243a;border:1px solid #fff}
+.side-tag.r{right:-12px;background:linear-gradient(180deg,#fff0c0,#e0a93c);color:#2a1a00;border:1px solid #fff6d8}
 @keyframes fxReady{50%{filter:drop-shadow(0 0 14px #b9f0ff) drop-shadow(0 0 28px #b48cff)}}
 @media (prefers-reduced-motion:reduce){.arena.duel .unit.fx-ready.is-hero{animation:none}.tgt-bar,.arena.duel.tgt-mode .unit.target:before{animation:none}}
 `;document.head.appendChild(st);
