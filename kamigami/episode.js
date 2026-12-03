@@ -148,6 +148,8 @@ const EP10={key:'ep10',thumb:'story/ep10/sheet.webp#0,10168,1024,576,1024',thumb
   practice:true,   // 練習試合：勝ち負けどちらでも感想戦（四コマ）へ進む
   // ライガが一度攻撃したあと、ハヤテの最初の攻撃が決まった瞬間（ダメージの直前）にMUSE演出を1回だけ。
   // 動画が届いたら video に 'story/ep10/muse.mp4' のように書くだけで差し替わる（無いとき・読めないときは原画2枚を短く連続表示）
+  // 決着の瞬間（勝ち・負けどちらでも）に流す動画：ライガSR 対 ハヤテSR（10秒・縦）。スキップ可
+  finishVideo:{video:'story/ep10/finish.mp4',skip:true},
   museOnFoeAttack:{video:null,fade:600,images:['story/ep10/sheet.webp#0,6528,1024,1820,1024','story/ep10/sheet.webp#0,8348,1024,1820,1024'],hold:1600,skip:true}},
  finale:[],
  outroLose:['story/ep10/sheet.webp#0,3072,1024,384,1024','story/ep10/sheet.webp#0,3466,1024,327,1024','story/ep10/sheet.webp#0,3803,1024,364,1024','story/ep10/sheet.webp#0,4177,1024,431,1024','story/ep10/sheet.webp#0,4608,1024,451,1024','story/ep10/sheet.webp#0,5066,1024,360,1024','story/ep10/sheet.webp#0,5435,1024,392,1024','story/ep10/sheet.webp#0,5836,1024,308,1024'],
@@ -412,12 +414,14 @@ function epCropEl(src,cls){let m=/^(.*)#(\d+),(\d+),(\d+),(\d+)(?:,(\d+))?$/.exe
   else if(f===c&&u&&u.hero&&window.__epRaigaHit&&!window.__epBigShown&&!ending){window.__epBigShown=1;let wasBusy=busy;busy=true;
    document.querySelectorAll('.handzoom,.tapview,.ep-hint').forEach(x=>x.remove());await epBigPanels(B.museOnFoeAttack);busy=wasBusy}}}catch(e){}
  return sk.apply(this,arguments)}}
-{const sb=epStartBattle;epStartBattle=function(key){window.__epRaigaHit=0;let r=sb.apply(this,arguments);try{let B=epByKey(key)&&epByKey(key).battle;if(B&&B.museOnFoeAttack)epPreloadBig(B.museOnFoeAttack)}catch(e){}return r}}
+{const sb=epStartBattle;epStartBattle=function(key){window.__epRaigaHit=0;let r=sb.apply(this,arguments);try{let B=epByKey(key)&&epByKey(key).battle;if(B&&B.museOnFoeAttack)epPreloadBig(B.museOnFoeAttack);if(B&&B.finishVideo)epPreloadBig(B.finishVideo)}catch(e){}return r}}
 // 練習試合：勝っても負けても、結果を少し見せてから感想戦へ（勝ったときは勝利用の差分コマ）
 {const rs=resultScreen;resultScreen=function(){let ep=epByKey(window.__epBattle);if(!ep||!ep.battle.practice)return rs.apply(this,arguments);
  if(window.__epPracDone)return;window.__epPracDone=1;window.__epSplashDone=true;let won=ending==='勝利';
  document.querySelectorAll('.ep-hint,.handzoom,.tapview').forEach(x=>x.remove());let a=document.querySelector('.arena.duel');if(a)a.style.pointerEvents='none';
  ep.outro=won?ep.outroWin:ep.outroLose;epPreload(ep.outro);
- let o=document.createElement('div');o.className='ep-timeup';o.innerHTML='<div><b>'+(won?'勝ち':'負け')+'</b><span>練習試合 終了</span></div>';document.body.appendChild(o);
- setTimeout(()=>{o.classList.add('out');setTimeout(()=>{o.remove();epAfterWin(ep)},700)},2000)}}
+ const show=()=>{let o=document.createElement('div');o.className='ep-timeup';o.innerHTML='<div><b>'+(won?'勝ち':'負け')+'</b><span>練習試合 終了</span></div>';document.body.appendChild(o);
+  setTimeout(()=>{o.classList.add('out');setTimeout(()=>{o.remove();epAfterWin(ep)},700)},2000)};
+ // 決着の瞬間の動画 → 勝ち／負けの表示 → 感想戦
+ if(ep.battle.finishVideo)epBigPanels(ep.battle.finishVideo).then(show);else show()}}
 {const sb=epStartBattle;epStartBattle=function(){window.__epPracDone=0;return sb.apply(this,arguments)}}
