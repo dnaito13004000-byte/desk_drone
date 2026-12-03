@@ -678,7 +678,7 @@ document.addEventListener('visibilitychange',()=>{if(!bgm.ctx)return;if(document
 // home() は後から読み込まれる home.js で定義されるので、読み込み完了後に包む
 document.addEventListener('DOMContentLoaded',()=>{if(typeof home==='function'&&!home.__bgm){const h0=home;home=function(){bgmStop();return h0.apply(this,arguments)};home.__bgm=true}});
 // 決着したら止めて、既存のリザルト演出へ
-{const rb=render;render=function(){if(ending&&bgm.mode)bgmStop();return rb.apply(this,arguments)}}
+// 2026-12-03：勝負がついてもBGMは止めない（結果画面でボタンを押すまで流し続ける。下の「結果画面のBGM」を参照）
 // 切替のタイミング：神殿が割れて「残り0枚」になったことが画面で分かる瞬間（割れる演出）
 {const bc=breakCard;breakCard=function(card,foe){let r=bc.apply(this,arguments);try{if(!ending&&p&&c&&(!p.shrines.length||!c.shrines.length))bgmFinal()}catch(e){}return r}}
 // 既存の最終決戦判定（finalCheck）：身代わりで割れる演出がこれから出る場合は、その演出まで待つ（バナーとBGMをそろえる）
@@ -1575,3 +1575,10 @@ moves.guard[1]=2;
 // 計測用（シミュレーション）：守護・二の太刀の使用、二の太刀の追加攻撃
 {const pl=play;play=function(f,i,t){let k=f.hand[i],r=pl.apply(this,arguments);try{let S=window.__S;if(S&&r){if(k==='guard')S.guard=(S.guard||0)+1;if(k==='fire-4')S.nino=(S.nino||0)+1}}catch(e){}return r}}
 {const st=strike;strike=async function(f,u){try{let S=window.__S;if(S&&u&&isNinoHit(u))S.ninoHit=(S.ninoHit||0)+1}catch(e){}return st.apply(this,arguments)}}
+
+// ==== 2026-12-03 結果画面のBGM：勝敗が決まっても対戦BGMを流し続け、結果画面のボタン（パックを開ける／もう一度戦う／ホーム など）を押したら止める ====
+document.addEventListener('click',e=>{if(e.target.closest('.resultscreen button, .resultscreen a, .resultscreen [role=button]')&&bgm.mode)bgmStop()},true);
+// 念のため：対戦画面でも結果画面でもない画面に移ったら止める
+setInterval(()=>{try{if(bgm.mode&&!document.querySelector('.arena.duel,.resultscreen'))bgmStop()}catch(e){}},400);
+// 結果画面でアプリから戻ったときも続きから
+document.addEventListener('visibilitychange',()=>{try{if(!document.hidden&&bgm.want==='battle'&&ending&&document.querySelector('.resultscreen')&&!(typeof isLite==='function'&&isLite()))bgmPlayBattle()}catch(e){}});
