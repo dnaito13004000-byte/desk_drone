@@ -798,3 +798,30 @@ html.lite .asura-video video{animation-name:liteFade!important}
 @keyframes cmBigIn{from{opacity:0}}
 @media (prefers-reduced-motion:reduce){.cm-panel.cm-big{animation:none}}
 .cm-scroll.bigmode .cm-list{box-sizing:border-box;min-height:calc(100% - 90px);align-content:center}
+
+/* 2026-12-03 ストーリー：1話ずつ大きく見せる横スライド */
+.sm-body.ep-slide{display:flex;flex-direction:column;overflow:hidden;padding-left:0;padding-right:0}
+.ep-track{flex:1;min-height:0;display:flex;gap:12px;overflow-x:auto;overflow-y:hidden;scroll-snap-type:x mandatory;padding:6px 9%;scrollbar-width:none;-webkit-overflow-scrolling:touch;overscroll-behavior-x:contain}
+.ep-track::-webkit-scrollbar{display:none}
+.ep-card{flex:0 0 82%;scroll-snap-align:center;display:flex;flex-direction:column;gap:10px;border:1px solid #d9b45a66;border-radius:18px;padding:12px;background:linear-gradient(180deg,#141a35f2,#070a18f2);box-shadow:0 10px 30px #0008;opacity:.55;transform:scale(.95);transition:opacity .3s,transform .3s;min-height:0}
+.ep-card.on{opacity:1;transform:none;border-color:#e8c46a}
+.ep-art{flex:1;min-height:120px;position:relative;border:0;padding:0;border-radius:12px;overflow:hidden;background:#000;cursor:pointer}
+.ep-art img{width:100%;height:100%;object-fit:cover;object-position:68% 40%;display:block}
+.ep-card.lock .ep-art img{filter:grayscale(1) brightness(.45)}
+.ep-lock{position:absolute;inset:0;display:grid;place-items:center;font-style:normal;font-size:34px}
+.ep-txt{display:grid;gap:3px}
+.ep-txt small{color:#e8c46a;font-weight:700;letter-spacing:.1em}
+.ep-txt b{font-size:clamp(22px,7vw,30px);line-height:1.2;color:#fff6df}
+.ep-txt em{font-style:normal;font-size:13px;color:#c9c3b0}
+.ep-card.clear .ep-txt em{color:#9fe0a0}
+.ep-go{min-height:50px;border-radius:999px;border:1px solid #e8c46a;background:#1d2450;color:#fff1cf;font-size:17px;font-weight:800;letter-spacing:.15em}
+.ep-go.gold{background:linear-gradient(180deg,#ffe7a8,#d4a23c);color:#2a1a00;border-color:#fff2c4}
+.ep-go[disabled]{opacity:.45}
+.ep-nav{display:flex;align-items:center;justify-content:center;gap:12px;padding:10px 0 2px}
+.ep-arrow{width:44px;height:44px;border-radius:50%;border:1px solid #e8c46a88;background:#0d1230;color:#ffe7a8;font-size:24px;line-height:1}
+.ep-dots{display:flex;gap:7px}
+.ep-dots i{width:9px;height:9px;border-radius:50%;background:#ffffff33;cursor:pointer}
+.ep-dots i.c{background:#9fe0a088}
+.ep-dots i.on{background:#ffe7a8;transform:scale(1.25)}
+.ep-slide .sm-note{text-align:center;padding:4px 16px 0;margin:0}
+@media (prefers-reduced-motion:reduce){.ep-card{transition:none}}
