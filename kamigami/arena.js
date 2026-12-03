@@ -1643,3 +1643,51 @@ document.addEventListener('pointerdown',()=>{try{if(isPara())Object.keys(PARA_VO
 {const as=ascend;ascend=function(f){let st=f&&f.stage,r=as.apply(this,arguments);try{if(f===p&&st===0&&f.stage===1&&!window.__NOR&&isPara()&&document.querySelector('.arena.duel'))pvSay('evolve')}catch(e){}return r}}
 // パラくんモード：勝敗が決まった瞬間（勝ち・負けどちらでも。1対戦1回）
 {const rd=render;render=function(){try{if(ending&&!pv.endSaid&&!window.__NOR&&p&&c){pv.endSaid=true;if(isPara())pvSay('end')}}catch(e){}return rd.apply(this,arguments)}}
+
+// ==== 2026-12-03 パラくんモード：ボイスを増やす＋渋滞させない決まり ====
+// 場面ごとに複数のセリフ（A・B…）を順番に使う。ファイルが無い場面・セリフは黙る（届いたら下の表にパスを足すだけ）
+const PARA_LINES={
+ foeTurn:['sfx/voice-para-foeturn-a.mp3','sfx/voice-para-foeturn-b.mp3'],   // ① 相手のターン開始
+ hitUnit:['sfx/voice-para-hitunit-a.mp3','sfx/voice-para-hitunit-b.mp3'],   // ② 自分のしもべが攻撃された
+ hitHero:[],                                                                 // ③ 自分の主神が攻撃された（未着）
+ shrine:['sfx/voice-para-shrine-b.mp3'],                                     // ④ 自分の神殿が割れた（Aは未着）
+ foeEvolve:['sfx/voice-para-foeevolve-a.mp3','sfx/voice-para-foeevolve-b.mp3'], // ⑤ 相手が進化
+ foeAwaken:['sfx/voice-para-foeawaken-b.mp3'],                               // ⑥ 相手が覚醒（Aは未着）
+ atkUnit:[],                                                                 // ⑦ 自分がしもべを攻撃（未着）
+ atkHero:[]};                                                                // ⑧ 自分が主神を攻撃（未着）
+// 優先度：must＝必ず流す（前の声が終わってから）／normal＝少しなら待つ／low＝鳴っていたら捨てる・間隔4秒・同じ種類は1ターン1回
+const PARA_TIER={start:'must',end:'must',evolve:'must',foeEvolve:'must',foeAwaken:'must',turn:'normal',foeTurn:'normal',shrine:'normal',summon:'normal',spell:'normal',hitUnit:'low',hitHero:'low',atkUnit:'low',atkHero:'low'};
+const PARA_CAP=2;   // 1ターンに流す must 以外のボイスの上限
+const pvt={turnKey:'',count:0,kinds:{},rot:{},lastEnd:0};
+function pvTurnKey(){try{return (turn===p?'p':'c')+round+'/'+(p&&p.turns)+'/'+(c&&c.turns)}catch(e){return ''}}
+function pvFile(k){if(PARA_VOICE[k])return PARA_VOICE[k];let L=PARA_LINES[k];if(!L||!L.length)return null;let i=(pvt.rot[k]||0)%L.length;pvt.rot[k]=i+1;return L[i]}
+function pvLoadSrc(src){let ctx=bgmCtx();if(!ctx||!src)return Promise.resolve(null);if(pv.buf[src])return Promise.resolve(pv.buf[src]);
+ if(!pv.loading[src])pv.loading[src]=fetch(src).then(r=>{if(!r.ok)throw 0;return r.arrayBuffer()}).then(ab=>new Promise((res,rej)=>ctx.decodeAudioData(ab,res,rej))).then(b=>{pv.buf[src]=b;return b}).catch(()=>{pv.loading[src]=null;return null});
+ return pv.loading[src]}
+function pvLoad(k){return pvLoadSrc(PARA_VOICE[k]||((PARA_LINES[k]||[])[0]))}
+function pvPreloadAll(){Object.keys(PARA_VOICE).forEach(k=>pvLoadSrc(PARA_VOICE[k]));Object.values(PARA_LINES).forEach(L=>L.forEach(pvLoadSrc))}
+pvSay=function(k){if(!isPara())return;let tier=PARA_TIER[k]||'normal',now=performance.now();
+ let tk=pvTurnKey();if(tk!==pvt.turnKey){pvt.turnKey=tk;pvt.count=0;pvt.kinds={}}
+ let busyUntil=pv.until||0;
+ if(tier!=='must'){
+  if(pvt.count>=PARA_CAP)return;
+  if(tier==='low'){if(busyUntil>now||now-pvt.lastEnd<4000||pvt.kinds[k])return}
+  else if(busyUntil-now>2200)return}
+ let src=pvFile(k);if(!src)return;
+ if(tier!=='must'){pvt.count++;pvt.kinds[k]=1}
+ pvLoadSrc(src).then(b=>{if(!b)return;let n2=performance.now(),at=Math.max(n2,pv.until||0);
+  if(tier==='low'&&at>n2+30)return;   // 読み込み中に別の声が始まっていたら捨てる
+  pv.until=at+b.duration*1000+150;pvt.lastEnd=pv.until;
+  if(at>n2+30)setTimeout(()=>{if(isPara())voicePlay(b)},at-n2);else voicePlay(b)})};
+// 対戦ごとに数え直し・先読み
+{const bs=bgmBattleStart;bgmBattleStart=function(){pvt.turnKey='';pvt.count=0;pvt.kinds={};pvt.lastEnd=0;pv.until=0;let r=bs.apply(this,arguments);try{if(isPara())pvPreloadAll()}catch(e){}return r}}
+document.addEventListener('pointerdown',()=>{try{if(isPara())pvPreloadAll()}catch(e){}},{capture:true,passive:true});
+function pvLive(){return !window.__NOR&&!ending&&isPara()&&!!document.querySelector('.arena.duel')}
+// ① 相手のターン開始
+{const bg=begin;begin=function(f){let r=bg.apply(this,arguments);try{if(f===c&&!window.__NOR&&isPara())setTimeout(()=>{if(turn===c&&pvLive())pvSay('foeTurn')},0)}catch(e){}return r}}
+// ⑤⑥ 相手の進化・覚醒
+{const as=ascend;ascend=function(f){let st=f&&f.stage,r=as.apply(this,arguments);try{if(f===c&&pvLive()){if(st===0&&f.stage===1)pvSay('foeEvolve');else if(st===1&&f.stage===2)pvSay('foeAwaken')}}catch(e){}return r}}
+// ②③⑦⑧ 攻撃（攻撃が始まる瞬間）。神殿をねらった攻撃は④（割れたとき）にまかせる
+{const sk=strike;strike=function(f,u,d,v){try{if(pvLive()&&v){let hero=!!v.hero;if(f===c&&d===p)pvSay(hero?'hitHero':'hitUnit');else if(f===p&&d===c)pvSay(hero?'atkHero':'atkUnit')}}catch(e){}return sk.apply(this,arguments)}}
+// ④ 自分の神殿が割れた（枚数が減ったのを描画のたびに見る）
+{let lastSh=null,lastP=null;const rd=render;render=function(){try{if(p!==lastP){lastP=p;lastSh=p&&p.shrines?p.shrines.length:null}else if(p&&p.shrines){let n=p.shrines.length;if(lastSh!=null&&n<lastSh&&pvLive())pvSay('shrine');lastSh=n}}catch(e){}return rd.apply(this,arguments)}}
