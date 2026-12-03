@@ -140,7 +140,20 @@ const EP9={key:'ep9',thumb:'story/thumb/ep9.webp',no:'第9話',title:'約束の�
  battle:{type:'story',hero:2,foe:{id:0,stage:0,shrines:2},rival:'猛',note:'猛とカグラとの再戦。今度は、二発目まで見えている。'},
  finale:[],
  outro:['story/ep9/big1.webp','story/ep9/big2.webp','story/ep9/big3.webp'].concat(Array.from({length:8},(_,i)=>'story/ep9/p'+String(i+9).padStart(2,'0')+'.webp'))};
-const EPISODES=[EP1,EP2,EP3,EP4,EP5,EP6,EP7,EP8,EP9];
+// 第10話：全国大会を、開いてください！ 流との練習試合（勝ち負けどちらでも感想戦へ）。
+// 素材は1枚の画像（story/ep10/sheet.webp）にまとめ、位置で切り出して使う（アーティファクトのファイル数の上限対策）
+const EP10={key:'ep10',thumb:'story/ep10/sheet.webp#0,10168,1024,576,1024',thumbHasTitle:true,no:'第10話',title:'全国大会を、開いてください！',
+ intro:['story/ep10/sheet.webp#0,0,1024,384,1024','story/ep10/sheet.webp#0,395,1024,372,1024','story/ep10/sheet.webp#0,778,1024,358,1024','story/ep10/sheet.webp#0,1147,1024,389,1024','story/ep10/sheet.webp#0,1536,1024,410,1024','story/ep10/sheet.webp#2,1958,1021,363,1024','story/ep10/sheet.webp#0,2334,1024,327,1024','story/ep10/sheet.webp#1,2673,1023,399,1024'],
+ battle:{type:'story',hero:2,foe:{id:3,stage:0},rival:'早瀬流',note:'川辺での練習試合。流（ハヤテ）の切り返しを、読み切れるか。',
+  practice:true,   // 練習試合：勝ち負けどちらでも感想戦（四コマ）へ進む
+  // ライガが一度攻撃したあと、ハヤテの最初の攻撃が決まった瞬間（ダメージの直前）にMUSE演出を1回だけ。
+  // 動画が届いたら video に 'story/ep10/muse.mp4' のように書くだけで差し替わる（無いとき・読めないときは原画2枚を短く連続表示）
+  museOnFoeAttack:{video:null,fade:600,images:['story/ep10/sheet.webp#0,6528,1024,1820,1024','story/ep10/sheet.webp#0,8348,1024,1820,1024'],hold:1600,skip:true}},
+ finale:[],
+ outroLose:['story/ep10/sheet.webp#0,3072,1024,384,1024','story/ep10/sheet.webp#0,3466,1024,327,1024','story/ep10/sheet.webp#0,3803,1024,364,1024','story/ep10/sheet.webp#0,4177,1024,431,1024','story/ep10/sheet.webp#0,4608,1024,451,1024','story/ep10/sheet.webp#0,5066,1024,360,1024','story/ep10/sheet.webp#0,5435,1024,392,1024','story/ep10/sheet.webp#0,5836,1024,308,1024'],
+ outroWin:['story/ep10/sheet.webp#0,6144,1024,384,1024','story/ep10/sheet.webp#0,3466,1024,327,1024','story/ep10/sheet.webp#0,3803,1024,364,1024','story/ep10/sheet.webp#0,4177,1024,431,1024','story/ep10/sheet.webp#0,4608,1024,451,1024','story/ep10/sheet.webp#0,5066,1024,360,1024','story/ep10/sheet.webp#0,5435,1024,392,1024','story/ep10/sheet.webp#0,5836,1024,308,1024'],
+ outro:['story/ep10/sheet.webp#0,3072,1024,384,1024','story/ep10/sheet.webp#0,3466,1024,327,1024','story/ep10/sheet.webp#0,3803,1024,364,1024','story/ep10/sheet.webp#0,4177,1024,431,1024','story/ep10/sheet.webp#0,4608,1024,451,1024','story/ep10/sheet.webp#0,5066,1024,360,1024','story/ep10/sheet.webp#0,5435,1024,392,1024','story/ep10/sheet.webp#0,5836,1024,308,1024']};
+const EPISODES=[EP1,EP2,EP3,EP4,EP5,EP6,EP7,EP8,EP9,EP10];
 const epByKey=k=>EPISODES.find(e=>e.key===k);
 function epSave(){let s=storySave();if(!s.ep)s.ep={};return s.ep}
 function epUnlocked(ep){let i=EPISODES.indexOf(ep);return i<=0||!!epSave()[EPISODES[i-1].key]}
@@ -168,7 +181,7 @@ async function epNext(){let v=EPV;if(!v||v.busy||v.n>=v.list.length)return;v.bus
  let d=document.createElement('figure');d.className='cm-panel '+(/\/big\d+\.webp$/.test(src)?'cm-big':(i%2?'from-l':'from-r'));
  let img=c.img.cloneNode();img.alt='';
  // 「原稿#x,y,幅,高さ」なら、原稿からそのコマだけを切り出して見せる（縦横比そのまま）
- let crop=/#(\d+),(\d+),(\d+),(\d+)$/.exec(src);
+ let crop=/#(\d+),(\d+),(\d+),(\d+)(?:,\d+)?$/.exec(src);
  if(crop&&img.naturalWidth){let[x,y,w,h]=crop.slice(1).map(Number),W=img.naturalWidth,box=document.createElement('div');box.className='cm-crop';box.style.aspectRatio=w+'/'+h;
   img.style.width=(W/w*100)+'%';img.style.marginLeft=(-x/w*100)+'%';img.style.marginTop=(-y/w*100)+'%';box.appendChild(img);d.appendChild(box)}else d.appendChild(img);
  let L=document.getElementById('cmL');if(!L)return;
@@ -264,6 +277,8 @@ storyMenu=function(){EPV=null;window.__ep=null;window.__storyBattle=null;window.
    +'<span class="ep-cap"><small>'+x.no+'</small><b>'+x.title+'</b><em>'+(done?'クリア済み・もう一度読む':open?'読む ›':'🔒 前の話をクリアすると開く')+'</em></span></button>'}).join('')
   +'<p class="sm-note">つづきの話は準備中です。</p></div>';
  let T=body.querySelector('#epTrack'),c=T.children[cur];
+ // まとめ画像から切り出すサムネ（第10話）・タイトルが絵に入っているサムネは16:9で全体を見せ、文字は話数と状態だけ
+ EPISODES.forEach((x,i)=>{let row=T.children[i];if(!row)return;if(/#\d/.test(x.thumb||'')){let th=row.querySelector('.ep-thumb');th.innerHTML='';th.appendChild(epCropEl(x.thumb))}if(x.thumbHasTitle)row.classList.add('titled')});
  requestAnimationFrame(()=>{if(c&&cur>0)T.scrollTop=Math.max(0,c.offsetTop-T.clientHeight*0.25)})}catch(err){}return r}}
 
 // ==== 話ごとのバトル演出（第3話：ゲージ案内・進化の案内・進化の瞬間に大ゴマ）====
@@ -333,15 +348,16 @@ const epDrawB=()=>{let ep=epByKey(window.__epBattle);return ep&&ep.battle.draw?e
 // 大ゴマ：動画があれば動画（6秒）。動画が使えないときは静止画を「ぼかし→くっきり（2秒）・約3秒見せる・次へ溶け合う・最後は0.7秒で暗転」。揺れなし
 function epBigPanels(o){return new Promise(done=>{let lite=typeof isLite==='function'&&isLite(),rm=matchMedia('(prefers-reduced-motion: reduce)').matches;
  let w=document.createElement('div');w.className='ep-big';document.body.appendChild(w);let fin=false;
+ if(o.skip){let sb=document.createElement('button');sb.className='ep-big-skip';sb.textContent='スキップ';sb.onclick=e=>{e.stopPropagation();w.querySelectorAll('video').forEach(x=>{try{x.pause()}catch(er){}});close()};w.appendChild(sb)}
  const close=()=>{if(fin)return;fin=true;w.classList.add('out');setTimeout(()=>{w.remove();done()},720)};
- let stillsOn=false;const stills=()=>{if(stillsOn||fin)return;stillsOn=true;w.innerHTML='';w.classList.remove('vid');let L=(o.images||[]).map(src=>{let i=new Image();i.src=src;i.alt='';w.appendChild(i);return i});if(!L.length){close();return}
+ let stillsOn=false;const stills=()=>{if(stillsOn||fin)return;stillsOn=true;w.querySelectorAll('video').forEach(x=>{try{x.pause()}catch(e){}x.remove()});w.classList.remove('vid');let L=(o.images||[]).map(src=>{let el=epCropEl(src,'bp');if(o.fade)el.style.transitionDuration=(o.fade/1000)+'s';w.insertBefore(el,w.querySelector('.ep-big-skip'));return el});if(!L.length){close();return}
   let k=-1,holdT=0,fading=false;
   const step=()=>{clearTimeout(holdT);k++;if(k>=L.length){close();return}fading=true;if(k>0)L[k-1].classList.add('gone');L[k].classList.add('on');
-   setTimeout(()=>{fading=false;holdT=setTimeout(step,3000)},rm?300:2000)};
+   setTimeout(()=>{fading=false;holdT=setTimeout(step,o.hold||3000)},rm?300:(o.fade||2000))};
   w.onclick=()=>{if(!fading&&!fin)step()};   // 見せている間のタップで次へ（溶けている最中は進めない）
   requestAnimationFrame(()=>requestAnimationFrame(step))};
  if(lite||!o.video){stills();return}
- let v=(EP_VID[o.video]&&!EP_VID[o.video].parentNode)?EP_VID[o.video]:document.createElement('video');if(!v.src)v.src=o.video;v.muted=true;v.playsInline=true;v.setAttribute('playsinline','');v.preload='auto';try{v.currentTime=0}catch(e){}w.classList.add('vid');w.appendChild(v);
+ let v=(EP_VID[o.video]&&!EP_VID[o.video].parentNode)?EP_VID[o.video]:document.createElement('video');if(!v.src)v.src=o.video;v.muted=true;v.playsInline=true;v.setAttribute('playsinline','');v.preload='auto';try{v.currentTime=0}catch(e){}w.classList.add('vid');w.insertBefore(v,w.querySelector('.ep-big-skip'));
  // 音つきの動画は、音量設定に合わせて音を出す（音が出せないときは無音で流す）
  let snd=null;try{snd=soundCfg()}catch(e){}if(o.sound&&snd&&!snd.muted&&snd.volume>0){v.muted=false;v.volume=Math.min(1,snd.volume)}
  let started=false,to=setTimeout(()=>{if(!started){try{v.pause()}catch(e){}stills()}},3000);
@@ -382,3 +398,26 @@ function epPreloadBig(o){if(!o)return;epPreload(o.images||[]);if(o.video&&!EP_VI
 {const rd=render;render=function(){let r=rd.apply(this,arguments);try{let ep=epDrawB(),t=document.querySelector('.ep-timer');
  if(ep&&!ending&&document.querySelector('.arena.duel')){if(!t){t=document.createElement('div');t.className='ep-timer';document.body.appendChild(t)}let n=Math.max(1,ep.battle.draw.rounds-round+1);t.textContent=n===1?'このラウンドで時間切れ':'時間切れまで あと'+n+'ラウンド';t.classList.toggle('last',n===1)}
  else if(t)t.remove()}catch(e){}return r}}
+
+// 原稿（まとめ画像）から位置で切り出した要素を作る：'画像#x,y,幅,高さ,全体の幅'。# が無ければ普通の画像
+function epCropEl(src,cls){let m=/^(.*)#(\d+),(\d+),(\d+),(\d+)(?:,(\d+))?$/.exec(src);let i=new Image();i.alt='';i.decoding='async';
+ if(!m){i.src=src;if(cls)i.classList.add(cls);return i}
+ let[,u,x,y,w,h,W]=m;x=+x;y=+y;w=+w;h=+h;W=+(W||0);i.src=u;let box=document.createElement('div');box.className='cm-crop'+(cls?' '+cls:'');box.style.aspectRatio=w+'/'+h;box.style.setProperty('--ar',w/h);
+ const fit=()=>{let WW=W||i.naturalWidth;if(!WW)return;i.style.width=(WW/w*100)+'%';i.style.marginLeft=(-x/w*100)+'%';i.style.marginTop=(-y/w*100)+'%'};
+ if(W)fit();else i.addEventListener('load',fit,{once:true});box.appendChild(i);return box}
+// 第10話：ライガが一度攻撃したあと、ハヤテ（相手の主神）の最初の攻撃が決まった瞬間、ダメージの前にMUSE演出 → 終わったら（スキップでも）その攻撃を1回だけ処理
+{const sk=strike;strike=async function(f,u,d,v){let ep=epByKey(window.__epBattle),B=ep&&ep.battle;
+ try{if(B&&B.museOnFoeAttack&&!window.__NOR){
+  if(f===p&&u&&u.hero)window.__epRaigaHit=1;
+  else if(f===c&&u&&u.hero&&window.__epRaigaHit&&!window.__epBigShown&&!ending){window.__epBigShown=1;let wasBusy=busy;busy=true;
+   document.querySelectorAll('.handzoom,.tapview,.ep-hint').forEach(x=>x.remove());await epBigPanels(B.museOnFoeAttack);busy=wasBusy}}}catch(e){}
+ return sk.apply(this,arguments)}}
+{const sb=epStartBattle;epStartBattle=function(key){window.__epRaigaHit=0;let r=sb.apply(this,arguments);try{let B=epByKey(key)&&epByKey(key).battle;if(B&&B.museOnFoeAttack)epPreloadBig(B.museOnFoeAttack)}catch(e){}return r}}
+// 練習試合：勝っても負けても、結果を少し見せてから感想戦へ（勝ったときは勝利用の差分コマ）
+{const rs=resultScreen;resultScreen=function(){let ep=epByKey(window.__epBattle);if(!ep||!ep.battle.practice)return rs.apply(this,arguments);
+ if(window.__epPracDone)return;window.__epPracDone=1;window.__epSplashDone=true;let won=ending==='勝利';
+ document.querySelectorAll('.ep-hint,.handzoom,.tapview').forEach(x=>x.remove());let a=document.querySelector('.arena.duel');if(a)a.style.pointerEvents='none';
+ ep.outro=won?ep.outroWin:ep.outroLose;epPreload(ep.outro);
+ let o=document.createElement('div');o.className='ep-timeup';o.innerHTML='<div><b>'+(won?'勝ち':'負け')+'</b><span>練習試合 終了</span></div>';document.body.appendChild(o);
+ setTimeout(()=>{o.classList.add('out');setTimeout(()=>{o.remove();epAfterWin(ep)},700)},2000)}}
+{const sb=epStartBattle;epStartBattle=function(){window.__epPracDone=0;return sb.apply(this,arguments)}}

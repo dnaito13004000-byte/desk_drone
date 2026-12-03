@@ -864,3 +864,20 @@ html.lite .asura-video video{animation-name:liteFade!important}
 .ep-row.lock .ep-cap em{color:#c9c3b0}
 .ep-row.lock .ep-cap b{color:#c9c3b0}
 .ep-vlist .sm-note{text-align:center;margin:2px 0 0}
+
+/* 第10話：まとめ画像からの切り出し（大ゴマ・サムネ） */
+.ep-big .bp{position:absolute;left:50%;top:50%;transform:translate(-50%,-50%);opacity:0;filter:blur(14px);transition:opacity 2s ease,filter 2s ease}
+.ep-big img.bp{inset:0;left:0;top:0;transform:none;width:100%;height:100%;object-fit:contain}
+.ep-big .cm-crop.bp{width:min(100vw,calc(100vh * var(--ar)));overflow:hidden;line-height:0}
+.ep-big .cm-crop img{position:static;opacity:1;filter:none;transition:none;max-width:none;height:auto;display:block;inset:auto}
+.ep-big .bp.on{opacity:1;filter:none}
+.ep-big .bp.on.gone{opacity:0;filter:blur(10px)}
+.ep-big-skip{position:absolute;top:calc(env(safe-area-inset-top,0px) + 12px);right:12px;z-index:2;padding:8px 16px;border-radius:999px;border:1px solid #e8c46a88;background:#0b1030cc;color:#ffe7a8;font-size:14px;font-weight:700}
+@media (prefers-reduced-motion:reduce){.ep-big .bp{filter:none;transition:opacity .3s}}
+.ep-thumb .cm-crop{width:100%;height:100%;overflow:hidden;line-height:0}
+.ep-thumb .cm-crop img{display:block;max-width:none;height:auto}
+.ep-row.titled .ep-thumb{aspect-ratio:16/9}
+.ep-row.titled .ep-cap{inset:auto 0 0 0;flex-direction:row;align-items:center;justify-content:space-between;padding:8px 14px;background:linear-gradient(0deg,#05070fe6,#05070f00)}
+.ep-row.titled .ep-cap b{display:none}
+.ep-row.titled .ep-cap small{display:none}
+.ep-row.titled .ep-cap{justify-content:flex-end}
