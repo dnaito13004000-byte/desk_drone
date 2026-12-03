@@ -1612,7 +1612,7 @@ function jvHook(v){if(!v||!jv.mine||!jvActive())return;jv.mine=false;let once=()
 function isPara(){try{return isAdmin()&&localStorage.getItem('kamigami-para')==='1'}catch(e){return false}}
 function setPara(v){try{v?localStorage.setItem('kamigami-para','1'):localStorage.removeItem('kamigami-para')}catch(e){}}
 // summon（こい！神々のしもべ）は音源の割り当て待ち。ファイルを置いたらここにパスを書く
-const PARA_VOICE={start:'sfx/voice-para-start.mp3',turn:'sfx/voice-para-turn.mp3',evolve:'sfx/voice-para-evolve.mp3',summon:null,spell:'sfx/voice-para-spell.mp3'};
+const PARA_VOICE={start:'sfx/voice-para-start.mp3',turn:'sfx/voice-para-turn.mp3',end:'sfx/voice-para-end.mp3',evolve:'sfx/voice-para-evolve.mp3',summon:null,spell:'sfx/voice-para-spell.mp3'};
 const pv={buf:{},loading:{},n:{summon:0,spell:0}};
 function pvLoad(k){let ctx=bgmCtx();if(!ctx||!PARA_VOICE[k])return Promise.resolve(null);if(pv.buf[k])return Promise.resolve(pv.buf[k]);
  if(!pv.loading[k])pv.loading[k]=fetch(PARA_VOICE[k]).then(r=>{if(!r.ok)throw 0;return r.arrayBuffer()}).then(ab=>new Promise((res,rej)=>ctx.decodeAudioData(ab,res,rej))).then(b=>{pv.buf[k]=b;return b}).catch(()=>{pv.loading[k]=null;return null});
@@ -1627,7 +1627,7 @@ function voicePlay(b){try{let s=soundCfg(),ctx=bgmCtx();if(!b||!ctx||s.muted||!(
 function pvSay(k){if(!isPara())return;pvLoad(k).then(b=>{if(!b)return;let now=performance.now(),at=Math.max(now,pv.until||0);pv.until=at+b.duration*1000+150;
  if(at>now+30)setTimeout(()=>{if(isPara())voicePlay(b)},at-now);else voicePlay(b)})}
 // 音楽：パラくんモードなら毎回「十代のテーマ」
-{const bs=bgmBattleStart;bgmBattleStart=function(){pv.n={summon:0,spell:0};
+{const bs=bgmBattleStart;bgmBattleStart=function(){pv.n={summon:0,spell:0};pv.endSaid=false;
  if(isPara()){let pick=JUDAI_BGM;if(BGM_FILES.battle!==pick){BGM_FILES.battle=pick;BGM_FILES.final=pick;let a=bgm.el;if(a){try{a.pause()}catch(e){}if(a._load){if(a._src){try{a._src.stop()}catch(e){}a._src=null}a._buf=null;a._loading=null;a.currentTime=0}else{a.src=pick;try{a.load()}catch(e){}}}}
   let L=BGM_LIST.slice();BGM_LIST.length=0;BGM_LIST.push(pick);try{return bs.apply(this,arguments)}finally{BGM_LIST.length=0;L.forEach(x=>BGM_LIST.push(x));Object.keys(PARA_VOICE).forEach(pvLoad);pvSay('start')}}
  return bs.apply(this,arguments)}}
@@ -1642,3 +1642,5 @@ document.addEventListener('pointerdown',()=>{try{if(isPara())Object.keys(PARA_VO
 {const bg=begin;begin=function(f){let r=bg.apply(this,arguments);try{if(f===p&&!ending&&!window.__NOR&&isPara())setTimeout(()=>{if(turn===p&&!ending&&document.querySelector('.arena.duel'))pvSay('turn')},0)}catch(e){}return r}}
 // パラくんモード：自分の主神が進化した瞬間（幼神→進化。覚醒は別）
 {const as=ascend;ascend=function(f){let st=f&&f.stage,r=as.apply(this,arguments);try{if(f===p&&st===0&&f.stage===1&&!window.__NOR&&isPara()&&document.querySelector('.arena.duel'))pvSay('evolve')}catch(e){}return r}}
+// パラくんモード：勝敗が決まった瞬間（勝ち・負けどちらでも。1対戦1回）
+{const rd=render;render=function(){try{if(ending&&!pv.endSaid&&!window.__NOR&&p&&c){pv.endSaid=true;if(isPara())pvSay('end')}}catch(e){}return rd.apply(this,arguments)}}
