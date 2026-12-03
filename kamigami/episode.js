@@ -114,12 +114,22 @@ const EP6={key:'ep6',thumb:'story/thumb/ep6.webp',no:'第6話',title:'退屈な�
  finale:[],
  outro:Array.from({length:8},(_,i)=>'story/ep6/p'+String(i+9).padStart(2,'0')+'.webp')};
 // 第9話：再戦。バトル前は「片目のアップ」で止め、次のタップで対戦紹介へ。勝ったら無言の大ゴマ3枚（1枚1タップ・自動送りなし）→ 締めの漫画
+// 第7話：流との再戦。時間切れの引き分けで終わる話。バトル中、ライガの攻撃が初めてハヤテに当たった瞬間に大ゴマ（動画）
+const EP7={key:'ep7',thumb:'story/thumb/ep7.webp',no:'第7話',title:'はじめての敗北',
+ intro:Array.from({length:8},(_,i)=>'story/ep7/p'+String(i+1).padStart(2,'0')+'.webp'),
+ battle:{type:'story',hero:2,foe:{id:3,stage:0},rival:'早瀬流',note:'流（ハヤテ）との再戦。手加減なしの本気の流に、時間切れまで食らいつこう。',
+  setup(){c.gauge=1},                              // 難易度高め：ハヤテの進化ゲージは1から（神殿は通常どおり3枚、手加減なし）
+  forceFoeAscend:{evolveTurn:2,awakenTurn:5},      // ハヤテは2回目の番で進化、5回目の番で覚醒
+  draw:{rounds:6},                                 // 6ラウンドで時間切れ。途中で勝っても負けても、そこで引き分けとして終わる
+  bigOnHeroHit:{video:'story/ep7/big.mp4',images:['story/ep7/big1.webp','story/ep7/big2.webp']}},
+ finale:[],
+ outro:Array.from({length:8},(_,i)=>'story/ep7/p'+String(i+9).padStart(2,'0')+'.webp')};
 const EP9={key:'ep9',thumb:'story/thumb/ep9.webp',no:'第9話',title:'約束の一手',
  intro:Array.from({length:8},(_,i)=>'story/ep9/p'+String(i+1).padStart(2,'0')+'.webp'),
  battle:{type:'story',hero:2,foe:{id:0,stage:0,shrines:2},rival:'猛',note:'猛とカグラとの再戦。今度は、二発目まで見えている。'},
  finale:[],
  outro:['story/ep9/big1.webp','story/ep9/big2.webp','story/ep9/big3.webp'].concat(Array.from({length:8},(_,i)=>'story/ep9/p'+String(i+9).padStart(2,'0')+'.webp'))};
-const EPISODES=[EP1,EP2,EP3,EP4,EP5,EP6,EP9];
+const EPISODES=[EP1,EP2,EP3,EP4,EP5,EP6,EP7,EP9];
 const epByKey=k=>EPISODES.find(e=>e.key===k);
 function epSave(){let s=storySave();if(!s.ep)s.ep={};return s.ep}
 function epUnlocked(ep){let i=EPISODES.indexOf(ep);return i<=0||!!epSave()[EPISODES[i-1].key]}
@@ -309,3 +319,45 @@ new MutationObserver(()=>{let B=epCurBattle();if(!B||!B.guideBreach)return;let z
 
 // ==== 2026-12-02 管理者モード（設定の⚙）：ストーリーの全話を開放。セーブ内容は変えない ====
 {const eu0=epUnlocked;epUnlocked=function(ep){return (typeof isAdmin==='function'&&isAdmin())||eu0.apply(this,arguments)}}
+
+// ==== 2026-12-03 第7話の仕組み：時間切れの引き分け／バトル途中の大ゴマ ====
+const epDrawB=()=>{let ep=epByKey(window.__epBattle);return ep&&ep.battle.draw?ep:null};
+// 大ゴマ：動画があれば動画（6秒）。動画が使えないときは静止画を「ぼかし→くっきり（2秒）・約3秒見せる・次へ溶け合う・最後は0.7秒で暗転」。揺れなし
+function epBigPanels(o){return new Promise(done=>{let lite=typeof isLite==='function'&&isLite(),rm=matchMedia('(prefers-reduced-motion: reduce)').matches;
+ let w=document.createElement('div');w.className='ep-big';document.body.appendChild(w);let fin=false;
+ const close=()=>{if(fin)return;fin=true;w.classList.add('out');setTimeout(()=>{w.remove();done()},720)};
+ let stillsOn=false;const stills=()=>{if(stillsOn||fin)return;stillsOn=true;w.innerHTML='';w.classList.remove('vid');let L=(o.images||[]).map(src=>{let i=new Image();i.src=src;i.alt='';w.appendChild(i);return i});if(!L.length){close();return}
+  let k=-1,holdT=0,fading=false;
+  const step=()=>{clearTimeout(holdT);k++;if(k>=L.length){close();return}fading=true;if(k>0)L[k-1].classList.add('gone');L[k].classList.add('on');
+   setTimeout(()=>{fading=false;holdT=setTimeout(step,3000)},rm?300:2000)};
+  w.onclick=()=>{if(!fading&&!fin)step()};   // 見せている間のタップで次へ（溶けている最中は進めない）
+  requestAnimationFrame(()=>requestAnimationFrame(step))};
+ if(lite||!o.video){stills();return}
+ let v=document.createElement('video');v.src=o.video;v.muted=true;v.playsInline=true;v.setAttribute('playsinline','');v.preload='auto';w.classList.add('vid');w.appendChild(v);
+ let started=false,to=setTimeout(()=>{if(!started){try{v.pause()}catch(e){}stills()}},3000);
+ v.addEventListener('playing',()=>{started=true;clearTimeout(to);requestAnimationFrame(()=>w.classList.add('show'))},{once:true});
+ v.addEventListener('ended',()=>close(),{once:true});
+ v.addEventListener('error',()=>{if(!started){clearTimeout(to);stills()}},{once:true});
+ let pr=v.play();if(pr&&pr.catch)pr.catch(()=>{if(!started){clearTimeout(to);stills()}})})}
+// ライガ（自分の主神）の攻撃が初めてハヤテ（相手の主神）に当たった瞬間：バトルを止めて大ゴマ → 再開
+{const sk=strike;strike=async function(f,u,d,v){let ep=epByKey(window.__epBattle),B=ep&&ep.battle,hp0=v&&v.hp,sh0=d&&d.shrines&&d.shrines.length;
+ let r=await sk.apply(this,arguments);
+ try{if(B&&B.bigOnHeroHit&&!window.__epBigShown&&f===p&&d===c&&u&&u.hero&&v&&v.hero&&(v.hp<hp0||d.shrines.length<sh0)&&!window.__NOR){window.__epBigShown=1;
+  let wasBusy=busy;busy=true;document.querySelectorAll('.handzoom,.tapview,.ep-hint').forEach(x=>x.remove());
+  await epBigPanels(B.bigOnHeroHit);busy=wasBusy;if(!ending)render()}}catch(e){}
+ return r}}
+{const sb=epStartBattle;epStartBattle=function(){window.__epBigShown=0;window.__epDrawShown=0;return sb.apply(this,arguments)}}
+// 時間切れ：決めたラウンド数を終えて自分の番が来たら、引き分けで終わる
+{const bg=begin;begin=function(f){let r=bg.apply(this,arguments);try{let ep=epDrawB();if(ep&&f===p&&!ending&&round>ep.battle.draw.rounds){ending='引き分け';latest='時間切れ'}}catch(e){}return r}}
+// 決着（勝ち・負け・時間切れ）はすべて「引き分け」として、時間切れの表示 → 締めの四コマ → 完了
+{const rs=resultScreen;resultScreen=function(){let ep=epDrawB();if(!ep)return rs.apply(this,arguments);
+ if(window.__epDrawShown)return;window.__epDrawShown=1;window.__epSplashDone=true;document.querySelectorAll('.ep-hint,.handzoom,.tapview,.ep-timer').forEach(x=>x.remove());
+ let a=document.querySelector('.arena.duel');if(a)a.style.pointerEvents='none';
+ const show=()=>{let o=document.createElement('div');o.className='ep-timeup';o.innerHTML='<div><b>時間切れ</b><span>引き分け</span></div>';document.body.appendChild(o);
+  setTimeout(()=>{o.classList.add('out');setTimeout(()=>{o.remove();epAfterWin(ep)},700)},2200)};
+ // 大ゴマをまだ見ていなければ、ここで見せてから（話の流れを欠かさないため）
+ if(!window.__epBigShown&&ep.battle.bigOnHeroHit){window.__epBigShown=1;epBigPanels(ep.battle.bigOnHeroHit).then(show)}else show()}}
+// 残りラウンドの表示（バトル画面の上部・押せない）
+{const rd=render;render=function(){let r=rd.apply(this,arguments);try{let ep=epDrawB(),t=document.querySelector('.ep-timer');
+ if(ep&&!ending&&document.querySelector('.arena.duel')){if(!t){t=document.createElement('div');t.className='ep-timer';document.body.appendChild(t)}let n=Math.max(1,ep.battle.draw.rounds-round+1);t.textContent=n===1?'このラウンドで時間切れ':'時間切れまで あと'+n+'ラウンド';t.classList.toggle('last',n===1)}
+ else if(t)t.remove()}catch(e){}return r}}
