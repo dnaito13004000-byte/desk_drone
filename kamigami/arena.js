@@ -427,9 +427,9 @@ function breachBox(f,k){let o=document.createElement('div');o.className='handzoo
  let mine=f===p,full=isSum(k)?cardFull(sumId(k)):cardFull(k);
  o.innerHTML='<div class="hz-in"><p class="breach-head"><b>破殿解放</b><small>'+(mine?'自分':'相手')+'の神殿が割れた</small></p><div class="hz-card">'+ucard(k,{})+'<i class="curtain" aria-hidden="true"></i></div><div class="hz-text"><p class="hz-kind">'+(isSum(k)?'しもべ':'呪文')+' ／ '+(colorOf(isSum(k)?sumId(k):k)||'色なし')+' ／ コスト'+(k==='scroll'?'X':costOf(k))+'</p><p class="hz-eff">'+full+'</p></div><div class="hz-acts"></div></div>';
  document.body.appendChild(o);return o}
-async function breachOne(f,k){await gaugeUp(f);let mine=f===p&&!window.__autoP,can=freeLegal(f,k);
+async function breachOne(f,k){await gaugeUp(f);let mine=f===p&&!window.__autoP&&!window.__autoBattle,can=freeLegal(f,k);   // オートバトル中は、自分の神殿から出た呪文も使うか・対象もAIが選ぶ
  if(!mine){let t;if(can&&SP[k]&&SP[k].tgt){t=aiTarget(f,k);if(!t||t==='none')t=spTargets(f,k)[0]}
-  let o=calm()?null:breachBox(f,k);if(o){o.querySelector('.hz-acts').innerHTML='<p class="breach-ai">'+(can?'相手は「使う」を選んだ':'相手の手札に加わった')+'</p>';fitHandZoom(o);await breachAck(o)}
+  let o=calm()?null:breachBox(f,k);if(o){o.querySelector('.hz-acts').innerHTML='<p class="breach-ai">'+(f===p?(can?'オート：「使う」を選んだ':'オート：手札に加えた'):(can?'相手は「使う」を選んだ':'相手の手札に加わった'))+'</p>';fitHandZoom(o);await breachAck(o)}
   if(!(can&&await freeUse(f,k,t)))f.hand.push(k);render();return}
  let o=breachBox(f,k),acts=o.querySelector('.hz-acts');
  let choice=await new Promise(res=>{
@@ -520,7 +520,7 @@ function waitAsk(){if(!pendingAsk)return Promise.resolve();let pa=pendingAsk;
  if(!ending&&turn===c){round++;begin(p)}busy=false;skillMode=null;attacker=-1;attackMode=false;render()}}}
 
 // ==== プロンプトAV：相手の破殿解放はOKで閉じる・対戦ログ・山札の残り枚数 ====
-function breachAck(o){if(window.__autoP)return pause(1100).then(()=>o.remove());
+function breachAck(o){if(window.__autoP||window.__autoBattle)return pause(1100).then(()=>o.remove());
  return new Promise(res=>{let a=o.querySelector('.hz-acts');a.insertAdjacentHTML('beforeend','<button class="hz-btn gold" data-a="ok">OK</button>');fitHandZoom(o);
   let done=()=>{if(!o.isConnected)return;o.remove();res()};o.onclick=done;if(typeof TUT!=='undefined'&&TUT)setTimeout(done,6000)})}
 let BLOG=[],blogLast='';
@@ -1357,9 +1357,9 @@ function settingsOpen(){document.querySelectorAll('.settings-modal').forEach(x=>
   +'<button class="st-toggle'+(on?' on':'')+'" role="switch" aria-checked="'+on+'" aria-label="軽量化モード"><i></i></button></div>'
   +'<div class="st-row"><div class="st-txt"><b>管理者モード</b><small>ストーリーの全話を開放します（前の話をクリアしていなくても遊べます）。クリア記録などのセーブ内容は変わりません。</small></div>'
   +'<button class="st-toggle st-admin'+(isAdmin()?' on':'')+'" role="switch" aria-checked="'+isAdmin()+'" aria-label="管理者モード"><i></i></button></div>'
-  +(isAdmin()?'<div class="st-row st-sub"><div class="st-txt"><b>パラくんモード</b><small>バトルの始めはOST、自分の主神が覚醒したら「十代のテーマ」に切り替わります。召喚・呪文などでボイスも流します（管理者モードの中の設定）。</small></div>'
+  +(isAdmin()?'<div class="st-row st-sub"><div class="st-txt"><b>パラくんモード</b><small>バトルの始めはOST、自分の主神が覚醒できるようになったら「十代のテーマ」に切り替わります。召喚・呪文などでボイスも流します（管理者モードの中の設定）。</small></div>'
   +'<button class="st-toggle st-para'+(isPara()?' on':'')+'" role="switch" aria-checked="'+isPara()+'" aria-label="パラくんモード"><i></i></button></div>'
-  +'<div class="st-row st-sub"><div class="st-txt"><b>ハシモモード</b><small>バトルの音楽をOSTに。自分の主神が覚醒したら「運命のテーマ」に切り替わります（パラくんモードとはどちらか一方）。</small></div>'
+  +'<div class="st-row st-sub"><div class="st-txt"><b>ハシモモード</b><small>バトルの音楽をOSTに。自分の主神が覚醒できるようになったら「運命のテーマ」に切り替わります（パラくんモードとはどちらか一方）。</small></div>'
   +'<button class="st-toggle st-hashimo'+(isHashimo()?' on':'')+'" role="switch" aria-checked="'+isHashimo()+'" aria-label="ハシモモード"><i></i></button></div>':'')
   +'<button class="st-close">閉じる</button></div>';
   o.querySelector('.st-toggle').onclick=()=>{setLite(!isLite());draw()};o.querySelector('.st-admin').onclick=()=>{setAdmin(!isAdmin());draw();if(document.querySelector('.storymenu')&&typeof storyMenu==='function')storyMenu()};{let pb=o.querySelector('.st-para');if(pb)pb.onclick=()=>{let v=!isPara();setPara(v);if(v)setHashimo(false);draw()};let hb=o.querySelector('.st-hashimo');if(hb)hb.onclick=()=>{let v=!isHashimo();setHashimo(v);if(v)setPara(false);draw()}}o.querySelector('.st-close').onclick=()=>o.remove()};
@@ -1741,9 +1741,9 @@ function hsAwaken(){if(!hsOn||window.__hsAwk||ending||bgm.mode!=='battle')return
  if(BGM_FILES.battle===HS_BGM)hsSetBattle(BGM_LIST[0]);
  return bs.apply(this,arguments)}}
 {const as=ascend;ascend=function(f){let st=f&&f.stage,r=as.apply(this,arguments);try{if(f===p&&st===1&&f.stage===2&&!window.__NOR)hsAwaken()}catch(e){}return r}}
-// パラくんモード：「覚醒できる」状態になった時点で十代のテーマへ（覚醒の演出のときには、もう十代のテーマが流れているように）
-{const rd=render;render=function(){let r=rd.apply(this,arguments);try{if(hsOn&&!window.__hsAwk&&hsAwkSrc===JUDAI_BGM&&!ending&&!window.__NOR&&p&&p.stage===1&&canAwaken(p))hsAwaken()}catch(e){}return r}}
-{const au=ascendUI;ascendUI=function(f){try{if(f===p&&hsOn&&hsAwkSrc===JUDAI_BGM&&p.stage===1)hsAwaken()}catch(e){}return au.apply(this,arguments)}}
+// パラくん・ハシモ：「覚醒できる」状態になった時点で覚醒後の曲へ（覚醒の演出のときには、もう十代のテーマが流れているように）
+{const rd=render;render=function(){let r=rd.apply(this,arguments);try{if(hsOn&&!window.__hsAwk&&!ending&&!window.__NOR&&p&&p.stage===1&&canAwaken(p))hsAwaken()}catch(e){}return r}}
+{const au=ascendUI;ascendUI=function(f){try{if(f===p&&hsOn&&p.stage===1)hsAwaken()}catch(e){}return au.apply(this,arguments)}}
 try{if(isPara())hsCheck()}catch(e){}
 document.addEventListener('pointerdown',()=>{try{if(isPara())hsCheck()}catch(e){}},{capture:true,passive:true});
 
