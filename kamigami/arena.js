@@ -1612,7 +1612,7 @@ function jvHook(v){if(!v||!jv.mine||!jvActive())return;jv.mine=false;let once=()
 function isPara(){try{return isAdmin()&&localStorage.getItem('kamigami-para')==='1'}catch(e){return false}}
 function setPara(v){try{v?localStorage.setItem('kamigami-para','1'):localStorage.removeItem('kamigami-para')}catch(e){}}
 // summon（こい！神々のしもべ）は音源の割り当て待ち。ファイルを置いたらここにパスを書く
-const PARA_VOICE={start:'sfx/voice-para-start.mp3',turn:'sfx/voice-para-turn.mp3',summon:null,spell:'sfx/voice-para-spell.mp3'};
+const PARA_VOICE={start:'sfx/voice-para-start.mp3',turn:'sfx/voice-para-turn.mp3',evolve:'sfx/voice-para-evolve.mp3',summon:null,spell:'sfx/voice-para-spell.mp3'};
 const pv={buf:{},loading:{},n:{summon:0,spell:0}};
 function pvLoad(k){let ctx=bgmCtx();if(!ctx||!PARA_VOICE[k])return Promise.resolve(null);if(pv.buf[k])return Promise.resolve(pv.buf[k]);
  if(!pv.loading[k])pv.loading[k]=fetch(PARA_VOICE[k]).then(r=>{if(!r.ok)throw 0;return r.arrayBuffer()}).then(ab=>new Promise((res,rej)=>ctx.decodeAudioData(ab,res,rej))).then(b=>{pv.buf[k]=b;return b}).catch(()=>{pv.loading[k]=null;return null});
@@ -1640,3 +1640,5 @@ function pvSay(k){if(!isPara())return;pvLoad(k).then(b=>{if(!b)return;let now=pe
 document.addEventListener('pointerdown',()=>{try{if(isPara())Object.keys(PARA_VOICE).forEach(pvLoad)}catch(e){}},{capture:true,passive:true});
 // パラくんモード：自分のターンが来たとき
 {const bg=begin;begin=function(f){let r=bg.apply(this,arguments);try{if(f===p&&!ending&&!window.__NOR&&isPara())setTimeout(()=>{if(turn===p&&!ending&&document.querySelector('.arena.duel'))pvSay('turn')},0)}catch(e){}return r}}
+// パラくんモード：自分の主神が進化した瞬間（幼神→進化。覚醒は別）
+{const as=ascend;ascend=function(f){let st=f&&f.stage,r=as.apply(this,arguments);try{if(f===p&&st===0&&f.stage===1&&!window.__NOR&&isPara()&&document.querySelector('.arena.duel'))pvSay('evolve')}catch(e){}return r}}
