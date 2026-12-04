@@ -1597,8 +1597,8 @@ function jvLoad(){let ctx=bgmCtx();if(!ctx)return Promise.resolve(null);if(jv.bu
 function jvActive(){return (BGM_FILES.battle===JUDAI_BGM||(typeof isPara==='function'&&isPara()))&&!!bgm.mode&&!(typeof isLite==='function'&&isLite())}
 function jvPlay(){try{let s=soundCfg();if(!jvActive()||s.muted||!(s.volume>0))return;jvLoad().then(b=>{let ctx=bgmCtx();if(!b||!ctx)return;
  let g=ctx.createGain();g.gain.value=Math.min(1,s.volume);g.connect(ctx.destination);let src=ctx.createBufferSource();src.buffer=b;src.connect(g);
- let t=ctx.currentTime,lv=bgmLevel();if(bgm.gain){bgm.gain.gain.cancelScheduledValues(t);bgm.gain.gain.setValueAtTime(lv,t);bgm.gain.gain.linearRampToValueAtTime(lv*0.45,t+0.15);
-  bgm.gain.gain.setValueAtTime(lv*0.45,t+b.duration);bgm.gain.gain.linearRampToValueAtTime(lv,t+b.duration+0.6)}
+ let t=ctx.currentTime,lv=bgmLevel();if(bgm.gain){bgm.gain.gain.cancelScheduledValues(t);bgm.gain.gain.setValueAtTime(lv,t);bgm.gain.gain.linearRampToValueAtTime(lv*0.4,t+0.15);
+  bgm.gain.gain.setValueAtTime(lv*0.4,t+b.duration);bgm.gain.gain.linearRampToValueAtTime(lv,t+b.duration+0.6)}
  src.onended=()=>{try{src.disconnect();g.disconnect()}catch(e){}};src.start(t)})}catch(e){}}
 // 覚醒動画の映像が動き出した瞬間に鳴らす（自分の主神のときだけ）
 function jvHook(v){if(!v||!jv.mine||!jvActive())return;jv.mine=false;let once=()=>{v.removeEventListener('playing',once);jvPlay()};v.addEventListener('playing',once)}
@@ -1621,8 +1621,8 @@ function pvLoad(k){let ctx=bgmCtx();if(!ctx||!PARA_VOICE[k])return Promise.resol
 // ボイスを鳴らす（音量設定・ミュート・軽量化モードに従う。声の間だけBGMを少し下げる）
 function voicePlay(b){try{let s=soundCfg(),ctx=bgmCtx();if(!b||!ctx||s.muted||!(s.volume>0)||(typeof isLite==='function'&&isLite()))return;
  let g=ctx.createGain();g.gain.value=Math.min(1,s.volume);g.connect(ctx.destination);let src=ctx.createBufferSource();src.buffer=b;src.connect(g);
- let t=ctx.currentTime,lv=bgmLevel();if(bgm.gain&&bgm.mode){bgm.gain.gain.cancelScheduledValues(t);bgm.gain.gain.setValueAtTime(lv,t);bgm.gain.gain.linearRampToValueAtTime(lv*0.45,t+0.12);
-  bgm.gain.gain.setValueAtTime(lv*0.45,t+b.duration);bgm.gain.gain.linearRampToValueAtTime(lv,t+b.duration+0.5)}
+ let t=ctx.currentTime,lv=bgmLevel();if(bgm.gain&&bgm.mode){bgm.gain.gain.cancelScheduledValues(t);bgm.gain.gain.setValueAtTime(lv,t);bgm.gain.gain.linearRampToValueAtTime(lv*0.4,t+0.12);
+  bgm.gain.gain.setValueAtTime(lv*0.4,t+b.duration);bgm.gain.gain.linearRampToValueAtTime(lv,t+b.duration+0.5)}
  src.onended=()=>{try{src.disconnect();g.disconnect()}catch(e){}};src.start(t)}catch(e){}}
 // ボイスどうしは重ねない：前のボイスが鳴っている間に来たら、終わってから流す
 function pvSay(k){if(!isPara())return;pvLoad(k).then(b=>{if(!b)return;let now=performance.now(),at=Math.max(now,pv.until||0);pv.until=at+b.duration*1000+150;
