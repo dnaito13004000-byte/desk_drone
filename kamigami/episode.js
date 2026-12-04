@@ -167,7 +167,17 @@ const EP11={key:'ep11',thumb:'story/thumb/ep11.webp',thumbHasTitle:true,no:'第1
   finishVideo:{video:'story/ep11/muse.mp4',skip:true,fade:600,hold:1600,images:['story/ep11/muse1.webp','story/ep11/muse2.webp']}},
  finale:[],
  outro:['story/ep11/out.webp#1,1,939,416','story/ep11/out.webp#0,420,941,413','story/ep11/out.webp#1,842,938,411','story/ep11/out.webp#1,1261,938,411','story/ep11/out.webp#0,3344,1080,1560@solo','story/ep11/out.webp#0,4904,934,428','story/ep11/out.webp#0,5332,760,820','story/ep11/out.webp#3,2118,934,384','story/ep11/out.webp#4,2868,933,473']};
-const EPISODES=[EP1,EP2,EP3,EP4,EP5,EP6,EP7,EP8,EP9,EP10,EP11];
+// 第12話：紫の転校生。影宮朔（オボロ）との一戦は、朔が先に神殿を1枚割った時点で終わる（悠真の読み負け）。終わった瞬間に大ゴマ（動画）→ 種明かし・約束
+const EP12={key:'ep12',thumb:'story/thumb/ep12.webp',no:'第12話',title:'紫の転校生',
+ intro:['story/ep12/in.webp#29,0,909,597','story/ep12/in.webp#29,632,909,605','story/ep12/in.webp#29,1273,909,604','story/ep12/in.webp#29,1913,909,567','story/ep12/in.webp#46,2480,1026,566','story/ep12/in.webp#46,3080,1025,459','story/ep12/in.webp#47,3575,1025,563','story/ep12/in.webp#46,4173,1026,547','story/ep12/in.webp#76,4720,999,507','story/ep12/in.webp#76,5251,999,474','story/ep12/in.webp#76,5749,999,493','story/ep12/in.webp#76,6266,999,502'],
+ battle:{type:'story',hero:2,foe:{id:10,stage:0},rival:'影宮朔',note:'紫の転校生・影宮朔（オボロ）。影の読み合いで、先に神殿を割られたら終わり。',
+  setup(){c.gauge=1},                         // 難易度高め：オボロの進化ゲージは1から（神殿は通常どおり、手加減なし）
+  forceFoeAscend:{evolveTurn:2,awakenTurn:99},  // オボロは2回目の番で必ず進化
+  shrineLoseEnd:true,                          // 朔が自分の神殿を1枚割った時点でバトル終了（勝ち・負けで終わった場合も、そのまま大ゴマへ）
+  endBig:{video:'story/ep12/big.mp4',images:['story/ep12/big1.webp','story/ep12/big2.webp']}},
+ finale:[],
+ outro:['story/ep12/out.webp#44,23,1030,514','story/ep12/out.webp#44,567,1030,499','story/ep12/out.webp#44,1095,1030,633','story/ep12/out.webp#45,1757,1029,465','story/ep12/out.webp#44,2240,1029,559','story/ep12/out.webp#44,2822,1029,513','story/ep12/out.webp#44,3364,1029,533','story/ep12/out.webp#44,3920,1029,560']};
+const EPISODES=[EP1,EP2,EP3,EP4,EP5,EP6,EP7,EP8,EP9,EP10,EP11,EP12];
 const epByKey=k=>EPISODES.find(e=>e.key===k);
 function epSave(){let s=storySave();if(!s.ep)s.ep={};return s.ep}
 function epUnlocked(ep){let i=EPISODES.indexOf(ep);return i<=0||!!epSave()[EPISODES[i-1].key]}
@@ -442,3 +452,12 @@ function epCropEl(src,cls){let m=/^(.*)#(\d+),(\d+),(\d+),(\d+)(?:,(\d+))?$/.exe
 {const PACK2_RE=/^(zs|ps|an|od|lk)-/;const sd=standardDeck;standardDeck=function(id){let d=sd.apply(this,arguments);try{let ep=epByKey(window.__epBattle);
  if(ep&&ep.battle.noPack2&&Array.isArray(d)){let keep=d.filter(k=>!(typeof k==='string'&&PACK2_RE.test(k))),pool=keep.filter(k=>!/^g\d+$/.test(k)),n=d.length-keep.length,cnt={};
   keep.forEach(k=>cnt[k]=(cnt[k]||0)+1);let i=0;while(n>0&&pool.length&&i<500){let k=pool[i%pool.length];if((cnt[k]||0)<3){keep.push(k);cnt[k]=(cnt[k]||0)+1;n--}i++}return keep}}catch(e){}return d}}
+
+// ==== 2026-12-04 第12話：先に神殿を1枚割られたら終わり → 大ゴマ → 種明かし ====
+{const sb=epStartBattle;epStartBattle=function(key){window.__epSh0=null;window.__epEndDone=0;let r=sb.apply(this,arguments);try{let B=epByKey(key)&&epByKey(key).battle;if(B&&B.endBig){epPreloadBig(B.endBig);epPreload(epByKey(key).outro)}}catch(e){}return r}}
+{const rd=render;render=function(){let r=rd.apply(this,arguments);try{let ep=epByKey(window.__epBattle),B=ep&&ep.battle;
+ if(B&&B.shrineLoseEnd&&p&&!ending&&!window.__NOR&&document.querySelector('.arena.duel')){if(window.__epSh0==null)window.__epSh0=p.shrines.length;
+  else if(p.shrines.length<window.__epSh0){ending='敗北';latest='朔が先に神殿を1枚割った';setTimeout(()=>{try{render()}catch(e){}},0)}}}catch(e){}return r}}
+{const rs=resultScreen;resultScreen=function(){let ep=epByKey(window.__epBattle);if(!ep||!ep.battle.endBig)return rs.apply(this,arguments);
+ if(window.__epEndDone)return;window.__epEndDone=1;window.__epSplashDone=true;document.querySelectorAll('.ep-hint,.handzoom,.tapview,.ep-timer').forEach(x=>x.remove());
+ let a=document.querySelector('.arena.duel');if(a)a.style.pointerEvents='none';epBigPanels(ep.battle.endBig).then(()=>epAfterWin(ep))}}
