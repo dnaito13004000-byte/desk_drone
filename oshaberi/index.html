@@ -1,0 +1,483 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<title>おしゃべり録</title>
+<meta name="claude:search" content="事務所での雑談や気づきをスマホでワンタップ録音し、声で話した人を見分けた文字起こしとAIのまとめを自動で保存していく記録アプリ。お題カード、声の登録、話した時間のランキング、記録一覧の検索ができる。ボイスレコーダーと業務日誌を合わせたような画面。">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-title" content="おしゃべり録">
+<meta name="theme-color" content="#1f4e5f">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Zen+Maru+Gothic:wght@500;700&family=Noto+Sans+JP:wght@400;600&display=swap" rel="stylesheet">
+<style>
+/* VOICE: やさしく、事務所の机に置いた録音機のように迷わない
+   IDEA: 大きな録音ボタンのついた「交換日記」。話すと、名前つきの会話になって返ってくる
+   PICTURE: お題カードと丸い録音ボタンが最初の画面の主役
+   COLOUR and TYPE: 深い青緑の帯、白い紙面、珊瑚色の録音ボタン / Zen Maru Gothic + Noto Sans JP
+   LAYOUT: 1カラム。録音 → 話した時間 → 記録 → 声の登録 → 設定 */
+:root{color-scheme:light dark;--bg:light-dark(#f7f8f7,#111a1d);--card:light-dark(#fff,#1a262a);--ink:light-dark(#1b2629,#e8efef);--mut:light-dark(#5d6b6e,#9fb0b3);--line:light-dark(#dde3e3,#2b3a3e);--deep:#1f4e5f;--rec:#e8603f;--soft:light-dark(#e8f1f2,#1f3238);--ok:light-dark(#2f7d5b,#6cc59b)}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.6 "Noto Sans JP",system-ui,sans-serif;overflow-x:clip;-webkit-tap-highlight-color:transparent}
+h1,h2,h3{font-family:"Zen Maru Gothic","Noto Sans JP",sans-serif;line-height:1.2;margin:0}
+button,input,textarea,select{font:inherit;color:inherit}
+button{cursor:pointer}
+:focus-visible{outline:3px solid var(--rec);outline-offset:2px}
+.wrap{max-width:640px;margin:0 auto;padding:0 16px}
+@media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
+</style>
+</head>
+<body>
+
+<style>
+header{background:var(--deep);color:#fff;padding:calc(env(safe-area-inset-top) + 18px) 0 70px}
+.hrow{display:flex;justify-content:space-between;align-items:flex-start;gap:10px}
+header h1{font-size:30px}
+header p{margin:4px 0 0;opacity:.85;font-size:14px}
+.gear{border:1px solid rgba(255,255,255,.35);background:transparent;color:#fff;border-radius:999px;padding:8px 14px;min-height:40px;font-size:13px;flex:none}
+.conn{display:inline-block;width:8px;height:8px;border-radius:50%;background:#f0b44c;margin-right:6px;vertical-align:1px}
+.conn.on{background:#7be0a8}
+.stats{display:flex;gap:18px;margin-top:14px;font-size:13px;flex-wrap:wrap}
+.stats b{font-size:22px;font-family:"Zen Maru Gothic",sans-serif;margin-right:2px}
+</style>
+<header><div class="wrap">
+  <div class="hrow"><div><h1>おしゃべり録</h1><p>事務所の雑談を、会社の財産に。</p></div>
+  <button class="gear" id="openSet" type="button"><span class="conn" id="conn"></span>設定</button></div>
+  <div class="stats" id="stats"></div>
+</div></header>
+
+<style>
+.panel{background:var(--card);border-radius:22px;margin-top:-52px;padding:20px 18px 22px;box-shadow:0 10px 30px rgba(10,40,50,.12);position:relative}
+.odai{background:var(--soft);border-radius:16px;padding:14px 16px;display:flex;gap:10px;align-items:flex-start}
+.odai small{display:block;color:var(--mut);font-size:13px}
+.odai strong{font-family:"Zen Maru Gothic",sans-serif;font-size:19px;line-height:1.35;display:block;margin-top:2px}
+.odai button{margin-left:auto;flex:none;border:1px solid var(--line);background:var(--card);border-radius:999px;padding:8px 12px;font-size:13px;min-height:40px}
+.lbl{font-size:13px;color:var(--mut);margin:16px 0 6px}
+.chips{display:flex;flex-wrap:wrap;gap:8px}
+.chip{border:1.5px solid var(--line);background:transparent;border-radius:999px;padding:7px 14px;min-height:40px;font-size:15px}
+.chip[aria-pressed=true]{background:var(--deep);border-color:var(--deep);color:#fff}
+.recbox{display:grid;place-items:center;margin-top:22px;gap:10px}
+.recbtn{width:132px;height:132px;border-radius:50%;border:0;background:var(--rec);color:#fff;font:700 19px "Zen Maru Gothic",sans-serif;box-shadow:0 0 0 10px color-mix(in srgb,var(--rec) 18%,transparent),0 8px 20px rgba(232,96,63,.35);transition:transform .15s}
+.recbtn:active{transform:scale(.96)}
+.recbtn.on{background:#c23b1d;animation:pulse 1.6s infinite}
+@keyframes pulse{50%{box-shadow:0 0 0 22px color-mix(in srgb,var(--rec) 8%,transparent),0 8px 20px rgba(232,96,63,.35)}}
+.timer{font:700 28px "Zen Maru Gothic",sans-serif;font-variant-numeric:tabular-nums}
+.meter{width:200px;height:8px;border-radius:9px;background:var(--soft);overflow:hidden}
+.meter i{display:block;height:100%;width:0;background:var(--rec);transition:width .08s}
+.note{font-size:13px;color:var(--mut);margin:14px 0 0}
+.demo{font-size:13px;margin:14px 0 0;padding:10px 12px;border-radius:12px;background:color-mix(in srgb,#f0b44c 20%,transparent);line-height:1.6}
+.live{margin-top:12px;font-size:14px;color:var(--mut);white-space:pre-wrap;max-height:6.5em;overflow:auto}
+</style>
+<main class="wrap">
+<section class="panel" aria-label="録音">
+  <div class="odai">
+    <div><small>今日のお題</small><strong id="odai"></strong></div>
+    <button id="nextOdai" type="button">ほかのお題</button>
+  </div>
+  <div class="lbl">話題</div>
+  <div class="chips" id="topics"></div>
+  <div class="recbox">
+    <button class="recbtn" id="recbtn" type="button">録音する</button>
+    <div class="timer" id="timer">0:00</div>
+    <div class="meter" aria-hidden="true"><i id="lvl"></i></div>
+  </div>
+  <div class="live" id="live" hidden></div>
+  <p class="demo" id="demoNote" hidden><b>お試しモード</b>　サーバーなしで、この端末だけで流れを体験できます。文字起こしは端末の音声認識（名前は「声の登録」の1人目）、まとめは見本の文です。Dropboxには送りません。</p>
+  <p class="note">だれが話したかは、登録した声から自動で分けます。録音中は画面を開いたままに。利用者さんのお名前はイニシャルでどうぞ。</p>
+</section>
+
+<style>
+.sec{margin-top:34px}
+.sec>h2{font-size:22px;margin-bottom:10px}
+.sec>p.sub{font-size:14px;color:var(--mut);margin:-4px 0 10px}
+.bars{background:var(--card);border:1px solid var(--line);border-radius:16px;padding:12px 16px}
+.bar{display:grid;grid-template-columns:5.5em minmax(0,1fr) 4em;gap:10px;align-items:center;font-size:14px;padding:5px 0}
+.bar .t{height:12px;border-radius:6px;background:var(--soft);overflow:hidden}
+.bar .t i{display:block;height:100%;border-radius:6px}
+.bar .v{text-align:right;color:var(--mut);white-space:nowrap;font-variant-numeric:tabular-nums}
+.bar .n{overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+</style>
+<section class="sec" aria-label="今月話した時間">
+  <h2>今月、よく話した人</h2>
+  <p class="sub">文字起こしから、ひとりずつ話した時間を数えています。</p>
+  <div class="bars" id="bars"></div>
+</section>
+
+<style>
+.search{width:100%;border:1.5px solid var(--line);border-radius:12px;padding:10px 12px;font-size:16px;background:var(--card)}
+.filters{margin:10px 0 4px}
+.rec{background:var(--card);border:1px solid var(--line);border-radius:16px;margin-top:10px;overflow:hidden}
+.rec>button{all:unset;display:block;width:100%;padding:14px 16px;cursor:pointer;box-sizing:border-box}
+.rec h3{font-size:17px;display:flex;gap:8px;align-items:center;flex-wrap:wrap}
+.pill{font:600 12px "Noto Sans JP",sans-serif;padding:2px 9px;border-radius:999px;background:var(--soft);color:var(--mut);white-space:nowrap}
+.pill.done{background:color-mix(in srgb,var(--ok) 15%,transparent);color:var(--ok)}
+.pill.err{background:color-mix(in srgb,#c23b1d 14%,transparent);color:#c23b1d}
+.pill.run::before{content:"";display:inline-block;width:7px;height:7px;border-radius:50%;background:currentColor;margin-right:5px;animation:blink 1s infinite}
+@keyframes blink{50%{opacity:.2}}
+.meta{font-size:13px;color:var(--mut);margin-top:3px;display:flex;gap:10px;flex-wrap:wrap}
+.meta span{white-space:nowrap}
+.snip{font-size:14px;color:var(--mut);margin-top:6px;display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden}
+.body{padding:0 16px 16px}
+.sum{background:var(--soft);border-radius:12px;padding:12px 14px;font-size:15px;white-space:pre-wrap;margin-top:10px}
+.talk{margin-top:12px;display:grid;gap:10px}
+.line{display:grid;grid-template-columns:auto minmax(0,1fr);gap:8px;align-items:start;font-size:15px}
+.who{border:0;border-radius:999px;padding:3px 10px;font-size:13px;font-weight:600;color:#fff;white-space:nowrap;min-height:30px}
+.empty{text-align:center;color:var(--mut);padding:26px 10px;border:1.5px dashed var(--line);border-radius:16px;margin-top:10px;font-size:14px}
+</style>
+<section class="sec" aria-label="記録">
+  <h2>たまった記録 <span class="pill" id="count"></span></h2>
+  <input class="search" id="q" type="search" placeholder="ことばで探す（例：お風呂、Kさん）">
+  <div class="chips filters" id="filters"></div>
+  <div id="list"></div>
+</section>
+
+<style>
+.voices{display:grid;gap:8px}
+.voice{background:var(--card);border:1px solid var(--line);border-radius:14px;padding:10px 14px;display:flex;align-items:center;gap:10px}
+.voice .dot{width:30px;height:30px;border-radius:50%;flex:none;display:grid;place-items:center;color:#fff;font-weight:700;font-size:14px}
+.voice div{flex:1}
+.voice small{display:block;color:var(--mut);font-size:12px}
+.voice button{border:0;background:transparent;color:var(--mut);font-size:13px;min-height:40px;padding:0 8px}
+</style>
+<section class="sec" aria-label="声の登録">
+  <h2>声の登録</h2>
+  <p class="sub">ひとりずつ、静かな場所で20秒ほど話してもらうと、録音の中で名前がつくようになります。2回登録するとさらに正確になります。</p>
+  <div class="voices" id="voices"></div>
+  <div class="row"><button class="btn main" id="openEnroll" type="button">声を登録する</button></div>
+</section>
+
+<style>
+.out{margin:34px 0 0;padding:18px;background:var(--soft);border-radius:18px;font-size:14px}
+details summary{cursor:pointer;font-weight:600;min-height:40px;display:flex;align-items:center}
+details ol{padding-left:1.3em;margin:6px 0;color:var(--mut)}
+footer{padding:30px 0 calc(env(safe-area-inset-bottom) + 30px);font-size:12px;color:var(--mut);text-align:center}
+.toast{position:fixed;left:50%;bottom:calc(env(safe-area-inset-bottom) + 20px);transform:translateX(-50%);background:#1b2629;color:#fff;padding:12px 18px;border-radius:12px;font-size:14px;z-index:40;max-width:90vw;box-shadow:0 6px 20px rgba(0,0,0,.25)}
+</style>
+<section class="out" aria-label="使い方">
+  <details><summary>使い方と注意</summary><ol>
+    <li>このページをSafariで開き、共有ボタン →「ホーム画面に追加」でアプリのように使えます。</li>
+    <li>保存すると、音声・名前つきの文字起こし・まとめが社長のDropbox（アプリ専用フォルダ）に月ごとに入ります。</li>
+    <li>文字起こしには数分かかります。アプリを閉じても、サーバー側で仕上げてDropboxに保存します。</li>
+    <li>録音中に画面を消したり別のアプリに切り替えると、そこで録音が止まります。</li>
+    <li>名前が違っていたら、記録の中の名前を押して直せます。Dropboxの中身も直ります。</li>
+    <li>声の登録は、本人に「話した人を自動で分けるために使う」と説明して、同意をもらってから行ってください。</li>
+  </ol></details>
+</section>
+</main>
+<footer>おしゃべり録 ／ ルックアップドローン</footer>
+
+<style>
+.sheet{position:fixed;inset:0;background:rgba(10,25,30,.45);display:grid;align-items:end;z-index:20}
+.sheet[hidden]{display:none}
+.sheet>div{background:var(--card);border-radius:22px 22px 0 0;padding:20px 18px calc(env(safe-area-inset-bottom) + 18px);max-height:92vh;overflow:auto;max-width:640px;width:100%;margin:0 auto}
+.sheet h2{font-size:22px}
+.sheet p{font-size:14px;color:var(--mut);margin:6px 0 0}
+.f{display:block;margin-top:14px;font-size:13px;color:var(--mut)}
+.f input,.f textarea{display:block;width:100%;margin-top:4px;border:1.5px solid var(--line);border-radius:12px;padding:10px 12px;font-size:16px;background:var(--bg)}
+.f textarea{min-height:90px;resize:vertical}
+.row{display:flex;gap:10px;margin-top:14px;flex-wrap:wrap}
+.btn{border:0;border-radius:12px;padding:11px 16px;min-height:46px;font-weight:600;background:var(--soft);flex:1 1 130px}
+.btn.main{background:var(--deep);color:#fff}
+.btn.warn{background:transparent;color:#c23b1d;border:1.5px solid color-mix(in srgb,#c23b1d 40%,transparent)}
+.btn:disabled{opacity:.5}
+audio{width:100%;margin-top:10px}
+.read{background:var(--soft);border-radius:14px;padding:14px;font-size:17px;line-height:1.8;margin-top:12px}
+.erec{display:grid;place-items:center;gap:6px;margin-top:14px}
+.erec .recbtn{width:96px;height:96px;font-size:16px}
+</style>
+<div class="sheet" id="draft" hidden><div role="dialog" aria-labelledby="dh">
+  <h2 id="dh">録音できました</h2>
+  <audio id="dAudio" controls></audio>
+  <label class="f">タイトル<input id="dTitle"></label>
+  <label class="f">ひとことメモ（任意）<input id="dMemo" placeholder="例：Kさんの好きな歌の話が出た"></label>
+  <p id="dNote"></p>
+  <div class="row"><button class="btn warn" id="dDel" type="button">保存しない</button><button class="btn main" id="dSave" type="button">保存して送る</button></div>
+</div></div>
+
+<div class="sheet" id="enroll" hidden><div role="dialog" aria-labelledby="eh">
+  <h2 id="eh">声を登録する</h2>
+  <label class="f">名前<input id="eName" placeholder="例：佐藤" maxlength="20"></label>
+  <p>録音を押して、下の文を読むか、自由に20秒ほど話してください。15秒をすぎたら止められます。</p>
+  <div class="read" id="eRead"></div>
+  <div class="erec"><button class="recbtn" id="eRec" type="button">録音</button><div class="timer" id="eTimer">0:00</div></div>
+  <p id="eMsg"></p>
+  <div class="row"><button class="btn" id="eClose" type="button">閉じる</button></div>
+</div></div>
+
+<div class="sheet" id="rename" hidden><div role="dialog" aria-labelledby="rh">
+  <h2 id="rh">この声はだれ？</h2>
+  <p id="rWhat"></p>
+  <div class="chips" id="rChips" style="margin-top:12px"></div>
+  <label class="f">ほかの名前<input id="rName" maxlength="20"></label>
+  <div class="row"><button class="btn" id="rClose" type="button">やめる</button><button class="btn main" id="rOk" type="button">この記録の名前を変える</button></div>
+</div></div>
+
+<div class="sheet" id="settings" hidden><div role="dialog" aria-labelledby="sh">
+  <h2 id="sh">つなぎ先の設定</h2>
+  <p>セットアップ手順で作った「ウェブアプリのURL」と「合言葉」を入れます。社員さんのスマホにも同じものを入れれば、全員分が社長のDropboxに集まります。</p>
+  <label class="f">ウェブアプリのURL<input id="sUrl" inputmode="url" placeholder="https://script.google.com/macros/s/…/exec"></label>
+  <label class="f">合言葉<input id="sPass" type="password" autocomplete="off"></label>
+  <p id="sMsg"></p>
+  <p>URLを空にして保存すると、お試しモードに戻ります。</p>
+  <div class="row"><button class="btn" id="sClose" type="button">閉じる</button><button class="btn main" id="sOk" type="button">つながるか確かめて保存</button></div>
+</div></div>
+<div class="toast" id="toast" hidden></div>
+
+<script>
+{
+const $=s=>document.querySelector(s);
+const esc=s=>String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const ODAI=['最近、利用者さんがうれしそうだった瞬間','今週「これはうまくいった」という工夫','ヒヤッとしたこと、次はこうしたいこと','新人さんに伝えたいコツをひとつ','利用者さんの昔の話で印象に残ったこと','ご家族とのやりとりで気づいたこと','移動や記録で「もっと楽にできそう」なこと','最近ちょっと気になっている利用者さんの変化','自分がこの仕事でうれしかったこと','事務所でみんなに共有しておきたいこと'];
+const TOPICS=['雑談','利用者さんのこと','仕事の工夫','ヒヤリハット','ご家族','その他'];
+const READ='おはようございます。今日は朝から少し肌寒いですね。最近、訪問先で利用者さんと昔の話をすることが増えました。好きだった歌や、若いころのお仕事の話を聞くと、こちらまで元気になります。今日も一日、よろしくお願いします。';
+const COLORS=['#1f6f8b','#c0573a','#5b7f2a','#7a4f9a','#b0832a','#2f7d5b','#9a3f63','#466089'];
+const LS={get(k,d){try{return JSON.parse(localStorage.getItem(k))??d}catch(e){return d}},set(k,v){try{localStorage.setItem(k,JSON.stringify(v))}catch(e){}}};
+let server=LS.get('osh_server',{url:'',pass:''}), selTopic=LS.get('osh_topic','雑談');
+let odaiIx=new Date().getDate()%ODAI.length, recs=[], filter='すべて', openId=null, voiceList=LS.get('osh_voices',[]);
+
+/* ---------- 端末内の保存（IndexedDB） ---------- */
+let dbp=null;
+function idb(){if(dbp)return dbp;dbp=new Promise((res,rej)=>{try{const r=indexedDB.open('oshaberi',2);r.onupgradeneeded=()=>{if(!r.result.objectStoreNames.contains('recs'))r.result.createObjectStore('recs',{keyPath:'id'})};r.onsuccess=()=>res(r.result);r.onerror=()=>rej(r.error)}catch(e){rej(e)}});return dbp}
+async function tx(mode,fn){const d=await idb();return new Promise((res,rej)=>{const t=d.transaction('recs',mode);const r=fn(t.objectStore('recs'));t.oncomplete=()=>res(r&&r.result);t.onerror=()=>rej(t.error)})}
+const dbAll=()=>tx('readonly',s=>s.getAll()).catch(()=>recs);
+const dbPut=r=>tx('readwrite',s=>s.put(r)).catch(()=>{});
+const dbDel=id=>tx('readwrite',s=>s.delete(id)).catch(()=>{});
+
+function toast(m){const t=$('#toast');t.textContent=m;t.hidden=false;clearTimeout(toast.t);toast.t=setTimeout(()=>t.hidden=true,3800)}
+const pad=n=>String(n).padStart(2,'0');
+const fmtDur=ms=>{const s=Math.round(ms/1000);return Math.floor(s/60)+':'+pad(s%60)};
+const fmtDate=t=>{const d=new Date(t);return `${d.getMonth()+1}/${d.getDate()} ${pad(d.getHours())}:${pad(d.getMinutes())}`};
+const extOf=type=>/mp4|m4a|aac/.test(type)?'m4a':/webm/.test(type)?'webm':/ogg/.test(type)?'ogg':'wav';
+const colorOf=name=>{if(/^話者|^不明/.test(name))return '#7b8a8d';let h=0;for(const c of name)h=(h*31+c.charCodeAt(0))>>>0;return COLORS[h%COLORS.length]};
+
+/* ---------- サーバー（GAS）とのやりとり ---------- */
+async function api(action,body={}){
+  if(!server.url)throw new Error('設定からつなぎ先を入れてください');
+  const r=await fetch(server.url,{method:'POST',headers:{'Content-Type':'text/plain;charset=utf-8'},body:JSON.stringify({action,pass:server.pass,...body})});
+  const j=await r.json();if(!j.ok)throw new Error(j.error||'うまくいきませんでした');return j;
+}
+const isDemo=()=>!server.url;
+/* ---------- お試しモード：端末の音声認識で文字にする ---------- */
+const SR=window.SpeechRecognition||window.webkitSpeechRecognition;
+let sr=null,srText='',srOn=false;
+function srStart(){srText='';if(!SR)return;try{sr=new SR();sr.lang='ja-JP';sr.continuous=true;sr.interimResults=true;srOn=true;
+  sr.onresult=e=>{let it='';for(let i=e.resultIndex;i<e.results.length;i++){const x=e.results[i];if(x.isFinal)srText+=x[0].transcript.replace(/[。]?$/,'。');else it+=x[0].transcript}const l=$('#live');l.hidden=false;l.textContent=(srText+it).slice(-300)||'聞き取り中…';l.scrollTop=l.scrollHeight};
+  sr.onerror=e=>{if(/not-allowed|service-not-allowed/.test(e.error)){srOn=false;sr=null}};
+  sr.onend=()=>{if(srOn&&sr){try{sr.start()}catch(e){}}};sr.start();$('#live').hidden=false;$('#live').textContent='聞き取り中…'}catch(e){sr=null}}
+function srStop(){srOn=false;try{sr&&sr.stop()}catch(e){}sr=null;$('#live').hidden=true}
+const DEMO_SUM='■要点（お試しの見本）\n・本番では、ここにClaudeが会話の要点を3つまでまとめます\n■会社として残しておきたい情報\n・利用者さんの様子、仕事の工夫、ヒヤリハットなどを拾います\n■次に共有・確認したほうがよいこと\n・申し送りが必要なことを書き出します\n■話した人ごとのよかったところ\n・一人ずつ、前向きなひとことが入ります';
+function demoFinish(r){
+  const me=voiceList[0]?.name||'あなた';
+  let parts=(r.srText||'').split(/(?<=[。？！?!])/).map(x=>x.trim()).filter(Boolean);
+  if(!parts.length)parts=['（端末の音声認識で文字にできませんでした。本番ではSpeechmaticsが音声から文字にします）'];
+  const total=parts.join('').length||1,sec=(r.dur||0)/1000;let t=0;
+  r.lines=parts.map(x=>{const d=sec*x.length/total,l={speaker:me,start:Math.round(t*10)/10,end:Math.round((t+d)*10)/10,text:x};t+=d;return l});
+  r.talk={[me]:Math.round(sec*10)/10};r.summary=DEMO_SUM;r.status='done';
+}
+const b64=blob=>new Promise((res,rej)=>{const fr=new FileReader();fr.onload=()=>res(String(fr.result).split(',')[1]);fr.onerror=rej;fr.readAsDataURL(blob)});
+function setConn(on){$('#conn').classList.toggle('on',!!on)}
+
+/* ---------- 録音機（本番の録音と声の登録で共用） ---------- */
+function recorder(onLevel){
+  let mr,stream,chunks=[],ac,raf,wake,t0;
+  return{
+    async start(){
+      if(!navigator.mediaDevices?.getUserMedia||!window.MediaRecorder)throw new Error('このブラウザでは録音できません。iPhoneはSafariで開いてください');
+      try{stream=await navigator.mediaDevices.getUserMedia({audio:{echoCancellation:true,noiseSuppression:true,autoGainControl:true}})}catch(e){throw new Error('マイクが使えません。設定でマイクを許可してください')}
+      const mime=['audio/mp4','audio/webm;codecs=opus','audio/webm'].find(m=>MediaRecorder.isTypeSupported?.(m))||'';
+      mr=new MediaRecorder(stream,mime?{mimeType:mime}:undefined);chunks=[];
+      mr.ondataavailable=e=>{if(e.data&&e.data.size)chunks.push(e.data)};mr.start(1000);t0=Date.now();
+      try{ac=new (window.AudioContext||window.webkitAudioContext)();const an=ac.createAnalyser();an.fftSize=512;ac.createMediaStreamSource(stream).connect(an);const buf=new Uint8Array(an.fftSize);
+        const loop=()=>{an.getByteTimeDomainData(buf);let m=0;for(const v of buf)m=Math.max(m,Math.abs(v-128));onLevel&&onLevel(Math.min(100,m/1.1));raf=requestAnimationFrame(loop)};loop()}catch(e){}
+      try{wake=await navigator.wakeLock?.request('screen')}catch(e){}
+    },
+    elapsed:()=>Date.now()-t0,
+    stop(){return new Promise(res=>{cancelAnimationFrame(raf);onLevel&&onLevel(0);
+      const done=()=>{const type=mr?.mimeType||chunks[0]?.type||'audio/mp4';res({blob:new Blob(chunks,{type}),type,dur:Date.now()-t0,t0})};
+      try{if(mr&&mr.state!='inactive'){mr.onstop=done;mr.stop()}else done()}catch(e){done()}
+      stream&&stream.getTracks().forEach(t=>t.stop());try{ac&&ac.close()}catch(e){}try{wake&&wake.release()}catch(e){}})}
+  };
+}
+
+/* ---------- 上部・話した時間 ---------- */
+const thisMonth=r=>{const d=new Date(r.created),n=new Date();return d.getFullYear()==n.getFullYear()&&d.getMonth()==n.getMonth()};
+function renderStats(){
+  const m=recs.filter(thisMonth);const mins=Math.round(m.reduce((a,r)=>a+(r.dur||0),0)/60000);
+  const voices=new Set(m.flatMap(r=>Object.keys(r.talk||{})).filter(n=>!/^話者|^不明/.test(n))).size;
+  $('#stats').innerHTML=`<span><b>${m.length}</b>件 今月の記録</span><span><b>${mins}</b>分 録音した時間</span><span><b>${voices}</b>人 今月話した人</span>`;
+  const t={};m.forEach(r=>Object.entries(r.talk||{}).forEach(([k,v])=>{if(!/^話者|^不明/.test(k))t[k]=(t[k]||0)+v}));
+  const rows=Object.entries(t).sort((a,b)=>b[1]-a[1]);const max=rows[0]?.[1]||1;
+  $('#bars').innerHTML=rows.length?rows.map(([k,v])=>`<div class="bar"><span class="n">${esc(k)}</span><span class="t"><i style="width:${Math.max(4,v/max*100)}%;background:${colorOf(k)}"></i></span><span class="v">${v>=60?Math.floor(v/60)+'分'+pad(Math.round(v%60))+'秒':Math.round(v)+'秒'}</span></div>`).join(''):'<div class="meta" style="margin:0">文字起こしができると、ここに名前と時間が並びます。</div>';
+}
+
+/* ---------- お題・話題 ---------- */
+function renderOdai(){$('#odai').textContent=ODAI[odaiIx]}
+$('#nextOdai').onclick=()=>{odaiIx=(odaiIx+1)%ODAI.length;renderOdai()};
+function renderTopics(){$('#topics').innerHTML=TOPICS.map(t=>`<button class="chip" type="button" data-t="${esc(t)}" aria-pressed="${t==selTopic}">${esc(t)}</button>`).join('')}
+$('#topics').onclick=e=>{const b=e.target.closest('[data-t]');if(!b)return;selTopic=b.dataset.t;LS.set('osh_topic',selTopic);renderTopics()};
+
+/* ---------- 本番の録音 ---------- */
+let main=null,tick=null,pending=null;
+$('#recbtn').onclick=async()=>{
+  const b=$('#recbtn');
+  if(main){clearInterval(tick);srStop();const r=await main.stop();r.srText=srText;main=null;b.classList.remove('on');b.textContent='録音する';$('#timer').textContent='0:00';openDraft(r);return}
+  main=recorder(v=>$('#lvl').style.width=v+'%');
+  try{await main.start()}catch(e){main=null;toast(e.message);return}
+  b.classList.add('on');b.textContent='止める';tick=setInterval(()=>$('#timer').textContent=fmtDur(main.elapsed()),500);
+  if(isDemo())srStart();
+};
+document.addEventListener('visibilitychange',async()=>{if(document.hidden&&main){$('#recbtn').click();toast('画面が切り替わったので、そこまでを保存待ちにしました')}});
+function openDraft(r){
+  pending={id:'r'+r.t0,created:r.t0,dur:r.dur,audio:r.blob,type:r.type,topic:selTopic,odai:ODAI[odaiIx],status:'local',srText:r.srText||''};
+  $('#dAudio').src=URL.createObjectURL(r.blob);$('#dTitle').value=`${fmtDate(r.t0)} ${selTopic}`;$('#dMemo').value='';
+  $('#dNote').textContent=server.url?'保存すると、Dropboxへ送って文字起こしを始めます。':'お試しモードなので、この端末にだけ保存して、文字起こしの見本を作ります。';
+  $('#draft').hidden=false;
+}
+$('#dSave').onclick=async()=>{if(!pending)return;const r=Object.assign(pending,{title:$('#dTitle').value.trim()||fmtDate(pending.created),memo:$('#dMemo').value.trim()});
+  pending=null;$('#draft').hidden=true;recs.unshift(r);openId=r.id;await dbPut(r);renderAll();
+  if(server.url)send(r);else{r.demo=true;r.status='running';renderAll();setTimeout(async()=>{demoFinish(r);await dbPut(r);renderAll();toast('（お試し）文字起こしができました')},2500)}};
+$('#dDel').onclick=()=>{pending=null;$('#draft').hidden=true;toast('今回の録音は保存しませんでした')};
+
+async function send(r){
+  r.status='sending';r.error='';renderAll();
+  try{const j=await api('upload',{id:r.id,audio:await b64(r.audio),mime:r.type,ext:extOf(r.type),meta:{title:r.title,topic:r.topic,odai:r.odai,memo:r.memo,created:r.created,durMs:r.dur}});
+    r.status='running';toast('Dropboxに送りました。文字起こし中です');setConn(true)}
+  catch(e){r.status='error';r.error=e.message;toast('送れませんでした：'+e.message)}
+  await dbPut(r);renderAll();
+}
+/* 文字起こし中のものを見に行く */
+let polling=false;
+async function poll(){
+  if(polling||!server.url||document.hidden)return;polling=true;
+  try{for(const r of recs.filter(x=>x.status=='running'&&!x.demo)){
+    try{const j=await api('status',{id:r.id});
+      if(j.state=='done'){Object.assign(r,{status:'done',lines:j.lines||[],talk:j.talk||{},summary:j.summary||''});await dbPut(r);renderAll();toast(`「${r.title}」の文字起こしができました`)}
+      else if(j.state=='error'){r.status='error';r.error=j.error;await dbPut(r);renderAll()}
+    }catch(e){}
+  }}finally{polling=false}
+}
+setInterval(poll,15000);document.addEventListener('visibilitychange',()=>{if(!document.hidden)poll()});
+
+/* ---------- 一覧 ---------- */
+const ST={local:['このiPhoneだけ',''],sending:['送信中','run'],running:['文字起こし中','run'],done:['できました','done'],error:['送れませんでした','err']};
+function renderFilters(){$('#filters').innerHTML=['すべて',...TOPICS].map(t=>`<button class="chip" type="button" data-f="${esc(t)}" aria-pressed="${t==filter}">${esc(t)}</button>`).join('')}
+$('#filters').onclick=e=>{const b=e.target.closest('[data-f]');if(!b)return;filter=b.dataset.f;renderFilters();renderList()};
+$('#q').oninput=()=>renderList();
+const plain=r=>(r.lines||[]).map(l=>l.speaker+'：'+l.text).join('\n');
+function renderList(){
+  const q=$('#q').value.trim();
+  const xs=recs.filter(r=>(filter=='すべて'||r.topic==filter)&&(!q||[r.title,r.memo,r.summary,plain(r)].join(' ').includes(q)));
+  $('#count').textContent=xs.length+'件';
+  if(!recs.length){$('#list').innerHTML='<div class="empty">まだ記録はありません。<br>お題を見ながら、まずは1分話してみましょう。</div>';return}
+  if(!xs.length){$('#list').innerHTML='<div class="empty">見つかりませんでした</div>';return}
+  $('#list').innerHTML=xs.map(r=>{const st=ST[r.status]||ST.local,op=r.id==openId,names=Object.keys(r.talk||{});
+    return `<article class="rec" data-id="${esc(r.id)}">
+    <button type="button" aria-expanded="${op}"><h3>${esc(r.title)} <span class="pill ${st[1]}">${st[0]}</span>${r.demo?' <span class="pill">お試し</span>':''}</h3>
+      <div class="meta"><span>${fmtDate(r.created)}</span><span>${fmtDur(r.dur||0)}</span><span>${esc(r.topic)}</span>${names.length?`<span>${esc(names.join('・'))}</span>`:''}</div>
+      ${op?'':`<div class="snip">${esc(r.summary?r.summary.replace(/■/g,' '):(r.memo||(r.status=='done'?plain(r):'')))}</div>`}</button>
+    ${op?`<div class="body">
+      ${r.odai?`<div class="meta"><span>お題：${esc(r.odai)}</span></div>`:''}
+      ${r.error?`<div class="meta" style="color:#c23b1d">${esc(r.error)}</div>`:''}
+      <audio controls preload="none" data-a></audio>
+      ${r.summary?`<div class="sum">${esc(r.summary)}</div>`:''}
+      ${r.lines?.length?`<div class="talk">${r.lines.map(l=>`<div class="line"><button class="who" type="button" data-who="${esc(l.speaker)}" style="background:${colorOf(l.speaker)}">${esc(l.speaker)}</button><span>${esc(l.text)}</span></div>`).join('')}</div>`:(r.status=='running'||r.status=='sending'?'<p class="meta">文字起こしを待っています（数分かかります）</p>':'')}
+      <label class="f">ひとことメモ<input data-k="memo" value="${esc(r.memo)}"></label>
+      <div class="row">${server.url&&!r.demo&&(r.status=='local'||r.status=='error')?'<button class="btn main" type="button" data-act="send">Dropboxへ送る</button>':''}<button class="btn" type="button" data-act="share">ファイルで共有</button></div>
+      <div class="row"><button class="btn warn" type="button" data-act="del">このiPhoneから消す</button></div>
+    </div>`:''}</article>`}).join('');
+  const a=$('#list [data-a]');if(a){const r=recs.find(x=>x.id==openId);if(r?.audio)a.src=URL.createObjectURL(r.audio)}
+}
+$('#list').addEventListener('click',async e=>{
+  const art=e.target.closest('.rec');if(!art)return;const r=recs.find(x=>x.id==art.dataset.id);if(!r)return;
+  if(e.target.closest('article>button')){openId=openId==r.id?null:r.id;renderList();return}
+  const who=e.target.closest('[data-who]');if(who){openRename(r,who.dataset.who);return}
+  const act=e.target.closest('[data-act]')?.dataset.act;
+  if(act=='send')send(r);
+  if(act=='share')share(r);
+  if(act=='del'){const b=e.target.closest('[data-act]');if(b.dataset.sure){recs=recs.filter(x=>x!==r);await dbDel(r.id);openId=null;renderAll();toast('このiPhoneから消しました（Dropboxには残っています）')}else{b.dataset.sure=1;b.textContent='もう一度押すと消えます'}}
+});
+$('#list').addEventListener('change',async e=>{const k=e.target.dataset.k;if(!k)return;const r=recs.find(x=>x.id==e.target.closest('.rec').dataset.id);r[k]=e.target.value;await dbPut(r);if(r.status=='done')syncEdit(r)});
+async function syncEdit(r){if(r.demo){toast('直しました（お試しなのでこの端末だけ）');return}try{await api('saveEdit',{id:r.id,lines:r.lines,summary:r.summary,meta:{memo:r.memo,title:r.title}});toast('直した内容をDropboxにも反映しました')}catch(e){toast('このiPhoneには保存しました（Dropboxへの反映は失敗：'+e.message+'）')}}
+
+/* 名前の直し */
+let renameCtx=null;
+function openRename(r,name){renameCtx={r,name};$('#rWhat').textContent=`この記録の「${name}」を、だれにしますか？`;$('#rName').value='';
+  const opts=[...new Set([...voiceList.map(v=>v.name),...recs.flatMap(x=>Object.keys(x.talk||{}))])].filter(n=>n!==name&&!/^話者|^不明/.test(n));
+  $('#rChips').innerHTML=opts.map(n=>`<button class="chip" type="button" data-n="${esc(n)}">${esc(n)}</button>`).join('')||'<span class="meta">名前を入れてください</span>';$('#rename').hidden=false}
+$('#rChips').onclick=e=>{const b=e.target.closest('[data-n]');if(b){$('#rName').value=b.dataset.n}};
+$('#rClose').onclick=()=>$('#rename').hidden=true;
+$('#rOk').onclick=async()=>{const to=$('#rName').value.trim().slice(0,20);if(!to||!renameCtx)return;const{r,name}=renameCtx;
+  r.lines.forEach(l=>{if(l.speaker==name)l.speaker=to});const t={};r.lines.forEach(l=>t[l.speaker]=Math.round(((t[l.speaker]||0)+(l.end-l.start))*10)/10);r.talk=t;
+  $('#rename').hidden=true;await dbPut(r);renderAll();syncEdit(r)};
+
+/* 共有（ファイル） */
+const textOf=r=>`# ${r.title}\n日時：${new Date(r.created).toLocaleString('ja-JP')}\n長さ：${fmtDur(r.dur||0)}\n話題：${r.topic}\n${r.odai?'お題：'+r.odai+'\n':''}${r.memo?'メモ：'+r.memo+'\n':''}${r.summary?'\n## まとめ\n'+r.summary+'\n':''}\n## 文字起こし\n${plain(r)||'（まだありません）'}\n`;
+async function share(r){
+  const d=new Date(r.created),base=`oshaberi_${d.getFullYear()}${pad(d.getMonth()+1)}${pad(d.getDate())}_${pad(d.getHours())}${pad(d.getMinutes())}`;
+  const files=[new File([r.audio],base+'.'+extOf(r.type||''),{type:r.type||'audio/mp4'}),new File([textOf(r)],base+'.txt',{type:'text/plain'})];
+  try{if(navigator.canShare?.({files})){await navigator.share({files,title:r.title});return}}catch(e){if(e.name=='AbortError')return}
+  files.forEach(f=>{const a=document.createElement('a');a.href=URL.createObjectURL(f);a.download=f.name;document.body.append(a);a.click();a.remove()});
+}
+
+/* ---------- 声の登録 ---------- */
+function renderVoices(){
+  $('#voices').innerHTML=voiceList.length?voiceList.map(v=>`<div class="voice"><span class="dot" style="background:${colorOf(v.name)}">${esc(v.name.slice(0,1))}</span><div>${esc(v.name)}<small>${v.samples>=2?'2回登録ずみ（精度アップ）':'1回登録ずみ・もう1回でさらに正確に'}</small></div><button type="button" data-again="${esc(v.name)}">もう1回</button><button type="button" data-delv="${esc(v.name)}">外す</button></div>`).join('')
+   :`<div class="empty">まだだれも登録されていません。${server.url?'':'（お試しモードでは名前だけ登録します）'}</div>`;
+}
+async function loadVoices(){if(!server.url){voiceList=LS.get('osh_demo_voices',[]);renderVoices();return}try{const j=await api('voices');voiceList=j.voices||[];LS.set('osh_voices',voiceList);setConn(true);renderVoices()}catch(e){setConn(false)}}
+$('#voices').onclick=async e=>{
+  const ag=e.target.closest('[data-again]');if(ag){openEnroll(ag.dataset.again);return}
+  const b=e.target.closest('[data-delv]');if(!b)return;
+  if(!b.dataset.sure){b.dataset.sure=1;b.textContent='本当に外す';return}
+  if(isDemo()){voiceList=voiceList.filter(v=>v.name!==b.dataset.delv);LS.set('osh_demo_voices',voiceList);renderVoices();toast('登録を外しました');return}
+  try{const j=await api('deleteVoice',{name:b.dataset.delv});voiceList=j.voices;LS.set('osh_voices',voiceList);renderVoices();toast('登録を外しました')}catch(e){toast(e.message)}
+};
+let erec=null,etick=null;
+function openEnroll(name=''){
+  $('#eName').value=name;$('#eRead').textContent=READ;$('#eMsg').textContent='';$('#eTimer').textContent='0:00';$('#eRec').disabled=false;$('#enroll').hidden=false}
+$('#openEnroll').onclick=()=>openEnroll();
+$('#eClose').onclick=async()=>{if(erec){clearInterval(etick);await erec.stop();erec=null;$('#eRec').classList.remove('on');$('#eRec').textContent='録音'}$('#enroll').hidden=true};
+$('#eRec').onclick=async()=>{
+  const b=$('#eRec'),name=$('#eName').value.trim();
+  if(!erec){if(!name){toast('先に名前を入れてください');$('#eName').focus();return}
+    erec=recorder();try{await erec.start()}catch(e){erec=null;toast(e.message);return}
+    b.classList.add('on');b.textContent='止める';$('#eMsg').textContent='';
+    etick=setInterval(()=>{const ms=erec.elapsed();$('#eTimer').textContent=fmtDur(ms);if(ms>=30000)b.click()},300);return}
+  if(erec.elapsed()<15000){toast('もう少し話してください（15秒以上）');return}
+  clearInterval(etick);const r=await erec.stop();erec=null;b.classList.remove('on');b.textContent='録音';b.disabled=true;
+  $('#eMsg').textContent='送っています…声の特徴を読み取るのに1〜2分かかります。';
+  const id='e'+Date.now();
+  if(isDemo()){await new Promise(s=>setTimeout(s,1500));const v=voiceList.find(x=>x.name==name);if(v)v.samples=Math.min(2,v.samples+1);else voiceList.push({name,samples:1});
+    LS.set('osh_demo_voices',voiceList);renderVoices();$('#eMsg').textContent=`（お試し）「${name}」さんを登録しました。本番ではここで声の特徴を読み取ります。`;b.disabled=false;return}
+  try{await api('enroll',{id,name,audio:await b64(r.blob),mime:r.type,ext:extOf(r.type)});
+    for(let i=0;i<40;i++){await new Promise(s=>setTimeout(s,6000));const j=await api('enrollStatus',{id});
+      if(j.state=='done'){$('#eMsg').textContent=`「${name}」さんの声を登録しました。`;toast('声を登録しました');loadVoices();b.disabled=false;return}
+      if(j.state=='error'){throw new Error(j.error)}}
+    throw new Error('時間がかかっています。少したってから一覧を確認してください')}
+  catch(e){$('#eMsg').textContent='登録できませんでした：'+e.message;b.disabled=false}
+};
+
+/* ---------- 設定 ---------- */
+function openSettings(){$('#sUrl').value=server.url;$('#sPass').value=server.pass;$('#sMsg').textContent='';$('#settings').hidden=false}
+$('#openSet').onclick=openSettings;$('#sClose').onclick=()=>$('#settings').hidden=true;
+$('#sOk').onclick=async()=>{const url=$('#sUrl').value.trim(),pass=$('#sPass').value;
+  if(!url){server={url:'',pass:''};LS.set('osh_server',server);setConn(false);$('#sMsg').textContent='お試しモードにしました';loadVoices();renderMode();return}
+  if(!/^https:\/\/script\.google(usercontent)?\.com\//.test(url)){$('#sMsg').textContent='GoogleのウェブアプリのURL（https://script.google.com/…/exec）を入れてください';return}
+  const old=server;server={url,pass};$('#sMsg').textContent='確かめています…';
+  try{const j=await api('ping');LS.set('osh_server',server);setConn(true);
+    $('#sMsg').textContent=j.problems?.length?'つながりました。ただしサーバー側の設定がまだです：'+j.problems.join('、'):'つながりました。';
+    loadVoices();renderMode();recs.filter(r=>r.status=='error'&&/設定|つなぎ先/.test(r.error||'')).forEach(r=>{r.status='local';dbPut(r)});renderAll()}
+  catch(e){server=old;setConn(false);$('#sMsg').textContent='つながりませんでした：'+e.message}};
+
+function renderAll(){renderStats();renderFilters();renderList()}
+function renderMode(){$('#demoNote').hidden=!isDemo()}
+renderMode();renderOdai();renderTopics();renderVoices();renderAll();setConn(false);
+dbAll().then(xs=>{recs=(xs||[]).sort((a,b)=>b.created-a.created);
+  recs.filter(r=>r.demo&&r.status=='running').forEach(r=>{demoFinish(r);dbPut(r)});
+  recs.filter(r=>r.status=='sending').forEach(r=>{r.status='error';r.error='送信が途中で止まりました。もう一度送ってください'});renderAll();poll()});
+loadVoices();
+}
+</script>
+</body>
+</html>
