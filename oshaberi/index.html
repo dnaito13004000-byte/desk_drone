@@ -171,6 +171,7 @@ footer{padding:30px 0 calc(env(safe-area-inset-bottom) + 30px);font-size:12px;co
 .sheet{position:fixed;inset:0;background:rgba(10,25,30,.45);display:grid;align-items:end;z-index:20}
 .sheet[hidden]{display:none}
 .sheet>div{background:var(--card);border-radius:22px 22px 0 0;padding:20px 18px calc(env(safe-area-inset-bottom) + 18px);max-height:92vh;overflow:auto;max-width:640px;width:100%;margin:0 auto}
+.sheet.top{align-items:start}.sheet.top>div{border-radius:0 0 22px 22px;padding-top:calc(env(safe-area-inset-top) + 18px)}
 .sheet h2{font-size:22px}
 .sheet p{font-size:14px;color:var(--mut);margin:6px 0 0}
 .f{display:block;margin-top:14px;font-size:13px;color:var(--mut)}
@@ -213,12 +214,12 @@ audio{width:100%;margin-top:10px}
   <div class="row"><button class="btn" id="rClose" type="button">やめる</button><button class="btn main" id="rOk" type="button">この記録の名前を変える</button></div>
 </div></div>
 
-<div class="sheet" id="settings" hidden><div role="dialog" aria-labelledby="sh">
+<div class="sheet top" id="settings" hidden><div role="dialog" aria-labelledby="sh">
   <h2 id="sh">つなぎ先の設定</h2>
   <p>セットアップ手順で作った「ウェブアプリのURL」と「合言葉」を入れます。社員さんのスマホにも同じものを入れれば、全員分が社長のDropboxに集まります。</p>
-  <label class="f">ウェブアプリのURL<input id="sUrl" inputmode="url" placeholder="https://script.google.com/macros/s/…/exec"></label>
-  <label class="f">合言葉<input id="sPass" type="password" autocomplete="off"></label>
-  <p id="sMsg"></p>
+  <label class="f">ウェブアプリのURL<input id="sUrl" type="url" inputmode="url" autocapitalize="off" autocorrect="off" spellcheck="false" placeholder="https://script.google.com/macros/s/…/exec"></label>
+  <label class="f">合言葉<input id="sPass" type="password" autocomplete="off" autocapitalize="off" autocorrect="off" spellcheck="false"></label>
+  <p id="sMsg" role="status" style="font-weight:600;color:var(--ink)"></p>
   <p>URLを空にして保存すると、お試しモードに戻ります。</p>
   <div class="row"><button class="btn" id="sClose" type="button">閉じる</button><button class="btn main" id="sOk" type="button">つながるか確かめて保存</button></div>
 </div></div>
@@ -461,9 +462,10 @@ $('#eRec').onclick=async()=>{
 /* ---------- 設定 ---------- */
 function openSettings(){$('#sUrl').value=server.url;$('#sPass').value=server.pass;$('#sMsg').textContent='';$('#settings').hidden=false}
 $('#openSet').onclick=openSettings;$('#sClose').onclick=()=>$('#settings').hidden=true;
-$('#sOk').onclick=async()=>{const url=$('#sUrl').value.trim(),pass=$('#sPass').value;
+$('#sOk').onclick=async()=>{let url=$('#sUrl').value.replace(/\s+/g,'').replace(/\?setup$/i,''),pass=$('#sPass').value.trim();
+  url=url.replace(/^https?:\/\//i,'https://');
   if(!url){server={url:'',pass:''};LS.set('osh_server',server);setConn(false);$('#sMsg').textContent='お試しモードにしました';loadVoices();renderMode();return}
-  if(!/^https:\/\/script\.google(usercontent)?\.com\//.test(url)){$('#sMsg').textContent='GoogleのウェブアプリのURL（https://script.google.com/…/exec）を入れてください';return}
+  if(!/^https:\/\/script\.google(usercontent)?\.com\//i.test(url)){$('#sMsg').textContent='GoogleのウェブアプリのURL（https://script.google.com/…/exec）を入れてください';return}
   const old=server;server={url,pass};$('#sMsg').textContent='確かめています…';
   try{const j=await api('ping');LS.set('osh_server',server);setConn(true);
     $('#sMsg').textContent=j.problems?.length?'つながりました。ただしサーバー側の設定がまだです：'+j.problems.join('、'):'つながりました。';
