@@ -62,6 +62,13 @@ main { flex: 1; display: flex; flex-direction: column; padding: 0 var(--s3) var(
 .bars .res-total { font: 500 13px/1 var(--font-body); color: var(--muted); }
 .bars .res-label { font-size: 17px; }
 
+.flag { justify-self: start; display: inline-block; font: 800 12px/1 var(--font-title); background: var(--accent); color: var(--main); padding: 6px 10px; border-radius: 99px; margin: 8px 0; }
+.lp { font: 700 14px/1.6 var(--font-voice); color: var(--text); border-left: 4px solid var(--accent); padding-left: 10px; margin-top: 10px; }
+.crit { background: var(--main); color: #fff; border-radius: var(--r-card); padding: var(--s3); display: grid; gap: 12px; }
+.crit h3 { font: 800 19px/1.3 var(--font-title); }
+.crit ol { margin: 0; padding: 0; list-style: none; display: grid; gap: 8px; font: 700 15px/1.5 var(--font-voice); }
+.crit li { background: rgba(255,255,255,.1); border-radius: 14px; padding: 10px 12px; }
+.crit p { font: 500 13px/1.6 var(--font-body); color: rgba(255,255,255,.85); }
 /* 拡大表示 */
 .zoombox { position: fixed; inset: 0; z-index: 10; background: #0E182E; display: none; flex-direction: column; }
 .zoombox.on { display: flex; animation: fadeIn 250ms var(--ease); }
@@ -87,12 +94,20 @@ import { icon } from './js/icons.js';
 const V = document.getElementById('view');
 let pub = null, sig = '', sending = false, f = null, voted = {}, watching = '';
 
-const shot = s => s && s.src
+const shot = s => s && s.missing
+  ? `<div class="textcard"><small>${esc(s.step || '')}</small><b class="kz" style="display:block;margin-bottom:8px">${esc((s.placeholder || {}).heading || '')}</b>${((s.placeholder || {}).lines || []).map(x => `・${esc(x)}`).join('<br>')}</div>`
+  : s && s.src
   ? `<button class="shot" type="button" data-i="${s.i}" aria-label="画像を拡大する"><img data-i="${s.i}" alt="${esc(s.alt)}"></button><p class="tapzoom">${icon('zoom-in')}画像をタップすると拡大できます</p>`
   : s && s.text ? `<div class="textcard"><small>${esc(s.step || '')}</small>${esc(s.text)}</div>` : '';
 const head = q => `<div class="qhead"><b>第${q.number}問</b><span class="kz">${esc(q.title)}</span></div>`;
 
 function screen(d) {
+  if (d && d.phase === 'summary') {
+    const items = d.items || [];
+    return ['sum:' + items.map(i => i.id + (i.answer || '')).join(','), `<h2 class="res-title">今日の振り返り</h2><p class="note" style="text-align:left">実施した問題 ${items.length}問</p>${items.map(it => `<div class="bars"><div class="qhead"><b>第${it.number}問</b><span class="kz">${esc(it.title)}</span></div>${d.mostSplit === it.id ? '<span class="flag">最も意見が分かれた問題</span>' : ''}<div data-s="${esc(it.id)}" style="display:grid;gap:16px"></div>${it.learningPoint ? `<p class="lp">${esc(it.learningPoint)}</p>` : ''}</div>`).join('')}
+      <div class="crit"><h3>パワハラの3つの判断基準</h3><ol><li>① 優越的な関係を背景とした言動</li><li>② 業務上必要かつ相当な範囲を超えた言動</li><li>③ 労働者の就業環境が害されること</li></ol><p>3つの要素をすべて満たすものが、職場のパワーハラスメントにあたります。実際の判断は個別の事情によって異なります。</p></div>`];
+  }
+  if (d && d.phase === 'question' && d.view === 'title') return ['title:' + d.q.id, `<div class="hero fade-in"><p class="qhead" style="justify-content:center"><b>${esc(d.q.category)}　第${d.q.number}問</b></p><h1 class="kz" style="font-size:34px">${esc(d.q.title)}</h1><div class="line"></div><p>スクリーンをご覧ください</p></div>`];
   if (!d || d.phase !== 'question') return ['idle', `<div class="hero fade-in"><h1 class="kz">これって<br>パワハラ？</h1><div class="line"></div><p>まもなく始まります</p></div><p class="note">回答は匿名です。名前や個人の回答は表示されません。</p>`];
   const q = d.q, s = q.slides[d.slide], me = !!voted[q.id];
   if (d.stage === 'voting' && !me) return ['vote:' + q.id, `${head(q)}<p class="ask kz">${esc(q.question)}</p><div class="choices">${q.choices.map(c => `<button class="btn ${c.tone === 'blue' ? 'no' : 'yes'}" type="button" data-vote="${esc(c.id)}">${esc(c.label)}</button>`).join('')}</div><p class="note">1回だけ回答できます。回答は匿名です。</p>`];
@@ -111,7 +126,8 @@ function render() {
     V.querySelectorAll('img[data-i]').forEach(img => { const s = d.q.slides[+img.dataset.i]; imgUrl(s).then(u => { img.src = u; }).catch(() => img.parentNode.insertAdjacentHTML('beforeend', '<span class="err">画像を読み込めませんでした。スクリーンをご覧ください</span>')); });
   }
   const b = document.getElementById('bars'); if (b && d.results) renderResults(b, d.q, d.results, d.q.answer, d.q.id);
-  if (d && d.q) d.q.slides.forEach(x => x.src && preload(x));
+  if (d && d.phase === 'summary') (d.items || []).forEach(it => { const x = V.querySelector(`[data-s="${CSS.escape(it.id)}"]`); if (x) renderResults(x, it, it.results, it.answer, 'j' + it.id); });
+  if (d && d.q && d.q.slides) d.q.slides.forEach(x => x.src && preload(x));
 }
 
 function watchVote(qid) {
