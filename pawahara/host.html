@@ -131,6 +131,7 @@ body { font-family: var(--font-body); }
       </div>
       <div class="qrbox" id="qrbox"><div id="qr"></div><p id="ju"></p></div>
       <button class="btn quiet" type="button" id="idle"></button>
+      <button class="btn quiet" type="button" id="resetAll"></button>
     </div>
     <div class="panel dev" id="dev" hidden><h3>開発用</h3><button class="btn" type="button" data-cmd="devVotes">テスト投票を10件入れる</button></div>
   </aside>
@@ -235,6 +236,7 @@ function command(m) {
     case 'reveal': if (q && st >= 3) { setStage(4); const i = idxOf(q, 'answer'); if (i >= 0) ctrl.slide = i; ctrl.view = 'slide'; ctrl.revealSeq = (ctrl.revealSeq || 0) + 1; } break;
     case 'improve': if (q && st >= 4) { setStage(5); const i = idxOf(q, 'improve'); if (i >= 0) ctrl.slide = i; ctrl.view = 'slide'; } break;
     case 'nextQuestion': { const l = bank.questions, i = q ? l.findIndex(x => x.id === q.id) : -1; if (l[i + 1]) select(l[i + 1].id); else ctrl.current = null; break; }
+    case 'resetAll': ctrl = { current: null, slide: 0, view: 'slide', progress: {}, final: {}, revealSeq: ctrl.revealSeq || 0 }; votes = {}; f.D.remove(f.ref('votes')); break;
     case 'reset': if (Q.get(m.id)) { delete ctrl.progress[m.id]; delete ctrl.final[m.id]; f.D.remove(f.ref('votes/' + m.id)); delete votes[m.id]; if (ctrl.current === m.id) { ctrl.slide = 0; ctrl.view = 'slide'; } } break;
     case 'devVotes': if (q && st === 1) { const u = {}; for (let k = 0; k < (m.n || 10); k++) u['dev' + Date.now().toString(36) + k] = Math.random() < .7 ? q.choices[0].id : q.choices[1].id; f.D.update(f.ref('votes/' + q.id), u); } break;
     default: return;
@@ -348,7 +350,8 @@ document.addEventListener('click', e => {
   command({ cmd: b.dataset.cmd, id: b.dataset.id || undefined, slide: b.dataset.slide ? +b.dataset.slide : undefined, n: 10 });
 });
 E('dlgNo').onclick = () => E('dlg').classList.remove('on');
-E('dlgYes').onclick = () => { if (pendingReset) command({ cmd: 'reset', id: pendingReset }); E('dlg').classList.remove('on'); };
+E('dlgYes').onclick = () => { if (pendingReset === '*') command({ cmd: 'resetAll' }); else if (pendingReset) command({ cmd: 'reset', id: pendingReset }); E('dlg').classList.remove('on'); };
+E('resetAll').onclick = () => { pendingReset = '*'; E('dlgT').textContent = 'すべての問題を最初からやり直しますか？'; E('dlgP').textContent = 'すべての投票結果と進行状況が消えて、待機画面に戻ります。次のセミナーを始めるときに使います。元には戻せません。'; E('dlg').classList.add('on'); };
 E('lq').onclick = () => E('qrbox').classList.toggle('on');
 E('idle').onclick = () => command({ cmd: 'idle' });
 document.addEventListener('keydown', e => {
@@ -361,6 +364,7 @@ E('ico-u').innerHTML = icon('users'); E('ico-a').innerHTML = icon('user-check');
 E('lp').innerHTML = icon('monitor') + 'プロジェクター画面';
 E('lq').innerHTML = icon('qr-code') + '参加用QR';
 E('idle').innerHTML = icon('house') + '待機画面に戻る';
+E('resetAll').innerHTML = icon('rotate-ccw') + '最初からやり直す（全リセット）';
 if (new URLSearchParams(location.search).has('dev')) E('dev').hidden = false;
 E('lp').target = '_blank';
 
