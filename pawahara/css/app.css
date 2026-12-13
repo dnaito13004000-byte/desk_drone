@@ -1,0 +1,82 @@
+@import url("../fonts/fonts.css");
+
+/* ===== デザイントークン ===== */
+:root {
+  --bg: #FAF8F3;
+  --card: #FFFFFF;
+  --main: #14264B;
+  --sub: #355477;
+  --accent: #FFD34E;
+  --yes: #FFB5BE;
+  --no: #A9D6FA;
+  --ok: #79C9A5;
+  --text: #202D45;
+  --muted: #596579;
+  --line: #E8E6E0;
+
+  --yes-deep: #F28C9A;
+  --no-deep: #6FB6EC;
+
+  --font-title: "M PLUS Rounded 1c", "Hiragino Maru Gothic ProN", sans-serif;
+  --font-voice: "Zen Maru Gothic", "Hiragino Maru Gothic ProN", sans-serif;
+  --font-body: "Noto Sans JP", "Hiragino Sans", "Yu Gothic", sans-serif;
+
+  --r-btn: 20px;
+  --r-card: 24px;
+  --s1: 8px; --s2: 16px; --s3: 24px; --s4: 32px; --s5: 40px; --s6: 48px;
+  --shadow: 0 1px 2px rgba(20, 38, 75, .06), 0 8px 24px rgba(20, 38, 75, .07);
+  --shadow-btn: 0 2px 0 rgba(20, 38, 75, .14), 0 6px 14px rgba(20, 38, 75, .10);
+  --ease: cubic-bezier(.2, .8, .2, 1);
+  --t: 320ms;
+  color-scheme: light;
+}
+
+* { box-sizing: border-box; min-width: 0; }
+html, body { margin: 0; }
+body {
+  background: var(--bg); color: var(--text);
+  font: 500 16px/1.7 var(--font-body);
+  -webkit-font-smoothing: antialiased;
+  word-break: normal; overflow-wrap: anywhere; line-break: strict;
+  -webkit-tap-highlight-color: transparent;
+}
+h1, h2, h3, p { margin: 0; }
+.kz { word-break: auto-phrase; line-break: strict; text-wrap: pretty; } /* 日本語の不自然な改行を避ける */
+.ic { width: 1.2em; height: 1.2em; flex: none; }
+
+/* ===== ボタン ===== */
+.btn {
+  display: inline-flex; align-items: center; justify-content: center; gap: var(--s1);
+  min-height: 48px; padding: 12px 22px; border: 0; border-radius: var(--r-btn);
+  font: 700 16px/1.3 var(--font-body); color: var(--main); background: var(--card);
+  box-shadow: var(--shadow-btn), inset 0 0 0 1px var(--line);
+  cursor: pointer; transition: transform 120ms var(--ease), box-shadow 120ms var(--ease), background var(--t) var(--ease), opacity var(--t);
+  text-decoration: none; user-select: none;
+}
+.btn:active { transform: translateY(1px) scale(.97); box-shadow: 0 1px 0 rgba(20,38,75,.12); }
+.btn:focus-visible { outline: 3px solid var(--accent); outline-offset: 3px; }
+.btn[disabled] { opacity: .4; cursor: not-allowed; transform: none; }
+.btn.primary { background: var(--main); color: #fff; box-shadow: 0 3px 0 #0b1730, 0 10px 24px rgba(20,38,75,.22); }
+.btn.primary .ic { color: var(--accent); }
+.btn.quiet { background: transparent; box-shadow: none; color: var(--sub); }
+.btn.quiet:hover { background: rgba(20,38,75,.05); }
+.btn.yes { background: var(--yes); color: var(--main); box-shadow: 0 4px 0 var(--yes-deep), 0 10px 22px rgba(242,140,154,.25); }
+.btn.no { background: var(--no); color: var(--main); box-shadow: 0 4px 0 var(--no-deep), 0 10px 22px rgba(111,182,236,.25); }
+
+/* ===== 結果バー（共通） ===== */
+.res-row { display: grid; gap: var(--s1); }
+.res-head { display: flex; align-items: baseline; justify-content: space-between; gap: var(--s2); }
+.res-label { font: 800 1em/1.3 var(--font-title); color: var(--main); }
+.res-num { font: 900 1em/1 var(--font-title); color: var(--main); font-variant-numeric: tabular-nums; white-space: nowrap; }
+.res-num small { font-size: .5em; font-weight: 800; color: var(--muted); margin-left: .4em; }
+.res-track { height: .9em; border-radius: 999px; background: rgba(20,38,75,.07); overflow: hidden; }
+.res-fill { height: 100%; width: 0; border-radius: 999px; transition: width 1200ms var(--ease); }
+.res-fill.pink { background: var(--yes); } .res-fill.blue { background: var(--no); } .res-fill.yellow { background: var(--accent); }
+.res-row.correct .res-label::after { content: "正解"; margin-left: .6em; font-size: .55em; padding: .2em .7em; border-radius: 999px; background: var(--accent); color: var(--main); vertical-align: middle; }
+
+.fade-in { animation: fadeIn var(--t) var(--ease) both; }
+@keyframes fadeIn { from { opacity: 0; transform: translateY(6px); } to { opacity: 1; transform: none; } }
+
+@media (prefers-reduced-motion: reduce) {
+  *, *::before, *::after { animation: none !important; transition: none !important; }
+}

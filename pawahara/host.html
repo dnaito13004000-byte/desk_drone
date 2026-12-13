@@ -1,0 +1,379 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>これってパワハラ？ ｜ 司会者</title>
+<link rel="stylesheet" href="css/app.css">
+<style>
+body { font-family: var(--font-body); }
+.top { position: sticky; top: 0; z-index: 5; display: flex; align-items: center; gap: var(--s2); padding: 12px var(--s3); background: rgba(250,248,243,.92); backdrop-filter: blur(6px); border-bottom: 1px solid var(--line); flex-wrap: wrap; }
+.top .brand { font: 900 20px/1 var(--font-title); color: var(--main); margin-right: auto; }
+.top .brand small { font: 700 13px/1 var(--font-body); color: var(--muted); margin-left: 10px; }
+.stat { display: inline-flex; align-items: center; gap: 8px; font: 700 14px/1 var(--font-body); color: var(--sub); }
+.stat b { font: 900 22px/1 var(--font-title); color: var(--main); font-variant-numeric: tabular-nums; }
+.conn { width: 10px; height: 10px; border-radius: 50%; background: var(--ok); }
+.conn.off { background: #E8A33D; }
+.wrap { max-width: 1640px; margin: 0 auto; padding: var(--s3); display: grid; grid-template-columns: minmax(0, 1.75fr) minmax(340px, 1fr); gap: var(--s3); align-items: start; }
+@media (max-width: 1100px) { .wrap { grid-template-columns: minmax(0, 1fr); } }
+
+/* 左：プレビュー */
+.qline { display: flex; align-items: baseline; gap: var(--s2); flex-wrap: wrap; margin-bottom: var(--s2); }
+.qno { font: 800 15px/1 var(--font-title); color: #fff; background: var(--main); padding: 8px 12px; border-radius: 12px; }
+.qtitle { font: 800 clamp(22px, 2vw, 30px)/1.3 var(--font-title); color: var(--main); }
+.qcat { font: 700 14px/1 var(--font-body); color: var(--muted); }
+.preview { position: relative; aspect-ratio: 16 / 9; border-radius: var(--r-card); overflow: hidden; background: var(--main); box-shadow: var(--shadow); }
+.preview img { width: 100%; height: 100%; object-fit: contain; display: block; }
+.preview .tx { position: absolute; inset: 0; background: var(--bg); padding: 6%; display: grid; align-content: center; gap: 16px; color: var(--main); }
+.preview .tx b { font: 800 14px/1 var(--font-title); color: var(--sub); }
+.preview .tx p { font: 700 clamp(18px, 2.2vw, 34px)/1.6 var(--font-voice); }
+.preview .tag { position: absolute; left: 14px; top: 14px; display: inline-flex; align-items: center; gap: 6px; padding: 7px 12px; border-radius: 999px; font: 700 13px/1 var(--font-body); background: rgba(255,255,255,.94); color: var(--main); box-shadow: var(--shadow); }
+.preview .tag.res { background: var(--accent); }
+.preview .resv { position: absolute; inset: 0; background: var(--bg); padding: 6% 8%; display: grid; align-content: center; gap: 4%; }
+.preview .resv h3 { font: 900 clamp(26px, 3vw, 46px)/1.1 var(--font-title); color: var(--main); }
+.preview .resv .bars { display: grid; gap: 22px; font-size: clamp(18px, 2vw, 32px); }
+.preview .resv .res-track { height: 18px; }
+.preview .resv .res-total { font: 700 14px/1 var(--font-body); color: var(--muted); }
+.nav { display: flex; align-items: center; gap: var(--s2); margin-top: var(--s2); }
+.nav .where { flex: 1; text-align: center; font: 700 15px/1.4 var(--font-body); color: var(--sub); }
+.thumbs { display: grid; grid-template-columns: repeat(6, minmax(0, 1fr)); gap: 12px; margin-top: var(--s2); }
+.thumb { position: relative; padding: 0; border: 0; border-radius: 14px; overflow: hidden; aspect-ratio: 16 / 9; background: var(--main); cursor: pointer; box-shadow: 0 0 0 2px transparent; transition: box-shadow 200ms var(--ease), transform 120ms; }
+.thumb:active { transform: scale(.97); }
+.thumb img { width: 100%; height: 100%; object-fit: contain; display: block; }
+.thumb .t { position: absolute; inset: 0; background: var(--bg); display: grid; place-items: center; font: 800 12px/1.3 var(--font-title); color: var(--main); padding: 6px; text-align: center; }
+.thumb.on { box-shadow: 0 0 0 4px var(--accent); }
+.thumb .lk { position: absolute; inset: 0; display: grid; place-items: center; background: rgba(20,38,75,.55); color: #fff; }
+.thumb[disabled] { cursor: not-allowed; }
+.thumb .n { position: absolute; left: 6px; bottom: 6px; font: 800 11px/1 var(--font-title); background: rgba(255,255,255,.92); color: var(--main); padding: 4px 6px; border-radius: 6px; }
+
+/* 進行ステップ */
+.steps { display: grid; grid-template-columns: repeat(5, minmax(0, 1fr)); gap: 8px; margin-top: var(--s3); }
+.steps li { list-style: none; display: grid; gap: 8px; font: 700 13px/1.3 var(--font-body); color: var(--muted); }
+.steps li i { height: 6px; border-radius: 99px; background: var(--line); }
+.steps li.done i { background: var(--ok); } .steps li.now i { background: var(--accent); } .steps li.now { color: var(--main); }
+.steps { padding: 0; margin-bottom: 0; }
+
+/* 右：操作 */
+.side { display: grid; gap: var(--s3); position: sticky; top: 84px; }
+.panel { background: var(--card); border-radius: var(--r-card); box-shadow: var(--shadow); padding: var(--s3); display: grid; gap: var(--s2); }
+.panel h3 { font: 800 15px/1.3 var(--font-title); color: var(--sub); }
+.cta { width: 100%; min-height: 84px; font: 800 24px/1.2 var(--font-title); border-radius: 24px; }
+.cta .ic { width: 28px; height: 28px; }
+.hint { font: 500 13px/1.6 var(--font-body); color: var(--muted); text-align: center; }
+.ops { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 8px; }
+.ops .btn { min-height: 48px; padding: 8px 10px; font-size: 13px; flex-direction: column; gap: 4px; border-radius: 16px; }
+.live { display: grid; gap: var(--s2); font-size: 16px; }
+.live .res-track { height: 12px; }
+.live .res-total { font: 700 13px/1 var(--font-body); color: var(--muted); }
+.memo { display: grid; gap: 12px; font: 500 14px/1.75 var(--font-body); color: var(--text); }
+.memo dt { font: 700 13px/1 var(--font-body); color: var(--sub); display: flex; align-items: center; gap: 6px; }
+.memo dd { margin: 0; }
+.memo a { color: var(--sub); }
+.ql { display: grid; gap: 6px; max-height: 360px; overflow: auto; }
+.ql .grp { font: 800 13px/1 var(--font-title); color: var(--muted); margin: 10px 0 2px; }
+.qi { display: grid; grid-template-columns: auto minmax(0,1fr) auto; gap: 10px; align-items: center; text-align: left; padding: 10px 12px; border: 0; border-radius: 14px; background: transparent; font: 700 14px/1.4 var(--font-body); color: var(--text); cursor: pointer; }
+.qi:hover { background: rgba(20,38,75,.05); }
+.qi.on { background: rgba(255,211,78,.28); }
+.qi .n { font: 800 12px/1 var(--font-title); color: #fff; background: var(--sub); border-radius: 8px; padding: 6px 7px; }
+.qi .s { font: 700 12px/1 var(--font-body); color: var(--muted); white-space: nowrap; }
+.qi .s.fin { color: #3B8F6A; }
+.links { display: flex; gap: 8px; flex-wrap: wrap; }
+.links .btn { flex: 1; }
+.qrbox { display: none; justify-items: center; gap: 8px; }
+.qrbox.on { display: grid; }
+.qrbox svg { width: 200px; height: 200px; }
+.qrbox p { font: 500 12px/1.4 var(--font-body); color: var(--muted); word-break: break-all; text-align: center; }
+.dev { border: 1px dashed var(--line); }
+.dlg { position: fixed; inset: 0; background: rgba(20,38,75,.4); display: none; place-items: center; z-index: 20; }
+.dlg.on { display: grid; }
+.dlg .box { background: #fff; border-radius: 24px; padding: var(--s4); width: min(440px, 90vw); display: grid; gap: var(--s2); box-shadow: var(--shadow); }
+.dlg h3 { font: 800 20px/1.4 var(--font-title); color: var(--main); }
+.dlg .row { display: flex; gap: 8px; justify-content: flex-end; }
+.empty { aspect-ratio: 16 / 9; border-radius: var(--r-card); background: var(--card); box-shadow: var(--shadow); display: grid; place-items: center; text-align: center; padding: var(--s4); }
+.empty h2 { font: 900 clamp(32px, 4vw, 56px)/1.2 var(--font-title); color: var(--main); }
+.empty p { font: 700 18px/1.6 var(--font-voice); color: var(--sub); margin-top: var(--s1); }
+.login { position: fixed; inset: 0; z-index: 30; background: var(--bg); display: grid; place-items: center; padding: 24px; }
+.login[hidden] { display: none; }
+.login form { background: #fff; border-radius: 28px; box-shadow: var(--shadow); padding: 40px; display: grid; gap: 16px; width: min(440px, 100%); }
+.login h1 { font: 900 28px/1.2 var(--font-title); color: var(--main); }
+.login p { color: var(--muted); font-size: 14px; }
+.login input { font: 500 18px/1 var(--font-body); padding: 14px 16px; border-radius: 16px; border: 1px solid var(--line); min-height: 48px; }
+.login input:focus { outline: 3px solid var(--accent); outline-offset: 1px; }
+.login .err { color: #B4434F; font-size: 14px; min-height: 1.4em; }
+</style>
+</head>
+<body>
+<div class="login" id="login" hidden><form id="lf"><h1>司会者ログイン</h1><p>司会者キーを入力してください。このPCでは次回から入力不要です。</p><input id="lk" autocomplete="off" placeholder="司会者キー" aria-label="司会者キー" required><p class="err" id="lerr"></p><button class="btn primary" type="submit">司会者画面を開く</button></form></div>
+<div class="top">
+  <span class="brand">これってパワハラ？<small>司会者</small></span>
+  <span class="stat" title="いま接続している参加者"><span id="ico-u"></span>参加 <b id="sp">0</b>人</span>
+  <span class="stat" title="この問題に回答した人数"><span id="ico-a"></span>回答 <b id="sa">0</b>人</span>
+  <span class="conn" id="conn" title="接続状態"></span>
+</div>
+<div class="wrap">
+  <section>
+    <div id="left"></div>
+  </section>
+  <aside class="side">
+    <div class="panel">
+      <button class="btn primary cta" id="cta" type="button"></button>
+      <p class="hint" id="hint"></p>
+      <div class="ops" id="ops"></div>
+    </div>
+    <div class="panel" id="livePanel"><h3>集計（司会者のみ）</h3><div class="live" id="live"></div></div>
+    <div class="panel"><h3>解説と進行メモ（司会者のみ）</h3><dl class="memo" id="memo"></dl></div>
+    <div class="panel"><h3>問題を選ぶ</h3><div class="ql" id="ql"></div></div>
+    <div class="panel">
+      <h3>画面</h3>
+      <div class="links">
+        <a class="btn" href="projector.html" target="_blank" rel="noopener" id="lp"></a>
+        <button class="btn" type="button" id="lq"></button>
+      </div>
+      <div class="qrbox" id="qrbox"><div id="qr"></div><p id="ju"></p></div>
+      <button class="btn quiet" type="button" id="idle"></button>
+    </div>
+    <div class="panel dev" id="dev" hidden><h3>開発用</h3><button class="btn" type="button" data-cmd="devVotes">テスト投票を10件入れる</button></div>
+  </aside>
+</div>
+<div class="dlg" id="dlg" role="dialog" aria-modal="true"><div class="box"><h3 id="dlgT"></h3><p id="dlgP" style="color:var(--muted);font-size:14px"></p><div class="row"><button class="btn" id="dlgNo" type="button">やめる</button><button class="btn primary" id="dlgYes" type="button">リセットする</button></div></div></div>
+
+<script type="module">
+import { fire, watchConnection, decryptSecrets, imgUrl, renderResults, esc, pageUrl, qrSvg } from './js/common.js';
+import { icon } from './js/icons.js';
+const E = id => document.getElementById(id);
+const STEP_NAMES = ['状況説明', '問題・投票', '結果', '正解', '改善例'];
+const STAGES = ['story', 'voting', 'closed', 'results', 'answer', 'improve'];
+const clean = o => JSON.parse(JSON.stringify(o));
+
+let bank, secrets, Q, f;
+let ctrl = { current: null, slide: 0, view: 'slide', progress: {}, final: {}, revealSeq: 0 };
+let votes = {}, presence = 0, lastPub = '';
+
+/* ---------- 起動：キーで正解データを開く ---------- */
+async function login(key) {
+  secrets = await decryptSecrets(key);
+  bank = await (await fetch('data/questions.json', { cache: 'no-store' })).json();
+  Q = new Map(bank.questions.map(q => {
+    const s = secrets[q.id] || {};
+    return [q.id, Object.assign({}, q, s, { slides: q.slides.map((sl, i) => Object.assign({}, sl, s.keys && s.keys[i] ? { key: s.keys[i] } : {}, s.alts && s.alts[i] ? { alt: s.alts[i] } : {})) })];
+  }));
+}
+E('lf').onsubmit = async e => {
+  e.preventDefault();
+  const k = E('lk').value.trim();
+  try { await login(k); try { localStorage.setItem('kp_key', k); } catch (x) {} start(); }
+  catch (x) { E('lerr').textContent = 'キーが違います。もう一度確認してください。'; }
+};
+(async () => {
+  let k = null; try { k = localStorage.getItem('kp_key'); } catch (x) {}
+  if (k) { try { await login(k); start(); return; } catch (x) {} }
+  E('login').hidden = false; E('lk').focus();
+})();
+/* ---------- 進行のルール ---------- */
+const stageOf = id => (ctrl.progress || {})[id] || 0;
+const unlocked = (q, i) => { const s = q.slides[i]; if (!s) return false; if (s.role === 'answer') return stageOf(q.id) >= 4; if (s.role === 'improve') return stageOf(q.id) >= 5; return true; };
+const idxOf = (q, role) => q.slides.findIndex(s => s.role === role);
+const tally = q => {
+  const fin = (ctrl.final || {})[q.id]; const o = {};
+  q.choices.forEach(c => { o[c.id] = 0; });
+  if (fin) { q.choices.forEach(c => { o[c.id] = fin[c.id] || 0; }); return o; }
+  Object.values(votes[q.id] || {}).forEach(v => { if (v in o) o[v]++; });
+  return o;
+};
+const answeredOf = q => Object.values(tally(q)).reduce((a, b) => a + b, 0);
+
+function publicView() {
+  const q = ctrl.current && Q.get(ctrl.current);
+  const base = { participants: presence, joinUrl: pageUrl('join.html') };
+  if (!q) return Object.assign(base, { phase: 'idle' });
+  const st = stageOf(q.id);
+  return Object.assign(base, {
+    phase: 'question', view: ctrl.view || 'slide', slide: ctrl.slide || 0, stage: STAGES[st], stageNo: st, revealSeq: ctrl.revealSeq || 0,
+    q: {
+      id: q.id, number: q.number, category: (bank.categories.find(c => c.id === q.category) || {}).label || '', title: q.title, format: q.format,
+      question: q.question, choices: q.choices, slideCount: q.slides.length,
+      slides: q.slides.map((s, i) => unlocked(q, i)
+        ? { i, role: s.role, step: s.step, src: s.src, alt: s.alt, key: s.key, text: s.text || (s.role === 'answer' && q.format === 'text' ? q.explanation : undefined) }
+        : { i, role: s.role, step: s.step, locked: true }),
+      answer: st >= 4 ? q.answer : undefined,
+      explanation: st >= 4 ? q.explanation : undefined,
+      improvement: st >= 5 ? q.improvement : undefined
+    },
+    answered: answeredOf(q),
+    results: st >= 3 ? tally(q) : undefined
+  });
+}
+function hostView(pub) {
+  const full = ctrl.current ? Q.get(ctrl.current) : null;
+  return Object.assign({}, pub, {
+    categories: bank.categories,
+    questions: bank.questions.map(q => ({ id: q.id, category: q.category, number: q.number, title: q.title, draft: !!q.draft, stageNo: stageOf(q.id), answered: answeredOf(Q.get(q.id)) })),
+    full, liveCounts: full ? tally(full) : null
+  });
+}
+
+/* ---------- 司会者の操作 ---------- */
+function select(id) {
+  const q = Q.get(id); if (!q) return;
+  ctrl.current = id; ctrl.view = 'slide';
+  const st = stageOf(id);
+  ctrl.slide = Math.max(0, st >= 5 ? idxOf(q, 'improve') : st >= 4 ? idxOf(q, 'answer') : st >= 1 ? idxOf(q, 'question') : 0);
+}
+function command(m) {
+  const q = ctrl.current && Q.get(ctrl.current), st = q ? stageOf(q.id) : 0;
+  ctrl.progress = ctrl.progress || {}; ctrl.final = ctrl.final || {};
+  const setStage = n => { ctrl.progress[q.id] = Math.max(st, n); };
+  switch (m.cmd) {
+    case 'select': select(m.id); break;
+    case 'idle': ctrl.current = null; ctrl.view = 'slide'; break;
+    case 'goto': if (q && unlocked(q, m.slide)) { ctrl.slide = m.slide; ctrl.view = 'slide'; } break;
+    case 'prev': if (q) { if (ctrl.view === 'results') ctrl.view = 'slide'; else if (ctrl.slide > 0) ctrl.slide--; } break;
+    case 'next': if (q && ctrl.slide + 1 < q.slides.length && unlocked(q, ctrl.slide + 1)) { ctrl.slide++; ctrl.view = 'slide'; } break;
+    case 'startVote': if (q && st === 0) { setStage(1); const i = idxOf(q, 'question'); if (i >= 0) ctrl.slide = i; ctrl.view = 'slide'; } break;
+    case 'closeVote': if (q && st === 1) { ctrl.final[q.id] = tally(q); setStage(2); } break;
+    case 'showResults': if (q && st >= 2) { setStage(3); ctrl.view = 'results'; } break;
+    case 'reveal': if (q && st >= 3) { setStage(4); const i = idxOf(q, 'answer'); if (i >= 0) ctrl.slide = i; ctrl.view = 'slide'; ctrl.revealSeq = (ctrl.revealSeq || 0) + 1; } break;
+    case 'improve': if (q && st >= 4) { setStage(5); const i = idxOf(q, 'improve'); if (i >= 0) ctrl.slide = i; ctrl.view = 'slide'; } break;
+    case 'nextQuestion': { const l = bank.questions, i = q ? l.findIndex(x => x.id === q.id) : -1; if (l[i + 1]) select(l[i + 1].id); else ctrl.current = null; break; }
+    case 'reset': if (Q.get(m.id)) { delete ctrl.progress[m.id]; delete ctrl.final[m.id]; f.D.remove(f.ref('votes/' + m.id)); delete votes[m.id]; if (ctrl.current === m.id) { ctrl.slide = 0; ctrl.view = 'slide'; } } break;
+    case 'devVotes': if (q && st === 1) { const u = {}; for (let k = 0; k < (m.n || 10); k++) u['dev' + Date.now().toString(36) + k] = Math.random() < .7 ? q.choices[0].id : q.choices[1].id; f.D.update(f.ref('votes/' + q.id), u); } break;
+    default: return;
+  }
+  f.D.set(f.ref('ctrl'), clean(ctrl));
+  publish();
+}
+function publish() {
+  if (!bank) return;
+  const pub = publicView(), s = JSON.stringify(pub);
+  if (s !== lastPub) { lastPub = s; f.D.set(f.ref('pub'), clean(pub)); }
+  render(hostView(pub));
+}
+
+/* ---------- 画面 ---------- */
+let qrDone = '';
+function primary(d) {
+  if (d.phase !== 'question') { const first = d.questions[0]; return first ? { cmd: 'select', id: first.id, label: '第' + first.number + '問をはじめる', ic: 'play', hint: 'プロジェクターに1枚目の画像が表示されます' } : null; }
+  const fq = d.full, st = d.stageNo, qi = fq.slides.findIndex(s => s.role === 'question');
+  const has = r => fq.slides.some(s => s.role === r);
+  const idx = d.questions.findIndex(q => q.id === fq.id), last = idx === d.questions.length - 1;
+  const nextQ = { cmd: 'nextQuestion', label: last ? '終了して待機画面へ' : '次の問題へ', ic: 'skip-forward', hint: last ? 'すべての問題が終わりました' : '次の問題の1枚目に進みます' };
+  if (st === 0) return d.slide < qi ? { cmd: 'next', label: '次の画像へ', ic: 'chevron-right', hint: `あと${qi - d.slide}枚で投票の画面です` } : { cmd: 'startVote', label: '投票を開始', ic: 'play', hint: '参加者のスマホに回答ボタンが表示されます' };
+  if (st === 1) return { cmd: 'closeVote', label: '投票を締め切る', ic: 'square', hint: `${d.answered}人が回答しました。締め切るとそれ以降は受け付けません` };
+  if (st === 2) return { cmd: 'showResults', label: '集計結果を表示', ic: 'chart-bar-big', hint: 'スクリーンに「みんなの回答」を表示します（正解はまだ出ません）' };
+  if (st === 3) return has('answer') ? { cmd: 'reveal', label: fq.answer == null ? '解説を表示' : '正解を発表', ic: 'circle-check', hint: '正解・解説の画像を表示します' } : nextQ;
+  if (st === 4) return has('improve') ? { cmd: 'improve', label: '改善例を表示', ic: 'lightbulb', hint: 'どう伝えればよかったかを表示します' } : nextQ;
+  return nextQ;
+}
+const fillImgs = root => root.querySelectorAll('img[data-i]').forEach(img => {
+  const s = Q.get(img.dataset.q).slides[+img.dataset.i];
+  imgUrl(s).then(u => { img.src = u; }).catch(() => { img.replaceWith(Object.assign(document.createElement('div'), { className: 't', textContent: '画像を読み込めませんでした' })); });
+});
+
+function render(d) {
+  E('sp').textContent = d.participants;
+  E('sa').textContent = d.phase === 'question' ? d.answered : 0;
+  if (qrDone !== d.joinUrl) { qrDone = d.joinUrl; qrSvg(d.joinUrl).then(s => { E('qr').innerHTML = s; }); }
+  E('ju').textContent = d.joinUrl;
+  E('lp').href = pageUrl('projector.html');
+
+  const p = primary(d), cta = E('cta');
+  cta.hidden = !p; if (p) { cta.innerHTML = icon(p.ic) + esc(p.label); cta.dataset.cmd = p.cmd; cta.dataset.id = p.id || ''; }
+  E('hint').textContent = p ? p.hint : '';
+
+  let g = '';
+  E('ql').innerHTML = d.questions.map(q => {
+    const cat = (d.categories.find(c => c.id === q.category) || {}).label || '';
+    const h = cat !== g ? `<div class="grp">${esc(cat)}</div>` : ''; g = cat;
+    const s = ['', '投票中', '締切', '結果', '正解', '完了'][q.stageNo];
+    return h + `<button class="qi ${d.full && d.full.id === q.id ? 'on' : ''}" type="button" data-cmd="select" data-id="${esc(q.id)}"><span class="n">${q.number}</span><span class="kz">${esc(q.title)}${q.draft ? '<span class="s">（下書き）</span>' : ''}</span><span class="s ${q.stageNo === 5 ? 'fin' : ''}">${s}${q.answered ? `・${q.answered}票` : ''}</span></button>`;
+  }).join('');
+
+  if (d.phase !== 'question') {
+    E('left').innerHTML = `<div class="empty"><div><h2>待機画面を表示中</h2><p>スクリーンにはタイトルと参加用QRコードが出ています。<br>参加者がそろったら「${p ? esc(p.label) : ''}」を押してください。</p></div></div>`;
+    E('ops').innerHTML = ''; E('memo').innerHTML = ''; E('livePanel').hidden = true;
+    return;
+  }
+  const fq = d.full, st = d.stageNo, cur = fq.slides[d.slide];
+  const un = i => unlocked(fq, i);
+  const cat = (d.categories.find(c => c.id === fq.category) || {}).label || '';
+  const media = (s, i) => s.src ? `<img data-q="${esc(fq.id)}" data-i="${i}" alt="${esc(s.alt || '')}">` : `<div class="t">${esc(s.step)}</div>`;
+  let pv;
+  if (d.view === 'results') pv = `<div class="resv"><h3>みんなの回答</h3><div class="bars" id="pbars"></div></div>`;
+  else if (cur.src) pv = media(cur, d.slide);
+  else pv = `<div class="tx"><b>${esc(cur.step)}</b><p>${esc(cur.role === 'question' ? fq.question : cur.role === 'answer' ? fq.explanation : cur.text || '')}</p></div>`;
+  const stepNow = st === 0 ? 0 : st <= 2 ? 1 : st === 3 ? 2 : st === 4 ? 3 : 4;
+  const sig = [fq.id, d.slide, d.view, st].join(':');
+  if (E('left').dataset.sig !== sig) {
+    E('left').dataset.sig = sig;
+    E('left').innerHTML = `
+    <div class="qline"><span class="qno">第${fq.number}問</span><h1 class="qtitle kz">${esc(fq.title)}</h1><span class="qcat">${esc(cat)}${fq.draft ? '・下書き' : ''}</span></div>
+    <div class="preview">${pv}</div>
+    <div class="nav">
+      <button class="btn" type="button" data-cmd="prev" ${d.slide === 0 && d.view !== 'results' ? 'disabled' : ''}>${icon('chevron-left')}前の画像へ</button>
+      <span class="where">${d.view === 'results' ? 'スクリーンに「みんなの回答」を表示中' : `スクリーンに表示中　${d.slide + 1} / ${fq.slides.length}　${esc(cur.step || '')}`}</span>
+      <button class="btn" type="button" data-cmd="next" ${d.slide + 1 >= fq.slides.length || !un(d.slide + 1) ? 'disabled' : ''}>次の画像へ${icon('chevron-right')}</button>
+    </div>
+    <div class="thumbs">${fq.slides.map((s, i) => `<button class="thumb ${i === d.slide && d.view !== 'results' ? 'on' : ''}" type="button" data-cmd="goto" data-slide="${i}" ${un(i) ? '' : 'disabled'} aria-label="${i + 1}枚目 ${esc(s.step)}">${media(s, i)}${un(i) ? '' : `<span class="lk">${icon('lock')}</span>`}<span class="n">${String(i + 1).padStart(2, '0')}</span></button>`).join('')}</div>
+    <ol class="steps">${STEP_NAMES.map((n, i) => `<li class="${i < stepNow ? 'done' : i === stepNow ? 'now' : ''}"><i></i>${n}</li>`).join('')}</ol>`;
+    fillImgs(E('left'));
+  }
+  if (d.view === 'results') renderResults(E('pbars'), fq, d.liveCounts, st >= 4 ? fq.answer : undefined, fq.id + 'pv');
+
+  const ops = [
+    ['startVote', 'play', '投票開始', st === 0], ['closeVote', 'square', '締め切り', st === 1], ['showResults', 'chart-bar-big', '結果を表示', st >= 2],
+    ['reveal', 'circle-check', '正解発表', st >= 3 && fq.slides.some(s => s.role === 'answer')], ['improve', 'lightbulb', '改善例', st >= 4 && fq.slides.some(s => s.role === 'improve')], ['nextQuestion', 'skip-forward', '次の問題へ', true]
+  ];
+  E('ops').innerHTML = ops.map(([c, ic, l, ok]) => `<button class="btn" type="button" data-cmd="${c}" ${ok ? '' : 'disabled'}>${icon(ic)}${l}</button>`).join('') + `<button class="btn quiet" type="button" data-reset="${esc(fq.id)}" style="grid-column:1/-1">${icon('rotate-ccw')}この問題の投票をリセット</button>`;
+
+  E('livePanel').hidden = false;
+  renderResults(E('live'), fq, d.liveCounts, st >= 4 ? fq.answer : undefined, fq.id + 'live');
+
+  const ans = fq.choices.find(c => c.id === fq.answer);
+  const memo = `
+    <div><dt>${icon('circle-check')}正解</dt><dd>${ans ? esc(ans.label) : '正解を1つに決めない問題'}</dd></div>
+    <div><dt>${icon('info')}解説</dt><dd>${esc(fq.explanation)}</dd></div>
+    ${fq.improvement ? `<div><dt>${icon('lightbulb')}改善例</dt><dd>${esc(fq.improvement)}</dd></div>` : ''}
+    ${fq.hostMemo ? `<div><dt>${icon('list-ordered')}進行メモ</dt><dd>${esc(fq.hostMemo)}</dd></div>` : ''}
+    ${(fq.references || []).length ? `<div><dt>${icon('external-link')}参考資料</dt><dd>${fq.references.map(r => `<a href="${esc(r.url)}" target="_blank" rel="noopener">${esc(r.label)}</a>`).join('<br>')}</dd></div>` : ''}`;
+  if (E('memo').dataset.q !== fq.id) { E('memo').dataset.q = fq.id; E('memo').innerHTML = memo; }
+}
+
+/* ---------- クリック・キー操作 ---------- */
+let pendingReset = null;
+document.addEventListener('click', e => {
+  if (!f) return;
+  const r = e.target.closest('[data-reset]');
+  if (r) { pendingReset = r.dataset.reset; E('dlgT').textContent = 'この問題の投票をリセットしますか？'; E('dlgP').textContent = '集計結果と進行状況が消え、最初から出題し直せます。元には戻せません。'; E('dlg').classList.add('on'); return; }
+  const b = e.target.closest('[data-cmd]'); if (!b || b.disabled) return;
+  command({ cmd: b.dataset.cmd, id: b.dataset.id || undefined, slide: b.dataset.slide ? +b.dataset.slide : undefined, n: 10 });
+});
+E('dlgNo').onclick = () => E('dlg').classList.remove('on');
+E('dlgYes').onclick = () => { if (pendingReset) command({ cmd: 'reset', id: pendingReset }); E('dlg').classList.remove('on'); };
+E('lq').onclick = () => E('qrbox').classList.toggle('on');
+E('idle').onclick = () => command({ cmd: 'idle' });
+document.addEventListener('keydown', e => {
+  if (!f || e.target.closest('input,textarea') || E('dlg').classList.contains('on')) return;
+  if (e.key === 'ArrowRight') command({ cmd: 'next' });
+  if (e.key === 'ArrowLeft') command({ cmd: 'prev' });
+});
+
+E('ico-u').innerHTML = icon('users'); E('ico-a').innerHTML = icon('user-check');
+E('lp').innerHTML = icon('monitor') + 'プロジェクター画面';
+E('lq').innerHTML = icon('qr-code') + '参加用QR';
+E('idle').innerHTML = icon('house') + '待機画面に戻る';
+if (new URLSearchParams(location.search).has('dev')) E('dev').hidden = false;
+E('lp').target = '_blank';
+
+/* ---------- 同期の開始 ---------- */
+async function start() {
+  E('login').hidden = true;
+  f = await fire();
+  watchConnection(s => E('conn').classList.toggle('off', s !== 'online'));
+  const { D } = f;
+  D.onValue(f.ref('ctrl'), s => { const v = s.val(); if (v) ctrl = Object.assign({ progress: {}, final: {} }, v); publish(); });
+  D.onValue(f.ref('votes'), s => { votes = s.val() || {}; publish(); });
+  D.onValue(f.ref('presence'), s => { presence = s.size; publish(); });
+}
+</script>
+</body>
+</html>

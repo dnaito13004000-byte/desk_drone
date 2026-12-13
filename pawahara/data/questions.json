@@ -1,0 +1,412 @@
+{
+  "version": 2,
+  "note": "問題データ。新しい問題は questions 配列に1件追加し、画像を public/images/<category>/<id>/ に置くだけで使えます。",
+  "categories": [
+    {
+      "id": "company",
+      "label": "会社編"
+    },
+    {
+      "id": "hospital",
+      "label": "病院・看護師編"
+    }
+  ],
+  "questions": [
+    {
+      "id": "company-q01",
+      "category": "company",
+      "number": 1,
+      "title": "みんなの前での叱責",
+      "format": "images",
+      "slides": [
+        {
+          "src": "images/company/q01/01.webp",
+          "role": "story",
+          "step": "状況説明",
+          "alt": "朝の会議の場面。テーブルに田中部長と女性社員2人が座り、立っている山田さんが書類を見ながら「すみません。数量を一桁、間違えました」と見積もりのミスを報告している。"
+        },
+        {
+          "src": "images/company/q01/02.webp",
+          "role": "story",
+          "step": "問題となる言動",
+          "alt": "田中部長が書類を手に、全員の前で「またか！お前は本当に使えないな！」と声を荒げている。山田さんはうつむき、同僚の女性2人は不安そうに見ている。"
+        },
+        {
+          "src": "images/company/q01/03.webp",
+          "role": "story",
+          "step": "その後の状況",
+          "alt": "山田さんが先輩社員に「また怒鳴られると思うと、報告するのが怖くて…」と相談している。みんなの前で怒鳴られるのは今月で3回目と説明がある。"
+        },
+        {
+          "src": "images/company/q01/04.webp",
+          "role": "question",
+          "step": "問題・投票",
+          "alt": "田中部長が山田さんを指さして「それくらいのことができないのか！」と言い、山田さんが「すみません…」と答えている。中央に問題文「田中部長の言動は、パワハラにあたる？」と、2つの選択肢「あたると思う」「あたらないと思う」が描かれている。"
+        },
+        {
+          "src": "images/company/q01/05.bin",
+          "role": "answer",
+          "step": "正解・解説",
+          "alt": "（発表後に表示されます）"
+        },
+        {
+          "src": "images/company/q01/06.bin",
+          "role": "improve",
+          "step": "改善例",
+          "alt": "（発表後に表示されます）"
+        }
+      ],
+      "question": "田中部長の言動は、パワハラにあたる？",
+      "choices": [
+        {
+          "id": "a",
+          "label": "あたると思う",
+          "tone": "pink"
+        },
+        {
+          "id": "b",
+          "label": "あたらないと思う",
+          "tone": "blue"
+        }
+      ]
+    },
+    {
+      "id": "legacy-01",
+      "category": "company",
+      "number": 101,
+      "title": "会議で毎回くり返される言葉",
+      "format": "text",
+      "draft": true,
+      "slides": [
+        {
+          "role": "story",
+          "step": "状況説明",
+          "text": "月曜の営業会議。今月、新人の青木さんのチームは目標に届きませんでした。"
+        },
+        {
+          "role": "story",
+          "step": "問題となる言動",
+          "text": "黒田部長「お前は本当に使えないな。給料泥棒だ」"
+        },
+        {
+          "role": "story",
+          "step": "その後の状況",
+          "text": "黒田部長は、ほかの社員がいる前で、この言葉を会議のたびにくり返しています。"
+        },
+        {
+          "role": "question",
+          "step": "問題・投票"
+        },
+        {
+          "role": "answer",
+          "step": "正解・解説"
+        }
+      ],
+      "question": "黒田部長の言動は、パワハラにあたる？",
+      "choices": [
+        {
+          "id": "a",
+          "label": "あたると思う",
+          "tone": "pink"
+        },
+        {
+          "id": "b",
+          "label": "あたらないと思う",
+          "tone": "blue"
+        }
+      ]
+    },
+    {
+      "id": "legacy-02",
+      "category": "company",
+      "number": 102,
+      "title": "有給の理由をしつこく聞く",
+      "format": "text",
+      "draft": true,
+      "slides": [
+        {
+          "role": "story",
+          "step": "状況説明",
+          "text": "事務の森さんが、来週金曜の有給休暇を申請しました。"
+        },
+        {
+          "role": "story",
+          "step": "問題となる言動",
+          "text": "黒田部長「何に使うの？ 誰と行くの？ 教えてくれないと判子押せないなあ」"
+        },
+        {
+          "role": "question",
+          "step": "問題・投票"
+        },
+        {
+          "role": "answer",
+          "step": "正解・解説"
+        }
+      ],
+      "question": "黒田部長の言動は、パワハラにあたる？",
+      "choices": [
+        {
+          "id": "a",
+          "label": "あたると思う",
+          "tone": "pink"
+        },
+        {
+          "id": "b",
+          "label": "あたらないと思う",
+          "tone": "blue"
+        }
+      ]
+    },
+    {
+      "id": "legacy-03",
+      "category": "company",
+      "number": 103,
+      "title": "ベテランに草むしりだけ",
+      "format": "text",
+      "draft": true,
+      "slides": [
+        {
+          "role": "story",
+          "step": "状況説明",
+          "text": "営業15年の赤井さんが、部長の方針に反対意見を出しました。"
+        },
+        {
+          "role": "story",
+          "step": "問題となる言動",
+          "text": "黒田部長「明日から営業はいいから。倉庫の片づけと草むしりをお願い」"
+        },
+        {
+          "role": "story",
+          "step": "その後の状況",
+          "text": "理由の説明はないまま、この担当が半年続いています。"
+        },
+        {
+          "role": "question",
+          "step": "問題・投票"
+        },
+        {
+          "role": "answer",
+          "step": "正解・解説"
+        }
+      ],
+      "question": "黒田部長の対応は、パワハラにあたる？",
+      "choices": [
+        {
+          "id": "a",
+          "label": "あたると思う",
+          "tone": "pink"
+        },
+        {
+          "id": "b",
+          "label": "あたらないと思う",
+          "tone": "blue"
+        }
+      ]
+    },
+    {
+      "id": "legacy-04",
+      "category": "company",
+      "number": 104,
+      "title": "遅刻が続く新人への声かけ",
+      "format": "text",
+      "draft": true,
+      "slides": [
+        {
+          "role": "story",
+          "step": "状況説明",
+          "text": "新人の青木さんは、この1か月で5回遅刻しています。赤井さんが会議室に呼びました。"
+        },
+        {
+          "role": "story",
+          "step": "問題となる言動",
+          "text": "赤井さん「最近遅刻が続いているけど、何かあった？ 一緒に対策を考えよう」"
+        },
+        {
+          "role": "question",
+          "step": "問題・投票"
+        },
+        {
+          "role": "answer",
+          "step": "正解・解説"
+        }
+      ],
+      "question": "赤井さんの対応は、パワハラにあたる？",
+      "choices": [
+        {
+          "id": "a",
+          "label": "あたると思う",
+          "tone": "pink"
+        },
+        {
+          "id": "b",
+          "label": "あたらないと思う",
+          "tone": "blue"
+        }
+      ]
+    },
+    {
+      "id": "legacy-05",
+      "category": "hospital",
+      "number": 101,
+      "title": "ファイルで頭をポン",
+      "format": "text",
+      "draft": true,
+      "slides": [
+        {
+          "role": "story",
+          "step": "状況説明",
+          "text": "新人の小春さんが、記録の書き方を間違えました。"
+        },
+        {
+          "role": "story",
+          "step": "問題となる言動",
+          "text": "高橋さんは「何回言ったらわかるの！」と、ファイルで小春さんの頭をポンとたたきました。"
+        },
+        {
+          "role": "question",
+          "step": "問題・投票"
+        },
+        {
+          "role": "answer",
+          "step": "正解・解説"
+        }
+      ],
+      "question": "高橋さんの行動は、パワハラにあたる？",
+      "choices": [
+        {
+          "id": "a",
+          "label": "あたると思う",
+          "tone": "pink"
+        },
+        {
+          "id": "b",
+          "label": "あたらないと思う",
+          "tone": "blue"
+        }
+      ]
+    },
+    {
+      "id": "legacy-06",
+      "category": "hospital",
+      "number": 102,
+      "title": "あの子には伝えなくていい",
+      "format": "text",
+      "draft": true,
+      "slides": [
+        {
+          "role": "story",
+          "step": "状況説明",
+          "text": "小春さんが、先輩の大野さんのやり方について師長に相談しました。"
+        },
+        {
+          "role": "story",
+          "step": "問題となる言動",
+          "text": "それ以来、大野さんは小春さんだけを申し送りや業務連絡から外しています。"
+        },
+        {
+          "role": "question",
+          "step": "問題・投票"
+        },
+        {
+          "role": "answer",
+          "step": "正解・解説"
+        }
+      ],
+      "question": "大野さんの行動は、パワハラにあたる？",
+      "choices": [
+        {
+          "id": "a",
+          "label": "あたると思う",
+          "tone": "pink"
+        },
+        {
+          "id": "b",
+          "label": "あたらないと思う",
+          "tone": "blue"
+        }
+      ]
+    },
+    {
+      "id": "legacy-07",
+      "category": "hospital",
+      "number": 103,
+      "title": "研修前の新人に夜勤リーダー",
+      "format": "text",
+      "draft": true,
+      "slides": [
+        {
+          "role": "story",
+          "step": "状況説明",
+          "text": "入職2か月の小春さんは、まだ夜勤の研修を受けていません。"
+        },
+        {
+          "role": "story",
+          "step": "問題となる言動",
+          "text": "白石師長「来週から夜勤リーダーをお願い。できないなら看護師に向いてないわね」"
+        },
+        {
+          "role": "question",
+          "step": "問題・投票"
+        },
+        {
+          "role": "answer",
+          "step": "正解・解説"
+        }
+      ],
+      "question": "白石師長の対応は、パワハラにあたる？",
+      "choices": [
+        {
+          "id": "a",
+          "label": "あたると思う",
+          "tone": "pink"
+        },
+        {
+          "id": "b",
+          "label": "あたらないと思う",
+          "tone": "blue"
+        }
+      ]
+    },
+    {
+      "id": "legacy-08",
+      "category": "hospital",
+      "number": 104,
+      "title": "急な入院が続いた日の残業",
+      "format": "text",
+      "draft": true,
+      "slides": [
+        {
+          "role": "story",
+          "step": "状況説明",
+          "text": "夕方、救急の患者さんが続けて3人入院してきました。"
+        },
+        {
+          "role": "story",
+          "step": "問題となる言動",
+          "text": "白石師長「急でごめんなさい。残れる人は1時間だけお願いできるかしら。予定がある人は遠慮なく言ってね」"
+        },
+        {
+          "role": "question",
+          "step": "問題・投票"
+        },
+        {
+          "role": "answer",
+          "step": "正解・解説"
+        }
+      ],
+      "question": "白石師長のお願いは、パワハラにあたる？",
+      "choices": [
+        {
+          "id": "a",
+          "label": "あたると思う",
+          "tone": "pink"
+        },
+        {
+          "id": "b",
+          "label": "あたらないと思う",
+          "tone": "blue"
+        }
+      ]
+    }
+  ]
+}
