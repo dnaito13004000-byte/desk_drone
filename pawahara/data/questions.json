@@ -37,36 +37,42 @@
      "role": "story",
      "step": "状況説明",
      "src": "images/company/q01/01.webp",
+     "srcS": "images/company/q01/01-s.webp",
      "alt": "朝の会議の場面。テーブルに田中部長と女性社員2人が座り、立っている山田さんが書類を見ながら「すみません。数量を一桁、間違えました」と見積もりのミスを報告している。"
     },
     {
      "role": "story",
      "step": "問題となる言動",
      "src": "images/company/q01/02.webp",
+     "srcS": "images/company/q01/02-s.webp",
      "alt": "田中部長が書類を手に、全員の前で「またか！お前は本当に使えないな！」と声を荒げている。山田さんはうつむき、同僚の女性2人は不安そうに見ている。"
     },
     {
      "role": "story",
      "step": "その後の状況",
      "src": "images/company/q01/03.webp",
+     "srcS": "images/company/q01/03-s.webp",
      "alt": "山田さんが先輩社員に「また怒鳴られると思うと、報告するのが怖くて…」と相談している。みんなの前で怒鳴られるのは今月で3回目と説明がある。"
     },
     {
      "role": "question",
      "step": "問題・投票",
      "src": "images/company/q01/04.webp",
+     "srcS": "images/company/q01/04-s.webp",
      "alt": "田中部長が山田さんを指さして「それくらいのことができないのか！」と言い、山田さんが「すみません…」と答えている。中央に問題文「田中部長の言動は、パワハラにあたる？」と、2つの選択肢「あたると思う」「あたらないと思う」が描かれている。"
     },
     {
      "role": "answer",
      "step": "正解・解説",
      "src": "images/company/q01/05.bin",
+     "srcS": "images/company/q01/05-s.bin",
      "alt": ""
     },
     {
      "role": "improve",
      "step": "改善例",
      "src": "images/company/q01/06.bin",
+     "srcS": "images/company/q01/06-s.bin",
      "alt": ""
     }
    ],
@@ -99,36 +105,42 @@
      "role": "story",
      "step": "状況説明",
      "src": "images/company/q02/01.webp",
+     "srcS": "images/company/q02/01-s.webp",
      "alt": "駅前で、腕時計を見て焦る山田さん。「始業に間に合わなかった…」と言い、腕を組んだ佐藤課長が見ている。山田さんは今月、連絡なしの遅刻が4回目。"
     },
     {
      "role": "story",
      "step": "問題となる言動",
      "src": "images/company/q02/02.webp",
+     "srcS": "images/company/q02/02-s.webp",
      "alt": "個室で佐藤課長が「連絡なしの遅刻は、もう繰り返さないでください」と厳しく注意し、山田さんはうつむいている。これまで3回、個別に注意を受けている。"
     },
     {
      "role": "story",
      "step": "その後の状況",
      "src": "images/company/q02/03.webp",
+     "srcS": "images/company/q02/03-s.webp",
      "alt": "課長が理由を聞き、山田さんが「遅れそうな時は、始業前に電話します」とスマホを見せながら話している。二人で対策を決めた。"
     },
     {
      "role": "question",
      "step": "問題・投票",
      "src": "images/company/q02/04.webp",
+     "srcS": "images/company/q02/04-s.webp",
      "alt": "個室で向き合う佐藤課長と山田さん。問題文「佐藤課長の厳しい注意は、パワハラにあたる？」と、選択肢「あたると思う」「あたらないと思う」が描かれている。"
     },
     {
      "role": "answer",
      "step": "正解・解説",
      "src": "images/company/q02/05.bin",
+     "srcS": "images/company/q02/05-s.bin",
      "alt": ""
     },
     {
      "role": "improve",
      "step": "改善例",
      "src": "images/company/q02/06.bin",
+     "srcS": "images/company/q02/06-s.bin",
      "alt": ""
     }
    ],
@@ -161,24 +173,28 @@
      "role": "story",
      "step": "状況説明",
      "src": "images/company/q03/01.webp",
+     "srcS": "images/company/q03/01-s.webp",
      "alt": "金曜の夕方、廊下で田中部長が段ボールに手を置き、鈴木さんに「明日、うちの引っ越しを手伝ってくれない？」と笑顔で頼んでいる。"
     },
     {
      "role": "story",
      "step": "問題となる言動",
      "src": "images/company/q03/02.webp",
+     "srcS": "images/company/q03/02-s.webp",
      "alt": "鈴木さんが予定を理由に断ると、田中部長が耳打ちするように「来月の人事評価は、私がつけるんだよ。」と言い、鈴木さんは困った顔をしている。"
     },
     {
      "role": "story",
      "step": "その後の状況",
      "src": "images/company/q03/03.webp",
+     "srcS": "images/company/q03/03-s.webp",
      "alt": "休日、汗をかきながら段ボールを運ぶ鈴木さん。「断ったら評価が下がるかも。もう限界…」と言い、後ろで部長が笑っている。鈴木さんは3週続けて休日に部長の私用を手伝った。"
     },
     {
      "role": "question",
      "step": "問題・投票",
      "src": "images/company/q03/04.webp",
+     "srcS": "images/company/q03/04-s.webp",
      "alt": "田中部長が鈴木さんに「来月の人事評価は、私がつけるんだよ。」と耳打ちしている。問題文「田中部長の頼み方は、パワハラにあたる？」と、選択肢「あたると思う」「あたらないと思う」が描かれている。"
     },
     {
@@ -190,6 +206,7 @@
      "role": "improve",
      "step": "改善例",
      "src": "images/company/q03/06.bin",
+     "srcS": "images/company/q03/06-s.bin",
      "alt": ""
     }
    ],
@@ -222,36 +239,42 @@
      "role": "story",
      "step": "状況説明",
      "src": "images/company/q04/01.webp",
+     "srcS": "images/company/q04/01-s.webp",
      "alt": "打ち合わせで鈴木さんが資料を見せながら「納期を分ける方法もあります。」と、佐藤課長の提案に別の案を出している。課長は考え込んでいる。"
     },
     {
      "role": "story",
      "step": "問題となる言動",
      "src": "images/company/q04/02.webp",
+     "srcS": "images/company/q04/02-s.webp",
      "alt": "会議室の前で、佐藤課長が腕を組み指をさして「私の方針に反対するなら、出なくていいよ。」と言い、鈴木さんは資料を抱えてうつむいている。その日から、担当の鈴木さんだけ会議に呼ばれない。"
     },
     {
      "role": "story",
      "step": "その後の状況",
      "src": "images/company/q04/03.webp",
+     "srcS": "images/company/q04/03-s.webp",
      "alt": "電話を持って頭を抱える鈴木さん。「納期が分からなくて、お客様に返事ができない…」と言い、隣で同僚が心配している。2週間たっても、議事録さえ届かない。"
     },
     {
      "role": "question",
      "step": "問題・投票",
      "src": "images/company/q04/04.webp",
+     "srcS": "images/company/q04/04-s.webp",
      "alt": "会議室の扉の前で、佐藤課長が鈴木さんを指さして何かを告げている。問題文「鈴木さんを会議から外すのは、パワハラにあたる？」と、選択肢「あたると思う」「あたらないと思う」が描かれている。"
     },
     {
      "role": "answer",
      "step": "正解・解説",
      "src": "images/company/q04/05.bin",
+     "srcS": "images/company/q04/05-s.bin",
      "alt": ""
     },
     {
      "role": "improve",
      "step": "改善例",
      "src": "images/company/q04/06.bin",
+     "srcS": "images/company/q04/06-s.bin",
      "alt": ""
     }
    ],
@@ -284,24 +307,28 @@
      "role": "story",
      "step": "状況説明",
      "src": "images/hospital/q01/01.webp",
+     "srcS": "images/hospital/q01/01-s.webp",
      "alt": "病室で、新人の小林さんが患者さんに薬を渡そうとしている。高橋さんが袋を指さし「あれ？袋の名前が違う…」と気づく。"
     },
     {
      "role": "story",
      "step": "問題となる言動",
      "src": "images/hospital/q01/02.webp",
+     "srcS": "images/hospital/q01/02-s.webp",
      "alt": "指導担当の高橋さんが手を伸ばし、大声で「待って！その薬、渡さないで！」と止めている。小林さんは驚いて薬の袋を抱えている。"
     },
     {
      "role": "story",
      "step": "その後の状況",
      "src": "images/hospital/q01/03.webp",
+     "srcS": "images/hospital/q01/03-s.webp",
      "alt": "薬を渡す前に止まり、二人で袋を確認している。小林さんが「びっくりしました。別の方の薬でした。」と話している。"
     },
     {
      "role": "question",
      "step": "問題・投票",
      "src": "images/hospital/q01/04.webp",
+     "srcS": "images/hospital/q01/04-s.webp",
      "alt": "高橋さんが手を伸ばして駆け寄り、小林さんが驚いて振り返っている。問題文「高橋さんが大声で止めたのは、パワハラにあたる？」と、選択肢「あたると思う」「あたらないと思う」が描かれている。"
     },
     {
@@ -313,6 +340,7 @@
      "role": "improve",
      "step": "改善例",
      "src": "images/hospital/q01/06.bin",
+     "srcS": "images/hospital/q01/06-s.bin",
      "alt": ""
     }
    ],
@@ -345,36 +373,42 @@
      "role": "story",
      "step": "状況説明",
      "src": "images/hospital/q02/01.webp",
+     "srcS": "images/hospital/q02/01-s.webp",
      "alt": "師長が予定表を見せながら、新人の小林さんに「明日から3日間、病棟を離れて別室で研修です。」と指示している。"
     },
     {
      "role": "story",
      "step": "問題となる言動",
      "src": "images/hospital/q02/02.webp",
+     "srcS": "images/hospital/q02/02-s.webp",
      "alt": "休憩室で、小林さんが「私だけ外されるのかな…」と不安そうにしている。同期で別室に行くのは小林さんだけ。"
     },
     {
      "role": "story",
      "step": "その後の状況",
      "src": "images/hospital/q02/03.webp",
+     "srcS": "images/hospital/q02/03-s.webp",
      "alt": "別室で師長がパソコンを指さし「今日は練習用の記録を一緒に書きましょう。」と話している。苦手な記録の練習に師長が付き、4日目に病棟へ戻る。"
     },
     {
      "role": "question",
      "step": "問題・投票",
      "src": "images/hospital/q02/04.webp",
+     "srcS": "images/hospital/q02/04-s.webp",
      "alt": "休憩室で、師長と小林さんがノートを抱えて不安そうに向き合っている。問題文「一人だけ別室で研修するのは、パワハラにあたる？」と、選択肢「あたると思う」「あたらないと思う」が描かれている。"
     },
     {
      "role": "answer",
      "step": "正解・解説",
      "src": "images/hospital/q02/05.bin",
+     "srcS": "images/hospital/q02/05-s.bin",
      "alt": ""
     },
     {
      "role": "improve",
      "step": "改善例",
      "src": "images/hospital/q02/06.bin",
+     "srcS": "images/hospital/q02/06-s.bin",
      "alt": ""
     }
    ],
@@ -407,30 +441,35 @@
      "role": "story",
      "step": "状況説明",
      "src": "images/hospital/q03/01.webp",
+     "srcS": "images/hospital/q03/01-s.webp",
      "alt": "新人の小林さんが先輩の渡辺さんに「申し送りの内容を確認してもいいですか？」と相談している。"
     },
     {
      "role": "story",
      "step": "問題となる言動",
      "src": "images/hospital/q03/02.webp",
+     "srcS": "images/hospital/q03/02-s.webp",
      "alt": "教育担当の渡辺さんが、ほかの職員に耳打ちで「自分で考えさせるから、誰もあの子に答えないで。」と伝えている。奥で小林さんが一人で記録をしている。"
     },
     {
      "role": "story",
      "step": "その後の状況",
      "src": "images/hospital/q03/03.webp",
+     "srcS": "images/hospital/q03/03-s.webp",
      "alt": "1週間、業務上の確認にも誰も答えない。小林さんが頭を抱え「確認できなくて、引き継ぎが進まない…」と困っている。奥で渡辺さんが背を向けている。"
     },
     {
      "role": "question",
      "step": "問題・投票",
      "src": "images/hospital/q03/04.webp",
+     "srcS": "images/hospital/q03/04-s.webp",
      "alt": "奥で一人の小林さんをよそに、渡辺さんがほかの職員に小声で話している。問題文「渡辺さんの「指導」は、パワハラにあたる？」と、選択肢「あたると思う」「あたらないと思う」が描かれている。"
     },
     {
      "role": "answer",
      "step": "正解・解説",
      "src": "images/hospital/q03/05.bin",
+     "srcS": "images/hospital/q03/05-s.bin",
      "alt": ""
     },
     {

@@ -4,6 +4,13 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <title>これってパワハラ？ ｜ 司会者</title>
+<link rel="preconnect" href="https://www.gstatic.com" crossorigin>
+<link rel="preconnect" href="https://qseet-17422-default-rtdb.asia-southeast1.firebasedatabase.app">
+<link rel="preconnect" href="https://identitytoolkit.googleapis.com">
+<link rel="modulepreload" href="https://www.gstatic.com/firebasejs/10.12.2/firebase-app.js" crossorigin>
+<link rel="modulepreload" href="https://www.gstatic.com/firebasejs/10.12.2/firebase-auth.js" crossorigin>
+<link rel="modulepreload" href="https://www.gstatic.com/firebasejs/10.12.2/firebase-database.js" crossorigin>
+<link rel="modulepreload" href="js/common.js">
 <link rel="stylesheet" href="css/app.css">
 <style>
 .top { position: sticky; top: 0; z-index: 5; display: flex; align-items: center; gap: var(--s2); padding: 10px var(--s3); background: rgba(250,248,243,.94); backdrop-filter: blur(6px); border-bottom: 1px solid var(--line); flex-wrap: wrap; }
@@ -236,6 +243,7 @@ async function login(key) {
     const s = secrets[q.id] || {};
     const slides = q.slides.map((sl, i) => Object.assign({}, sl,
       s.keys && s.keys[i] ? { key: s.keys[i] } : {},
+      s.keysS && s.keysS[i] ? { keyS: s.keysS[i] } : {},
       s.alts && s.alts[i] ? { alt: s.alts[i] } : {},
       s.placeholders && s.placeholders[i] ? { placeholder: s.placeholders[i] } : {}));
     return [q.id, Object.assign({}, q, s, { slides })];
@@ -278,7 +286,7 @@ const nextId = cur => { const p = playlist().filter(id => !(ctrl.skip || {})[id]
 function slidePub(q, s, i) {
   if (!unlocked(q, i)) return { i, role: s.role, step: s.step, locked: true };
   const o = { i, role: s.role, step: s.step };
-  if (s.src) Object.assign(o, { src: s.src, alt: s.alt, key: s.key });
+  if (s.src) Object.assign(o, { src: s.src, srcS: s.srcS, alt: s.alt, key: s.key, keyS: s.keyS });
   if (s.missing) Object.assign(o, { missing: true, placeholder: s.placeholder });
   if (s.text) o.text = s.text;
   if (s.role === 'answer' && q.format === 'text') o.text = q.explanation;

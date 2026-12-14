@@ -25,9 +25,8 @@ export function fire() {
   if (fbp) return fbp;
   fbp = (async () => {
     const base = `https://www.gstatic.com/firebasejs/${FB_VER}/`;
-    const A = await import(base + 'firebase-app.js');
-    const Au = await import(base + 'firebase-auth.js');
-    const D = await import(base + 'firebase-database.js');
+    // 3つの部品を同時に読み込む（順番に読むより速い）
+    const [A, Au, D] = await Promise.all(['app', 'auth', 'database'].map(n => import(base + 'firebase-' + n + '.js')));
     const app = A.initializeApp(FIREBASE_CONFIG, 'pawahara');
     const auth = Au.getAuth(app);
     await Au.signInAnonymously(auth);
@@ -55,20 +54,22 @@ export async function decryptSecrets(pass) {
 }
 const urls = new Map();
 // slide.key があるときは暗号化された画像を取り出して表示する
-export async function imgUrl(slide) {
+// small=true のときはスマホ用の軽い画像を使う
+export async function imgUrl(slide, small) {
   if (!slide || !slide.src) return '';
-  if (!slide.key) return slide.src;
-  if (urls.has(slide.src)) return urls.get(slide.src);
+  const src = small && slide.srcS ? slide.srcS : slide.src, key = small && slide.srcS ? slide.keyS : slide.key;
+  if (!key) return src;
+  if (urls.has(src)) return urls.get(src);
   const p = (async () => {
-    const buf = new Uint8Array(await (await fetch(slide.src)).arrayBuffer());
-    const k = await crypto.subtle.importKey('raw', b64(slide.key), 'AES-GCM', false, ['decrypt']);
+    const buf = new Uint8Array(await (await fetch(src)).arrayBuffer());
+    const k = await crypto.subtle.importKey('raw', b64(key), 'AES-GCM', false, ['decrypt']);
     const pt = await crypto.subtle.decrypt({ name: 'AES-GCM', iv: buf.slice(0, 12) }, k, buf.slice(12));
     return URL.createObjectURL(new Blob([pt], { type: 'image/webp' }));
   })();
-  urls.set(slide.src, p);
-  try { return await p; } catch (e) { urls.delete(slide.src); throw e; }
+  urls.set(src, p);
+  try { return await p; } catch (e) { urls.delete(src); throw e; }
 }
-export function preload(slide) { if (slide && slide.src) imgUrl(slide).then(u => { const i = new Image(); i.src = u; }).catch(() => {}); }
+export function preload(slide, small) { if (slide && slide.src) imgUrl(slide, small).then(u => { const i = new Image(); i.src = u; }).catch(() => {}); }
 
 /* ---------- 表示部品 ---------- */
 export function countUp(el, to, ms = 1200) {
