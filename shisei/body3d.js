@@ -137,7 +137,7 @@ function makeBody(ghost) {
     const an = G(kn, [0, -.44, 0]);
     add(an, sph(.05, 24, 14), 'leg', [0, -.035, .055], [.85, .52, 2.3]);
     add(an, sph(.036), 'leg', [0, -.03, -.03], [1, .9, 1.1]);
-    legs[s] = { th, kn };
+    legs[s] = { th, kn, an };
   }
   return { root, pelvis, lspine, chest, neck, head, arms, legs, meshes, mats };
 }
@@ -155,10 +155,28 @@ function applyPose(b, p) {
     a.ua.rotation.set(r * 8 * D, 0, s * (6 + r * 4) * D);
     a.el.rotation.set(-12 * D, 0, 0);
     const L = b.legs[s], kq = (p.knee || 0) * D, kh = (p.kneeHyper || 0) * D;
-    L.th.rotation.set(kh - (p.pAnt || 0) * D, 0, s * kq);
+    L.th.rotation.set(kh - (p.pAnt || 0) * D, 0, s * kq - (p.pelTilt || 0) * D);
     L.kn.rotation.set(-2 * kh, 0, -s * 2 * kq);
   }
   b.root.updateMatrixWorld(true);
+}
+
+/* ---------- 理想の姿勢と重ねる位置（かかと・骨盤・肩） ---------- */
+const _a = new THREE.Vector3(), _b = new THREE.Vector3();
+function anchorPos(b, key, out) {
+  b.root.updateMatrixWorld(true);
+  if (key === 'pelvis') return b.pelvis.getWorldPosition(out);
+  const [g1, g2] = key === 'shoulder' ? [b.arms[1].shG, b.arms[-1].shG] : [b.legs[1].an, b.legs[-1].an];
+  g1.getWorldPosition(_a); g2.getWorldPosition(_b);
+  return out.copy(_a).add(_b).multiplyScalar(.5);
+}
+// 比べる点：頭・首の付け根・肩・骨盤・膝
+function keyPoints(b) {
+  b.root.updateMatrixWorld(true);
+  const p = g => g.getWorldPosition(new THREE.Vector3());
+  const mid = (g1, g2) => p(g1).add(p(g2)).multiplyScalar(.5);
+  const head = p(b.head); head.y += .1;
+  return [head, p(b.neck), mid(b.arms[1].shG, b.arms[-1].shG), p(b.pelvis), mid(b.legs[1].kn, b.legs[-1].kn)];
 }
 
 /* ---------- ヒートの光（部位ごとのにじみ） ---------- */
@@ -206,7 +224,24 @@ export function create(el, opts = {}) {
     if (r === 'knee') { const s2 = s.clone(); s2.material = s.material; scene.add(s2); glows.knee2 = s2; }
   }
 
-  let state = { ms: [], type: '', k: 1, lv: {}, sel: null };
+  let state = { ms: [], type: '', k: 1, lv: {}, sel: null, anchor: 'heel' };
+  // 理想と実際の対応する点を結ぶ「ずれ線」
+  const diffGeo = new THREE.BufferGeometry(); diffGeo.setAttribute('position', new THREE.Float32BufferAttribute(new Float32Array(5 * 2 * 3), 3));
+  const diff = new THREE.LineSegments(diffGeo, new THREE.LineBasicMaterial({ color: 0x007c87, transparent: true, opacity: .9, depthTest: false }));
+  diff.renderOrder = 6; scene.add(diff);
+  const dots = new THREE.InstancedMesh(new THREE.SphereGeometry(.014, 12, 8), new THREE.MeshBasicMaterial({ color: 0x007c87, depthTest: false }), 10);
+  dots.renderOrder = 7; scene.add(dots);
+  const mtx = new THREE.Matrix4();
+  function align() {
+    ghost.root.position.set(0, 0, 0);
+    const a = anchorPos(body, state.anchor, new THREE.Vector3()), g = anchorPos(ghost, state.anchor, new THREE.Vector3());
+    ghost.root.position.copy(a.sub(g));
+    const A = keyPoints(body), B = keyPoints(ghost), arr = diffGeo.attributes.position.array;
+    A.forEach((pa, i) => { arr.set([B[i].x, B[i].y, B[i].z, pa.x, pa.y, pa.z], i * 6);
+      dots.setMatrixAt(i * 2, mtx.makeTranslation(pa.x, pa.y, pa.z)); dots.setMatrixAt(i * 2 + 1, mtx.makeTranslation(B[i].x, B[i].y, B[i].z)); });
+    diffGeo.attributes.position.needsUpdate = true; diffGeo.computeBoundingSphere(); dots.instanceMatrix.needsUpdate = true;
+    diff.visible = dots.visible = ghost.root.visible;
+  }
   const v = new THREE.Vector3();
   function placeGlows(t) {
     for (const r of Object.keys(REGIONS)) {
@@ -231,7 +266,7 @@ export function create(el, opts = {}) {
     state.ms = ms; state.type = type; state.k = k ?? state.k;
     state.lv = regionLevels(ms);
     applyPose(body, poseFrom(ms, type, 1.6 * state.k));
-    paint();
+    paint(); align();
   }
   // タップで部位を選ぶ
   const ray = new THREE.Raycaster(), ptr = new THREE.Vector2(); let down = null;
@@ -257,7 +292,8 @@ export function create(el, opts = {}) {
   return {
     set,
     view(name) { const p = views[name] || views.angle; cam.position.set(...p); ctl.target.set(0, .92, 0); ctl.update(); },
-    ghost(on) { ghost.root.visible = on; },
+    ghost(on) { ghost.root.visible = on; diff.visible = dots.visible = on; },
+    align(key) { state.anchor = key; align(); },
     select(r) { state.sel = r; paint(); },
     snapshot() { renderer.render(scene, cam); return renderer.domElement.toDataURL('image/png'); },
     regions: () => Object.entries(state.lv).map(([k, x]) => ({ key: k, name: REGIONS[k].name, text: REGIONS[k].text, ...x })),

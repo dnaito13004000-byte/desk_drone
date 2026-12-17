@@ -478,6 +478,7 @@ body.focus .toast{bottom:auto;top:calc(var(--safe-t) + 112px)}
      <div class="reg-chips" aria-label="色の見方"><span class="chip chip-ok"><i data-ic="circle-check"></i>良好</span><span class="chip chip-warn"><i data-ic="triangle-alert"></i>注意</span><span class="chip chip-bad"><i data-ic="circle-alert"></i>要ケア</span></div>
      <button class="tgl" id="b3-ghost" aria-pressed="true"><i data-ic="activity"></i>理想の姿勢を重ねる</button>
     </div>
+    <div class="rng" id="b3-anchor-box"><span class="field" style="font-size:13px">理想の姿勢をそろえる位置</span><div class="seg b3-views" id="b3-anchor" style="grid-template-columns:repeat(3,minmax(0,1fr))"><button data-a="heel" aria-pressed="true">かかと</button><button data-a="pelvis" aria-pressed="false">骨盤</button><button data-a="shoulder" aria-pressed="false">肩</button></div><span class="note">青い線が、理想の姿勢とのずれ（頭・首の付け根・肩・骨盤・膝）です。</span></div>
     <label class="rng"><span class="field" style="font-size:13px">傾きの強さ</span><input type="range" id="b3-k" min="1" max="2" step="0.05" value="1"><span class="ends"><span>いまの姿勢</span><span>傾きが強まった場合のイメージ</span></span></label>
     <div class="b3-info" id="b3-info"><b>部位をタップしてください</b><span class="note">色の付いた部位をタップすると、負担がかかりやすい理由を表示します。</span></div>
     <div class="reg-chips" id="b3-regs"></div>
@@ -1090,14 +1091,15 @@ async function render3d(){
   if(!B3load)B3load=import('./body3d.js').then(mod=>{B3=mod.create($('b3'),{onSelect:showRegion});$('b3-load').remove()}).catch(()=>{$('b3-load').textContent='3D表示を読み込めませんでした。通信環境をご確認のうえ、もう一度お試しください。';B3load=null});
   await B3load;if(!B3)return;
  }
- B3.set(ms,type,+$('b3-k').value);
+ B3.set(ms,type,+$('b3-k').value);{const a=document.querySelector('#b3-anchor [aria-pressed=true]');if(a)B3.align(a.dataset.a)}
  const regs=B3.regions().sort((a,b)=>b.lv-a.lv);
  $('b3-regs').innerHTML=regs.map(r=>`<button data-reg="${r.key}" aria-pressed="false"><i style="background:${LVCOL[r.lv]}"></i>${esc(r.name)}</button>`).join('');
  const top=regs.find(r=>r.lv);showRegion(top||null);if(top)B3.select(top.key);
 }
 $('b3-regs').addEventListener('click',e=>{const b=e.target.closest('[data-reg]');if(!b||!B3)return;const r=B3.regions().find(x=>x.key===b.dataset.reg);B3.select(r.key);showRegion(r)});
 $('b3-views').addEventListener('click',e=>{const b=e.target.closest('[data-v]');if(!b||!B3)return;B3.view(b.dataset.v);document.querySelectorAll('#b3-views button').forEach(x=>x.setAttribute('aria-pressed',x===b))});
-$('b3-ghost').addEventListener('click',e=>{const b=e.currentTarget,on=b.getAttribute('aria-pressed')!=='true';b.setAttribute('aria-pressed',on);B3&&B3.ghost(on)});
+$('b3-ghost').addEventListener('click',e=>{const b=e.currentTarget,on=b.getAttribute('aria-pressed')!=='true';b.setAttribute('aria-pressed',on);B3&&B3.ghost(on);$('b3-anchor-box').hidden=!on});
+$('b3-anchor').addEventListener('click',e=>{const b=e.target.closest('[data-a]');if(!b||!B3)return;B3.align(b.dataset.a);document.querySelectorAll('#b3-anchor button').forEach(x=>x.setAttribute('aria-pressed',x===b))});
 $('b3-k').addEventListener('input',()=>{B3&&B3.set(metrics(),postureType(metrics())[0],+$('b3-k').value)});
 
 function renderCmp(){
@@ -1110,7 +1112,7 @@ function renderCmp(){
 }
 
 /* 新しい版が出ていたら自動で読み込み直す（ブラウザに古い画面が残るのを防ぐ） */
-const APP_VER='202612171909';
+const APP_VER='202612171913';
 fetch('version.json?t='+Date.now(),{cache:'no-store'}).then(r=>r.ok?r.json():null).then(j=>{
  if(j&&j.v&&j.v!==APP_VER){const k='miel-reload-'+j.v;try{if(sessionStorage.getItem(k))return;sessionStorage.setItem(k,'1')}catch(e){}
   const u=new URL(location.href);u.searchParams.set('v',j.v);location.replace(u.toString())}
