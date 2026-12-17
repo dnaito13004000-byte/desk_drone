@@ -4,7 +4,7 @@ import * as THREE from 'three';
 import { OrbitControls } from 'three/addons/controls/OrbitControls.js';
 
 const D = Math.PI / 180;
-const COL = { base: 0xdfe5ec, lv: [0x22b573, 0xf5a623, 0xef6060], ghost: 0x00a6b4 };
+const COL = { base: 0xe8e2dc, lv: [0x22b573, 0xf5a623, 0xef6060], ghost: 0x00a6b4 };
 
 /* ---------- 型ごとの基本姿勢（測っていない部分を補う） ---------- */
 // 単位：角度は度、移動はm
@@ -64,55 +64,79 @@ function regionLevels(ms) {
   return out;
 }
 
-/* ---------- マネキン ---------- */
+/* ---------- マネキン（人の体の形に近づけたもの） ---------- */
+// 断面の半径の並び [半径, 高さ] を回転させて、なめらかな胴や手足を作る
+function lathe(pts, sx = 1, sz = 1, seg = 28) {
+  const sorted = [...pts].sort((a, b) => a[1] - b[1]);
+  const curve = new THREE.SplineCurve(sorted.map(([r, y]) => new THREE.Vector2(r, y)));
+  const prof = curve.getPoints(Math.max(16, sorted.length * 6));
+  const lo = prof[0], hi = prof[prof.length - 1];
+  prof.unshift(new THREE.Vector2(0.0001, lo.y - lo.x * .35));
+  prof.push(new THREE.Vector2(0.0001, hi.y + hi.x * .35));
+  const g = new THREE.LatheGeometry(prof, seg);
+  g.scale(sx, 1, sz); g.computeVertexNormals(); return g;
+}
 function makeBody(ghost) {
   const mats = [];
   const mat = region => {
     const m = ghost
-      ? new THREE.MeshBasicMaterial({ color: COL.ghost, transparent: true, opacity: .16, depthWrite: false })
-      : new THREE.MeshStandardMaterial({ color: COL.base, roughness: .55, metalness: .05, emissive: 0x000000 });
+      ? new THREE.MeshBasicMaterial({ color: COL.ghost, transparent: true, opacity: .14, depthWrite: false })
+      : new THREE.MeshStandardMaterial({ color: COL.base, roughness: .62, metalness: 0, emissive: 0x000000 });
     m.userData.region = region; mats.push(m); return m;
   };
   const meshes = [];
-  const add = (parent, geo, region, pos, scale) => {
+  const add = (parent, geo, region, pos, scale, rot) => {
     const me = new THREE.Mesh(geo, mat(region));
-    if (pos) me.position.set(...pos); if (scale) me.scale.set(...scale);
+    if (pos) me.position.set(...pos); if (scale) me.scale.set(...scale); if (rot) me.rotation.set(...rot);
     me.userData.region = region; parent.add(me); meshes.push(me); return me;
   };
-  const cap = (r, l) => new THREE.CapsuleGeometry(r, l, 6, 16);
-  const sph = r => new THREE.SphereGeometry(r, 24, 16);
+  const sph = (r, w = 24, h = 18) => new THREE.SphereGeometry(r, w, h);
   const G = (parent, pos) => { const g = new THREE.Group(); if (pos) g.position.set(...pos); parent.add(g); return g; };
 
   const root = new THREE.Group();
+  // 骨盤・お尻
   const pelvis = G(root, [0, .95, 0]);
-  add(pelvis, sph(1), 'pelvis', [0, 0, 0], [.16, .1, .11]);
+  add(pelvis, lathe([[.135, -.11], [.165, -.06], [.172, 0], [.158, .05], [.14, .09]], 1, .7), 'pelvis');
+  for (const s of [1, -1]) add(pelvis, sph(.085), 'pelvis', [s * .068, -.045, -.05], [1, 1, .85]);
+  // お腹・腰
   const lspine = G(pelvis, [0, .05, 0]);
-  add(lspine, cap(.115, .12), 'lowback', [0, .11, -.005]);
-  const chest = G(lspine, [0, .22, 0]);
-  add(chest, sph(1), 'back', [0, .12, 0], [.185, .17, .115]);
-  const neck = G(chest, [0, .28, 0]);
-  add(neck, cap(.045, .06), 'neck', [0, .05, 0]);
+  add(lspine, lathe([[.142, 0], [.132, .07], [.128, .13], [.142, .21]], 1, .66), 'lowback');
+  // 胸・背中
+  const chest = G(lspine, [0, .2, 0]);
+  add(chest, lathe([[.142, 0], [.158, .07], [.172, .14], [.178, .2], [.165, .25], [.11, .29], [.06, .31]], 1, .62), 'back');
+  // 肩の山（僧帽筋のあたり）
+  add(chest, new THREE.CapsuleGeometry(.05, .2, 6, 16), 'shoulder', [0, .262, -.01], [1, .55, .8], [0, 0, Math.PI / 2]);
+  // 首
+  const neck = G(chest, [0, .29, 0]);
+  add(neck, lathe([[.052, -.03], [.047, .03], [.046, .07], [.05, .1]], 1, .95), 'neck');
+  // 頭（頭・あご・鼻・耳）
   const head = G(neck, [0, .1, 0]);
-  add(head, sph(.1), 'neck', [0, .1, .005], [.92, 1.1, 1]);
-  add(head, sph(.02), 'neck', [0, .1, .1]); // 鼻（向きの目印）
+  add(head, sph(.098, 32, 24), 'neck', [0, .105, -.008], [.88, 1.04, 1]);
+  add(head, sph(.066, 28, 20), 'neck', [0, .055, .022], [.9, .85, .9]);
+  add(head, sph(.018, 12, 10), 'neck', [0, .09, .088], [.7, 1, .9]);
+  for (const s of [1, -1]) add(head, sph(.022, 12, 10), 'neck', [s * .085, .095, -.005], [.45, 1, .8]);
   const arms = {}, legs = {};
   for (const s of [1, -1]) {
-    const shG = G(chest, [s * .2, .22, 0]);
-    add(shG, sph(.065), 'shoulder');
+    // 腕
+    const shG = G(chest, [s * .19, .225, 0]);
+    add(shG, sph(.05), 'shoulder', [s * -.004, -.005, 0], [.95, 1.1, 1]);
     const ua = G(shG, [0, 0, 0]);
-    add(ua, cap(.045, .22), 'arm', [0, -.15, 0]);
+    add(ua, lathe([[.038, -.29], [.038, -.2], [.045, -.1], [.047, -.02]], 1, .95), 'arm');
     const el = G(ua, [0, -.3, 0]);
-    add(el, cap(.038, .2), 'arm', [0, -.13, 0]);
-    add(el, sph(.045), 'arm', [0, -.28, 0]);
+    add(el, lathe([[.026, -.25], [.03, -.17], [.04, -.07], [.037, 0]], 1, .9), 'arm');
+    add(el, sph(.05), 'arm', [0, -.3, .005], [.52, 1.15, .95]);
+    add(el, new THREE.CapsuleGeometry(.012, .035, 4, 8), 'arm', [s * -.012, -.275, .03], null, [.4, 0, s * .4]);
     arms[s] = { shG, ua, el };
+    // 脚（太もも・膝・すね・ふくらはぎ・足）
     const hip = G(pelvis, [s * .09, -.05, 0]);
     const th = G(hip);
-    add(th, cap(.07, .3), 'leg', [0, -.22, 0]);
+    add(th, lathe([[.05, -.44], [.058, -.34], [.072, -.2], [.084, -.07], [.083, 0]], 1, 1), 'leg');
     const kn = G(th, [0, -.45, 0]);
-    add(kn, sph(.058), 'knee');
-    add(kn, cap(.053, .3), 'leg', [0, -.22, 0]);
+    add(kn, sph(.052), 'knee', [0, 0, .008], [1, 1.1, 1]);
+    add(kn, lathe([[.032, -.42], [.036, -.33], [.052, -.17], [.056, -.1], [.049, -.02]], 1, 1), 'leg', [0, 0, -.006]);
     const an = G(kn, [0, -.44, 0]);
-    add(an, new THREE.BoxGeometry(.085, .05, .22), 'leg', [0, -.025, .055]);
+    add(an, sph(.05, 24, 14), 'leg', [0, -.035, .055], [.85, .52, 2.3]);
+    add(an, sph(.036), 'leg', [0, -.03, -.03], [1, .9, 1.1]);
     legs[s] = { th, kn };
   }
   return { root, pelvis, lspine, chest, neck, head, arms, legs, meshes, mats };
@@ -127,7 +151,7 @@ function applyPose(b, p) {
   b.head.rotation.set(-(p.neck || 0) * .9 * D, 0, (p.headTilt || 0) * D - (p.shTilt || 0) * D * .4);
   for (const s of [1, -1]) {
     const a = b.arms[s], r = p.round || 0;
-    a.shG.position.set(s * (.2 - r * .02), .22, r * .045);
+    a.shG.position.set(s * (.19 - r * .02), .225, r * .045);
     a.ua.rotation.set(r * 8 * D, 0, s * (6 + r * 4) * D);
     a.el.rotation.set(-12 * D, 0, 0);
     const L = b.legs[s], kq = (p.knee || 0) * D, kh = (p.kneeHyper || 0) * D;
@@ -155,7 +179,7 @@ export function create(el, opts = {}) {
   el.appendChild(renderer.domElement);
   const scene = new THREE.Scene();
   const cam = new THREE.PerspectiveCamera(30, 1, .1, 20);
-  cam.position.set(2.3, 1.45, 3.75);
+  cam.position.set(1.95, 1.3, 3.2);
   const ctl = new OrbitControls(cam, renderer.domElement);
   ctl.target.set(0, .92, 0); ctl.enablePan = false; ctl.enableDamping = !reduce; ctl.dampingFactor = .08;
   ctl.minDistance = 2.4; ctl.maxDistance = 6.5; ctl.minPolarAngle = .35; ctl.maxPolarAngle = 1.75;
@@ -175,7 +199,7 @@ export function create(el, opts = {}) {
 
   const tex = glowTexture(), glows = {};
   const anchors = { neck: () => body.neck, shoulder: () => body.chest, back: () => body.chest, lowback: () => body.lspine, pelvis: () => body.pelvis, knee: () => body.legs[1].kn };
-  const offs = { neck: [0, .07, 0], shoulder: [0, .23, .02], back: [0, .12, -.1], lowback: [0, .1, -.08], pelvis: [0, 0, 0], knee: [0, 0, 0] };
+  const offs = { neck: [0, .06, 0], shoulder: [0, .24, .0], back: [0, .12, -.1], lowback: [0, .1, -.08], pelvis: [0, 0, 0], knee: [0, 0, 0] };
   for (const r of Object.keys(REGIONS)) {
     const s = new THREE.Sprite(new THREE.SpriteMaterial({ map: tex, color: 0xffffff, transparent: true, depthWrite: false, depthTest: false, blending: THREE.AdditiveBlending, opacity: 0 }));
     s.renderOrder = 5; scene.add(s); glows[r] = s;
@@ -229,7 +253,7 @@ export function create(el, opts = {}) {
   const ro = new ResizeObserver(resize); ro.observe(el); resize();
   let raf, alive = true;
   (function loop(t) { if (!alive) return; if (el.offsetParent !== null) { ctl.update(); placeGlows(t || 0); renderer.render(scene, cam); } raf = requestAnimationFrame(loop); })();
-  const views = { front: [0, 1.25, 4.5], side: [4.5, 1.25, 0], back: [0, 1.25, -4.5], angle: [2.3, 1.45, 3.75] };
+  const views = { front: [0, 1.2, 3.9], side: [3.9, 1.2, 0], back: [0, 1.2, -3.9], angle: [1.95, 1.3, 3.2] };
   return {
     set,
     view(name) { const p = views[name] || views.angle; cam.position.set(...p); ctl.target.set(0, .92, 0); ctl.update(); },
