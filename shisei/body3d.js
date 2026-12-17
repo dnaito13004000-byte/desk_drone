@@ -26,14 +26,14 @@ function poseFrom(ms, type, k) {
   const p = { thor: 0, round: 0, neck: 0, pAnt: 0, lumb: 0, pShift: 0, chestBack: 0, ...pr };
   // 正面（左＝お客様の左＝画面の+x側）
   const head = g('head'), sh = g('shoulder'), pel = g('pelvis'), cen = g('center'), kn = g('knee');
-  const hf = g('headFwd'), tr = g('trunk'), ps = g('pelvisS'), ks = g('kneeS');
+  const hf = g('cva'), tr = g('trunk'), ps = g('pelvisS'), ks = g('kneeS');
   p.headTilt = head ? -sgn(head, '左', '右') * head.val : 0;
   p.shTilt = sh ? -sgn(sh, '左肩', '右肩') * sh.val : 0;
   p.pelTilt = pel ? -sgn(pel, '左側', '右側') * pel.val : 0;
   p.lean = cen ? -sgn(cen, '左', '右') * Math.min(cen.val * 2.2, 10) : 0;
   p.knee = kn && kn.lv ? (kn.dir.includes('O脚') ? 1 : kn.dir.includes('X脚') ? -1 : 0) * Math.min(kn.val * 1.4, 10) : 0;
   // 側面（前＝+z）
-  p.neck += hf ? Math.max(0, hf.val - 4) * .9 : 0;
+  p.neck += hf ? Math.max(0, 54 - hf.val) * .9 : 0;
   p.thor += tr ? sgn(tr, '前', '後ろ') * tr.val : 0;
   if (ps) p.pShift += sgn(ps, '前に出', '後ろ') * Math.min(ps.val, 12) * .006;
   p.kneeHyper = ks ? (ks.dir.includes('反') ? 1 : ks.dir.includes('曲が') ? -1 : 0) * ks.val : 0;
@@ -43,7 +43,7 @@ function poseFrom(ms, type, k) {
 
 /* ---------- 部位と測定項目の対応（ヒートマップ） ---------- */
 const REGIONS = {
-  neck:   { name: '首',   ids: ['head', 'headFwd'], text: '頭の位置が首まわりの負担に関係しやすい部位です。' },
+  neck:   { name: '首',   ids: ['head', 'cva'], text: '頭の位置が首まわりの負担に関係しやすい部位です。' },
   shoulder:{ name: '肩',  ids: ['shoulder', 'trunk:前'], text: '肩の高さの差や背中の丸まりで負担が偏りやすい部位です。' },
   back:   { name: '背中', ids: ['trunk'], text: '上半身の傾きで負担がかかりやすい部位です。' },
   lowback:{ name: '腰',   ids: ['pelvisS', 'trunk:後ろ'], text: '骨盤の前後の位置で負担が集まりやすい部位です。' },

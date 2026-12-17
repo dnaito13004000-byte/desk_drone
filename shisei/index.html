@@ -224,6 +224,22 @@ body.focus .toast{bottom:auto;top:calc(var(--safe-t) + 112px)}
   <p class="note" style="margin:4px 0 var(--s2)">分析結果で提案するメニュー名を、お店のメニューに合わせて変更できます。</p>
   <div class="menuset" id="menuset"></div>
  </div>
+ <div class="sec-title"><h2>解析の精度</h2></div>
+ <div class="card">
+  <div class="seg" id="acc-seg"><button data-acc="std" aria-pressed="true">標準</button><button data-acc="high" aria-pressed="false">高精度</button></div>
+  <p class="note" style="margin-top:12px">高精度にすると、より大きなAIモデルで骨格ポイントを読み取ります。初回の読み込み（約27MB）と解析に時間がかかるため、Wi-Fi環境での利用をおすすめします。</p>
+ </div>
+ <div class="sec-title"><h2>判定の根拠</h2></div>
+ <div class="card src-list">
+  <p class="note">首の角度（CVA）は研究で使われる指標と基準値で判定しています。その他の項目の境目は暫定の目安です。</p>
+  <ul>
+   <li><a href="https://pmc.ncbi.nlm.nih.gov/articles/PMC5446097/" target="_blank" rel="noopener">写真による姿勢評価の信頼性と妥当性（系統的レビュー）</a></li>
+   <li><a href="https://clinicaltrials.gov/study/NCT05894941" target="_blank" rel="noopener">CVA 50°未満を前方頭位の目安とする記載（ClinicalTrials.gov）</a></li>
+   <li><a href="https://pmc.ncbi.nlm.nih.gov/articles/PMC12329986/" target="_blank" rel="noopener">CVA 44°を基準として提案した研究（Lin et al., 2025）</a></li>
+   <li><a href="https://pmc.ncbi.nlm.nih.gov/articles/PMC7559098/" target="_blank" rel="noopener">スマホでのCVA測定の検証（最小検出変化 約5°）</a></li>
+   <li><a href="https://pubmed.ncbi.nlm.nih.gov/21807260/" target="_blank" rel="noopener">健康な若年成人の写真による姿勢の定量評価（Ferreira et al., 2011）</a></li>
+  </ul>
+ </div>
  <div class="sec-title"><h2>このアプリについて</h2></div>
  <div class="card card-tight">
   <div class="set-row"><i data-ic="shield-check"></i><div><b>写真は外部に送信されません</b><small>AI解析は端末のブラウザ内で行います。</small></div></div>
@@ -345,6 +361,10 @@ body.focus .toast{bottom:auto;top:calc(var(--safe-t) + 112px)}
 .disclaimer{display:flex;gap:10px;align-items:flex-start;padding:var(--s2);border-radius:var(--r-md);background:var(--surface);box-shadow:var(--shadow-1)}
 .disclaimer svg.ic{color:var(--primary-ink);margin-top:2px}
 .stack{display:grid;gap:var(--s2)}
+.src{display:flex;gap:6px;align-items:flex-start;font-size:12px;line-height:1.6;color:var(--text-2);background:var(--bg);border-radius:10px;padding:8px 10px}
+.src svg.ic{width:14px;height:14px;margin-top:3px;color:var(--primary-ink)}
+.src-list ul{margin:12px 0 0;padding-left:18px;display:grid;gap:8px;font-size:14px}
+.src-list a{color:var(--primary-ink)}
 .b3{display:grid;gap:12px}
 .b3-h{display:flex;justify-content:space-between;align-items:baseline;gap:8px}
 .b3-h h2{font-size:17px;font-weight:700}
@@ -534,7 +554,7 @@ const store={get(k,d){try{return JSON.parse(localStorage.getItem(k))??d}catch(e)
 
 const KEYS={
  front:[['earR','右耳',8],['earL','左耳',7],['shR','右肩',12],['shL','左肩',11],['hipR','右腰',24],['hipL','左腰',23],['kneeR','右膝',26],['kneeL','左膝',25],['ankR','右足首',28],['ankL','左足首',27]],
- side:[['ear','耳',7,8],['sh','肩',11,12],['hip','腰（足の付け根）',23,24],['knee','膝',25,26],['ank','くるぶし',27,28]]
+ side:[['ear','耳',7,8],['sh','肩',11,12],['hip','腰（足の付け根）',23,24],['knee','膝',25,26],['ank','くるぶし',27,28],['c7','首の付け根',null,null]]
 };
 const SAMPLE={
  front:{earR:[268,152],earL:[332,145],shR:[228,236],shL:[380,224],hipR:[256,462],hipL:[350,455],kneeR:[262,642],kneeL:[342,640],ankR:[266,822],ankL:[336,820]},
@@ -586,6 +606,7 @@ function drawView(view,ctx,W,H,showLabels){
   const a=P('ank');
   if(a){ctx.strokeStyle=COL.plumb;ctx.lineWidth=2*u;ctx.setLineDash([10*u,6*u]);ctx.beginPath();ctx.moveTo(a[0],oy);ctx.lineTo(a[0],oy+v.h*s);ctx.stroke();ctx.setLineDash([])}
   [['ear','sh'],['sh','hip'],['hip','knee'],['knee','ank']].forEach(([a,b])=>seg(a,b,COL.line,3));
+  seg('c7','ear','#5FE3EC',2.5);{const C=P('c7');if(C){ctx.setLineDash([6*u,5*u]);ctx.strokeStyle='#5FE3EC';ctx.lineWidth=2*u;ctx.beginPath();ctx.moveTo(C[0],C[1]);ctx.lineTo(C[0]+V.side.facing*80*u,C[1]);ctx.stroke();ctx.setLineDash([])}}
  }
  KEYS[view].forEach(([k,lab])=>{const p=P(k);if(!p)return;ctx.fillStyle=COL.pt;ctx.strokeStyle='#fff';ctx.lineWidth=2.5*u;ctx.beginPath();ctx.arc(p[0],p[1],8*u,0,7);ctx.fill();ctx.stroke();
   if(showLabels){ctx.font=`700 ${13*u}px sans-serif`;ctx.fillStyle='#fff';ctx.strokeStyle='#000a';ctx.lineWidth=3*u;const t=lab.replace(/（.*）/,'');ctx.strokeText(t,p[0]+12*u,p[1]-8*u);ctx.fillText(t,p[0]+12*u,p[1]-8*u)}});
@@ -612,9 +633,9 @@ function setStatus(view,h){$('st-'+view).innerHTML=h}
   KEYS[view].forEach(([k])=>{const q=v.pts[k];if(!q)return;const d=Math.hypot(q[0]-p[0],q[1]-p[1]);if(d<bd){bd=d;best=k}});
   if(best&&bd<tol){drag=best;setState(view,'manual');cv.setPointerCapture(e.pointerId);e.preventDefault();return}
   const miss=KEYS[view].find(([k])=>!v.pts[k]);
-  if(miss){setState(view,'manual');v.pts[miss[0]]=p;render(view);update();const n=KEYS[view].find(([k])=>!v.pts[k]);if(!n)setStatus(view,'すべての点がそろいました。ずれていればドラッグで直せます。')}
+  if(miss){setState(view,'manual');v.pts[miss[0]]=p;if(view==='side'&&!v.pts.c7&&v.pts.ear&&v.pts.sh){v.pts.c7=estimateC7(v.pts.ear,v.pts.sh,v.facing,v.mask);v.c7auto=true}render(view);update();const n=KEYS[view].find(([k])=>!v.pts[k]);if(!n)setStatus(view,'すべての点がそろいました。ずれていればドラッグで直せます。')}
  });
- cv.addEventListener('pointermove',e=>{if(!drag)return;const v=V[view],p=toImg(e);v.pts[drag]=[Math.max(0,Math.min(v.w,p[0])),Math.max(0,Math.min(v.h,p[1]))];render(view);update()});
+ cv.addEventListener('pointermove',e=>{if(!drag)return;const v=V[view],p=toImg(e);v.pts[drag]=[Math.max(0,Math.min(v.w,p[0])),Math.max(0,Math.min(v.h,p[1]))];if(view==='side'){if(drag==='c7')v.c7auto=false;else if(v.c7auto&&(drag==='ear'||drag==='sh'))v.pts.c7=estimateC7(v.pts.ear,v.pts.sh,v.facing,v.mask)}render(view);update()});
  const end=()=>{drag=null};cv.addEventListener('pointerup',end);cv.addEventListener('pointercancel',end);
 });
 
@@ -629,7 +650,7 @@ function getPose(){
    try{
     if(!window.Pose)await loadScript(b+'pose.js');
     const p=new Pose({locateFile:f=>b+f});
-    p.setOptions({modelComplexity:0,smoothLandmarks:false,enableSegmentation:false,minDetectionConfidence:.4});
+    p.setOptions({modelComplexity:MODEL_C(),smoothLandmarks:false,enableSegmentation:true,minDetectionConfidence:.4});
     await Promise.race([p.initialize(),new Promise((_,r)=>setTimeout(()=>r(new Error('timeout')),45000))]);
     return p;
    }catch(e){err=e}
@@ -644,15 +665,15 @@ async function detect(view){
  v.busy=true;setState(view,'ai');setStatus(view,'AIが姿勢を読み取っています…（初回はAIの読み込みに少し時間がかかります）');
  try{
   const p=await getPose();
-  const lm=await new Promise((res,rej)=>{p.onResults(r=>res(r.poseLandmarks||null));p.reset();p.send({image:v.img}).catch(rej);setTimeout(()=>rej(new Error('timeout')),30000)});
+  const lm=await new Promise((res,rej)=>{p.onResults(r=>{v.mask=r.segmentationMask?maskCanvas(r.segmentationMask,v.w,v.h):null;res(r.poseLandmarks||null)});p.reset();p.send({image:v.img}).catch(rej);setTimeout(()=>rej(new Error('timeout')),30000)});
   if(!lm){v.busy=false;setState(view,'fail');setStatus(view,'人が見つかりませんでした。全身が入った写真にするか、点を手でタップしてください。');v.pts={};render(view);update();return}
   const P=i=>[lm[i].x*v.w,lm[i].y*v.h];
   v.pts={};
   if(view==='front')KEYS.front.forEach(([k,,i])=>v.pts[k]=P(i));
   else{
-   const vis=a=>[0,1].map(j=>KEYS.side.reduce((t,r)=>t+(lm[r[2+j]].visibility||0),0));const [vl,vr]=vis();const j=vl>=vr?0:1;
-   KEYS.side.forEach(r=>v.pts[r[0]]=P(r[2+j]));
-   const ear=lm[j?8:7],nose=lm[0];v.facing=nose.x>=ear.x?1:-1;$('facing').textContent=v.facing>0?'右向き':'左向き';
+   const vis=a=>[0,1].map(j=>KEYS.side.reduce((t,r)=>t+(r[2]==null?0:lm[r[2+j]].visibility||0),0));const [vl,vr]=vis();const j=vl>=vr?0:1;
+   KEYS.side.forEach(r=>{if(r[2]!=null)v.pts[r[0]]=P(r[2+j])});
+   const ear=lm[j?8:7],nose=lm[0];v.facing=nose.x>=ear.x?1:-1;$('facing').textContent=v.facing>0?'右向き':'左向き';v.pts.c7=estimateC7(v.pts.ear,v.pts.sh,v.facing,v.mask);v.c7auto=true;
   }
   v.busy=false;setState(view,'ok');render(view);update();
   setStatus(view,'AIが点を打ちました。ずれていればドラッグで直せます。');
@@ -708,8 +729,9 @@ function metrics(){
  if(okS){
   const F=V.side.facing,ang=(top,bot)=>Math.atan2((top[0]-bot[0])*F,(bot[1]-top[1])||1)*D;
   const hf=ang(s.ear,s.sh),tr=ang(s.sh,s.hip),pv=ang(s.hip,s.ank);
-  out.push({id:'headFwd',v:'側面',name:'頭の前方突出',val:Math.max(0,hf),unit:'°',a:10,b:20,dir:hf<10?'頭は肩の上にのっています':'頭が肩より前に出ています（ストレートネック傾向）',
-   risk:'頭が前に出ると首まわりの筋肉への負担が増えやすく、首・肩のこりを感じる方が多い姿勢です。'});
+  {let cva=null;if(s.c7)cva=Math.atan2(s.c7[1]-s.ear[1],(s.ear[0]-s.c7[0])*F)*D;
+  if(cva!=null)out.push({id:'cva',mk:'headFwd',inv:1,v:'側面',name:'首の角度（CVA）',val:cva,lvv:60-cva,unit:'°',a:10,b:16,src:'cva',dir:cva>=50?'頭が首の付け根の上にあります':cva>=44?'頭がやや前に出ています（前方頭位の傾向）':'頭が前に出ています（前方頭位の傾向）',
+   risk:'頭が前に出ると首まわりの筋肉への負担が増えやすく、首・肩のこりを感じる方が多い姿勢です。'});}
   out.push({id:'trunk',v:'側面',name:'上半身の傾き',val:Math.abs(tr),unit:'°',a:5,b:10,dir:Math.abs(tr)<1?'まっすぐです':tr>0?'上半身が前に傾いています（猫背傾向）':'上半身が後ろに反っています',
    risk:'背中が丸まった姿勢が続くと、肩や腰まわりに負担がかかりやすいと言われています。'});
   out.push({id:'pelvisS',v:'側面',name:'骨盤の前後位置',val:Math.abs(pv),unit:'°',a:5,b:9,dir:Math.abs(pv)<1?'くるぶしの真上です':pv>0?'骨盤が前に出ています（スウェイバック傾向）':'骨盤が後ろに引けています（反り腰傾向）',
@@ -721,12 +743,12 @@ function metrics(){
   out.push({id:'kneeS',v:'側面',name:'膝の曲がり・反り',val:kd,unit:'°',a:5,b:10,dir:kd<2?'まっすぐです':ahead>0?'膝が少し曲がっています':'膝が後ろに反っています（反張膝傾向）',
    risk:'膝が反る・曲がるクセは、膝まわりや太ももに負担がかかることがあります。'});
  }
- out.forEach(m=>{m.lv=lvl(m.val,m.a,m.b);m.menu=MENU[m.id]});
+ out.forEach(m=>{m.lv=lvl(m.lvv??m.val,m.a,m.b);m.menu=MENU[m.mk||m.id];m.src=m.src||'tmp'});
  return out;
 }
 function postureType(ms){
  const g=id=>ms.find(m=>m.id===id);
- const hf=g('headFwd'),tr=g('trunk'),pv=g('pelvisS');
+ const hf=g('cva'),tr=g('trunk'),pv=g('pelvisS');
  if(!hf)return['側面の写真待ち','側面の点がそろうと、姿勢のタイプが出ます。'];
  const t=tr.dir.includes('前'),pf=pv.dir.includes('前に出'),pb=pv.dir.includes('後ろ');
  if(pv.lv&&pf&&!t)return['スウェイバック型','骨盤が前に出て、上半身が後ろに残る立ち方です。'];
@@ -750,10 +772,10 @@ function update(){
  const sd=$('sdelta');
  if(done&&pr&&pr.score!=null){const d=sc-pr.score;sd.textContent=`前回（${pr.date}）${pr.score}点 → ${d>=0?'+':''}${d}点`;sd.style.color=d>=0?'var(--success-ink)':'var(--danger-ink)'}else sd.textContent='';
  $('mets').innerHTML=ms.length?ms.map(m=>{
-  const mx=m.b*1.6,pos=Math.min(m.val/mx,1)*100,pv=pr&&pr.m[m.id];
-  let pt='';if(pv!=null){const d=m.val-pv;pt=`<span class="prev ${d<=0?'up':'down'}">前回 ${fmt(pv)}${m.unit} → ${d<=0?'改善':'悪化'} ${fmt(Math.abs(d))}${m.unit}</span>`}
+  const mx=m.b*1.6,pos=Math.max(0,Math.min((m.lvv??m.val)/mx,1))*100,pv=pr&&pr.m[m.id];
+  let pt='';if(pv!=null){const d=m.val-pv,same=m.id==='cva'?Math.abs(d)<5:Math.abs(d)<.05,good=m.inv?d>0:d<0;pt=same?`<span class="prev" style="color:var(--text-2)">前回 ${fmt(pv)}${m.unit} → 変化なし${m.id==='cva'?'（測定のぶれの範囲）':''}</span>`:`<span class="prev ${good?'up':'down'}">前回 ${fmt(pv)}${m.unit} → ${good?'改善':'悪化'} ${fmt(Math.abs(d))}${m.unit}</span>`}
   return `<details class="met"><summary><span class="mt-l"><small>${esc(m.v)}</small><b>${esc(m.name)}</b></span><span class="mv">${fmt(m.val)}<small>${m.unit}</small></span>${lvBadge(m.lv)}${ic('chevron-right')}</summary>
-  <div class="met-d"><p class="mc"><em>${esc(m.dir)}</em></p><div><div class="bar" style="--a:${m.a/mx*100}%;--b:${m.b/mx*100}%"><i style="left:${pos}%"></i></div><div class="scale"><span>良好</span><span>注意</span><span>要ケア</span></div></div>${pt}${m.lv?`<p class="note">${esc(m.risk)}</p>`:''}</div></details>`}).join('')
+  <div class="met-d"><p class="mc"><em>${esc(m.dir)}</em></p><div><div class="bar" style="--a:${m.a/mx*100}%;--b:${m.b/mx*100}%"><i style="left:${pos}%"></i></div><div class="scale"><span>良好</span><span>注意</span><span>要ケア</span></div></div>${pt}${m.lv?`<p class="note">${esc(m.risk)}</p>`:''}${srcHtml(m)}</div></details>`}).join('')
  :'<p class="note">正面か側面の点がそろうと、ここに数値が出ます。</p>';
  const bad=ms.filter(m=>m.lv>0).sort((a,b)=>b.lv-a.lv||b.val/b.b-a.val/a.b);
  $('risks').innerHTML=!done?WAIT:bad.length?bad.map(m=>`<li class="r"><b>${esc(m.name)}：${esc(m.dir)}</b><span>${esc(m.risk)}</span></li>`).join(''):'<li class="r"><b>目立つ傾きは見られませんでした</b><span>今の姿勢を保つために、定期的なチェックがおすすめです。</span></li>';
@@ -831,7 +853,7 @@ $('report').addEventListener('click',()=>{
  $('ai-'+view).addEventListener('click',()=>detect(view));
  $('clr-'+view).addEventListener('click',()=>{V[view].pts={};render(view);update()});
 });
-$('flip').addEventListener('click',()=>{V.side.facing*=-1;$('facing').textContent=V.side.facing>0?'右向き':'左向き';update()});
+$('flip').addEventListener('click',()=>{V.side.facing*=-1;if(V.side.c7auto&&V.side.pts.ear&&V.side.pts.sh)V.side.pts.c7=estimateC7(V.side.pts.ear,V.side.pts.sh,V.side.facing,V.side.mask);render('side');$('facing').textContent=V.side.facing>0?'右向き':'左向き';update()});
 $('cname').addEventListener('input',update);
 
 
@@ -963,6 +985,29 @@ $('m-home').addEventListener('click',()=>go('home'));
 $('cname').addEventListener('input',renderPick);
 $('client-form').addEventListener('submit',e=>{e.preventDefault();const n=$('client-new').value.trim();if(!n){toast('お名前を入力してください','alert');return}if(addClient(n)){toast(n+' さんを登録しました','ok');$('client-new').value='';renderShell()}else toast('同じお名前がすでに登録されています','alert')});
 
+/* ===== 解析の精度・首の付け根の推定・判定の根拠 ===== */
+function MODEL_C(){return store.get('miel-acc','std')==='high'?2:1}
+function maskCanvas(m,w,h){try{const c=document.createElement('canvas');c.width=w;c.height=h;c.getContext('2d').drawImage(m,0,0,w,h);return c}catch(e){return null}}
+// 首の付け根（第7頸椎あたり）を、耳と肩の位置と体の輪郭から推定する
+function estimateC7(ear,sh,F,mask){
+ if(!ear||!sh)return null;
+ const d=Math.max(20,sh[1]-ear[1]),y=sh[1]-.12*d;let x=sh[0]-F*.4*d;
+ if(mask){try{
+  const w=mask.width,row=mask.getContext('2d').getImageData(0,Math.max(0,Math.round(y)),w,1).data;
+  let last=null;
+  for(let k=0;k<w;k++){const xx=Math.round(sh[0]-F*k);if(xx<0||xx>=w)break;const on=Math.max(row[xx*4],row[xx*4+3]===255?0:0)>127;if(on)last=xx;else if(last!=null&&k>4)break}
+  if(last!=null){const cand=last+F*.05*d,off=Math.abs(cand-sh[0]);if(off>d*.12&&off<d*1.1)x=cand}
+ }catch(e){}}
+ return [x,y];
+}
+const SOURCES={
+ cva:'判定の基準：首の角度（CVA）は、写真で頭の前方突出を評価する代表的な指標です。50°未満を前方頭位の目安とする研究が多く、44°を基準に提案した研究もあります（基準値は研究によって異なります）。前回との差が5°未満のときは、測定のぶれの範囲として「変化なし」と表示します。',
+ tmp:'判定の基準：この項目の境目は暫定の目安で、研究で確立された基準値ではありません。健康な人でも小さな左右差やずれは普通に見られると報告されています。'
+};
+const srcHtml=m=>`<p class="src">${ic('info')}<span>${esc(SOURCES[m.src]||SOURCES.tmp)}</span></p>`;
+document.querySelectorAll('#acc-seg button').forEach(b=>b.addEventListener('click',()=>{store.set('miel-acc',b.dataset.acc);document.querySelectorAll('#acc-seg button').forEach(x=>x.setAttribute('aria-pressed',x===b));if(posePromise)posePromise.then(p=>p.setOptions({modelComplexity:MODEL_C()})).catch(()=>{});toast(b.dataset.acc==='high'?'高精度モードにしました。解析に少し時間がかかります':'標準モードにしました','ok')}));
+document.querySelectorAll('#acc-seg button').forEach(b=>b.setAttribute('aria-pressed',b.dataset.acc===store.get('miel-acc','std')));
+
 /* ===== 写真の取り込み方法を選ぶ（カメラ／写真フォルダ） ===== */
 function openSrc(v){
  $('src-m').textContent=(v==='front'?'正面':'側面')+'の写真をどちらから取り込みますか？';
@@ -1076,7 +1121,7 @@ function renderCmp(){
  const pr=prevOf($('cname').value),{ms,sc}=update.__last||{};
  const cur=metrics(),now=score(cur);
  if(!pr){$('cmp').innerHTML=`<p class="note">このお客様の保存済みカルテはまだありません。今回の結果を保存すると、次回から変化を比べられます。</p>`;return}
- const d=now-pr.score;let up=0,dn=0;cur.forEach(m=>{const p=pr.m&&pr.m[m.id];if(p==null)return;if(m.val<p-0.05)up++;else if(m.val>p+0.05)dn++});
+ const d=now-pr.score;let up=0,dn=0;cur.forEach(m=>{const p=pr.m&&pr.m[m.id];if(p==null)return;const d=m.val-p;if(Math.abs(d)<(m.id==='cva'?5:.05))return;if(m.inv?d>0:d<0)up++;else dn++});
  $('cmp').innerHTML=`<div class="cmp"><div><small>前回 ${esc(pr.date)}</small><b class="num">${esc(pr.score)}</b></div><span style="color:var(--text-3)">${ic('chevron-right')}</span><div><small>今回</small><b class="num" style="color:var(--primary-ink)">${now}</b></div></div>
  <div class="cmp-sum"><span class="chip ${d>=0?'chip-ok':'chip-bad'}">${ic(d>=0?'circle-check':'circle-alert')}${d>=0?'+':''}${d}点</span><span class="chip chip-ok">改善 ${up}項目</span><span class="chip ${dn?'chip-warn':'chip-mute'}">悪化 ${dn}項目</span></div>`;
 }
