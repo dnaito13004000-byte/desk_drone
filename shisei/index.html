@@ -106,7 +106,7 @@ body.focus .tabbar{transform:translateY(calc(100% + 48px))}
 .tab-main span{color:var(--primary-ink);font-weight:700}
 .toast{position:fixed;left:16px;right:16px;margin:0 auto;width:max-content;bottom:calc(var(--tab-h) + var(--safe-b) + 16px);transform:translateY(20px);opacity:0;pointer-events:none;z-index:20;background:var(--text);color:#fff;padding:12px 18px;border-radius:14px;font-size:14px;font-weight:500;display:flex;gap:8px;align-items:center;max-width:calc(100% - 32px);transition:opacity var(--dur),transform var(--dur) var(--ease);box-shadow:var(--shadow-2)}
 .toast.on{opacity:1;transform:none}
-body.focus .toast{bottom:calc(var(--safe-b) + 24px)}
+body.focus .toast{bottom:auto;top:calc(var(--safe-t) + 112px)}
 .dlg{position:fixed;inset:0;z-index:30;display:none;align-items:flex-end;justify-content:center;background:rgba(22,36,61,.4);padding:var(--s2) var(--s2) calc(var(--safe-b) + var(--s2))}
 .dlg.on{display:flex;animation:fade var(--dur)}
 .dlg .sheet{background:var(--surface);border-radius:var(--r-xl);padding:var(--s3);width:100%;max-width:440px;display:grid;gap:var(--s2);animation:up var(--dur) var(--ease)}
@@ -232,53 +232,107 @@ body.focus .toast{bottom:calc(var(--safe-b) + 24px)}
 </section>
 
 <style>
-/* ===== 測定（既存機能を新しいデザインで表示） ===== */
+/* ===== 測定（STEP形式） ===== */
+.m-top{position:sticky;top:0;z-index:4;background:var(--bg);margin:calc(-1 * var(--s2)) calc(-1 * var(--s2)) var(--s2);padding:calc(var(--safe-t) + 4px) var(--s2) 12px}
+.m-top .appbar{margin:0;min-height:52px}
+.m-top .appbar h1{font-size:17px;text-align:center}
+.m-top .appbar .sp{width:44px;display:flex;justify-content:flex-end}
+.prog{display:grid;grid-template-columns:repeat(5,minmax(0,1fr));gap:6px;margin-top:4px}
+.prog button{border:0;background:none;padding:0;display:grid;gap:6px;cursor:pointer;color:var(--text-3);font-size:11px;font-weight:500;text-align:center;min-height:44px;align-content:start}
+.prog button:disabled{cursor:default}
+.prog i{display:block;height:4px;border-radius:99px;background:var(--line);transition:background var(--dur)}
+.prog .done i{background:var(--primary)}.prog .done{color:var(--primary-ink)}
+.prog .cur i{background:var(--primary)}.prog .cur{color:var(--text);font-weight:700}
+.step{display:none}
+.step.on{display:block;animation:enter var(--dur) var(--ease)}
+.step-h{margin-bottom:var(--s2)}
+.step-h small{display:block;font:600 12px "Inter";letter-spacing:.08em;color:var(--primary-ink)}
+.step-h h2{font-size:22px;font-weight:700;margin-top:2px}
+.step-h p{font-size:14px;color:var(--text-2);margin-top:4px}
+.step-foot{position:sticky;bottom:0;z-index:3;margin:var(--s3) calc(-1 * var(--s2)) 0;padding:12px var(--s2) calc(var(--safe-b) + 12px);background:linear-gradient(180deg,rgba(244,247,250,0),var(--bg) 30%);display:grid;grid-template-columns:auto minmax(0,1fr);gap:var(--s1)}
+.step-foot .btn:only-child{grid-column:1/-1}
+.btn:disabled{opacity:.45;box-shadow:none;cursor:not-allowed;transform:none}
+.cl-pick{display:grid;gap:var(--s1);max-height:280px;overflow:auto;padding:2px}
+.cl-pick .row-item[aria-pressed=true]{box-shadow:0 0 0 2px var(--primary)}
+.cl-pick .row-item .chk{width:24px;height:24px;border-radius:50%;border:2px solid var(--line);display:grid;place-items:center;color:#fff}
+.cl-pick .row-item[aria-pressed=true] .chk{background:var(--primary);border-color:var(--primary)}
+.cl-pick .row-item .chk svg.ic{width:16px;height:16px}
 .m-client{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:12px}
-.m-client .memo{grid-column:1/-1}
-.views{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:var(--s2)}
-@media(max-width:760px){.views{grid-template-columns:minmax(0,1fr)}}
-.view{background:var(--surface);border-radius:var(--r-xl);box-shadow:var(--shadow-1);padding:var(--s2);display:grid;gap:12px}
-.vh{display:flex;justify-content:space-between;align-items:center;gap:var(--s1);flex-wrap:wrap}
-.vh h3{font-size:17px;font-weight:700}
-.stage{position:relative;background:#0F1A2B;border-radius:var(--r-md);overflow:hidden;touch-action:none;aspect-ratio:2/3}
+.m-client .full{grid-column:1/-1}
+.cap{max-width:520px;margin:0 auto}
+.pane{display:grid;gap:12px}
+.pane-h{display:flex;justify-content:space-between;align-items:center;gap:var(--s1)}
+.pane-h b{font-size:15px}
+.stage{position:relative;background:#0F1A2B;border-radius:var(--r-lg);overflow:hidden;touch-action:none;aspect-ratio:2/3;width:100%;margin:0 auto}
+.cap .stage{width:min(100%,calc((100vh - 420px) * .6667));min-width:240px}
+@supports (height:1dvh){.cap .stage{width:min(100%,calc((100dvh - 420px) * .6667))}}
+.file-x{position:absolute;width:1px;height:1px;opacity:0;pointer-events:none}
+.btn.is-off{opacity:.45;box-shadow:none}
 .stage canvas{display:block;width:100%;height:100%}
 .stage::after{content:"";position:absolute;left:0;right:0;top:-30%;height:30%;background:linear-gradient(180deg,rgba(0,166,180,0),rgba(0,166,180,.35) 85%,#5FE3EC);opacity:0;pointer-events:none}
 .stage.scanning::after{opacity:1;animation:scan 1.6s linear infinite}
 @keyframes scan{to{top:100%}}
 .status{font-size:14px;color:var(--text-2);min-height:1.6em}
 .status b{color:var(--primary-ink)}
-.row{display:flex;gap:var(--s1);flex-wrap:wrap}
-.row .btn{min-height:48px;font-size:15px;padding:0 var(--s2)}
-.sum{display:grid;grid-template-columns:auto minmax(0,1fr);gap:var(--s3);align-items:center}
-.score{font:700 64px/1 "Inter";color:var(--primary-ink)}
-.score small{font:700 16px var(--font);margin-left:4px;color:var(--text-2)}
-.sum h3{font-size:20px;font-weight:700}
-.sum p{color:var(--text-2);font-size:15px;margin-top:4px}
-.delta{display:inline-block;margin-top:8px;font-weight:700;font-size:14px}
-.mets{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:12px}
-@media(max-width:760px){.mets{grid-template-columns:minmax(0,1fr)}.sum{grid-template-columns:minmax(0,1fr)}}
-.met{background:var(--surface);box-shadow:var(--shadow-1);border-radius:var(--r-md);padding:var(--s2);display:grid;gap:8px}
-.mt{display:flex;justify-content:space-between;gap:var(--s1);align-items:baseline}
-.mt b{font-size:15px}
-.mv{font:700 24px/1 "Inter";white-space:nowrap}
-.mv small{font-size:13px;color:var(--text-2);margin-left:2px}
+.tools{display:flex;gap:var(--s1);flex-wrap:wrap;justify-content:center}
+.tools .btn{min-height:48px;font-size:15px;padding:0 var(--s2)}
+.seg{display:grid;grid-template-columns:1fr 1fr;background:#E8EDF2;border-radius:14px;padding:4px;gap:4px}
+.seg button{min-height:44px;border:0;border-radius:10px;background:transparent;font-weight:700;font-size:15px;color:var(--text-2);cursor:pointer;display:flex;align-items:center;justify-content:center;gap:6px}
+.seg button[aria-pressed=true]{background:var(--surface);color:var(--text);box-shadow:var(--shadow-1)}
+.seg button svg.ic{width:16px;height:16px}
+.pt-check{display:grid;gap:6px;margin-top:4px}
+/* 結果 */
+.res-top{display:grid;grid-template-columns:auto minmax(0,1fr);gap:var(--s3);align-items:center}
+.gauge{position:relative;width:148px;height:148px}
+.gauge svg{width:100%;height:100%;transform:rotate(-90deg)}
+.gauge .trk{stroke:#E8EDF2}
+.gauge .val{stroke:var(--primary);stroke-linecap:round;transition:stroke-dashoffset 900ms var(--ease)}
+.gauge .c{position:absolute;inset:0;display:grid;place-items:center;align-content:center;text-align:center}
+.score{font:700 44px/1 "Inter";color:var(--text)}
+.score small{display:block;font:500 12px var(--font);color:var(--text-2);margin-top:4px}
+.res-top h3{font-size:20px;font-weight:700}
+.res-top p{color:var(--text-2);font-size:14px;margin-top:6px}
+.delta{display:inline-flex;margin-top:10px;font-weight:700;font-size:13px}
+@media(max-width:420px){.res-top{grid-template-columns:minmax(0,1fr);justify-items:center;text-align:center}}
+.res-grid{display:grid;gap:var(--s2)}
+@media(min-width:900px){.res-grid{grid-template-columns:minmax(0,.9fr) minmax(0,1.1fr);align-items:start}}
+.res-photo{display:grid;gap:12px}
+.res-photo .stage{max-width:420px}
+.mets{display:grid;gap:var(--s1)}
+.met{background:var(--surface);box-shadow:var(--shadow-1);border-radius:var(--r-md)}
+.met summary{list-style:none;display:grid;grid-template-columns:minmax(0,1fr) auto auto 20px;gap:10px;align-items:center;padding:12px 14px;min-height:64px;cursor:pointer}
+.met summary::-webkit-details-marker{display:none}
+.met summary>svg.ic{color:var(--text-3);transition:transform var(--dur)}
+.met[open] summary>svg.ic{transform:rotate(90deg)}
+.mt-l small{display:block;font-size:12px;color:var(--text-3)}
+.mt-l b{font-size:15px;font-weight:700}
+.mv{font:700 20px/1 "Inter";white-space:nowrap}
+.mv small{font-size:12px;color:var(--text-2);margin-left:2px}
+.met-d{padding:0 14px 14px;display:grid;gap:10px}
 .lv{display:inline-flex;align-items:center;gap:4px;font-size:12px;font-weight:700;padding:3px 10px;border-radius:99px;white-space:nowrap}
 .lv svg.ic{width:14px;height:14px}
 .l0{background:var(--success-soft);color:var(--success-ink)}.l1{background:var(--warning-soft);color:var(--warning-ink)}.l2{background:var(--danger-soft);color:var(--danger-ink)}
-.bar{position:relative;height:8px;border-radius:99px;background:linear-gradient(90deg,var(--success) 0 var(--a),var(--warning) var(--a) var(--b),var(--danger) var(--b));opacity:.8}
+.bar{position:relative;height:8px;border-radius:99px;background:linear-gradient(90deg,var(--success) 0 var(--a),var(--warning) var(--a) var(--b),var(--danger) var(--b));opacity:.85;margin-top:6px}
 .bar i{position:absolute;top:-5px;width:4px;height:18px;border-radius:2px;background:var(--text);transform:translateX(-50%)}
+.scale{display:flex;justify-content:space-between;font-size:11px;color:var(--text-3)}
 .mc{font-size:14px;color:var(--text-2)}
 .mc em{font-style:normal;color:var(--text);font-weight:500}
 .prev{font-size:13px;font-weight:700}
 .up{color:var(--success-ink)}.down{color:var(--danger-ink)}
-.pg{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:var(--s2)}
-@media(max-width:760px){.pg{grid-template-columns:minmax(0,1fr)}}
-.pg h3{font-size:16px;font-weight:700;margin-bottom:var(--s1)}
+.cmp{display:grid;grid-template-columns:minmax(0,1fr) auto minmax(0,1fr);gap:var(--s1);align-items:center;text-align:center}
+.cmp b{display:block;font:700 28px/1.1 "Inter"}
+.cmp small{font-size:12px;color:var(--text-2)}
+.cmp-sum{display:flex;gap:var(--s1);flex-wrap:wrap;justify-content:center;margin-top:12px}
 .pg ul{margin:0;padding:0;list-style:none;display:grid;gap:var(--s1)}
 .pg li{background:var(--bg);border-radius:var(--r-sm);padding:12px 14px;border-left:4px solid var(--primary)}
 .pg li.r{border-left-color:var(--warning)}
 .pg li b{display:block;font-size:15px}
 .pg li span{font-size:14px;color:var(--text-2)}
+.fold{background:var(--surface);border-radius:var(--r-xl);box-shadow:var(--shadow-1)}
+.fold summary{list-style:none;display:flex;align-items:center;justify-content:space-between;gap:var(--s1);padding:var(--s2) var(--s3);min-height:56px;cursor:pointer;font-weight:700}
+.fold summary::-webkit-details-marker{display:none}
+.fold[open] summary svg.ic{transform:rotate(90deg)}
+.fold .pg{padding:0 var(--s3) var(--s3)}
 .actions{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:var(--s1)}
 .actions .wide{grid-column:1/-1}
 .modal{position:fixed;inset:0;background:rgba(22,36,61,.55);display:none;place-items:center;padding:var(--s2);z-index:25}
@@ -286,74 +340,130 @@ body.focus .toast{bottom:calc(var(--safe-b) + 24px)}
 .mb{background:var(--surface);border-radius:var(--r-xl);padding:var(--s2);max-width:560px;width:100%;max-height:92vh;overflow:auto;display:grid;gap:12px}
 .mb img{width:100%;border-radius:12px}
 .mb textarea{min-height:240px;font-size:14px;width:100%;border:1px solid var(--line);border-radius:12px;padding:12px}
-.disclaimer{display:flex;gap:10px;align-items:flex-start;padding:var(--s2);border-radius:var(--r-md);background:var(--surface);box-shadow:var(--shadow-1);margin-top:var(--s2)}
+.vh{display:flex;justify-content:space-between;align-items:center;gap:var(--s1)}
+.disclaimer{display:flex;gap:10px;align-items:flex-start;padding:var(--s2);border-radius:var(--r-md);background:var(--surface);box-shadow:var(--shadow-1)}
 .disclaimer svg.ic{color:var(--primary-ink);margin-top:2px}
+.stack{display:grid;gap:var(--s2)}
 </style>
 <section class="screen" id="s-measure" aria-label="測定">
- <div class="appbar">
-  <button class="icon-btn" id="m-back" aria-label="ホームへ戻る"><i data-ic="chevron-left"></i></button>
-  <h1>測定</h1>
-  <span class="chip chip-mute" id="m-demo" hidden>デモ</span>
- </div>
- <div class="card">
-  <div class="m-client">
-   <label class="field">お客様名<input id="cname" placeholder="例：大分 花子" autocomplete="off" list="client-names"></label>
-   <label class="field">測定日<input id="cdate" type="date"></label>
-   <label class="field memo">メモ<input id="cmemo" placeholder="主訴・気になるところなど"></label>
+ <div class="m-top">
+  <div class="appbar">
+   <button class="icon-btn" id="m-back" aria-label="前へ戻る"><i data-ic="chevron-left"></i></button>
+   <h1 id="m-title">測定</h1>
+   <span class="sp"><button class="icon-btn" id="m-close" aria-label="測定を閉じてホームへ"><i data-ic="x"></i></button></span>
   </div>
-  <datalist id="client-names"></datalist>
+  <div class="prog" id="prog">
+   <button data-step="1"><i></i>顧客</button>
+   <button data-step="2"><i></i>正面</button>
+   <button data-step="3"><i></i>側面</button>
+   <button data-step="4"><i></i>確認</button>
+   <button data-step="5"><i></i>結果</button>
+  </div>
  </div>
 
- <div class="sec-title"><h2>撮影・ポイント確認</h2></div>
- <p class="note" style="margin-bottom:12px">全身が枠に収まるように、正面と真横から1枚ずつ。カメラは腰の高さで水平に構えます。AIが点を打ったあと、ずれた点は指でドラッグして直せます。</p>
- <div class="views">
-  <div class="view" id="v-front">
-   <div class="vh"><h3>正面</h3><span class="chip chip-mute" id="tag-front">未測定</span></div>
+ <!-- STEP1 顧客 -->
+ <div class="step" data-step="1">
+  <div class="step-h"><small>STEP 1 / 5</small><h2>お客様を選ぶ</h2><p>登録済みのお客様を選ぶか、新しいお名前を入力してください。<span id="m-demo" class="chip chip-info" hidden>デモ</span></p></div>
+  <div class="stack">
+   <div class="cl-pick" id="cl-pick"></div>
+   <div class="card">
+    <div class="m-client">
+     <label class="field full">お客様名<input id="cname" placeholder="例：大分 花子" autocomplete="off" list="client-names"></label><datalist id="client-names"></datalist>
+     <label class="field">測定日<input id="cdate" type="date"></label>
+     <label class="field">メモ<input id="cmemo" placeholder="主訴など"></label>
+    </div>
+    <p class="note" id="cl-prev" style="margin-top:12px"></p>
+   </div>
+  </div>
+  <div class="step-foot"><button class="btn btn-primary btn-lg" data-next="2">撮影へ進む<i data-ic="chevron-right"></i></button></div>
+ </div>
+
+ <!-- STEP2 正面 -->
+ <div class="step" data-step="2">
+  <div class="step-h"><small>STEP 2 / 5</small><h2>正面を撮影</h2><p>足をそろえて自然に立ち、頭から足先までが枠に入るように撮ります。カメラは腰の高さで水平に。</p></div>
+  <input class="file-x" type="file" accept="image/*" capture="environment" id="f-front">
+  <div class="cap"><div class="pane" id="slot-2"></div>
+   <div class="tools" id="re-2" hidden style="margin-top:12px"><label class="btn btn-sm" for="f-front"><i data-ic="camera"></i>撮り直す・別の写真を選ぶ</label></div>
+  </div>
+  <div class="step-foot"><button class="btn" data-next="1" aria-label="前へ"><i data-ic="chevron-left"></i></button><label class="btn btn-primary btn-lg" for="f-front" id="cap-2"><i data-ic="camera"></i>撮影・写真を選ぶ</label><button class="btn btn-primary btn-lg" data-next="3" id="next-2" hidden>側面の撮影へ<i data-ic="chevron-right"></i></button></div>
+ </div>
+
+ <!-- STEP3 側面 -->
+ <div class="step" data-step="3">
+  <div class="step-h"><small>STEP 3 / 5</small><h2>側面を撮影</h2><p>真横を向いて自然に立ってもらい、全身が枠に入るように撮ります。</p></div>
+  <input class="file-x" type="file" accept="image/*" capture="environment" id="f-side">
+  <div class="cap"><div class="pane" id="slot-3"></div>
+   <div class="tools" id="re-3" hidden style="margin-top:12px"><label class="btn btn-sm" for="f-side"><i data-ic="camera"></i>撮り直す・別の写真を選ぶ</label></div>
+  </div>
+  <div class="step-foot"><button class="btn" data-next="2" aria-label="前へ"><i data-ic="chevron-left"></i></button><label class="btn btn-primary btn-lg" for="f-side" id="cap-3"><i data-ic="camera"></i>撮影・写真を選ぶ</label><button class="btn btn-primary btn-lg" data-next="4" id="next-3" hidden>ポイントの確認へ<i data-ic="chevron-right"></i></button></div>
+ </div>
+
+ <!-- STEP4 ポイント確認 -->
+ <div class="step" data-step="4">
+  <div class="step-h"><small>STEP 4 / 5</small><h2>骨格ポイントを確認</h2><p>ずれている点は指でドラッグして直せます。点が足りないときは、画面の案内どおりにタップしてください。</p></div>
+  <div class="cap stack">
+   <div class="seg" id="seg4"><button data-v="front" aria-pressed="true">正面<span id="ck-front"></span></button><button data-v="side" aria-pressed="false">側面<span id="ck-side"></span></button></div>
+   <div class="pane" id="slot-4"></div>
+   <div class="tools" id="tools-front">
+    <button class="btn" id="ai-front"><i data-ic="sparkles"></i>AIで再検出</button>
+    <button class="btn" id="clr-front"><i data-ic="refresh-cw"></i>点を打ち直す</button>
+    <button class="btn" data-next="2"><i data-ic="camera"></i>撮り直す</button>
+   </div>
+   <div class="tools" id="tools-side" hidden>
+    <button class="btn" id="ai-side"><i data-ic="sparkles"></i>AIで再検出</button>
+    <button class="btn" id="clr-side"><i data-ic="refresh-cw"></i>点を打ち直す</button>
+    <button class="btn" id="flip"><i data-ic="flip-horizontal-2"></i>向き：<span id="facing">右向き</span></button>
+    <button class="btn" data-next="3"><i data-ic="camera"></i>撮り直す</button>
+   </div>
+  </div>
+  <div class="step-foot"><button class="btn" data-next="3" aria-label="前へ"><i data-ic="chevron-left"></i></button><button class="btn btn-primary btn-lg" data-next="5" id="next-4">分析結果を見る<i data-ic="chevron-right"></i></button></div>
+ </div>
+
+ <!-- STEP5 結果 -->
+ <div class="step" data-step="5">
+  <div class="step-h"><small>STEP 5 / 5</small><h2>分析結果</h2><p id="res-who"></p></div>
+  <div class="stack">
+   <div class="card">
+    <div class="res-top">
+     <div class="gauge" aria-label="姿勢スコア"><svg viewBox="0 0 120 120"><circle class="trk" cx="60" cy="60" r="52" fill="none" stroke-width="10"/><circle class="val" id="g-val" cx="60" cy="60" r="52" fill="none" stroke-width="10" stroke-dasharray="326.7" stroke-dashoffset="326.7"/></svg><div class="c"><div class="score" id="score">--<small>点</small></div></div></div>
+     <div><h3 id="type">--</h3><p id="typeText"></p><span class="delta" id="sdelta"></span></div>
+    </div>
+   </div>
+   <div class="res-grid">
+    <div class="card card-tight res-photo">
+     <div class="seg" id="seg5"><button data-v="front" aria-pressed="true">正面</button><button data-v="side" aria-pressed="false">側面</button></div>
+     <div class="stage" id="res-stage"><canvas id="res-cv"></canvas></div>
+    </div>
+    <div class="stack">
+     <div><div class="sec-title" style="margin-top:0"><h2>部位別の評価</h2><span class="note">タップで詳細</span></div><div class="mets" id="mets"></div></div>
+     <div class="card"><h2 style="font-size:17px;font-weight:700;margin-bottom:12px">前回との比較</h2><div id="cmp"></div></div>
+    </div>
+   </div>
+   <div class="card pg"><h2 style="font-size:17px;font-weight:700;margin-bottom:12px">おすすめのプログラム</h2><ul id="progs"></ul></div>
+   <details class="fold"><summary>姿勢から考えられること<i data-ic="chevron-right"></i></summary><div class="pg"><ul id="risks"></ul></div></details>
+   <div class="actions">
+    <button class="btn btn-primary btn-lg wide" id="save"><i data-ic="save"></i>このカルテを保存</button>
+    <button class="btn" id="report"><i data-ic="image"></i>レポート画像</button>
+    <button class="btn" id="copy"><i data-ic="copy"></i>文章をコピー</button>
+   </div>
+   <div class="disclaimer"><i data-ic="info"></i><p class="note">この結果は写真から測った姿勢の目安で、医療的な診断ではありません。撮影の角度や服装によっても数値は変わります。痛みや不調がある場合は医療機関にご相談ください。</p></div>
+   <div class="actions"><button class="btn" id="m-new"><i data-ic="plus"></i>次の測定</button><button class="btn" id="m-home"><i data-ic="house"></i>ホームへ</button></div>
+  </div>
+ </div>
+
+ <!-- 正面・側面の撮影枠（STEPに合わせて移動） -->
+ <div hidden id="pane-store">
+  <div class="pane" id="pane-front">
+   <div class="pane-h"><b>正面</b><span class="chip chip-mute" id="tag-front">未測定</span></div>
    <div class="stage" id="stage-front"><canvas id="cv-front" width="600" height="900"></canvas></div>
    <div class="status" id="st-front" role="status"></div>
-   <div class="row">
-    <label class="btn btn-primary"><i data-ic="camera"></i>撮影・選択<input type="file" accept="image/*" capture="environment" id="f-front"></label>
-    <button class="btn" id="ai-front"><i data-ic="sparkles"></i>AIで再検出</button>
-    <button class="btn" id="clr-front"><i data-ic="refresh-cw"></i>打ち直す</button>
-   </div>
   </div>
-  <div class="view" id="v-side">
-   <div class="vh"><h3>側面</h3><span class="chip chip-mute" id="tag-side">未測定</span></div>
+  <div class="pane" id="pane-side">
+   <div class="pane-h"><b>側面</b><span class="chip chip-mute" id="tag-side">未測定</span></div>
    <div class="stage" id="stage-side"><canvas id="cv-side" width="600" height="900"></canvas></div>
    <div class="status" id="st-side" role="status"></div>
-   <div class="row">
-    <label class="btn btn-primary"><i data-ic="camera"></i>撮影・選択<input type="file" accept="image/*" capture="environment" id="f-side"></label>
-    <button class="btn" id="ai-side"><i data-ic="sparkles"></i>AIで再検出</button>
-    <button class="btn" id="clr-side"><i data-ic="refresh-cw"></i>打ち直す</button>
-    <button class="btn" id="flip"><i data-ic="flip-horizontal-2"></i>向き：<span id="facing">右向き</span></button>
-   </div>
   </div>
  </div>
-
- <div class="sec-title"><h2>分析カルテ</h2></div>
- <div class="card">
-  <div class="sum">
-   <div class="score" id="score">--<small>点</small></div>
-   <div><h3 id="type">--</h3><p id="typeText"></p><span class="delta" id="sdelta"></span></div>
-  </div>
- </div>
- <div class="mets" id="mets" style="margin-top:12px"></div>
-
- <div class="sec-title"><h2>気をつけたいポイントとおすすめ</h2></div>
- <div class="card">
-  <div class="pg">
-   <div><h3>姿勢から考えられること</h3><ul id="risks"></ul></div>
-   <div><h3>おすすめのプログラム</h3><ul id="progs"></ul></div>
-  </div>
- </div>
-
- <div class="sec-title"><h2>保存・出力</h2></div>
- <div class="actions">
-  <button class="btn btn-primary btn-lg wide" id="save"><i data-ic="save"></i>このカルテを保存</button>
-  <button class="btn" id="report"><i data-ic="image"></i>レポート画像</button>
-  <button class="btn" id="copy"><i data-ic="copy"></i>文章をコピー</button>
- </div>
- <div class="disclaimer"><i data-ic="info"></i><p class="note">この結果は写真から測った姿勢の目安で、医療的な診断ではありません。撮影の角度や服装によっても数値は変わります。痛みや不調がある場合は医療機関にご相談ください。</p></div>
 </section>
 
 <nav class="tabbar" aria-label="メインメニュー"><ul>
@@ -588,7 +698,7 @@ function fmt(n){return (Math.round(n*10)/10).toFixed(1)}
 
 /* ---------- 前回 ---------- */
 let HIST=store.get('miel-hist',[]);
-function prevOf(name){const n=(name||'').trim();if(!n)return null;return HIST.filter(h=>h.name===n).sort((a,b)=>b.t-a.t)[0]||null}
+function prevOf(name){const n=(name||'').trim();if(!n)return null;return HIST.filter(h=>h.name===n&&h.t!==SAVED_T).sort((a,b)=>b.t-a.t)[0]||null}
 
 function update(){
  const ms=metrics(),sc=score(ms),pr=prevOf($('cname').value),done=ms.some(m=>m.v==='正面')&&ms.some(m=>m.v==='側面');
@@ -599,14 +709,14 @@ function update(){
  $('mets').innerHTML=ms.length?ms.map(m=>{
   const mx=m.b*1.6,pos=Math.min(m.val/mx,1)*100,pv=pr&&pr.m[m.id];
   let pt='';if(pv!=null){const d=m.val-pv;pt=`<span class="prev ${d<=0?'up':'down'}">前回 ${fmt(pv)}${m.unit} → ${d<=0?'改善':'悪化'} ${fmt(Math.abs(d))}${m.unit}</span>`}
-  return `<div class="met"><div class="mt"><b>${esc(m.v)}｜${esc(m.name)}</b>${lvBadge(m.lv)}</div>
-  <div class="mt"><span class="mc"><em>${esc(m.dir)}</em></span><span class="mv">${fmt(m.val)}<small>${m.unit}</small></span></div>
-  <div class="bar" style="--a:${m.a/mx*100}%;--b:${m.b/mx*100}%"><i style="left:${pos}%"></i></div>${pt}</div>`}).join('')
+  return `<details class="met"><summary><span class="mt-l"><small>${esc(m.v)}</small><b>${esc(m.name)}</b></span><span class="mv">${fmt(m.val)}<small>${m.unit}</small></span>${lvBadge(m.lv)}${ic('chevron-right')}</summary>
+  <div class="met-d"><p class="mc"><em>${esc(m.dir)}</em></p><div><div class="bar" style="--a:${m.a/mx*100}%;--b:${m.b/mx*100}%"><i style="left:${pos}%"></i></div><div class="scale"><span>良好</span><span>注意</span><span>要ケア</span></div></div>${pt}${m.lv?`<p class="note">${esc(m.risk)}</p>`:''}</div></details>`}).join('')
  :'<p class="note">正面か側面の点がそろうと、ここに数値が出ます。</p>';
  const bad=ms.filter(m=>m.lv>0).sort((a,b)=>b.lv-a.lv||b.val/b.b-a.val/a.b);
  $('risks').innerHTML=!done?WAIT:bad.length?bad.map(m=>`<li class="r"><b>${esc(m.name)}：${esc(m.dir)}</b><span>${esc(m.risk)}</span></li>`).join(''):'<li class="r"><b>目立つ傾きは見られませんでした</b><span>今の姿勢を保つために、定期的なチェックがおすすめです。</span></li>';
  const seen=new Set();
  $('progs').innerHTML=!done?WAIT:bad.length?bad.filter(m=>!seen.has(m.menu)&&seen.add(m.menu)).slice(0,4).map((m,i)=>`<li><b>${i+1}. ${esc(m.menu)}</b><span>${esc(m.name)}（${LVTXT[m.lv]}）の改善に</span></li>`).join(''):'<li><b>姿勢キープのメンテナンス</b><span>月1回の姿勢チェックで変化を見ていきましょう。</span></li>';
+ afterUpdate(done);
  return {ms,sc,done};
 }
 
@@ -625,9 +735,10 @@ function renderHist(){
 }
 $('hist').addEventListener('click',e=>{const t=e.target.dataset.del;if(!t)return;if(e.target.dataset.sure){HIST=HIST.filter(h=>String(h.t)!==t);store.set('miel-hist',HIST);renderHist();update()}else{e.target.dataset.sure=1;e.target.classList.add('sure');e.target.textContent='本当に削除'}});
 $('save').addEventListener('click',()=>{
+ if(SAVED_T){toast('このカルテは保存済みです','ok');return}
  const {ms,sc,done}=update();if(!done){toast('正面と側面の点がそろってから保存してください','alert');return}
  const m={};ms.forEach(x=>m[x.id]=Math.round(x.val*10)/10);
- HIST.push({t:Date.now(),name:$('cname').value.trim(),date:$('cdate').value||today(),memo:$('cmemo').value,score:sc,type:postureType(ms)[0],m,tf:thumb('front'),ts:thumb('side')});
+ HIST.push({t:SAVED_T=Date.now(),name:$('cname').value.trim(),date:$('cdate').value||today(),memo:$('cmemo').value,score:sc,type:postureType(ms)[0],m,tf:thumb('front'),ts:thumb('side')});
  if(!store.set('miel-hist',HIST)){HIST.shift();store.set('miel-hist',HIST)}
  addClient($('cname').value);renderHist();toast('カルテを保存しました','ok');
 });
@@ -763,7 +874,7 @@ function go(name,push){
  document.body.classList.toggle('focus',name==='measure');
  if(push!==false&&location.hash!=='#'+name)history.pushState(null,'','#'+name);
  window.scrollTo(0,0);
- if(name==='measure')requestAnimationFrame(()=>{render('front');render('side')});
+ if(name==='measure')goStep(STEP,true);
 }
 addEventListener('popstate',()=>go(location.hash.slice(1),false));
 document.addEventListener('click',e=>{
@@ -771,6 +882,9 @@ document.addEventListener('click',e=>{
  if(e.target.closest('[data-act=demo]')){startDemo();return}
  const c=e.target.closest('[data-client]');if(c){startNew(c.dataset.client);return}
  const o=e.target.closest('[data-open]');if(o){go('history');return}
+ const nx=e.target.closest('[data-next]');if(nx){goStep(+nx.dataset.next);return}
+ const pb=e.target.closest('#prog [data-step]');if(pb){goStep(+pb.dataset.step);return}
+ const cp=e.target.closest('[data-pick]');if(cp){$('cname').value=cp.dataset.pick;renderPick();update();return}
 });
 
 /* 測定の開始・デモ */
@@ -778,7 +892,7 @@ const hasWork=()=>!!(V.front.img||V.side.img||$('cname').value.trim()||$('cmemo'
 function resetMeasure(name){
  ['front','side'].forEach(v=>{Object.assign(V[v],{img:null,w:600,h:900,pts:{},sample:false,busy:false});setState(v,'idle')});
  V.side.facing=1;$('facing').textContent='右向き';
- $('cname').value=name||'';$('cmemo').value='';$('cdate').value=today();$('m-demo').hidden=true;
+ $('cname').value=name||'';$('cmemo').value='';$('cdate').value=today();$('m-demo').hidden=true;SAVED_T=0;seg4View='front';resView='front';
  render('front');render('side');update();
 }
 async function startNew(name){
@@ -786,18 +900,102 @@ async function startNew(name){
   const r=await dialog('測定の途中です','入力中の内容と写真が残っています。新しく始めると、途中の内容は消えます。',[{label:'続きから再開する',value:'resume',primary:true},{label:'新しく始める',value:'new'},{label:'キャンセル',value:null}]);
   if(!r)return;if(r==='resume'){if(name&&!$('cname').value.trim())$('cname').value=name;go('measure');update();return}
  }
- resetMeasure(name);go('measure');
+ resetMeasure(name);STEP=name?2:1;go('measure');
 }
 function loadSample(view){return new Promise(res=>{setState(view,'loading');const im=new Image();im.onload=()=>{const c=document.createElement('canvas');c.width=im.naturalWidth;c.height=im.naturalHeight;c.getContext('2d').drawImage(im,0,0);Object.assign(V[view],{img:c,w:c.width,h:c.height,pts:{},sample:true});render(view);update();res(true)};im.onerror=()=>{setState(view,'fail');setStatus(view,'サンプル写真を読み込めませんでした。');res(false)};im.src='sample-'+view+'.jpg'})}
 async function startDemo(){
  if(hasWork()){const r=await dialog('デモを始めますか？','いま入力中の測定内容は消えます。',[{label:'デモを始める',value:1,primary:true},{label:'キャンセル',value:null}]);if(!r)return}
- resetMeasure('デモ（サンプル）');$('m-demo').hidden=false;go('measure');
- for(const v of ['front','side']){if(await loadSample(v))await detect(v)}
+ resetMeasure('デモ（サンプル）');$('m-demo').hidden=false;STEP=2;go('measure');
+ if(await loadSample('front'))await detect('front');
+ goStep(3);
+ if(await loadSample('side'))await detect('side');
+ goStep(update().done?5:4);
 }
 $('home-new').addEventListener('click',()=>startNew());
 $('home-demo').addEventListener('click',startDemo);
-$('m-back').addEventListener('click',()=>go('home'));
+$('m-back').addEventListener('click',()=>STEP>1?goStep(STEP-1):go('home'));
+$('m-close').addEventListener('click',()=>go('home'));
+$('m-new').addEventListener('click',()=>startNew());
+$('m-home').addEventListener('click',()=>go('home'));
+$('cname').addEventListener('input',renderPick);
 $('client-form').addEventListener('submit',e=>{e.preventDefault();const n=$('client-new').value.trim();if(!n){toast('お名前を入力してください','alert');return}if(addClient(n)){toast(n+' さんを登録しました','ok');$('client-new').value='';renderShell()}else toast('同じお名前がすでに登録されています','alert')});
+
+/* ===== 測定のSTEP ===== */
+var SAVED_T=0;
+let STEP=1,seg4View='front',resView='front';
+const STEP_NAMES=['','お客様','正面の撮影','側面の撮影','ポイント確認','分析結果'];
+const ptsDone=v=>KEYS[v].every(([k])=>V[v].pts[k]);
+function reach(){
+ if(!$('cname').value.trim())return 1;
+ if(!V.front.img)return 2;
+ if(!V.side.img)return 3;
+ if(!(ptsDone('front')&&ptsDone('side')))return 4;
+ return 5;
+}
+const WHY={2:'お客様名を入力してください',3:'正面の写真を撮影するか選んでください',4:'側面の写真を撮影するか選んでください',5:'正面と側面の骨格ポイントをすべてそろえてください'};
+function placePanes(){
+ const st=$('pane-store'),want={front:STEP===2||STEP===4&&seg4View==='front',side:STEP===3||STEP===4&&seg4View==='side'};
+ ['front','side'].forEach(v=>{const p=$('pane-'+v);if(want[v]){const slot=$('slot-'+STEP);if(p.parentNode!==slot)slot.appendChild(p)}else if(p.parentNode!==st)st.appendChild(p)});
+ $('tools-front').hidden=seg4View!=='front';$('tools-side').hidden=seg4View!=='side';
+ document.querySelectorAll('#seg4 button').forEach(b=>b.setAttribute('aria-pressed',b.dataset.v===seg4View));
+ requestAnimationFrame(()=>{render('front');render('side')});
+}
+function goStep(n,quiet){
+ n=Math.max(1,Math.min(5,n||1));
+ const r=reach();
+ if(n>r){if(!quiet)toast(WHY[r+1]||WHY[n],'alert');n=Math.min(n,r)}
+ const changed=n!==STEP;STEP=n;
+ document.querySelectorAll('#s-measure .step').forEach(el=>el.classList.toggle('on',+el.dataset.step===STEP));
+ $('m-title').textContent=STEP_NAMES[STEP];
+ if(STEP===1)renderPick();
+ placePanes();
+ if(changed)window.scrollTo(0,0);
+ if(STEP===5)enterResult();
+ afterUpdate();
+}
+function afterUpdate(){
+ if(!$('prog'))return;
+ const r=reach();
+ document.querySelectorAll('#prog button').forEach(b=>{const k=+b.dataset.step;b.className=k===STEP?'cur':k<STEP||k<=r?'done':'';b.disabled=k>r;if(k===STEP)b.setAttribute('aria-current','step');else b.removeAttribute('aria-current')});
+ [[2,'front'],[3,'side']].forEach(([n,v])=>{const has=!!V[v].img;$('cap-'+n).hidden=has;$('next-'+n).hidden=!has;$('re-'+n).hidden=!has});$('next-4').classList.toggle('is-off',r<5);
+ ['front','side'].forEach(v=>{$('ck-'+v).innerHTML=V[v].img&&ptsDone(v)?ic('circle-check'):''});
+ if(STEP===5){if(r<5){goStep(4,true);return}drawResult();renderCmp()}
+}
+function renderPick(){
+ const rows=clientRows(),cur=$('cname').value.trim();
+ $('cl-pick').innerHTML=rows.slice(0,30).map(r=>`<button class="row-item" data-pick="${esc(r.name)}" aria-pressed="${r.name===cur}"><span class="avatar">${esc(r.name.slice(0,1))}</span><span><b>${esc(r.name)}</b><small>${r.last?`前回 ${esc(r.last.date)}｜${esc(r.last.score)}点`:'まだ測定していません'}</small></span><span class="chk">${ic('circle-check')}</span></button>`).join('');
+ const pr=prevOf(cur);
+ $('cl-prev').textContent=!cur?'':pr?`前回の測定：${pr.date}（${pr.score}点・${pr.type}）。結果画面で前回と比べられます。`:'このお客様は初めての測定です。';
+}
+document.querySelectorAll('#seg4 button').forEach(b=>b.addEventListener('click',()=>{seg4View=b.dataset.v;placePanes()}));
+document.querySelectorAll('#seg5 button').forEach(b=>b.addEventListener('click',()=>{resView=b.dataset.v;document.querySelectorAll('#seg5 button').forEach(x=>x.setAttribute('aria-pressed',x===b));drawResult()}));
+function drawResult(){
+ const cv=$('res-cv'),r=cv.getBoundingClientRect();if(!r.width)return;
+ const d=Math.min(devicePixelRatio||1,2),W=Math.round(r.width*d),H=Math.round(r.height*d);
+ if(cv.width!==W||cv.height!==H){cv.width=W;cv.height=H}
+ drawView(resView,cv.getContext('2d'),W,H,true);
+}
+new ResizeObserver(()=>{if(STEP===5)drawResult()}).observe($('res-stage'));
+const reduce=matchMedia('(prefers-reduced-motion: reduce)').matches;
+function enterResult(){
+ const {sc,done}=update();if(!done)return;
+ const C=326.7,g=$('g-val');
+ g.style.stroke=sc>=85?'var(--success)':sc>=65?'var(--primary)':'var(--warning)';
+ const nm=$('cname').value.trim();$('res-who').textContent=(nm?nm+' 様':'')+'　'+($('cdate').value||today());
+ if(reduce){g.style.strokeDashoffset=C*(1-sc/100);return}
+ g.style.transition='none';g.style.strokeDashoffset=C;g.getBoundingClientRect();g.style.transition='';
+ requestAnimationFrame(()=>{g.style.strokeDashoffset=C*(1-sc/100)});
+ const el=$('score'),t0=performance.now();
+ (function tick(t){const k=Math.min(1,(t-t0)/900),e=1-Math.pow(1-k,3);el.innerHTML=Math.round(sc*e)+'<small>点</small>';if(k<1)requestAnimationFrame(tick)})(t0);
+}
+function renderCmp(){
+ const pr=prevOf($('cname').value),{ms,sc}=update.__last||{};
+ const cur=metrics(),now=score(cur);
+ if(!pr){$('cmp').innerHTML=`<p class="note">このお客様の保存済みカルテはまだありません。今回の結果を保存すると、次回から変化を比べられます。</p>`;return}
+ const d=now-pr.score;let up=0,dn=0;cur.forEach(m=>{const p=pr.m&&pr.m[m.id];if(p==null)return;if(m.val<p-0.05)up++;else if(m.val>p+0.05)dn++});
+ $('cmp').innerHTML=`<div class="cmp"><div><small>前回 ${esc(pr.date)}</small><b class="num">${esc(pr.score)}</b></div><span style="color:var(--text-3)">${ic('chevron-right')}</span><div><small>今回</small><b class="num" style="color:var(--primary-ink)">${now}</b></div></div>
+ <div class="cmp-sum"><span class="chip ${d>=0?'chip-ok':'chip-bad'}">${ic(d>=0?'circle-check':'circle-alert')}${d>=0?'+':''}${d}点</span><span class="chip chip-ok">改善 ${up}項目</span><span class="chip ${dn?'chip-warn':'chip-mute'}">悪化 ${dn}項目</span></div>`;
+}
 
 /* 起動 */
 hydrate();
@@ -806,6 +1004,7 @@ if(!$('cdate').value)$('cdate').value=today();
 setState('front','idle');setState('side','idle');
 const ro=new ResizeObserver(()=>{render('front');render('side')});ro.observe($('cv-front'));ro.observe($('cv-side'));
 render('front');render('side');update();renderHist();
+goStep(1,true);
 go(location.hash.slice(1)||'home',false);
 if(location.hash.slice(1)==='measure'&&!hasWork())go('home',false);
 
