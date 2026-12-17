@@ -2,182 +2,375 @@
 <html lang="ja">
 <head>
 <meta charset="utf-8">
-<meta name="viewport" content="width=device-width,initial-scale=1">
-<title>姿勢ミエル（試作）</title>
-<meta name="claude:search" content="正面と側面の写真2枚から姿勢のゆがみを数値化する姿勢分析アプリの試作。AIが耳・肩・腰・膝・足首の位置を自動で検出し、点はドラッグで手直しできる。頭・肩・骨盤の傾きや重心のズレ、頭の前方突出などをカルテにまとめ、将来のリスクとおすすめプログラム、前回との比較を表示する。整体院やパーソナルジム向けの姿勢カルテ風ツール。">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<meta name="theme-color" content="#F4F7FA">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<title>姿勢ミエル</title>
 <link rel="preconnect" href="https://fonts.googleapis.com">
-<link href="https://fonts.googleapis.com/css2?family=Zen+Kaku+Gothic+New:wght@400;500;700;900&display=swap" rel="stylesheet">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=Noto+Sans+JP:wght@400;500;700&display=swap" rel="stylesheet">
 <style>
-:root{color-scheme:light dark;--bg:light-dark(#ffffff,#0e1520);--ink:light-dark(#121a26,#e9eef5);--mut:light-dark(#5b6676,#9aa6b6);--line:light-dark(#dfe4ea,#253144);--card:light-dark(#f4f6f9,#162030);--blue:light-dark(#1450c8,#6d9dff);--deep:#0d2a5c;--acc:#ff5a36;--ok:light-dark(#1450c8,#6d9dff);--warn:#e8a100;--bad:#ff5a36}
-:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
-*{box-sizing:border-box;min-width:0}
-body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.6 "Zen Kaku Gothic New",system-ui,sans-serif;overflow-x:clip}
-h1,h2,h3{line-height:1.15;margin:0}
-h2{font-size:clamp(24px,5vw,34px);font-weight:900}
-.wrap{max-width:1240px;margin:0 auto;padding:0 16px}
-button,.btn{font:inherit;font-size:15px;font-weight:700;min-height:44px;padding:0 16px;border-radius:10px;border:1.5px solid var(--line);background:var(--bg);color:var(--ink);cursor:pointer;display:inline-flex;align-items:center;justify-content:center;gap:6px}
-button:focus-visible,.btn:focus-within,input:focus-visible,textarea:focus-visible{outline:3px solid var(--acc);outline-offset:2px}
-.pri{background:var(--acc);border-color:var(--acc);color:#fff}
-input,textarea,select{font:inherit;font-size:16px;padding:10px 12px;border-radius:10px;border:1.5px solid var(--line);background:var(--bg);color:var(--ink);width:100%}
-.note{font-size:13px;color:var(--mut)}
+/* ===== デザイントークン ===== */
+:root{
+ --primary:#00A6B4;--primary-ink:#007C87;--primary-soft:#E3F6F7;
+ --bg:#F4F7FA;--surface:#FFFFFF;--text:#16243D;--text-2:#5A6780;--text-3:#8592A6;--line:#E3E8EF;
+ --success:#22B573;--success-ink:#15804F;--success-soft:#E6F6EE;
+ --warning:#F5A623;--warning-ink:#8A5A00;--warning-soft:#FEF4E2;
+ --danger:#EF6060;--danger-ink:#B83A3A;--danger-soft:#FDECEC;
+ --s1:8px;--s2:16px;--s3:24px;--s4:32px;--s5:40px;--s6:48px;
+ --r-sm:12px;--r-md:16px;--r-lg:20px;--r-xl:24px;
+ --h-btn:52px;--h-btn-lg:56px;
+ --shadow-1:0 1px 2px rgba(22,36,61,.04),0 2px 8px rgba(22,36,61,.05);
+ --shadow-2:0 4px 24px rgba(22,36,61,.08);
+ --font:"Inter","Noto Sans JP",system-ui,-apple-system,"Hiragino Sans",sans-serif;
+ --dur:240ms;--ease:cubic-bezier(.2,.8,.2,1);
+ --safe-t:env(safe-area-inset-top,0px);--safe-b:env(safe-area-inset-bottom,0px);
+ --tab-h:64px;
+ color-scheme:light;
+}
+*{box-sizing:border-box;min-width:0;-webkit-tap-highlight-color:transparent}
+[hidden]{display:none!important}
+html,body{margin:0;background:var(--bg);color:var(--text);font:400 16px/1.6 var(--font);overflow-x:clip;-webkit-font-smoothing:antialiased}
+h1,h2,h3,p{margin:0}
+button,input,textarea,select{font:inherit;color:inherit}
+.num{font-family:"Inter",var(--font);font-feature-settings:"tnum"}
+svg.ic{width:20px;height:20px;flex:none;stroke:currentColor;fill:none;stroke-width:2;stroke-linecap:round;stroke-linejoin:round}
+:focus-visible{outline:3px solid var(--primary);outline-offset:2px}
 @media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
+</style>
+
+<style>
+/* ===== 共通コンポーネント ===== */
+.btn{display:inline-flex;align-items:center;justify-content:center;gap:8px;min-height:var(--h-btn);padding:0 var(--s3);border-radius:var(--r-md);border:1px solid var(--line);background:var(--surface);color:var(--text);font-weight:700;font-size:16px;cursor:pointer;text-decoration:none;transition:transform 120ms var(--ease),background var(--dur),box-shadow var(--dur);user-select:none}
+.btn:active{transform:scale(.97)}
+.btn-primary{background:var(--primary);border-color:var(--primary);color:#fff;box-shadow:0 4px 14px rgba(0,166,180,.28)}
+.btn-primary:active{background:var(--primary-ink)}
+.btn-ghost{background:transparent;border-color:transparent;color:var(--primary-ink)}
+.btn-lg{min-height:var(--h-btn-lg);font-size:17px}
+.btn-block{width:100%}
+.btn-sm{min-height:44px;padding:0 var(--s2);font-size:14px;border-radius:var(--r-sm)}
+.btn input[type=file]{display:none}
+.icon-btn{width:44px;height:44px;display:inline-grid;place-items:center;border-radius:50%;border:0;background:transparent;color:var(--text);cursor:pointer}
+.icon-btn:active{background:var(--line)}
+.card{background:var(--surface);border-radius:var(--r-xl);box-shadow:var(--shadow-1);padding:var(--s3)}
+.card-tight{padding:var(--s2)}
+.sec-title{display:flex;justify-content:space-between;align-items:center;gap:var(--s1);margin:var(--s4) 0 var(--s2)}
+.sec-title h2{font-size:18px;font-weight:700}
+.note{font-size:13px;line-height:1.6;color:var(--text-2)}
+.field{display:grid;gap:6px;font-size:13px;font-weight:500;color:var(--text-2)}
+.field input,.field textarea,.field select{min-height:48px;padding:0 14px;border-radius:var(--r-sm);border:1px solid var(--line);background:var(--surface);font-size:16px;color:var(--text);width:100%}
+.field input:focus{border-color:var(--primary);outline:none;box-shadow:0 0 0 3px var(--primary-soft)}
+.chip{display:inline-flex;align-items:center;gap:4px;padding:3px 10px;border-radius:99px;font-size:12px;font-weight:700;white-space:nowrap}
+.chip svg.ic{width:14px;height:14px}
+.chip-ok{background:var(--success-soft);color:var(--success-ink)}
+.chip-warn{background:var(--warning-soft);color:var(--warning-ink)}
+.chip-bad{background:var(--danger-soft);color:var(--danger-ink)}
+.chip-info{background:var(--primary-soft);color:var(--primary-ink)}
+.chip-mute{background:#EEF1F5;color:var(--text-2)}
+.skel{background:linear-gradient(90deg,#EDF1F5 25%,#F6F8FB 50%,#EDF1F5 75%);background-size:200% 100%;animation:skel 1.2s infinite linear;border-radius:var(--r-sm)}
+@keyframes skel{to{background-position:-200% 0}}
+.list{display:grid;gap:var(--s1)}
+.row-item{display:grid;grid-template-columns:48px minmax(0,1fr) auto;gap:12px;align-items:center;padding:12px;border-radius:var(--r-md);background:var(--surface);box-shadow:var(--shadow-1);min-height:72px;border:0;width:100%;text-align:left;cursor:pointer;transition:transform 120ms var(--ease)}
+.row-item:active{transform:scale(.985)}
+.row-item img,.avatar{width:48px;height:48px;border-radius:12px;object-fit:cover;background:#E9EEF3}
+.avatar{display:grid;place-items:center;font-weight:700;color:var(--primary-ink);background:var(--primary-soft)}
+.row-item b{display:block;font-size:15px;font-weight:700;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.row-item small{display:block;font-size:13px;color:var(--text-2)}
+.score-pill{font:700 20px/1 "Inter";min-width:48px;text-align:right}
+.empty{text-align:center;padding:var(--s5) var(--s3);display:grid;gap:var(--s2);justify-items:center}
+.empty .em-ic{width:64px;height:64px;border-radius:50%;display:grid;place-items:center;background:var(--primary-soft);color:var(--primary-ink)}
+.empty .em-ic svg.ic{width:28px;height:28px}
+.empty h3{font-size:17px;font-weight:700}
+</style>
+
+<style>
+/* ===== アプリの枠・画面遷移・タブバー ===== */
+#app{min-height:100dvh}
+.screen{display:none;padding:calc(var(--safe-t) + var(--s2)) var(--s2) calc(var(--tab-h) + var(--safe-b) + var(--s4));max-width:960px;margin:0 auto}
+.screen.on{display:block;animation:enter var(--dur) var(--ease)}
+@keyframes enter{from{opacity:0;transform:translateY(8px)}to{opacity:1;transform:none}}
+body.focus .screen{padding-bottom:calc(var(--safe-b) + var(--s4))}
+.appbar{display:flex;align-items:center;gap:var(--s1);min-height:56px;margin-bottom:var(--s2)}
+.appbar h1{font-size:22px;font-weight:700;flex:1}
+.tabbar{position:fixed;left:0;right:0;bottom:0;z-index:5;background:rgba(255,255,255,.94);backdrop-filter:saturate(1.4) blur(16px);-webkit-backdrop-filter:saturate(1.4) blur(16px);border-top:1px solid var(--line);padding-bottom:var(--safe-b);transition:transform var(--dur) var(--ease)}
+body.focus .tabbar{transform:translateY(calc(100% + 48px))}
+.tabbar ul{list-style:none;margin:0 auto;padding:0 var(--s1);max-width:640px;display:grid;grid-template-columns:repeat(5,minmax(0,1fr));height:var(--tab-h);align-items:center}
+.tab{display:grid;justify-items:center;gap:2px;min-height:56px;align-content:center;border:0;background:none;color:var(--text-3);font-size:11px;font-weight:500;cursor:pointer;width:100%}
+.tab svg.ic{width:24px;height:24px}
+.tab[aria-current=page]{color:var(--primary-ink)}
+.tab[aria-current=page] svg.ic{stroke-width:2.3}
+.tab-main{position:relative}
+.tab-main .fab{width:56px;height:56px;margin-top:-22px;border-radius:50%;display:grid;place-items:center;background:var(--primary);color:#fff;box-shadow:0 6px 18px rgba(0,166,180,.38);transition:transform 120ms var(--ease)}
+.tab-main:active .fab{transform:scale(.94)}
+.tab-main .fab svg.ic{width:26px;height:26px}
+.tab-main span{color:var(--primary-ink);font-weight:700}
+.toast{position:fixed;left:16px;right:16px;margin:0 auto;width:max-content;bottom:calc(var(--tab-h) + var(--safe-b) + 16px);transform:translateY(20px);opacity:0;pointer-events:none;z-index:20;background:var(--text);color:#fff;padding:12px 18px;border-radius:14px;font-size:14px;font-weight:500;display:flex;gap:8px;align-items:center;max-width:calc(100% - 32px);transition:opacity var(--dur),transform var(--dur) var(--ease);box-shadow:var(--shadow-2)}
+.toast.on{opacity:1;transform:none}
+body.focus .toast{bottom:calc(var(--safe-b) + 24px)}
+.dlg{position:fixed;inset:0;z-index:30;display:none;align-items:flex-end;justify-content:center;background:rgba(22,36,61,.4);padding:var(--s2) var(--s2) calc(var(--safe-b) + var(--s2))}
+.dlg.on{display:flex;animation:fade var(--dur)}
+.dlg .sheet{background:var(--surface);border-radius:var(--r-xl);padding:var(--s3);width:100%;max-width:440px;display:grid;gap:var(--s2);animation:up var(--dur) var(--ease)}
+.dlg h3{font-size:18px;font-weight:700}
+@media(min-width:600px){.dlg{align-items:center}}
+@keyframes fade{from{opacity:0}}@keyframes up{from{transform:translateY(24px)}}
 </style>
 </head>
 <body>
+<div id="app">
 
 <style>
-.top{background:var(--deep);color:#fff;padding:22px 0 26px}
-.top h1{font-size:clamp(32px,7vw,48px);font-weight:900;letter-spacing:.02em}
-.top p{margin:6px 0 16px;color:#c9d6ee}
-.who{display:grid;grid-template-columns:minmax(0,1.2fr) minmax(0,1fr) minmax(0,1.4fr);gap:10px}
-.who label{font-size:13px;color:#c9d6ee;display:grid;gap:4px}
-.who input{background:#102f68;border-color:#2b4c8c;color:#fff}
-@media(max-width:700px){.who{grid-template-columns:minmax(0,1fr) minmax(0,1fr)}.who .memo{grid-column:1/-1}}
+/* ===== ホーム ===== */
+.brand{display:flex;align-items:center;gap:12px;min-height:56px;margin-bottom:var(--s3)}
+.brand .mark{width:40px;height:40px;border-radius:12px;background:var(--primary);display:grid;place-items:center;color:#fff}
+.brand .mark svg.ic{width:22px;height:22px}
+.brand b{display:block;font-size:19px;font-weight:700;line-height:1.2}
+.brand small{display:block;font-size:12px;color:var(--text-2);letter-spacing:.04em}
+.brand .date{margin-left:auto;font-size:13px;color:var(--text-2);text-align:right}
+.hero{display:grid;gap:var(--s2);padding:var(--s3);border-radius:var(--r-xl);background:var(--surface);box-shadow:var(--shadow-2);position:relative;overflow:hidden}
+.hero h1{font-size:clamp(24px,6vw,30px);font-weight:700;line-height:1.3}
+.hero p{color:var(--text-2);font-size:15px}
+.hero .figure{position:absolute;right:8px;top:16px;width:84px;opacity:.9;pointer-events:none}
+.hero .txt{padding-right:84px;min-height:140px}
+.hero .meta{display:flex;gap:var(--s2);flex-wrap:wrap;font-size:13px;color:var(--text-2)}
+.hero .meta span{display:inline-flex;align-items:center;gap:6px}
+.hero .meta svg.ic{width:16px;height:16px;color:var(--primary)}
+.stats{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:12px;margin-top:var(--s2)}
+.stat{background:var(--surface);border-radius:var(--r-lg);box-shadow:var(--shadow-1);padding:var(--s2);display:grid;gap:4px}
+.stat small{font-size:13px;color:var(--text-2);display:flex;gap:6px;align-items:center}
+.stat small svg.ic{width:16px;height:16px;color:var(--primary)}
+.stat b{font:700 32px/1.1 "Inter"}
+.stat b span{font:500 14px var(--font);color:var(--text-2);margin-left:4px}
+.demo{display:grid;grid-template-columns:44px minmax(0,1fr) auto;gap:12px;align-items:center;margin-top:12px;padding:var(--s2);border-radius:var(--r-lg);background:var(--primary-soft);border:0;width:100%;text-align:left;cursor:pointer;color:var(--text);min-height:72px}
+.demo .di{width:44px;height:44px;border-radius:50%;display:grid;place-items:center;background:var(--surface);color:var(--primary-ink)}
+.demo b{display:block;font-size:15px}.demo small{font-size:13px;color:var(--text-2)}
+.home-grid{display:grid;gap:0}
+@media(min-width:900px){.home-grid{grid-template-columns:minmax(0,1.1fr) minmax(0,1fr);gap:var(--s3);align-items:start}.home-grid>div:last-child .sec-title{margin-top:0}}
 </style>
-<header class="top"><div class="wrap">
-  <h1>姿勢ミエル</h1>
-  <p>正面と側面の写真2枚で、姿勢のゆがみを数値にするカルテ（試作）</p>
-  <div class="who">
-    <label>お客様名<input id="cname" placeholder="例：大分 花子" autocomplete="off"></label>
-    <label>測定日<input id="cdate" type="date"></label>
-    <label class="memo">メモ<input id="cmemo" placeholder="主訴・気になるところなど"></label>
+<section class="screen" id="s-home" aria-label="ホーム">
+ <div class="brand">
+  <div class="mark"><i data-ic="activity"></i></div>
+  <div><b>姿勢ミエル</b><small>AI POSTURE ANALYSIS</small></div>
+  <div class="date" id="home-date"></div>
+ </div>
+ <div class="home-grid">
+  <div>
+   <div class="hero">
+    <svg class="figure" viewBox="0 0 120 200" aria-hidden="true"><g fill="none" stroke="#00A6B4" stroke-width="2" stroke-linecap="round"><line x1="60" y1="6" x2="60" y2="196" stroke-dasharray="4 5" opacity=".5"/><circle cx="60" cy="30" r="14" opacity=".35"/><path d="M38 56 L82 52 M42 104 L78 102" stroke="#F5A623" opacity=".9"/><path d="M60 44 L60 104 M38 56 L44 104 M82 52 L76 102 M44 104 L46 150 L46 192 M76 102 L74 150 L74 192" opacity=".45"/></g><g fill="#00A6B4"><circle cx="38" cy="56" r="4"/><circle cx="82" cy="52" r="4"/><circle cx="42" cy="104" r="4"/><circle cx="78" cy="102" r="4"/><circle cx="46" cy="150" r="4"/><circle cx="74" cy="150" r="4"/></g></svg>
+    <div class="txt">
+     <h1>写真2枚で、<br>姿勢を数値に。</h1>
+     <p style="margin-top:8px">正面と側面を撮るだけで、AIが骨格ポイントを読み取ります。</p>
+    </div>
+    <div class="meta"><span><i data-ic="camera"></i>正面・側面の2枚</span><span><i data-ic="shield-check"></i>写真は端末内だけで処理</span></div>
+    <button class="btn btn-primary btn-lg btn-block" id="home-new"><i data-ic="scan-line"></i>新しい測定を始める</button>
+   </div>
+   <div class="stats">
+    <div class="stat"><small><i data-ic="calendar"></i>本日の測定</small><b class="num" id="st-today"><span class="skel" style="display:inline-block;width:48px;height:30px"></span></b></div>
+    <div class="stat"><small><i data-ic="users"></i>登録顧客</small><b class="num" id="st-clients"><span class="skel" style="display:inline-block;width:48px;height:30px"></span></b></div>
+   </div>
+   <button class="demo" id="home-demo"><span class="di"><i data-ic="circle-play"></i></span><span><b>デモを体験する</b><small>サンプル写真で、測定の流れを試せます</small></span><i data-ic="chevron-right"></i></button>
   </div>
-</div></header>
+  <div>
+   <div class="sec-title"><h2>最近の測定</h2><button class="btn btn-ghost btn-sm" data-go="history">すべて見る<i data-ic="chevron-right"></i></button></div>
+   <div class="list" id="home-recent">
+    <div class="skel" style="height:72px"></div><div class="skel" style="height:72px"></div>
+   </div>
+  </div>
+ </div>
+</section>
 
 <style>
-.shoot{padding:22px 0 8px}
-.views{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:16px}
+/* ===== 顧客・履歴・設定 ===== */
+.add-client{display:grid;grid-template-columns:minmax(0,1fr) auto;gap:var(--s1);align-items:end}
+.hist-del{min-height:44px;padding:0 12px;border-radius:12px;border:1px solid var(--line);background:var(--surface);color:var(--text-2);font-size:13px;font-weight:500;cursor:pointer}
+.hist-del.sure{border-color:var(--danger);color:var(--danger-ink);background:var(--danger-soft)}
+.hi{display:grid;grid-template-columns:40px 40px minmax(0,1fr) auto;gap:10px;align-items:center;padding:12px;border-radius:var(--r-md);background:var(--surface);box-shadow:var(--shadow-1)}
+.hi img{width:40px;height:60px;object-fit:cover;border-radius:8px;background:#E9EEF3}
+.hi b{display:block;font-size:15px}
+.hi .sc{font:700 22px/1 "Inter";text-align:right;margin-bottom:6px}
+.hl{display:grid;gap:var(--s1)}
+.menuset{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:12px}
+@media(max-width:600px){.menuset{grid-template-columns:minmax(0,1fr)}}
+.menuset label{display:grid;gap:6px;font-size:13px;font-weight:500;color:var(--text-2)}
+.menuset input{min-height:48px;padding:0 14px;border-radius:var(--r-sm);border:1px solid var(--line);font-size:16px;width:100%;background:var(--surface)}
+.set-row{display:flex;align-items:center;gap:12px;min-height:56px;padding:var(--s1) 0;border-bottom:1px solid var(--line)}
+.set-row:last-child{border-bottom:0}
+.set-row svg.ic{color:var(--primary-ink)}
+.set-row div{flex:1}
+.set-row small{display:block;font-size:13px;color:var(--text-2)}
+</style>
+<section class="screen" id="s-clients" aria-label="顧客">
+ <div class="appbar"><h1>顧客</h1></div>
+ <div class="card">
+  <form class="add-client" id="client-form">
+   <label class="field">新しいお客様を登録<input id="client-new" placeholder="お名前" autocomplete="off"></label>
+   <button class="btn btn-primary" type="submit"><i data-ic="plus"></i>登録</button>
+  </form>
+ </div>
+ <div class="sec-title"><h2>お客様一覧</h2><span class="note" id="client-count"></span></div>
+ <div class="list" id="client-list"></div>
+</section>
+
+<section class="screen" id="s-history" aria-label="履歴">
+ <div class="appbar"><h1>履歴</h1></div>
+ <p class="note" style="margin-bottom:var(--s2)">保存したカルテは、この端末のブラウザに保存されています。</p>
+ <div class="hl" id="hist"></div>
+</section>
+
+<section class="screen" id="s-settings" aria-label="設定">
+ <div class="appbar"><h1>設定</h1></div>
+ <div class="card">
+  <h2 style="font-size:17px;font-weight:700">おすすめメニューの名前</h2>
+  <p class="note" style="margin:4px 0 var(--s2)">分析結果で提案するメニュー名を、お店のメニューに合わせて変更できます。</p>
+  <div class="menuset" id="menuset"></div>
+ </div>
+ <div class="sec-title"><h2>このアプリについて</h2></div>
+ <div class="card card-tight">
+  <div class="set-row"><i data-ic="shield-check"></i><div><b>写真は外部に送信されません</b><small>AI解析は端末のブラウザ内で行います。</small></div></div>
+  <div class="set-row"><i data-ic="save"></i><div><b>データの保存場所</b><small>カルテはこの端末のブラウザに保存されます。別の端末とは共有されません。</small></div></div>
+  <div class="set-row"><i data-ic="info"></i><div><b>医療的な診断ではありません</b><small>写真から測った姿勢の目安です。痛みや不調がある場合は医療機関にご相談ください。</small></div></div>
+ </div>
+</section>
+
+<style>
+/* ===== 測定（既存機能を新しいデザインで表示） ===== */
+.m-client{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:12px}
+.m-client .memo{grid-column:1/-1}
+.views{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:var(--s2)}
 @media(max-width:760px){.views{grid-template-columns:minmax(0,1fr)}}
-.view{background:var(--card);border-radius:16px;padding:12px;display:grid;gap:10px}
-.vh{display:flex;justify-content:space-between;align-items:center;gap:8px;flex-wrap:wrap}
-.vh h3{font-size:20px;font-weight:900}
-.stage{position:relative;background:#0b111a;border-radius:12px;overflow:hidden;touch-action:none;aspect-ratio:2/3}
-.stage canvas{display:block;width:100%;height:100%;object-fit:contain}
-.status{font-size:14px;color:var(--mut);min-height:1.6em}
-.status b{color:var(--acc)}
-.row{display:flex;gap:8px;flex-wrap:wrap}
-.btn input{display:none}
-.tag{font-size:12px;font-weight:700;background:var(--acc);color:#fff;padding:2px 8px;border-radius:99px}
-</style>
-<section class="shoot"><div class="wrap">
-  <h2>撮影・ポイント確認</h2>
-  <p class="note">全身が入るように、正面と真横から1枚ずつ。足をそろえて自然に立ち、カメラは腰の高さで水平に。AIが点を打ったあと、ずれている点は指でドラッグして直せます。</p>
-  <div class="views">
-    <div class="view" id="v-front">
-      <div class="vh"><h3>正面</h3><span class="tag" id="tag-front">サンプル写真</span></div>
-      <div class="stage"><canvas id="cv-front" width="600" height="900"></canvas></div>
-      <div class="status" id="st-front"></div>
-      <div class="row">
-        <label class="btn pri">写真を撮る・選ぶ<input type="file" accept="image/*" capture="environment" id="f-front"></label>
-        <button id="ai-front">AIで再検出</button>
-        <button id="clr-front">点を打ち直す</button>
-      </div>
-    </div>
-    <div class="view" id="v-side">
-      <div class="vh"><h3>側面</h3><span class="tag" id="tag-side">サンプル写真</span></div>
-      <div class="stage"><canvas id="cv-side" width="600" height="900"></canvas></div>
-      <div class="status" id="st-side"></div>
-      <div class="row">
-        <label class="btn pri">写真を撮る・選ぶ<input type="file" accept="image/*" capture="environment" id="f-side"></label>
-        <button id="ai-side">AIで再検出</button>
-        <button id="clr-side">点を打ち直す</button>
-        <button id="flip">向き：<span id="facing">右向き</span></button>
-      </div>
-    </div>
-  </div>
-</div></section>
-
-<style>
-.karte{padding:26px 0}
-.sum{display:grid;grid-template-columns:auto minmax(0,1fr);gap:20px;align-items:center;margin:14px 0 18px;padding:18px;border-radius:16px;background:var(--deep);color:#fff}
-.score{font-size:clamp(64px,14vw,96px);font-weight:900;line-height:1}
-.score small{font-size:20px;font-weight:700;margin-left:4px}
-.sum h3{font-size:clamp(22px,4.5vw,30px);font-weight:900}
-.sum p{margin:6px 0 0;color:#c9d6ee}
-.delta{display:inline-block;margin-top:6px;font-weight:700}
+.view{background:var(--surface);border-radius:var(--r-xl);box-shadow:var(--shadow-1);padding:var(--s2);display:grid;gap:12px}
+.vh{display:flex;justify-content:space-between;align-items:center;gap:var(--s1);flex-wrap:wrap}
+.vh h3{font-size:17px;font-weight:700}
+.stage{position:relative;background:#0F1A2B;border-radius:var(--r-md);overflow:hidden;touch-action:none;aspect-ratio:2/3}
+.stage canvas{display:block;width:100%;height:100%}
+.stage::after{content:"";position:absolute;left:0;right:0;top:-30%;height:30%;background:linear-gradient(180deg,rgba(0,166,180,0),rgba(0,166,180,.35) 85%,#5FE3EC);opacity:0;pointer-events:none}
+.stage.scanning::after{opacity:1;animation:scan 1.6s linear infinite}
+@keyframes scan{to{top:100%}}
+.status{font-size:14px;color:var(--text-2);min-height:1.6em}
+.status b{color:var(--primary-ink)}
+.row{display:flex;gap:var(--s1);flex-wrap:wrap}
+.row .btn{min-height:48px;font-size:15px;padding:0 var(--s2)}
+.sum{display:grid;grid-template-columns:auto minmax(0,1fr);gap:var(--s3);align-items:center}
+.score{font:700 64px/1 "Inter";color:var(--primary-ink)}
+.score small{font:700 16px var(--font);margin-left:4px;color:var(--text-2)}
+.sum h3{font-size:20px;font-weight:700}
+.sum p{color:var(--text-2);font-size:15px;margin-top:4px}
+.delta{display:inline-block;margin-top:8px;font-weight:700;font-size:14px}
 .mets{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:12px}
 @media(max-width:760px){.mets{grid-template-columns:minmax(0,1fr)}.sum{grid-template-columns:minmax(0,1fr)}}
-.met{border:1.5px solid var(--line);border-radius:14px;padding:12px 14px;display:grid;gap:6px}
-.mt{display:flex;justify-content:space-between;gap:8px;align-items:baseline}
-.mt b{font-size:16px}
-.mv{font-size:26px;font-weight:900;white-space:nowrap}
-.mv small{font-size:13px;color:var(--mut);margin-left:2px}
-.lv{font-size:12px;font-weight:700;padding:2px 8px;border-radius:99px;color:#fff;white-space:nowrap}
-.l0{background:var(--ok)}.l1{background:var(--warn);color:#1a1200}.l2{background:var(--bad)}
-.bar{position:relative;height:10px;border-radius:99px;background:linear-gradient(90deg,var(--ok) 0 var(--a),var(--warn) var(--a) var(--b),var(--bad) var(--b));opacity:.85}
-.bar i{position:absolute;top:-4px;width:4px;height:18px;border-radius:2px;background:var(--ink);transform:translateX(-50%)}
-.mc{font-size:14px;color:var(--mut)}
-.mc em{font-style:normal;color:var(--ink);font-weight:700}
+.met{background:var(--surface);box-shadow:var(--shadow-1);border-radius:var(--r-md);padding:var(--s2);display:grid;gap:8px}
+.mt{display:flex;justify-content:space-between;gap:var(--s1);align-items:baseline}
+.mt b{font-size:15px}
+.mv{font:700 24px/1 "Inter";white-space:nowrap}
+.mv small{font-size:13px;color:var(--text-2);margin-left:2px}
+.lv{display:inline-flex;align-items:center;gap:4px;font-size:12px;font-weight:700;padding:3px 10px;border-radius:99px;white-space:nowrap}
+.lv svg.ic{width:14px;height:14px}
+.l0{background:var(--success-soft);color:var(--success-ink)}.l1{background:var(--warning-soft);color:var(--warning-ink)}.l2{background:var(--danger-soft);color:var(--danger-ink)}
+.bar{position:relative;height:8px;border-radius:99px;background:linear-gradient(90deg,var(--success) 0 var(--a),var(--warning) var(--a) var(--b),var(--danger) var(--b));opacity:.8}
+.bar i{position:absolute;top:-5px;width:4px;height:18px;border-radius:2px;background:var(--text);transform:translateX(-50%)}
+.mc{font-size:14px;color:var(--text-2)}
+.mc em{font-style:normal;color:var(--text);font-weight:500}
 .prev{font-size:13px;font-weight:700}
-.up{color:var(--ok)}.down{color:var(--bad)}
-</style>
-<section class="karte"><div class="wrap">
-  <h2>分析カルテ</h2>
-  <div class="sum">
-    <div class="score" id="score">--<small>点</small></div>
-    <div><h3 id="type">--</h3><p id="typeText"></p><span class="delta" id="sdelta"></span></div>
-  </div>
-  <div class="mets" id="mets"></div>
-  <p class="note">数値は写真から測った目安で、医療的な診断ではありません。撮影の角度や服装でも変わります。</p>
-</div></section>
-
-<style>
-.plan{background:var(--card);padding:26px 0}
-.pg{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:20px;margin-top:12px}
+.up{color:var(--success-ink)}.down{color:var(--danger-ink)}
+.pg{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:var(--s2)}
 @media(max-width:760px){.pg{grid-template-columns:minmax(0,1fr)}}
-.pg h3{font-size:19px;font-weight:900;margin-bottom:8px}
-.pg ul{margin:0;padding:0;list-style:none;display:grid;gap:8px}
-.pg li{background:var(--bg);border-radius:12px;padding:10px 12px;border-left:5px solid var(--acc)}
-.pg li.r{border-left-color:var(--warn)}
-.pg li b{display:block}
-.pg li span{font-size:14px;color:var(--mut)}
-details{margin-top:16px}
-summary{cursor:pointer;font-weight:700;min-height:44px;display:flex;align-items:center}
-.menuset{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:10px}
-@media(max-width:600px){.menuset{grid-template-columns:minmax(0,1fr)}}
-.menuset label{font-size:13px;color:var(--mut);display:grid;gap:4px}
+.pg h3{font-size:16px;font-weight:700;margin-bottom:var(--s1)}
+.pg ul{margin:0;padding:0;list-style:none;display:grid;gap:var(--s1)}
+.pg li{background:var(--bg);border-radius:var(--r-sm);padding:12px 14px;border-left:4px solid var(--primary)}
+.pg li.r{border-left-color:var(--warning)}
+.pg li b{display:block;font-size:15px}
+.pg li span{font-size:14px;color:var(--text-2)}
+.actions{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:var(--s1)}
+.actions .wide{grid-column:1/-1}
+.modal{position:fixed;inset:0;background:rgba(22,36,61,.55);display:none;place-items:center;padding:var(--s2);z-index:25}
+.modal.on{display:grid;animation:fade var(--dur)}
+.mb{background:var(--surface);border-radius:var(--r-xl);padding:var(--s2);max-width:560px;width:100%;max-height:92vh;overflow:auto;display:grid;gap:12px}
+.mb img{width:100%;border-radius:12px}
+.mb textarea{min-height:240px;font-size:14px;width:100%;border:1px solid var(--line);border-radius:12px;padding:12px}
+.disclaimer{display:flex;gap:10px;align-items:flex-start;padding:var(--s2);border-radius:var(--r-md);background:var(--surface);box-shadow:var(--shadow-1);margin-top:var(--s2)}
+.disclaimer svg.ic{color:var(--primary-ink);margin-top:2px}
 </style>
-<section class="plan"><div class="wrap">
-  <h2>将来のリスクとおすすめプログラム</h2>
+<section class="screen" id="s-measure" aria-label="測定">
+ <div class="appbar">
+  <button class="icon-btn" id="m-back" aria-label="ホームへ戻る"><i data-ic="chevron-left"></i></button>
+  <h1>測定</h1>
+  <span class="chip chip-mute" id="m-demo" hidden>デモ</span>
+ </div>
+ <div class="card">
+  <div class="m-client">
+   <label class="field">お客様名<input id="cname" placeholder="例：大分 花子" autocomplete="off" list="client-names"></label>
+   <label class="field">測定日<input id="cdate" type="date"></label>
+   <label class="field memo">メモ<input id="cmemo" placeholder="主訴・気になるところなど"></label>
+  </div>
+  <datalist id="client-names"></datalist>
+ </div>
+
+ <div class="sec-title"><h2>撮影・ポイント確認</h2></div>
+ <p class="note" style="margin-bottom:12px">全身が枠に収まるように、正面と真横から1枚ずつ。カメラは腰の高さで水平に構えます。AIが点を打ったあと、ずれた点は指でドラッグして直せます。</p>
+ <div class="views">
+  <div class="view" id="v-front">
+   <div class="vh"><h3>正面</h3><span class="chip chip-mute" id="tag-front">未測定</span></div>
+   <div class="stage" id="stage-front"><canvas id="cv-front" width="600" height="900"></canvas></div>
+   <div class="status" id="st-front" role="status"></div>
+   <div class="row">
+    <label class="btn btn-primary"><i data-ic="camera"></i>撮影・選択<input type="file" accept="image/*" capture="environment" id="f-front"></label>
+    <button class="btn" id="ai-front"><i data-ic="sparkles"></i>AIで再検出</button>
+    <button class="btn" id="clr-front"><i data-ic="refresh-cw"></i>打ち直す</button>
+   </div>
+  </div>
+  <div class="view" id="v-side">
+   <div class="vh"><h3>側面</h3><span class="chip chip-mute" id="tag-side">未測定</span></div>
+   <div class="stage" id="stage-side"><canvas id="cv-side" width="600" height="900"></canvas></div>
+   <div class="status" id="st-side" role="status"></div>
+   <div class="row">
+    <label class="btn btn-primary"><i data-ic="camera"></i>撮影・選択<input type="file" accept="image/*" capture="environment" id="f-side"></label>
+    <button class="btn" id="ai-side"><i data-ic="sparkles"></i>AIで再検出</button>
+    <button class="btn" id="clr-side"><i data-ic="refresh-cw"></i>打ち直す</button>
+    <button class="btn" id="flip"><i data-ic="flip-horizontal-2"></i>向き：<span id="facing">右向き</span></button>
+   </div>
+  </div>
+ </div>
+
+ <div class="sec-title"><h2>分析カルテ</h2></div>
+ <div class="card">
+  <div class="sum">
+   <div class="score" id="score">--<small>点</small></div>
+   <div><h3 id="type">--</h3><p id="typeText"></p><span class="delta" id="sdelta"></span></div>
+  </div>
+ </div>
+ <div class="mets" id="mets" style="margin-top:12px"></div>
+
+ <div class="sec-title"><h2>気をつけたいポイントとおすすめ</h2></div>
+ <div class="card">
   <div class="pg">
-    <div><h3>このままだと起こりやすいこと</h3><ul id="risks"></ul></div>
-    <div><h3>おすすめのプログラム</h3><ul id="progs"></ul></div>
+   <div><h3>姿勢から考えられること</h3><ul id="risks"></ul></div>
+   <div><h3>おすすめのプログラム</h3><ul id="progs"></ul></div>
   </div>
-  <details>
-    <summary>おすすめメニューを自分の店のメニューに変える</summary>
-    <p class="note">項目ごとに、提案するメニュー名を書き換えられます。このブラウザに保存されます。</p>
-    <div class="menuset" id="menuset"></div>
-  </details>
-</div></section>
+ </div>
 
-<style>
-.hist{padding:26px 0}
-.hl{display:grid;gap:8px;margin-top:12px}
-.hi{display:grid;grid-template-columns:56px 56px minmax(0,1fr) auto;gap:10px;align-items:center;border:1.5px solid var(--line);border-radius:12px;padding:8px}
-.hi img{width:56px;height:84px;object-fit:cover;border-radius:6px;background:#0b111a}
-.hi b{display:block}
-.hi .sc{font-size:24px;font-weight:900}
-.modal{position:fixed;inset:0;background:#000c;display:none;place-items:center;padding:16px;z-index:9}
-.modal.on{display:grid}
-.mb{background:var(--bg);border-radius:16px;padding:14px;max-width:560px;width:100%;max-height:92vh;overflow:auto;display:grid;gap:10px}
-.mb img{width:100%;border-radius:8px}
-.mb textarea{min-height:240px;font-size:14px}
-</style>
-<section class="hist"><div class="wrap">
-  <h2>保存・前回との比較</h2>
-  <p class="note">保存したカルテはこの端末のブラウザに残ります。同じお客様名で保存すると、前回との差がカルテに出ます。</p>
-  <div class="row" style="margin-top:12px">
-    <button class="pri" id="save">このカルテを保存</button>
-    <button id="report">レポート画像を作る</button>
-    <button id="copy">文章でコピー</button>
-  </div>
-  <div class="hl" id="hist"></div>
-</div></section>
+ <div class="sec-title"><h2>保存・出力</h2></div>
+ <div class="actions">
+  <button class="btn btn-primary btn-lg wide" id="save"><i data-ic="save"></i>このカルテを保存</button>
+  <button class="btn" id="report"><i data-ic="image"></i>レポート画像</button>
+  <button class="btn" id="copy"><i data-ic="copy"></i>文章をコピー</button>
+ </div>
+ <div class="disclaimer"><i data-ic="info"></i><p class="note">この結果は写真から測った姿勢の目安で、医療的な診断ではありません。撮影の角度や服装によっても数値は変わります。痛みや不調がある場合は医療機関にご相談ください。</p></div>
+</section>
 
+<nav class="tabbar" aria-label="メインメニュー"><ul>
+ <li><button class="tab" data-go="home"><i data-ic="house"></i>ホーム</button></li>
+ <li><button class="tab" data-go="clients"><i data-ic="users"></i>顧客</button></li>
+ <li><button class="tab tab-main" data-go="measure" aria-label="測定"><span class="fab"><i data-ic="scan-line"></i></span><span>測定</span></button></li>
+ <li><button class="tab" data-go="history"><i data-ic="history"></i>履歴</button></li>
+ <li><button class="tab" data-go="settings"><i data-ic="settings"></i>設定</button></li>
+</ul></nav>
+
+<div class="toast" id="toast" role="status" aria-live="polite"></div>
+<div class="dlg" id="dlg" role="dialog" aria-modal="true"><div class="sheet"><h3 id="dlg-t"></h3><p class="note" id="dlg-m"></p><div class="list" id="dlg-b"></div></div></div>
 <div class="modal" id="modal"><div class="mb">
-  <div class="vh"><b id="mtitle">レポート</b><button id="mclose">閉じる</button></div>
-  <div id="mbody"></div>
+ <div class="vh"><b id="mtitle">レポート</b><button class="icon-btn" id="mclose" aria-label="閉じる"><i data-ic="x"></i></button></div>
+ <div id="mbody"></div>
 </div></div>
+</div>
 
 <script>
 {
@@ -222,11 +415,11 @@ function mannequin(view){
 }
 
 /* ---------- 描画 ---------- */
-const COL={line:'#ffffff',pt:'#ff5a36',plumb:'#2fd2ff',lvl:'#ffd23f'};
+const COL={line:'#ffffff',pt:'#00A6B4',plumb:'#2fd2ff',lvl:'#ffd23f'};
 function drawView(view,ctx,W,H,showLabels){
  const v=V[view],s=Math.min(W/v.w,H/v.h),ox=(W-v.w*s)/2,oy=(H-v.h*s)/2,P=k=>v.pts[k]&&[ox+v.pts[k][0]*s,oy+v.pts[k][1]*s];
  ctx.fillStyle='#0b111a';ctx.fillRect(0,0,W,H);
- if(v.img)ctx.drawImage(v.img,ox,oy,v.w*s,v.h*s);
+ if(v.img)ctx.drawImage(v.img,ox,oy,v.w*s,v.h*s);else{drawGuide(view,ctx,W,H);return {s,ox,oy}}
  const u=Math.max(W,H)/900;
  ctx.lineCap='round';
  const seg=(a,b,c,w,dash)=>{const A=P(a),B=P(b);if(!A||!B)return;ctx.setLineDash(dash||[]);ctx.strokeStyle=c;ctx.lineWidth=w*u;ctx.beginPath();ctx.moveTo(...A);ctx.lineTo(...B);ctx.stroke();ctx.setLineDash([])};
@@ -251,9 +444,8 @@ function render(view){
  if(cv.width!==W||cv.height!==H){cv.width=W;cv.height=H}
  V[view].tf=drawView(view,cv.getContext('2d'),W,H,true);
  V[view].dpr=dpr;
- $('tag-'+view).style.display=V[view].sample?'':'none';
  const miss=KEYS[view].find(([k])=>!V[view].pts[k]);
- if(miss)setStatus(view,`次の点をタップ：<b>${miss[1]}</b>`);
+ if(!V[view].img)setStatus(view,'「撮影・選択」から写真を入れてください。');else if(miss&&!V[view].busy)setStatus(view,`次の点をタップ：<b>${miss[1]}</b>`);
 }
 function setStatus(view,h){$('st-'+view).innerHTML=h}
 
@@ -262,11 +454,12 @@ function setStatus(view,h){$('st-'+view).innerHTML=h}
  const cv=$('cv-'+view);let drag=null;
  const toImg=e=>{const r=cv.getBoundingClientRect(),v=V[view],t=v.tf,d=v.dpr;return[((e.clientX-r.left)*d-t.ox)/t.s,((e.clientY-r.top)*d-t.oy)/t.s]};
  cv.addEventListener('pointerdown',e=>{
+  if(!V[view].img||V[view].busy)return;
   const v=V[view],p=toImg(e),tol=34*v.dpr/v.tf.s;let best=null,bd=1e9;
   KEYS[view].forEach(([k])=>{const q=v.pts[k];if(!q)return;const d=Math.hypot(q[0]-p[0],q[1]-p[1]);if(d<bd){bd=d;best=k}});
-  if(best&&bd<tol){drag=best;cv.setPointerCapture(e.pointerId);e.preventDefault();return}
+  if(best&&bd<tol){drag=best;setState(view,'manual');cv.setPointerCapture(e.pointerId);e.preventDefault();return}
   const miss=KEYS[view].find(([k])=>!v.pts[k]);
-  if(miss){v.pts[miss[0]]=p;render(view);update();const n=KEYS[view].find(([k])=>!v.pts[k]);if(!n)setStatus(view,'すべての点がそろいました。ずれていればドラッグで直せます。')}
+  if(miss){setState(view,'manual');v.pts[miss[0]]=p;render(view);update();const n=KEYS[view].find(([k])=>!v.pts[k]);if(!n)setStatus(view,'すべての点がそろいました。ずれていればドラッグで直せます。')}
  });
  cv.addEventListener('pointermove',e=>{if(!drag)return;const v=V[view],p=toImg(e);v.pts[drag]=[Math.max(0,Math.min(v.w,p[0])),Math.max(0,Math.min(v.h,p[1]))];render(view);update()});
  const end=()=>{drag=null};cv.addEventListener('pointerup',end);cv.addEventListener('pointercancel',end);
@@ -295,11 +488,11 @@ function getPose(){
 }
 async function detect(view){
  const v=V[view];if(!v.img)return;
- setStatus(view,'AIが姿勢を読み取っています…（初回はAIの読み込みに少し時間がかかります）');
+ v.busy=true;setState(view,'ai');setStatus(view,'AIが姿勢を読み取っています…（初回はAIの読み込みに少し時間がかかります）');
  try{
   const p=await getPose();
   const lm=await new Promise((res,rej)=>{p.onResults(r=>res(r.poseLandmarks||null));p.reset();p.send({image:v.img}).catch(rej);setTimeout(()=>rej(new Error('timeout')),30000)});
-  if(!lm){setStatus(view,'人が見つかりませんでした。全身が入った写真にするか、点を手でタップしてください。');v.pts={};render(view);update();return}
+  if(!lm){v.busy=false;setState(view,'fail');setStatus(view,'人が見つかりませんでした。全身が入った写真にするか、点を手でタップしてください。');v.pts={};render(view);update();return}
   const P=i=>[lm[i].x*v.w,lm[i].y*v.h];
   v.pts={};
   if(view==='front')KEYS.front.forEach(([k,,i])=>v.pts[k]=P(i));
@@ -308,15 +501,16 @@ async function detect(view){
    KEYS.side.forEach(r=>v.pts[r[0]]=P(r[2+j]));
    const ear=lm[j?8:7],nose=lm[0];v.facing=nose.x>=ear.x?1:-1;$('facing').textContent=v.facing>0?'右向き':'左向き';
   }
-  render(view);update();
+  v.busy=false;setState(view,'ok');render(view);update();
   setStatus(view,'AIが点を打ちました。ずれていればドラッグで直せます。');
  }catch(e){
-  v.pts={};render(view);update();
+  v.busy=false;setState(view,'fail');v.pts={};render(view);update();
   setStatus(view,'AIを読み込めなかったので、手で点を打ってください。次：<b>'+KEYS[view][0][1]+'</b>');
  }
 }
 function loadFile(view,file){
  if(!file)return;
+ setState(view,'loading');setStatus(view,'画像を読み込んでいます…');$('m-demo').hidden=true;
  const url=URL.createObjectURL(file),im=new Image();
  im.onload=()=>{
   const m=1400,sc=Math.min(1,m/Math.max(im.naturalWidth,im.naturalHeight));
@@ -325,7 +519,7 @@ function loadFile(view,file){
   Object.assign(V[view],{img:c,w:c.width,h:c.height,pts:{},sample:false});
   render(view);update();detect(view);
  };
- im.onerror=()=>setStatus(view,'この画像は読み込めませんでした。JPEGかPNGでお試しください。');
+ im.onerror=()=>setState(view,'fail')||setStatus(view,'この画像は読み込めませんでした。JPEGかPNGでお試しください。');
  im.src=url;
 }
 
@@ -345,34 +539,34 @@ function metrics(){
   const tilt=(L,R)=>Math.atan2(L[1]-R[1],Math.abs(L[0]-R[0])||1)*D;
   const h=tilt(f.earL,f.earR),sh=tilt(f.shL,f.shR),hp=tilt(f.hipL,f.hipR);
   out.push({id:'head',v:'正面',name:'頭の傾き',val:Math.abs(h),unit:'°',a:2,b:4,dir:Math.abs(h)<.5?'まっすぐ':h>0?'頭が左に傾いています':'頭が右に傾いています',
-   risk:'首や肩の片側だけがこりやすく、頭痛や目の疲れにつながりやすくなります。'});
+   risk:'首や肩の片側に負担がかかりやすい姿勢と言われています。頭痛や目の疲れを感じる方もいます。'});
   out.push({id:'shoulder',v:'正面',name:'肩の高さの差',val:Math.abs(sh),unit:'°',a:2,b:4,dir:Math.abs(sh)<.5?'左右そろっています':sh>0?'左肩が下がっています':'右肩が下がっています',
-   risk:'片側の肩こり・腕のしびれ、バッグを持つ側のクセが固定されやすくなります。'});
+   risk:'左右の肩の高さに差があると、片側の肩まわりに負担が偏りやすいと言われています。'});
   out.push({id:'pelvis',v:'正面',name:'骨盤の傾き',val:Math.abs(hp),unit:'°',a:1.5,b:3.5,dir:Math.abs(hp)<.5?'左右そろっています':hp>0?'骨盤の左側が下がっています':'骨盤の右側が下がっています',
-   risk:'腰痛や股関節の違和感、脚の長さの左右差を感じやすくなります。'});
+   risk:'骨盤の左右差は、腰や股関節まわりの負担の偏りにつながることがあります。'});
   const em=mid(f.earL,f.earR),am=mid(f.ankL,f.ankR),sm=mid(f.shL,f.shR),H=Math.abs(am[1]-em[1])||1,dir=Math.sign(f.ankL[0]-f.ankR[0])||1;
   const c=(sm[0]-am[0])*dir/H*100;
   out.push({id:'center',v:'正面',name:'重心の左右ズレ',val:Math.abs(c),unit:'%',a:1.5,b:3,dir:Math.abs(c)<.3?'中心にあります':c>0?'上半身が左に寄っています':'上半身が右に寄っています',
-   risk:'片足に体重がかかり続け、膝・足首の負担やふらつきにつながりやすくなります。'});
+   risk:'片足に体重が乗りやすい立ち方で、膝や足首の負担が偏ることがあります。'});
   const kg=Math.abs(f.kneeL[0]-f.kneeR[0]),ag=Math.abs(f.ankL[0]-f.ankR[0]),k=(kg-ag)/H*100;
   out.push({id:'knee',v:'正面',name:'膝のすき間（参考）',val:Math.abs(k),unit:'%',a:3,b:6,dir:Math.abs(k)<3?'まっすぐに近い脚です':k>0?'O脚の傾向があります':'X脚の傾向があります',
-   risk:'膝の内側・外側に負担が偏り、将来の膝の痛みにつながりやすくなります。'});
+   risk:'膝の内側・外側に負担が偏りやすい脚のラインと言われています。'});
  }
  if(okS){
   const F=V.side.facing,ang=(top,bot)=>Math.atan2((top[0]-bot[0])*F,(bot[1]-top[1])||1)*D;
   const hf=ang(s.ear,s.sh),tr=ang(s.sh,s.hip),pv=ang(s.hip,s.ank);
   out.push({id:'headFwd',v:'側面',name:'頭の前方突出',val:Math.max(0,hf),unit:'°',a:10,b:20,dir:hf<10?'頭は肩の上にのっています':'頭が肩より前に出ています（ストレートネック傾向）',
-   risk:'首・肩のこり、頭痛、呼吸が浅くなる原因になりやすいです。頭が前に出るほど首の負担は大きくなります。'});
+   risk:'頭が前に出ると首まわりの筋肉への負担が増えやすく、首・肩のこりを感じる方が多い姿勢です。'});
   out.push({id:'trunk',v:'側面',name:'上半身の傾き',val:Math.abs(tr),unit:'°',a:5,b:10,dir:Math.abs(tr)<1?'まっすぐです':tr>0?'上半身が前に傾いています（猫背傾向）':'上半身が後ろに反っています',
-   risk:'背中の丸まりが固まると、肩こり・腰痛、見た目の老け感につながりやすくなります。'});
+   risk:'背中が丸まった姿勢が続くと、肩や腰まわりに負担がかかりやすいと言われています。'});
   out.push({id:'pelvisS',v:'側面',name:'骨盤の前後位置',val:Math.abs(pv),unit:'°',a:5,b:9,dir:Math.abs(pv)<1?'くるぶしの真上です':pv>0?'骨盤が前に出ています（スウェイバック傾向）':'骨盤が後ろに引けています（反り腰傾向）',
-   risk:'腰や股関節に負担が集まり、ぽっこりお腹やお尻の下がりも目立ちやすくなります。'});
+   risk:'骨盤の前後の位置がずれると、腰まわりに負担が集まりやすいと言われています。'});
   const v1=[s.hip[0]-s.knee[0],s.hip[1]-s.knee[1]],v2=[s.ank[0]-s.knee[0],s.ank[1]-s.knee[1]];
   const inner=Math.acos(Math.max(-1,Math.min(1,(v1[0]*v2[0]+v1[1]*v2[1])/(Math.hypot(...v1)*Math.hypot(...v2)||1))))*D;
   const lineX=s.hip[0]+(s.ank[0]-s.hip[0])*((s.knee[1]-s.hip[1])/((s.ank[1]-s.hip[1])||1)),ahead=(s.knee[0]-lineX)*F;
   const kd=180-inner;
   out.push({id:'kneeS',v:'側面',name:'膝の曲がり・反り',val:kd,unit:'°',a:5,b:10,dir:kd<2?'まっすぐです':ahead>0?'膝が少し曲がっています':'膝が後ろに反っています（反張膝傾向）',
-   risk:'膝が反る・曲がるクセは、膝の痛みや太ももの張りにつながりやすくなります。'});
+   risk:'膝が反る・曲がるクセは、膝まわりや太ももに負担がかかることがあります。'});
  }
  out.forEach(m=>{m.lv=lvl(m.val,m.a,m.b);m.menu=MENU[m.id]});
  return out;
@@ -397,23 +591,23 @@ let HIST=store.get('miel-hist',[]);
 function prevOf(name){const n=(name||'').trim();if(!n)return null;return HIST.filter(h=>h.name===n).sort((a,b)=>b.t-a.t)[0]||null}
 
 function update(){
- const ms=metrics(),sc=score(ms),pr=prevOf($('cname').value);
- $('score').innerHTML=(sc??'--')+'<small>点</small>';
- const [tn,tt]=postureType(ms);$('type').textContent=tn;$('typeText').textContent=tt;
+ const ms=metrics(),sc=score(ms),pr=prevOf($('cname').value),done=ms.some(m=>m.v==='正面')&&ms.some(m=>m.v==='側面');
+ $('score').innerHTML=(done?sc:'--')+'<small>点</small>';
+ const [tn,tt]=done?postureType(ms):['測定待ち','正面と側面の骨格ポイントがそろうと、総合スコアと姿勢タイプが表示されます。'];$('type').textContent=tn;$('typeText').textContent=tt;
  const sd=$('sdelta');
- if(pr&&sc!=null){const d=sc-pr.score;sd.textContent=`前回（${pr.date}）${pr.score}点 → ${d>=0?'+':''}${d}点`;sd.style.color=d>=0?'#8fe3a8':'#ffb3a3'}else sd.textContent='';
+ if(done&&pr&&pr.score!=null){const d=sc-pr.score;sd.textContent=`前回（${pr.date}）${pr.score}点 → ${d>=0?'+':''}${d}点`;sd.style.color=d>=0?'var(--success-ink)':'var(--danger-ink)'}else sd.textContent='';
  $('mets').innerHTML=ms.length?ms.map(m=>{
   const mx=m.b*1.6,pos=Math.min(m.val/mx,1)*100,pv=pr&&pr.m[m.id];
   let pt='';if(pv!=null){const d=m.val-pv;pt=`<span class="prev ${d<=0?'up':'down'}">前回 ${fmt(pv)}${m.unit} → ${d<=0?'改善':'悪化'} ${fmt(Math.abs(d))}${m.unit}</span>`}
-  return `<div class="met"><div class="mt"><b>${esc(m.v)}｜${esc(m.name)}</b><span class="lv l${m.lv}">${LVTXT[m.lv]}</span></div>
+  return `<div class="met"><div class="mt"><b>${esc(m.v)}｜${esc(m.name)}</b>${lvBadge(m.lv)}</div>
   <div class="mt"><span class="mc"><em>${esc(m.dir)}</em></span><span class="mv">${fmt(m.val)}<small>${m.unit}</small></span></div>
   <div class="bar" style="--a:${m.a/mx*100}%;--b:${m.b/mx*100}%"><i style="left:${pos}%"></i></div>${pt}</div>`}).join('')
  :'<p class="note">正面か側面の点がそろうと、ここに数値が出ます。</p>';
  const bad=ms.filter(m=>m.lv>0).sort((a,b)=>b.lv-a.lv||b.val/b.b-a.val/a.b);
- $('risks').innerHTML=bad.length?bad.map(m=>`<li class="r"><b>${esc(m.name)}：${esc(m.dir)}</b><span>${esc(m.risk)}</span></li>`).join(''):'<li class="r"><b>大きなリスクは見当たりません</b><span>今の姿勢を保つための定期チェックがおすすめです。</span></li>';
+ $('risks').innerHTML=!done?WAIT:bad.length?bad.map(m=>`<li class="r"><b>${esc(m.name)}：${esc(m.dir)}</b><span>${esc(m.risk)}</span></li>`).join(''):'<li class="r"><b>目立つ傾きは見られませんでした</b><span>今の姿勢を保つために、定期的なチェックがおすすめです。</span></li>';
  const seen=new Set();
- $('progs').innerHTML=bad.length?bad.filter(m=>!seen.has(m.menu)&&seen.add(m.menu)).slice(0,4).map((m,i)=>`<li><b>${i+1}. ${esc(m.menu)}</b><span>${esc(m.name)}（${LVTXT[m.lv]}）の改善に</span></li>`).join(''):'<li><b>姿勢キープのメンテナンス</b><span>月1回の姿勢チェックで変化を見ていきましょう。</span></li>';
- return {ms,sc};
+ $('progs').innerHTML=!done?WAIT:bad.length?bad.filter(m=>!seen.has(m.menu)&&seen.add(m.menu)).slice(0,4).map((m,i)=>`<li><b>${i+1}. ${esc(m.menu)}</b><span>${esc(m.name)}（${LVTXT[m.lv]}）の改善に</span></li>`).join(''):'<li><b>姿勢キープのメンテナンス</b><span>月1回の姿勢チェックで変化を見ていきましょう。</span></li>';
+ return {ms,sc,done};
 }
 
 /* ---------- メニュー設定 ---------- */
@@ -425,18 +619,19 @@ $('menuset').addEventListener('input',e=>{const k=e.target.dataset.k;if(!k)retur
 function thumb(view){const c=document.createElement('canvas');c.width=120;c.height=180;drawView(view,c.getContext('2d'),120,180,false);return c.toDataURL('image/jpeg',.7)}
 function renderHist(){
  const list=[...HIST].sort((a,b)=>b.t-a.t);
- $('hist').innerHTML=list.length?list.map(h=>`<div class="hi"><img src="${h.tf}" alt="正面"><img src="${h.ts}" alt="側面"><div><b>${esc(h.name||'名前なし')}</b><span class="note">${esc(h.date)}｜${esc(h.type)}</span></div><div style="text-align:right"><div class="sc">${h.score}</div><button data-del="${h.t}" style="min-height:36px;padding:0 10px;font-size:13px">削除</button></div></div>`).join('')
- :'<p class="note">まだ保存したカルテはありません。</p>';
+ $('hist').innerHTML=list.length?list.map(h=>`<div class="hi"><img src="${h.tf}" alt="正面"><img src="${h.ts}" alt="側面"><div><b>${esc(h.name||'名前なし')}</b><span class="note">${esc(h.date)}｜${esc(h.type)}</span></div><div style="text-align:right"><div class="sc">${h.score}</div><button class="hist-del" data-del="${h.t}">削除</button></div></div>`).join('')
+ :EMPTY_HIST;
+ renderShell();
 }
-$('hist').addEventListener('click',e=>{const t=e.target.dataset.del;if(!t)return;if(e.target.dataset.sure){HIST=HIST.filter(h=>String(h.t)!==t);store.set('miel-hist',HIST);renderHist();update()}else{e.target.dataset.sure=1;e.target.textContent='本当に削除'}});
+$('hist').addEventListener('click',e=>{const t=e.target.dataset.del;if(!t)return;if(e.target.dataset.sure){HIST=HIST.filter(h=>String(h.t)!==t);store.set('miel-hist',HIST);renderHist();update()}else{e.target.dataset.sure=1;e.target.classList.add('sure');e.target.textContent='本当に削除'}});
 $('save').addEventListener('click',()=>{
- const {ms,sc}=update();if(!ms.length){flash('save','点がそろってから保存してください');return}
+ const {ms,sc,done}=update();if(!done){toast('正面と側面の点がそろってから保存してください','alert');return}
  const m={};ms.forEach(x=>m[x.id]=Math.round(x.val*10)/10);
  HIST.push({t:Date.now(),name:$('cname').value.trim(),date:$('cdate').value||today(),memo:$('cmemo').value,score:sc,type:postureType(ms)[0],m,tf:thumb('front'),ts:thumb('side')});
  if(!store.set('miel-hist',HIST)){HIST.shift();store.set('miel-hist',HIST)}
- renderHist();flash('save','保存しました');
+ addClient($('cname').value);renderHist();toast('カルテを保存しました','ok');
 });
-function flash(id,t){const b=$(id),o=b.textContent;b.textContent=t;setTimeout(()=>b.textContent=o,1600)}
+function flash(id,t){toast(t,'ok')}
 
 /* ---------- レポート ---------- */
 function reportText(){
@@ -458,18 +653,18 @@ $('report').addEventListener('click',()=>{
  const {ms,sc}=update(),[tn]=postureType(ms),W=1080,c=document.createElement('canvas');
  const rows=ms.length;c.width=W;c.height=300+760+rows*64+60;const x=c.getContext('2d');
  x.fillStyle='#fff';x.fillRect(0,0,W,c.height);
- x.fillStyle='#0d2a5c';x.fillRect(0,0,W,260);
- x.fillStyle='#fff';x.font='900 52px "Zen Kaku Gothic New",sans-serif';x.fillText('姿勢カルテ',48,90);
- x.font='500 30px "Zen Kaku Gothic New",sans-serif';x.fillStyle='#c9d6ee';x.fillText(`${$('cname').value||'お客様'}　${$('cdate').value||today()}`,48,140);
- x.fillStyle='#fff';x.font='900 120px "Zen Kaku Gothic New",sans-serif';x.textAlign='right';x.fillText(String(sc??'--'),W-120,170);
- x.font='700 34px sans-serif';x.fillText('点',W-48,170);x.font='700 34px "Zen Kaku Gothic New",sans-serif';x.fillText(tn,W-48,225);x.textAlign='left';
+ x.fillStyle='#16243D';x.fillRect(0,0,W,260);
+ x.fillStyle='#fff';x.font='900 52px "Noto Sans JP",sans-serif';x.fillText('姿勢カルテ',48,90);
+ x.font='500 30px "Noto Sans JP",sans-serif';x.fillStyle='#c9d6ee';x.fillText(`${$('cname').value||'お客様'}　${$('cdate').value||today()}`,48,140);
+ x.fillStyle='#fff';x.font='900 120px "Noto Sans JP",sans-serif';x.textAlign='right';x.fillText(String(sc??'--'),W-120,170);
+ x.font='700 34px sans-serif';x.fillText('点',W-48,170);x.font='700 34px "Noto Sans JP",sans-serif';x.fillText(tn,W-48,225);x.textAlign='left';
  const pw=480,ph=720;
  ['front','side'].forEach((v,i)=>{x.save();x.translate(40+i*(pw+40),290);const t=document.createElement('canvas');t.width=pw;t.height=ph;drawView(v,t.getContext('2d'),pw,ph,false);x.drawImage(t,0,0);
-  x.fillStyle='#0d2a5c';x.fillRect(0,0,110,46);x.fillStyle='#fff';x.font='700 26px "Zen Kaku Gothic New",sans-serif';x.fillText(i?'側面':'正面',26,32);x.restore()});
- let y=1070;const cl=['#1450c8','#e8a100','#ff5a36'];
+  x.fillStyle='#16243D';x.fillRect(0,0,110,46);x.fillStyle='#fff';x.font='700 26px "Noto Sans JP",sans-serif';x.fillText(i?'側面':'正面',26,32);x.restore()});
+ let y=1070;const cl=['#22B573','#F5A623','#EF6060'];
  ms.forEach(m=>{x.fillStyle='#f4f6f9';x.fillRect(40,y-44,W-80,56);x.fillStyle=cl[m.lv];x.fillRect(40,y-44,10,56);
-  x.fillStyle='#121a26';x.font='700 26px "Zen Kaku Gothic New",sans-serif';x.fillText(`${m.v}｜${m.name}`,66,y-8);
-  x.font='500 22px "Zen Kaku Gothic New",sans-serif';x.fillStyle='#5b6676';x.fillText(m.dir.slice(0,24),420,y-8);
+  x.fillStyle='#121a26';x.font='700 26px "Noto Sans JP",sans-serif';x.fillText(`${m.v}｜${m.name}`,66,y-8);
+  x.font='500 22px "Noto Sans JP",sans-serif';x.fillStyle='#5b6676';x.fillText(m.dir.slice(0,24),420,y-8);
   x.textAlign='right';x.fillStyle=cl[m.lv];x.font='900 28px sans-serif';x.fillText(`${fmt(m.val)}${m.unit} ${LVTXT[m.lv]}`,W-60,y-8);x.textAlign='left';y+=64});
  x.fillStyle='#5b6676';x.font='400 20px sans-serif';x.fillText('写真から測った目安です。医療的な診断ではありません。',40,c.height-28);
  openModal('レポート画像','<p class="note">画像を長押し（パソコンは右クリック）で保存できます。</p><img id="rimg" alt="姿勢カルテのレポート">');
@@ -485,18 +680,136 @@ $('report').addEventListener('click',()=>{
 $('flip').addEventListener('click',()=>{V.side.facing*=-1;$('facing').textContent=V.side.facing>0?'右向き':'左向き';update()});
 $('cname').addEventListener('input',update);
 
-/* ---------- 起動 ---------- */
+
+/* ========== アプリの枠（新UI） ========== */
+const ICONS={"house": "<path d=\"M15 21v-8a1 1 0 0 0-1-1h-4a1 1 0 0 0-1 1v8\" /> <path d=\"M3 10a2 2 0 0 1 .709-1.528l7-5.999a2 2 0 0 1 2.582 0l7 5.999A2 2 0 0 1 21 10v9a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2z\" />", "users": "<path d=\"M16 21v-2a4 4 0 0 0-4-4H6a4 4 0 0 0-4 4v2\" /> <circle cx=\"9\" cy=\"7\" r=\"4\" /> <path d=\"M22 21v-2a4 4 0 0 0-3-3.87\" /> <path d=\"M16 3.13a4 4 0 0 1 0 7.75\" />", "scan-line": "<path d=\"M3 7V5a2 2 0 0 1 2-2h2\" /> <path d=\"M17 3h2a2 2 0 0 1 2 2v2\" /> <path d=\"M21 17v2a2 2 0 0 1-2 2h-2\" /> <path d=\"M7 21H5a2 2 0 0 1-2-2v-2\" /> <path d=\"M7 12h10\" />", "history": "<path d=\"M3 12a9 9 0 1 0 9-9 9.75 9.75 0 0 0-6.74 2.74L3 8\" /> <path d=\"M3 3v5h5\" /> <path d=\"M12 7v5l4 2\" />", "settings": "<path d=\"M12.22 2h-.44a2 2 0 0 0-2 2v.18a2 2 0 0 1-1 1.73l-.43.25a2 2 0 0 1-2 0l-.15-.08a2 2 0 0 0-2.73.73l-.22.38a2 2 0 0 0 .73 2.73l.15.1a2 2 0 0 1 1 1.72v.51a2 2 0 0 1-1 1.74l-.15.09a2 2 0 0 0-.73 2.73l.22.38a2 2 0 0 0 2.73.73l.15-.08a2 2 0 0 1 2 0l.43.25a2 2 0 0 1 1 1.73V20a2 2 0 0 0 2 2h.44a2 2 0 0 0 2-2v-.18a2 2 0 0 1 1-1.73l.43-.25a2 2 0 0 1 2 0l.15.08a2 2 0 0 0 2.73-.73l.22-.39a2 2 0 0 0-.73-2.73l-.15-.08a2 2 0 0 1-1-1.74v-.5a2 2 0 0 1 1-1.74l.15-.09a2 2 0 0 0 .73-2.73l-.22-.38a2 2 0 0 0-2.73-.73l-.15.08a2 2 0 0 1-2 0l-.43-.25a2 2 0 0 1-1-1.73V4a2 2 0 0 0-2-2z\" /> <circle cx=\"12\" cy=\"12\" r=\"3\" />", "camera": "<path d=\"M14.5 4h-5L7 7H4a2 2 0 0 0-2 2v9a2 2 0 0 0 2 2h16a2 2 0 0 0 2-2V9a2 2 0 0 0-2-2h-3l-2.5-3z\" /> <circle cx=\"12\" cy=\"13\" r=\"3\" />", "chevron-left": "<path d=\"m15 18-6-6 6-6\" />", "x": "<path d=\"M18 6 6 18\" /> <path d=\"m6 6 12 12\" />", "plus": "<path d=\"M5 12h14\" /> <path d=\"M12 5v14\" />", "sparkles": "<path d=\"M9.937 15.5A2 2 0 0 0 8.5 14.063l-6.135-1.582a.5.5 0 0 1 0-.962L8.5 9.936A2 2 0 0 0 9.937 8.5l1.582-6.135a.5.5 0 0 1 .963 0L14.063 8.5A2 2 0 0 0 15.5 9.937l6.135 1.581a.5.5 0 0 1 0 .964L15.5 14.063a2 2 0 0 0-1.437 1.437l-1.582 6.135a.5.5 0 0 1-.963 0z\" /> <path d=\"M20 3v4\" /> <path d=\"M22 5h-4\" /> <path d=\"M4 17v2\" /> <path d=\"M5 18H3\" />", "copy": "<rect width=\"14\" height=\"14\" x=\"8\" y=\"8\" rx=\"2\" ry=\"2\" /> <path d=\"M4 16c-1.1 0-2-.9-2-2V4c0-1.1.9-2 2-2h10c1.1 0 2 .9 2 2\" />", "image": "<rect width=\"18\" height=\"18\" x=\"3\" y=\"3\" rx=\"2\" ry=\"2\" /> <circle cx=\"9\" cy=\"9\" r=\"2\" /> <path d=\"m21 15-3.086-3.086a2 2 0 0 0-2.828 0L6 21\" />", "save": "<path d=\"M15.2 3a2 2 0 0 1 1.4.6l3.8 3.8a2 2 0 0 1 .6 1.4V19a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2z\" /> <path d=\"M17 21v-7a1 1 0 0 0-1-1H8a1 1 0 0 0-1 1v7\" /> <path d=\"M7 3v4a1 1 0 0 0 1 1h7\" />", "user-round": "<circle cx=\"12\" cy=\"8\" r=\"5\" /> <path d=\"M20 21a8 8 0 0 0-16 0\" />", "circle-play": "<circle cx=\"12\" cy=\"12\" r=\"10\" /> <polygon points=\"10 8 16 12 10 16 10 8\" />", "circle-check": "<circle cx=\"12\" cy=\"12\" r=\"10\" /> <path d=\"m9 12 2 2 4-4\" />", "triangle-alert": "<path d=\"m21.73 18-8-14a2 2 0 0 0-3.48 0l-8 14A2 2 0 0 0 4 21h16a2 2 0 0 0 1.73-3\" /> <path d=\"M12 9v4\" /> <path d=\"M12 17h.01\" />", "circle-alert": "<circle cx=\"12\" cy=\"12\" r=\"10\" /> <line x1=\"12\" x2=\"12\" y1=\"8\" y2=\"12\" /> <line x1=\"12\" x2=\"12.01\" y1=\"16\" y2=\"16\" />", "chevron-right": "<path d=\"m9 18 6-6-6-6\" />", "trash-2": "<path d=\"M3 6h18\" /> <path d=\"M19 6v14c0 1-1 2-2 2H7c-1 0-2-1-2-2V6\" /> <path d=\"M8 6V4c0-1 1-2 2-2h4c1 0 2 1 2 2v2\" /> <line x1=\"10\" x2=\"10\" y1=\"11\" y2=\"17\" /> <line x1=\"14\" x2=\"14\" y1=\"11\" y2=\"17\" />", "info": "<circle cx=\"12\" cy=\"12\" r=\"10\" /> <path d=\"M12 16v-4\" /> <path d=\"M12 8h.01\" />", "refresh-cw": "<path d=\"M3 12a9 9 0 0 1 9-9 9.75 9.75 0 0 1 6.74 2.74L21 8\" /> <path d=\"M21 3v5h-5\" /> <path d=\"M21 12a9 9 0 0 1-9 9 9.75 9.75 0 0 1-6.74-2.74L3 16\" /> <path d=\"M8 16H3v5\" />", "flip-horizontal-2": "<path d=\"m3 7 5 5-5 5V7\" /> <path d=\"m21 7-5 5 5 5V7\" /> <path d=\"M12 20v2\" /> <path d=\"M12 14v2\" /> <path d=\"M12 8v2\" /> <path d=\"M12 2v2\" />", "activity": "<path d=\"M22 12h-2.48a2 2 0 0 0-1.93 1.46l-2.35 8.36a.25.25 0 0 1-.48 0L9.24 2.18a.25.25 0 0 0-.48 0l-2.35 8.36A2 2 0 0 1 4.49 12H2\" />", "calendar": "<path d=\"M8 2v4\" /> <path d=\"M16 2v4\" /> <rect width=\"18\" height=\"18\" x=\"3\" y=\"4\" rx=\"2\" /> <path d=\"M3 10h18\" />", "shield-check": "<path d=\"M20 13c0 5-3.5 7.5-7.66 8.95a1 1 0 0 1-.67-.01C7.5 20.5 4 18 4 13V6a1 1 0 0 1 1-1c2 0 4.5-1.2 6.24-2.72a1.17 1.17 0 0 1 1.52 0C14.51 3.81 17 5 19 5a1 1 0 0 1 1 1z\" /> <path d=\"m9 12 2 2 4-4\" />"};
+const ic=n=>`<svg class="ic" viewBox="0 0 24 24" aria-hidden="true">${ICONS[n]||''}</svg>`;
+function hydrate(root){(root||document).querySelectorAll('i[data-ic]').forEach(el=>{el.outerHTML=ic(el.dataset.ic)})}
+
+/* 解析の状態：未測定・読み込み中・AI解析中・解析成功・解析失敗・手動修正中 */
+const STATES={idle:['未測定','chip-mute',null],loading:['読み込み中','chip-info','refresh-cw'],ai:['AI解析中','chip-info','sparkles'],ok:['解析成功','chip-ok','circle-check'],fail:['解析失敗','chip-bad','circle-alert'],manual:['手動修正中','chip-warn','activity']};
+function setState(view,s){
+ const [t,c,i]=STATES[s],el=$('tag-'+view);V[view].state=s;
+ el.className='chip '+c;el.innerHTML=(i?ic(i):'')+t;
+ $('stage-'+view).classList.toggle('scanning',s==='ai');
+}
+const LVIC=['circle-check','triangle-alert','circle-alert'];
+const lvBadge=l=>`<span class="lv l${l}">${ic(LVIC[l])}${LVTXT[l]}</span>`;
+const WAIT='<li class="r" style="border-left-color:var(--line)"><b>測定が完了すると表示されます</b><span>正面と側面の骨格ポイントがそろうまで、評価やおすすめは表示しません。</span></li>';
+const EMPTY_HIST=`<div class="card empty"><span class="em-ic">${ic('history')}</span><h3>まだ保存したカルテはありません</h3><p class="note">測定が終わったら「このカルテを保存」を押すと、ここに一覧で表示されます。</p></div>`;
+
+/* 撮影ガイド（写真がないとき） */
+const GUIDE={};
+function drawGuide(view,ctx,W,H){
+ ctx.fillStyle='#0F1A2B';ctx.fillRect(0,0,W,H);
+ const g=GUIDE[view]||(GUIDE[view]=mannequin(view)),s=Math.min(W/600,H/900)*.92,w=600*s,h=900*s,x=(W-w)/2,y=(H-h)/2;
+ ctx.save();ctx.globalAlpha=.16;ctx.drawImage(g,x,y,w,h);ctx.restore();
+ const u=Math.max(W,H)/900;ctx.strokeStyle='rgba(95,227,236,.7)';ctx.lineWidth=2*u;ctx.setLineDash([10*u,8*u]);
+ const m=28*u;ctx.beginPath();ctx.roundRect?ctx.roundRect(m,m,W-2*m,H-2*m,18*u):ctx.rect(m,m,W-2*m,H-2*m);ctx.stroke();
+ ctx.beginPath();ctx.moveTo(W/2,m);ctx.lineTo(W/2,H-m);ctx.globalAlpha=.5;ctx.stroke();ctx.globalAlpha=1;ctx.setLineDash([]);
+ ctx.fillStyle='#fff';ctx.textAlign='center';ctx.font=`700 ${18*u}px "Noto Sans JP",sans-serif`;
+ ctx.fillText(view==='front'?'正面から全身を撮影':'真横から全身を撮影',W/2,H-60*u);
+ ctx.font=`400 ${14*u}px "Noto Sans JP",sans-serif`;ctx.fillStyle='rgba(255,255,255,.75)';
+ ctx.fillText('頭から足先までが枠に入るように',W/2,H-36*u);ctx.textAlign='start';
+}
+
+/* 通知・ダイアログ（ブラウザ標準のalertは使わない） */
+let toastT;
+function toast(msg,kind){
+ const el=$('toast'),icn=kind==='ok'?'circle-check':kind==='alert'?'circle-alert':'info';
+ el.innerHTML=ic(icn)+'<span></span>';el.lastChild.textContent=msg;el.classList.add('on');
+ clearTimeout(toastT);toastT=setTimeout(()=>el.classList.remove('on'),2400);
+}
+function dialog(title,msg,btns){
+ return new Promise(res=>{
+  $('dlg-t').textContent=title;$('dlg-m').textContent=msg;
+  $('dlg-b').innerHTML=btns.map((b,i)=>`<button class="btn btn-block ${b.primary?'btn-primary':''}" data-i="${i}">${esc(b.label)}</button>`).join('');
+  const d=$('dlg');d.classList.add('on');
+  const done=v=>{d.classList.remove('on');d.onclick=null;res(v)};
+  d.onclick=e=>{const b=e.target.closest('[data-i]');if(b)done(btns[b.dataset.i].value);else if(e.target===d)done(null)};
+ });
+}
+
+/* 顧客（保存済みカルテの名前＋登録した名前） */
+let CLIENTS=store.get('miel-clients',[]);
+function addClient(n){n=(n||'').trim();if(!n||CLIENTS.includes(n))return false;CLIENTS.push(n);store.set('miel-clients',CLIENTS);return true}
+function clientRows(){
+ const map=new Map();CLIENTS.forEach(n=>map.set(n,{name:n,count:0,last:null}));
+ HIST.forEach(h=>{const n=(h.name||'').trim();if(!n)return;const r=map.get(n)||{name:n,count:0,last:null};r.count++;if(!r.last||h.t>r.last.t)r.last=h;map.set(n,r)});
+ return [...map.values()].sort((a,b)=>(b.last?.t||0)-(a.last?.t||0)||a.name.localeCompare(b.name,'ja'));
+}
+const scoreColor=s=>s>=85?'var(--success-ink)':s>=65?'var(--warning-ink)':'var(--danger-ink)';
+function histRow(h){
+ return `<button class="row-item" data-open="${h.t}">${h.tf?`<img src="${esc(h.tf)}" alt="">`:`<span class="avatar">${ic('user-round')}</span>`}<span><b>${esc(h.name||'名前なし')}</b><small>${esc(h.date)}｜${esc(h.type)}</small></span><span class="score-pill" style="color:${scoreColor(h.score)}">${esc(h.score)}</span></button>`;
+}
+function renderShell(){
+ const t=today(),list=[...HIST].sort((a,b)=>b.t-a.t),rows=clientRows();
+ $('st-today').innerHTML=HIST.filter(h=>h.date===t).length+'<span>件</span>';
+ $('st-clients').innerHTML=rows.length+'<span>名</span>';
+ $('home-recent').innerHTML=list.length?list.slice(0,5).map(histRow).join('')
+  :`<div class="card empty"><span class="em-ic">${ic('scan-line')}</span><h3>まだ測定がありません</h3><p class="note">「新しい測定を始める」から、正面と側面の写真を撮ってみましょう。操作を試すだけなら、デモ体験がおすすめです。</p><button class="btn btn-primary" data-act="demo">${ic('circle-play')}デモを体験する</button></div>`;
+ $('client-count').textContent=rows.length?rows.length+'名':'';
+ $('client-list').innerHTML=rows.length?rows.map(r=>`<button class="row-item" data-client="${esc(r.name)}"><span class="avatar">${esc(r.name.slice(0,1))}</span><span><b>${esc(r.name)}</b><small>${r.last?`最終測定 ${esc(r.last.date)}｜${r.count}回`:'まだ測定していません'}</small></span><span style="display:flex;align-items:center;gap:6px;color:var(--primary-ink);font-size:13px;font-weight:700">測定${ic('chevron-right')}</span></button>`).join('')
+  :`<div class="card empty"><span class="em-ic">${ic('users')}</span><h3>お客様はまだいません</h3><p class="note">上の欄から登録するか、測定でカルテを保存すると自動で追加されます。</p></div>`;
+ $('client-names').innerHTML=rows.map(r=>`<option value="${esc(r.name)}"></option>`).join('');
+}
+
+/* 画面遷移 */
+const SCREENS=['home','clients','measure','history','settings'];
+function go(name,push){
+ if(!SCREENS.includes(name))name='home';
+ SCREENS.forEach(s=>$('s-'+s).classList.toggle('on',s===name));
+ document.querySelectorAll('.tab').forEach(b=>{if(b.dataset.go===name)b.setAttribute('aria-current','page');else b.removeAttribute('aria-current')});
+ document.body.classList.toggle('focus',name==='measure');
+ if(push!==false&&location.hash!=='#'+name)history.pushState(null,'','#'+name);
+ window.scrollTo(0,0);
+ if(name==='measure')requestAnimationFrame(()=>{render('front');render('side')});
+}
+addEventListener('popstate',()=>go(location.hash.slice(1),false));
+document.addEventListener('click',e=>{
+ const g=e.target.closest('[data-go]');if(g){go(g.dataset.go);return}
+ if(e.target.closest('[data-act=demo]')){startDemo();return}
+ const c=e.target.closest('[data-client]');if(c){startNew(c.dataset.client);return}
+ const o=e.target.closest('[data-open]');if(o){go('history');return}
+});
+
+/* 測定の開始・デモ */
+const hasWork=()=>!!(V.front.img||V.side.img||$('cname').value.trim()||$('cmemo').value.trim());
+function resetMeasure(name){
+ ['front','side'].forEach(v=>{Object.assign(V[v],{img:null,w:600,h:900,pts:{},sample:false,busy:false});setState(v,'idle')});
+ V.side.facing=1;$('facing').textContent='右向き';
+ $('cname').value=name||'';$('cmemo').value='';$('cdate').value=today();$('m-demo').hidden=true;
+ render('front');render('side');update();
+}
+async function startNew(name){
+ if(hasWork()){
+  const r=await dialog('測定の途中です','入力中の内容と写真が残っています。新しく始めると、途中の内容は消えます。',[{label:'続きから再開する',value:'resume',primary:true},{label:'新しく始める',value:'new'},{label:'キャンセル',value:null}]);
+  if(!r)return;if(r==='resume'){if(name&&!$('cname').value.trim())$('cname').value=name;go('measure');update();return}
+ }
+ resetMeasure(name);go('measure');
+}
+function loadSample(view){return new Promise(res=>{setState(view,'loading');const im=new Image();im.onload=()=>{const c=document.createElement('canvas');c.width=im.naturalWidth;c.height=im.naturalHeight;c.getContext('2d').drawImage(im,0,0);Object.assign(V[view],{img:c,w:c.width,h:c.height,pts:{},sample:true});render(view);update();res(true)};im.onerror=()=>{setState(view,'fail');setStatus(view,'サンプル写真を読み込めませんでした。');res(false)};im.src='sample-'+view+'.jpg'})}
+async function startDemo(){
+ if(hasWork()){const r=await dialog('デモを始めますか？','いま入力中の測定内容は消えます。',[{label:'デモを始める',value:1,primary:true},{label:'キャンセル',value:null}]);if(!r)return}
+ resetMeasure('デモ（サンプル）');$('m-demo').hidden=false;go('measure');
+ for(const v of ['front','side']){if(await loadSample(v))await detect(v)}
+}
+$('home-new').addEventListener('click',()=>startNew());
+$('home-demo').addEventListener('click',startDemo);
+$('m-back').addEventListener('click',()=>go('home'));
+$('client-form').addEventListener('submit',e=>{e.preventDefault();const n=$('client-new').value.trim();if(!n){toast('お名前を入力してください','alert');return}if(addClient(n)){toast(n+' さんを登録しました','ok');$('client-new').value='';renderShell()}else toast('同じお名前がすでに登録されています','alert')});
+
+/* 起動 */
+hydrate();
+$('home-date').textContent=new Date().toLocaleDateString('ja-JP',{month:'long',day:'numeric',weekday:'short'});
 if(!$('cdate').value)$('cdate').value=today();
-['front','side'].forEach(v=>{V[v].img=mannequin(v);V[v].pts=JSON.parse(JSON.stringify(SAMPLE[v]))});
-function loadSample(view){return new Promise(res=>{const im=new Image();im.onload=()=>{const c=document.createElement('canvas');c.width=im.naturalWidth;c.height=im.naturalHeight;c.getContext('2d').drawImage(im,0,0);Object.assign(V[view],{img:c,w:c.width,h:c.height,pts:{},sample:true});render(view);update();res(true)};im.onerror=()=>res(false);im.src='sample-'+view+'.jpg'})}
+setState('front','idle');setState('side','idle');
 const ro=new ResizeObserver(()=>{render('front');render('side')});ro.observe($('cv-front'));ro.observe($('cv-side'));
-render('front');render('side');
-setStatus('front','サンプル写真を読み込んでいます…');
-setStatus('side','サンプル写真を読み込んでいます…');
-update();renderHist();
-(async()=>{for(const v of ['front','side']){if(await loadSample(v))await detect(v)}})();
+render('front');render('side');update();renderHist();
+go(location.hash.slice(1)||'home',false);
+if(location.hash.slice(1)==='measure'&&!hasWork())go('home',false);
+
 }
 </script>
-<script type="module">const h=self.claude?.hot,$=i=>document.getElementById(i),v=e=>/checkbox|radio/.test(e.type)?e.checked:e.value,was={},t={},L=new Promise(r=>addEventListener('DOMContentLoaded',r)).then(()=>document.querySelectorAll('#cname,#cdate,#cmemo').forEach(e=>{if(/^[cr]|-o/.test(e.type)||!/[^a-z](file|select-m.*|pass(wd|words?|code|phrase|port)?|pwd|[a-z]*(secret|token)|(api|private)[\W_]*keys?|cc(n.*)?|(credit|debit)?card(n.*)?|cv[vc]|security[\W_]*(code|num.*)|ssn|iban|pin(code)?|t?otp|(account|routing)[\W_]*n(um(ber)?|o)|one-time)[^a-z]/i.test(['',e.type,e.id,e.name,e.autocomplete,e.ariaLabel,e.placeholder,e.labels?.[0]?.textContent,''].join().replace(/[A-Z]+/g,c=>' '+c)))was[e.id]=v(e)}));let n=0;for(const x of['keydown','pointerdown'])addEventListener(x,e=>e.isTrusted&&(n=0),true);addEventListener('input',e=>{t[e.target.id]=1;h?.snapshot(()=>({_:Object.keys(t).filter(i=>i in was&&$(i)).map(i=>[i,was[i],v($(i))]),n:n+1}))},true);h?.ready(async d=>{await L;if((n=d.n|0)<9)d._?.forEach(([i,a,b])=>{const e=$(i),c=e&&v(e);if(e&&was[i]===a&&c!==b)if(b===!!b)e.click();else if(e.value=b,e.value!==b)e.value=c;else for(const x of['input','change'])e.dispatchEvent(new Event(x,{bubbles:true}))})})</script>
 </body>
 </html>
