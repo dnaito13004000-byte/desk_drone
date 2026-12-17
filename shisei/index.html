@@ -1109,6 +1109,13 @@ function renderCmp(){
  <div class="cmp-sum"><span class="chip ${d>=0?'chip-ok':'chip-bad'}">${ic(d>=0?'circle-check':'circle-alert')}${d>=0?'+':''}${d}点</span><span class="chip chip-ok">改善 ${up}項目</span><span class="chip ${dn?'chip-warn':'chip-mute'}">悪化 ${dn}項目</span></div>`;
 }
 
+/* 新しい版が出ていたら自動で読み込み直す（ブラウザに古い画面が残るのを防ぐ） */
+const APP_VER='202612171909';
+fetch('version.json?t='+Date.now(),{cache:'no-store'}).then(r=>r.ok?r.json():null).then(j=>{
+ if(j&&j.v&&j.v!==APP_VER){const k='miel-reload-'+j.v;try{if(sessionStorage.getItem(k))return;sessionStorage.setItem(k,'1')}catch(e){}
+  const u=new URL(location.href);u.searchParams.set('v',j.v);location.replace(u.toString())}
+}).catch(()=>{});
+
 /* 起動 */
 hydrate();
 $('home-date').textContent=new Date().toLocaleDateString('ja-JP',{month:'long',day:'numeric',weekday:'short'});
