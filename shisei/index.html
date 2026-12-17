@@ -6,6 +6,7 @@
 <meta name="theme-color" content="#F4F7FA">
 <meta name="apple-mobile-web-app-capable" content="yes">
 <title>姿勢ミエル</title>
+<script type="importmap">{"imports":{"three":"https://cdn.jsdelivr.net/npm/three@0.160.0/build/three.module.js","three/addons/":"https://cdn.jsdelivr.net/npm/three@0.160.0/examples/jsm/"}}</script>
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=Noto+Sans+JP:wght@400;500;700&display=swap" rel="stylesheet">
@@ -344,6 +345,26 @@ body.focus .toast{bottom:auto;top:calc(var(--safe-t) + 112px)}
 .disclaimer{display:flex;gap:10px;align-items:flex-start;padding:var(--s2);border-radius:var(--r-md);background:var(--surface);box-shadow:var(--shadow-1)}
 .disclaimer svg.ic{color:var(--primary-ink);margin-top:2px}
 .stack{display:grid;gap:var(--s2)}
+.b3{display:grid;gap:12px}
+.b3-h{display:flex;justify-content:space-between;align-items:baseline;gap:8px}
+.b3-h h2{font-size:17px;font-weight:700}
+.b3-stage{position:relative;aspect-ratio:4/5;max-height:560px;width:100%;margin:0 auto;border-radius:var(--r-lg);background:radial-gradient(120% 80% at 50% 35%,#FFFFFF 0,#EEF3F7 60%,#E3EAF1 100%);overflow:hidden;touch-action:none}
+.b3-stage canvas{display:block;width:100%!important;height:100%!important}
+.b3-load{position:absolute;inset:0;display:grid;place-items:center;color:var(--text-2);font-size:14px;padding:16px;text-align:center}
+.b3-views{grid-template-columns:repeat(4,minmax(0,1fr))}
+.b3-views button{font-size:14px}
+.b3-row{display:flex;gap:8px;flex-wrap:wrap;align-items:center;justify-content:space-between}
+.tgl{min-height:44px;padding:0 14px;border-radius:12px;border:1px solid var(--line);background:var(--surface);font-weight:700;font-size:14px;display:inline-flex;align-items:center;gap:6px;cursor:pointer;color:var(--text-2)}
+.tgl[aria-pressed=true]{border-color:var(--primary);color:var(--primary-ink);background:var(--primary-soft)}
+.rng{display:grid;gap:6px}
+.rng input{width:100%;accent-color:var(--primary);height:32px}
+.rng .ends{display:flex;justify-content:space-between;font-size:12px;color:var(--text-2)}
+.b3-info{background:var(--bg);border-radius:var(--r-md);padding:12px 14px;display:grid;gap:6px;min-height:64px}
+.b3-info b{font-size:16px}
+.reg-chips{display:flex;gap:8px;flex-wrap:wrap}
+.reg-chips button{min-height:40px;padding:0 12px;border-radius:99px;border:1px solid var(--line);background:var(--surface);font-size:14px;font-weight:700;display:inline-flex;align-items:center;gap:6px;cursor:pointer}
+.reg-chips button i{width:10px;height:10px;border-radius:50%;display:inline-block}
+.reg-chips button[aria-pressed=true]{border-color:var(--text)}
 </style>
 <section class="screen" id="s-measure" aria-label="測定">
  <div class="m-top">
@@ -428,6 +449,19 @@ body.focus .toast{bottom:auto;top:calc(var(--safe-t) + 112px)}
      <div class="gauge" aria-label="姿勢スコア"><svg viewBox="0 0 120 120"><circle class="trk" cx="60" cy="60" r="52" fill="none" stroke-width="10"/><circle class="val" id="g-val" cx="60" cy="60" r="52" fill="none" stroke-width="10" stroke-dasharray="326.7" stroke-dashoffset="326.7"/></svg><div class="c"><div class="score" id="score">--<small>点</small></div></div></div>
      <div><h3 id="type">--</h3><p id="typeText"></p><span class="delta" id="sdelta"></span></div>
     </div>
+   </div>
+   <div class="card b3">
+    <div class="b3-h"><h2>3D姿勢マップ</h2><span class="note">指で回せます</span></div>
+    <div class="b3-stage" id="b3"><div class="b3-load" id="b3-load">3Dを読み込んでいます…</div></div>
+    <div class="seg b3-views" id="b3-views"><button data-v="angle" aria-pressed="true">斜め</button><button data-v="front" aria-pressed="false">正面</button><button data-v="side" aria-pressed="false">横</button><button data-v="back" aria-pressed="false">後ろ</button></div>
+    <div class="b3-row">
+     <div class="reg-chips" aria-label="色の見方"><span class="chip chip-ok"><i data-ic="circle-check"></i>良好</span><span class="chip chip-warn"><i data-ic="triangle-alert"></i>注意</span><span class="chip chip-bad"><i data-ic="circle-alert"></i>要ケア</span></div>
+     <button class="tgl" id="b3-ghost" aria-pressed="true"><i data-ic="activity"></i>理想の姿勢を重ねる</button>
+    </div>
+    <label class="rng"><span class="field" style="font-size:13px">傾きの強さ</span><input type="range" id="b3-k" min="1" max="2" step="0.05" value="1"><span class="ends"><span>いまの姿勢</span><span>傾きが強まった場合のイメージ</span></span></label>
+    <div class="b3-info" id="b3-info"><b>部位をタップしてください</b><span class="note">色の付いた部位をタップすると、負担がかかりやすい理由を表示します。</span></div>
+    <div class="reg-chips" id="b3-regs"></div>
+    <p class="note">タイプ別の基本姿勢に、測定した角度を強調して反映したイメージです。実際の骨格を再現したものではなく、将来の状態を予測するものでもありません。</p>
    </div>
    <div class="res-grid">
     <div class="card card-tight res-photo">
@@ -1002,6 +1036,7 @@ new ResizeObserver(()=>{if(STEP===5)drawResult()}).observe($('res-stage'));
 const reduce=matchMedia('(prefers-reduced-motion: reduce)').matches;
 function enterResult(){
  const {sc,done}=update();if(!done)return;
+ $('b3-k').value=1;render3d();
  const C=326.7,g=$('g-val');
  g.style.stroke=sc>=85?'var(--success)':sc>=65?'var(--primary)':'var(--warning)';
  const nm=$('cname').value.trim();$('res-who').textContent=(nm?nm+' 様':'')+'　'+($('cdate').value||today());
@@ -1011,6 +1046,32 @@ function enterResult(){
  const el=$('score'),t0=performance.now();
  (function tick(t){const k=Math.min(1,(t-t0)/900),e=1-Math.pow(1-k,3);el.innerHTML=Math.round(sc*e)+'<small>点</small>';if(k<1)requestAnimationFrame(tick)})(t0);
 }
+/* ===== 3D姿勢マップ ===== */
+let B3=null,B3load=null;
+const LVCOL=['var(--success)','var(--warning)','var(--danger)'];
+function showRegion(r){
+ const box=$('b3-info');
+ if(!r){box.innerHTML='<b>部位をタップしてください</b><span class="note">色の付いた部位をタップすると、負担がかかりやすい理由を表示します。</span>';markReg(null);return}
+ box.innerHTML=`<div class="vh"><b>${esc(r.name)}</b>${lvBadge(r.lv)}</div><span class="note">${esc(r.lv?r.text:'測定した範囲では、目立つ傾きは見られませんでした。')}</span>${r.hits.map(m=>`<span class="mc">・${esc(m.name)}：<em>${esc(m.dir)}</em></span>`).join('')}`;
+ markReg(r.key);
+}
+function markReg(k){document.querySelectorAll('#b3-regs button').forEach(b=>b.setAttribute('aria-pressed',b.dataset.reg===k))}
+async function render3d(){
+ const ms=metrics(),type=postureType(ms)[0];
+ if(!B3){
+  if(!B3load)B3load=import('./body3d.js').then(mod=>{B3=mod.create($('b3'),{onSelect:showRegion});$('b3-load').remove()}).catch(()=>{$('b3-load').textContent='3D表示を読み込めませんでした。通信環境をご確認のうえ、もう一度お試しください。';B3load=null});
+  await B3load;if(!B3)return;
+ }
+ B3.set(ms,type,+$('b3-k').value);
+ const regs=B3.regions().sort((a,b)=>b.lv-a.lv);
+ $('b3-regs').innerHTML=regs.map(r=>`<button data-reg="${r.key}" aria-pressed="false"><i style="background:${LVCOL[r.lv]}"></i>${esc(r.name)}</button>`).join('');
+ const top=regs.find(r=>r.lv);showRegion(top||null);if(top)B3.select(top.key);
+}
+$('b3-regs').addEventListener('click',e=>{const b=e.target.closest('[data-reg]');if(!b||!B3)return;const r=B3.regions().find(x=>x.key===b.dataset.reg);B3.select(r.key);showRegion(r)});
+$('b3-views').addEventListener('click',e=>{const b=e.target.closest('[data-v]');if(!b||!B3)return;B3.view(b.dataset.v);document.querySelectorAll('#b3-views button').forEach(x=>x.setAttribute('aria-pressed',x===b))});
+$('b3-ghost').addEventListener('click',e=>{const b=e.currentTarget,on=b.getAttribute('aria-pressed')!=='true';b.setAttribute('aria-pressed',on);B3&&B3.ghost(on)});
+$('b3-k').addEventListener('input',()=>{B3&&B3.set(metrics(),postureType(metrics())[0],+$('b3-k').value)});
+
 function renderCmp(){
  const pr=prevOf($('cname').value),{ms,sc}=update.__last||{};
  const cur=metrics(),now=score(cur);
