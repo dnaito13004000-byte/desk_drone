@@ -381,21 +381,21 @@ body.focus .toast{bottom:auto;top:calc(var(--safe-t) + 112px)}
  <!-- STEP2 正面 -->
  <div class="step" data-step="2">
   <div class="step-h"><small>STEP 2 / 5</small><h2>正面を撮影</h2><p>足をそろえて自然に立ち、頭から足先までが枠に入るように撮ります。カメラは腰の高さで水平に。</p></div>
-  <input class="file-x" type="file" accept="image/*" capture="environment" id="f-front">
+  <input class="file-x" type="file" accept="image/*" capture="environment" id="f-front"><input class="file-x" type="file" accept="image/*" id="f-front-lib">
   <div class="cap"><div class="pane" id="slot-2"></div>
-   <div class="tools" id="re-2" hidden style="margin-top:12px"><label class="btn btn-sm" for="f-front"><i data-ic="camera"></i>撮り直す・別の写真を選ぶ</label></div>
+   <div class="tools" id="re-2" hidden style="margin-top:12px"><button class="btn btn-sm" data-src="front"><i data-ic="camera"></i>撮り直す・別の写真を選ぶ</button></div>
   </div>
-  <div class="step-foot"><button class="btn" data-next="1" aria-label="前へ"><i data-ic="chevron-left"></i></button><label class="btn btn-primary btn-lg" for="f-front" id="cap-2"><i data-ic="camera"></i>撮影・写真を選ぶ</label><button class="btn btn-primary btn-lg" data-next="3" id="next-2" hidden>側面の撮影へ<i data-ic="chevron-right"></i></button></div>
+  <div class="step-foot"><button class="btn" data-next="1" aria-label="前へ"><i data-ic="chevron-left"></i></button><button class="btn btn-primary btn-lg" data-src="front" id="cap-2"><i data-ic="camera"></i>撮影・写真を選ぶ</button><button class="btn btn-primary btn-lg" data-next="3" id="next-2" hidden>側面の撮影へ<i data-ic="chevron-right"></i></button></div>
  </div>
 
  <!-- STEP3 側面 -->
  <div class="step" data-step="3">
   <div class="step-h"><small>STEP 3 / 5</small><h2>側面を撮影</h2><p>真横を向いて自然に立ってもらい、全身が枠に入るように撮ります。</p></div>
-  <input class="file-x" type="file" accept="image/*" capture="environment" id="f-side">
+  <input class="file-x" type="file" accept="image/*" capture="environment" id="f-side"><input class="file-x" type="file" accept="image/*" id="f-side-lib">
   <div class="cap"><div class="pane" id="slot-3"></div>
-   <div class="tools" id="re-3" hidden style="margin-top:12px"><label class="btn btn-sm" for="f-side"><i data-ic="camera"></i>撮り直す・別の写真を選ぶ</label></div>
+   <div class="tools" id="re-3" hidden style="margin-top:12px"><button class="btn btn-sm" data-src="side"><i data-ic="camera"></i>撮り直す・別の写真を選ぶ</button></div>
   </div>
-  <div class="step-foot"><button class="btn" data-next="2" aria-label="前へ"><i data-ic="chevron-left"></i></button><label class="btn btn-primary btn-lg" for="f-side" id="cap-3"><i data-ic="camera"></i>撮影・写真を選ぶ</label><button class="btn btn-primary btn-lg" data-next="4" id="next-3" hidden>ポイントの確認へ<i data-ic="chevron-right"></i></button></div>
+  <div class="step-foot"><button class="btn" data-next="2" aria-label="前へ"><i data-ic="chevron-left"></i></button><button class="btn btn-primary btn-lg" data-src="side" id="cap-3"><i data-ic="camera"></i>撮影・写真を選ぶ</button><button class="btn btn-primary btn-lg" data-next="4" id="next-3" hidden>ポイントの確認へ<i data-ic="chevron-right"></i></button></div>
  </div>
 
  <!-- STEP4 ポイント確認 -->
@@ -476,6 +476,15 @@ body.focus .toast{bottom:auto;top:calc(var(--safe-t) + 112px)}
 
 <div class="toast" id="toast" role="status" aria-live="polite"></div>
 <div class="dlg" id="dlg" role="dialog" aria-modal="true"><div class="sheet"><h3 id="dlg-t"></h3><p class="note" id="dlg-m"></p><div class="list" id="dlg-b"></div></div></div>
+<div class="dlg" id="src-dlg" role="dialog" aria-modal="true" aria-labelledby="src-t"><div class="sheet">
+ <h3 id="src-t">写真の取り込み方法</h3>
+ <p class="note" id="src-m"></p>
+ <div class="list">
+  <label class="btn btn-primary btn-lg btn-block" id="src-cam"><i data-ic="camera"></i>カメラで撮影する</label>
+  <label class="btn btn-lg btn-block" id="src-lib"><i data-ic="image"></i>写真フォルダから選ぶ</label>
+  <button class="btn btn-ghost btn-block" id="src-cancel">キャンセル</button>
+ </div>
+</div></div>
 <div class="modal" id="modal"><div class="mb">
  <div class="vh"><b id="mtitle">レポート</b><button class="icon-btn" id="mclose" aria-label="閉じる"><i data-ic="x"></i></button></div>
  <div id="mbody"></div>
@@ -919,6 +928,20 @@ $('m-new').addEventListener('click',()=>startNew());
 $('m-home').addEventListener('click',()=>go('home'));
 $('cname').addEventListener('input',renderPick);
 $('client-form').addEventListener('submit',e=>{e.preventDefault();const n=$('client-new').value.trim();if(!n){toast('お名前を入力してください','alert');return}if(addClient(n)){toast(n+' さんを登録しました','ok');$('client-new').value='';renderShell()}else toast('同じお名前がすでに登録されています','alert')});
+
+/* ===== 写真の取り込み方法を選ぶ（カメラ／写真フォルダ） ===== */
+function openSrc(v){
+ $('src-m').textContent=(v==='front'?'正面':'側面')+'の写真をどちらから取り込みますか？';
+ $('src-cam').htmlFor='f-'+v;$('src-lib').htmlFor='f-'+v+'-lib';
+ $('src-dlg').classList.add('on');
+}
+const closeSrc=()=>$('src-dlg').classList.remove('on');
+$('src-cam').addEventListener('click',()=>setTimeout(closeSrc,0));
+$('src-lib').addEventListener('click',()=>setTimeout(closeSrc,0));
+$('src-cancel').addEventListener('click',closeSrc);
+$('src-dlg').addEventListener('click',e=>{if(e.target.id==='src-dlg')closeSrc()});
+document.addEventListener('click',e=>{const b=e.target.closest('[data-src]');if(b)openSrc(b.dataset.src)});
+['front','side'].forEach(v=>$('f-'+v+'-lib').addEventListener('change',e=>{loadFile(v,e.target.files[0]);e.target.value=''}));
 
 /* ===== 測定のSTEP ===== */
 var SAVED_T=0;
