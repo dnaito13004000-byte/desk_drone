@@ -387,6 +387,27 @@ body.focus .toast{bottom:auto;top:calc(var(--safe-t) + 112px)}
 .rng{display:grid;gap:6px}
 .rng input{width:100%;accent-color:var(--primary);height:32px}
 .rng .ends{display:flex;justify-content:space-between;font-size:12px;color:var(--text-2)}
+.plan-box{display:grid;gap:8px}
+.plan-row{display:flex;gap:8px;align-items:flex-start;flex-wrap:wrap;font-size:14px}
+.plan-row>b{min-width:5.5em;display:inline-flex;align-items:center;gap:6px;font-size:13px}
+.plan-row button{min-height:36px;padding:0 12px;border-radius:99px;border:1px solid var(--line);background:var(--surface);font-size:13px;font-weight:700;cursor:pointer}
+.sw{display:inline-block;width:14px;height:14px;border-radius:4px}
+.sw-t{background:#EE4D6C}.sw-w{background:#F5B83D}
+.legend{display:flex;gap:14px;flex-wrap:wrap;font-size:13px;color:var(--text-2)}
+.legend span{display:inline-flex;align-items:center;gap:6px}
+.fut,.walk{display:grid;gap:12px}
+.fut-grid{display:grid;grid-template-columns:minmax(0,.8fr) minmax(0,1.2fr);gap:var(--s2);align-items:center}
+@media(max-width:520px){.fut-grid{grid-template-columns:minmax(0,1fr)}}
+.fut-img{position:relative;aspect-ratio:4/5;border-radius:var(--r-lg);background:radial-gradient(120% 80% at 50% 35%,#FFFFFF 0,#EEF3F7 60%,#E3EAF1 100%);overflow:hidden;max-width:320px;width:100%;margin:0 auto}
+.fut-img img{width:100%;height:100%;object-fit:cover;display:block}
+.fut-txt{display:grid;gap:8px}
+.fut-txt b{font-size:16px}
+.fut-txt p{font-size:14px;color:var(--text-2);line-height:1.8}
+.walk-stage{position:relative;aspect-ratio:16/10;border-radius:var(--r-lg);background:radial-gradient(120% 80% at 50% 35%,#FFFFFF 0,#EEF3F7 60%,#E3EAF1 100%);overflow:hidden}
+.walk-stage canvas{display:block;width:100%!important;height:100%!important}
+.walk-lbl{display:grid;grid-template-columns:1fr 1fr;text-align:center;font-size:13px;font-weight:700;color:var(--text-2);margin-top:-4px}
+.walk-lbl span:first-child{color:#6F5FC2}.walk-lbl span:last-child{color:#B8801A}
+.tips{margin:0;padding-left:20px;display:grid;gap:6px;font-size:14px}
 .b3-info{background:var(--bg);border-radius:var(--r-md);padding:12px 14px;display:grid;gap:6px;min-height:64px}
 .b3-info b{font-size:16px}
 .reg-chips{display:flex;gap:8px;flex-wrap:wrap}
@@ -488,9 +509,25 @@ body.focus .toast{bottom:auto;top:calc(var(--safe-t) + 112px)}
     </div>
     <div class="rng" id="b3-anchor-box"><span class="field" style="font-size:13px">理想の姿勢をそろえる位置</span><div class="seg b3-views" id="b3-anchor" style="grid-template-columns:repeat(3,minmax(0,1fr))"><button data-a="heel" aria-pressed="true">かかと</button><button data-a="pelvis" aria-pressed="false">骨盤</button><button data-a="shoulder" aria-pressed="false">肩</button></div><span class="note">青い線が、理想の姿勢とのずれ（頭・首の付け根・肩・骨盤・膝）です。</span></div>
     <label class="rng"><span class="field" style="font-size:13px">傾きの強さ</span><input type="range" id="b3-k" min="1" max="2" step="0.05" value="1"><span class="ends"><span>いまの姿勢</span><span>傾きが強まった場合のイメージ</span></span></label>
+    <div class="plan-box" id="b3-plan"></div>
     <div class="b3-info" id="b3-info"><b>部位をタップしてください</b><span class="note">色の付いた部位をタップすると、負担がかかりやすい理由を表示します。</span></div>
     <div class="reg-chips" id="b3-regs"></div>
-    <p class="note">タイプ別の基本姿勢に、測定した角度を強調して反映したイメージです。実際の骨格を再現したものではなく、将来の状態を予測するものでもありません。</p>
+    <p class="note">タイプ別の基本姿勢に、測定した角度を強調して反映したイメージです。実際の骨格を再現したものではなく、将来の状態を予測するものでもありません。部位の色分けは、一般的に知られる姿勢パターン（上位交差症候群・下位交差症候群の考え方）を元にした目安です。</p>
+   </div>
+   <div class="card fut">
+    <div class="b3-h"><h2>未来姿勢のイメージ</h2></div>
+    <div class="fut-grid">
+     <div class="fut-img"><img id="fut-img" alt="傾きが強まった場合の姿勢のイメージ"><div class="b3-load" id="fut-load">作成中…</div></div>
+     <div class="fut-txt"><b id="fut-t"></b><p id="fut-p"></p><div class="legend"><span><i class="sw sw-t"></i>こりやすい部位</span><span><i class="sw sw-w"></i>ゆるみやすい部位</span></div></div>
+    </div>
+    <p class="note">今の傾きがこのまま強まった場合を、わかりやすく強調して描いたイメージです。将来こうなると予測するものではありません。</p>
+   </div>
+   <div class="card walk">
+    <div class="b3-h"><h2>理想の歩き方</h2><button class="tgl" id="walk-play" aria-pressed="true">一時停止</button></div>
+    <div class="walk-stage" id="walk"><div class="b3-load" id="walk-load">3Dを読み込んでいます…</div></div>
+    <div class="walk-lbl"><span>今の姿勢のまま</span><span>理想の姿勢</span></div>
+    <ul class="tips" id="walk-tips"></ul>
+    <p class="note">写真から歩き方を推定したものではありません。姿勢のタイプから見た、歩くときの一般的なポイントです。</p>
    </div>
    <div class="res-grid">
     <div class="card card-tight res-photo">
@@ -1159,11 +1196,40 @@ let B3=null,B3load=null;
 const LVCOL=['var(--success)','var(--warning)','var(--danger)'];
 function showRegion(r){
  const box=$('b3-info');
+ if(r&&r.kind){box.innerHTML=`<div class="vh"><b>${esc(r.name)}</b><span class="chip ${r.kind==='tight'?'chip-bad':'chip-warn'}"><i class="sw ${r.kind==='tight'?'sw-t':'sw-w'}"></i>${r.kind==='tight'?'こりやすい部位':'ゆるみやすい部位'}</span></div><span class="note">${esc(r.text)}</span>`;markReg(null);return}
  if(!r){box.innerHTML='<b>部位をタップしてください</b><span class="note">色の付いた部位をタップすると、負担がかかりやすい理由を表示します。</span>';markReg(null);return}
  box.innerHTML=`<div class="vh"><b>${esc(r.name)}</b>${lvBadge(r.lv)}</div><span class="note">${esc(r.lv?r.text:'測定した範囲では、目立つ傾きは見られませんでした。')}</span>${r.hits.map(m=>`<span class="mc">・${esc(m.name)}：<em>${esc(m.dir)}</em></span>`).join('')}`;
  markReg(r.key);
 }
 function markReg(k){document.querySelectorAll('#b3-regs button').forEach(b=>b.setAttribute('aria-pressed',b.dataset.reg===k))}
+let WALK=null;
+const FUTURE={
+ '猫背・ストレートネック型':'頭が前に出て、背中が丸まる姿勢です。この傾きが強まると、首の後ろや胸の筋肉が縮こまりやすく、首の前や背中の筋肉はゆるみやすいと言われています。胸を開くストレッチと、あごを引く・肩甲骨を寄せるトレーニングがおすすめです。',
+ 'ストレートネック型':'頭が首の付け根より前に出ている姿勢です。この傾きが強まると、首の後ろの筋肉に負担がかかり続けやすいと言われています。あごを軽く引いて、頭を首の上に戻す練習がおすすめです。',
+ '猫背型':'背中が丸まり、上半身が前に傾く姿勢です。この傾きが強まると、胸の前が縮こまり、背中の筋肉がゆるみやすいと言われています。胸を開くストレッチと背中のトレーニングがおすすめです。',
+ '反り腰型':'骨盤が前に傾き、腰が反りやすい姿勢です。この傾きが強まると、腰や足の付け根の前が縮こまり、お腹やお尻の筋肉がゆるみやすいと言われています。足の付け根のストレッチと、お腹・お尻のトレーニングがおすすめです。',
+ 'スウェイバック型':'骨盤が前に出て、上半身が後ろに残る姿勢です。この傾きが強まると、太ももの裏が張りやすく、足の付け根やお尻、背中の筋肉がゆるみやすいと言われています。お尻と背中のトレーニングで、骨盤をくるぶしの上に戻す意識をつけましょう。',
+ '後傾型':'上半身が後ろに反り気味の姿勢です。この傾きが強まると、太ももの裏が張りやすく、背中やお尻の筋肉がゆるみやすいと言われています。背中とお尻のトレーニングがおすすめです。',
+ 'バランス良好型':'横から見たラインが整っています。今のバランスを保てるよう、定期的に姿勢をチェックしていきましょう。'
+};
+const TIPS={
+ upper:['あごを軽く引き、頭のてっぺんを上から引っぱられるイメージで歩く','目線は少し先（10〜15mほど）に向ける','腕は前より後ろへ引くように振る'],
+ lower:['お腹を軽く引き締め、腰を反らせすぎない','歩幅を広げすぎず、かかとから着地する'],
+ sway:['骨盤をくるぶしの上に乗せる意識で立ってから歩き出す','お尻の筋肉で地面を後ろへ押すように蹴り出す'],
+ good:['今の姿勢のまま、かかとから着地してつま先で蹴り出す','左右の腕を同じ大きさで振る']
+};
+function renderExtras(ms,type){
+ const pl=B3.plan(),row=(kind,list)=>list.length?`<div class="plan-row"><b><i class="sw ${kind==='tight'?'sw-t':'sw-w'}"></i>${kind==='tight'?'ほぐしたい':'鍛えたい'}</b>${list.map(x=>`<button data-patch="${x.key}" data-kind="${kind}">${esc(x.name)}</button>`).join('')}</div>`:'';
+ $('b3-plan').innerHTML=(pl.tight.length||pl.weak.length)?`<div class="legend"><span><i class="sw sw-t"></i>こりやすい部位</span><span><i class="sw sw-w"></i>ゆるみやすい部位</span></div>`+row('tight',pl.tight)+row('weak',pl.weak):'<p class="note">色で示すほどの、目立つ偏りは見られませんでした。</p>';
+ $('fut-t').textContent='傾きがこのまま強まった場合のイメージ：'+type;
+ $('fut-p').textContent=FUTURE[type]||FUTURE['バランス良好型'];
+ requestAnimationFrame(()=>{try{$('fut-img').src=B3.futureShot();const l=$('fut-load');if(l)l.remove()}catch(e){}});
+ const tk=/猫背|ストレートネック/.test(type)?'upper':/反り腰/.test(type)?'lower':/スウェイ|後傾/.test(type)?'sway':'good';
+ $('walk-tips').innerHTML=TIPS[tk].map(t=>`<li>${esc(t)}</li>`).join('');
+ import('./body3d.js').then(mod=>{if(!WALK){WALK=mod.createWalk($('walk'));const l=$('walk-load');if(l)l.remove()}WALK.set(ms,type)}).catch(()=>{$('walk-load').textContent='3D表示を読み込めませんでした。'});
+}
+$('b3-plan').addEventListener('click',e=>{const b=e.target.closest('[data-patch]');if(!b||!B3)return;B3.selectPatch(b.dataset.patch);showRegion({name:b.textContent,kind:b.dataset.kind,text:b.dataset.kind==='tight'?'縮こまりやすく、こりや張りを感じやすいと言われる部位です。ストレッチやほぐしで緩めるのがおすすめです。':'ゆるみやすく、支える力が弱くなりやすいと言われる部位です。トレーニングで鍛えるのがおすすめです。'})});
+$('walk-play').addEventListener('click',e=>{if(!WALK)return;const on=!WALK.playing;WALK.play(on);e.currentTarget.setAttribute('aria-pressed',on);e.currentTarget.textContent=on?'一時停止':'再生'});
 async function render3d(){
  const ms=metrics(),type=postureType(ms)[0];
  if(!B3){
@@ -1174,6 +1240,7 @@ async function render3d(){
  const regs=B3.regions().sort((a,b)=>b.lv-a.lv);
  $('b3-regs').innerHTML=regs.map(r=>`<button data-reg="${r.key}" aria-pressed="false"><i style="background:${LVCOL[r.lv]}"></i>${esc(r.name)}</button>`).join('');
  const top=regs.find(r=>r.lv);showRegion(top||null);if(top)B3.select(top.key);
+ renderExtras(ms,type);
 }
 $('b3-regs').addEventListener('click',e=>{const b=e.target.closest('[data-reg]');if(!b||!B3)return;const r=B3.regions().find(x=>x.key===b.dataset.reg);B3.select(r.key);showRegion(r)});
 $('b3-views').addEventListener('click',e=>{const b=e.target.closest('[data-v]');if(!b||!B3)return;B3.view(b.dataset.v);document.querySelectorAll('#b3-views button').forEach(x=>x.setAttribute('aria-pressed',x===b))});
@@ -1191,7 +1258,7 @@ function renderCmp(){
 }
 
 /* 新しい版が出ていたら自動で読み込み直す（ブラウザに古い画面が残るのを防ぐ） */
-const APP_VER='202612172148';
+const APP_VER='202612172154';
 fetch('version.json?t='+Date.now(),{cache:'no-store'}).then(r=>r.ok?r.json():null).then(j=>{
  if(j&&j.v&&j.v!==APP_VER){const k='miel-reload-'+j.v;try{if(sessionStorage.getItem(k))return;sessionStorage.setItem(k,'1')}catch(e){}
   const u=new URL(location.href);u.searchParams.set('v',j.v);location.replace(u.toString())}

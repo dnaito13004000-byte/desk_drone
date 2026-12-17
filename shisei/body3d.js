@@ -4,7 +4,7 @@ import * as THREE from 'three';
 import { OrbitControls } from 'three/addons/controls/OrbitControls.js';
 
 const D = Math.PI / 180;
-const COL = { base: 0xe8e2dc, lv: [0x22b573, 0xf5a623, 0xef6060], ghost: 0x00a6b4 };
+const COL = { base: 0x9b8de0, tight: 0xee4d6c, weak: 0xf5b83d, idealWalk: 0xf2b84b, lv: [0x22b573, 0xf5a623, 0xef6060], ghost: 0x00a6b4 };
 
 /* ---------- 型ごとの基本姿勢（測っていない部分を補う） ---------- */
 // 単位：角度は度、移動はm
@@ -38,6 +38,9 @@ function poseFrom(ms, type, k) {
   if (ps) p.pShift += sgn(ps, '前に出', '後ろ') * Math.min(ps.val, 12) * .006;
   p.kneeHyper = ks ? (ks.dir.includes('反') ? 1 : ks.dir.includes('曲が') ? -1 : 0) * ks.val : 0;
   for (const key in p) p[key] *= k;
+  // 見た目が破綻しないように上限をかける
+  const lim = { neck: 35, thor: 28, pAnt: 18, lumb: 18, chestBack: 15, headTilt: 15, shTilt: 12, pelTilt: 10, lean: 12, knee: 12, kneeHyper: 12, round: 1.5, pShift: .09 };
+  for (const key in lim) if (p[key] != null) p[key] = Math.max(-lim[key], Math.min(lim[key], p[key]));
   return p;
 }
 
@@ -76,12 +79,12 @@ function lathe(pts, sx = 1, sz = 1, seg = 28) {
   const g = new THREE.LatheGeometry(prof, seg);
   g.scale(sx, 1, sz); g.computeVertexNormals(); return g;
 }
-function makeBody(ghost) {
+function makeBody(ghost, color) {
   const mats = [];
   const mat = region => {
     const m = ghost
       ? new THREE.MeshBasicMaterial({ color: COL.ghost, transparent: true, opacity: .14, depthWrite: false })
-      : new THREE.MeshStandardMaterial({ color: COL.base, roughness: .62, metalness: 0, emissive: 0x000000 });
+      : new THREE.MeshStandardMaterial({ color: color ?? COL.base, roughness: .72, metalness: 0, emissive: 0x000000 });
     m.userData.region = region; mats.push(m); return m;
   };
   const meshes = [];
@@ -147,8 +150,8 @@ function applyPose(b, p) {
   b.pelvis.rotation.set((p.pAnt || 0) * D, 0, (p.pelTilt || 0) * D);
   b.lspine.rotation.set((p.lumb || 0) * D, 0, (p.lean || 0) * D - (p.pelTilt || 0) * D * .6);
   b.chest.rotation.set(((p.thor || 0) + (p.chestBack || 0) - (p.pAnt || 0) * .3) * D, 0, (p.shTilt || 0) * D - (p.lean || 0) * D * .5);
-  b.neck.rotation.set((p.neck || 0) * 1.3 * D, 0, 0);
-  b.head.rotation.set(-(p.neck || 0) * .9 * D, 0, (p.headTilt || 0) * D - (p.shTilt || 0) * D * .4);
+  b.neck.rotation.set((p.neck || 0) * 1.0 * D, 0, 0);
+  b.head.rotation.set(-(p.neck || 0) * .8 * D, 0, (p.headTilt || 0) * D - (p.shTilt || 0) * D * .4);
   for (const s of [1, -1]) {
     const a = b.arms[s], r = p.round || 0;
     a.shG.position.set(s * (.19 - r * .02), .225, r * .045);
@@ -159,6 +162,46 @@ function applyPose(b, p) {
     L.kn.rotation.set(-2 * kh, 0, -s * 2 * kq);
   }
   b.root.updateMatrixWorld(true);
+}
+
+/* ---------- 部位の色パッチ（こりやすい部位／ゆるみやすい部位） ---------- */
+// 一般的に知られる姿勢パターン（上位・下位交差症候群の考え方）を元にした目安
+const PATCH = {
+  neckBack:  { name: '首の後ろ・肩の上', at: b => [[b.chest, [0, .262, -.035], [.15, .05, .055]]] },
+  chest:     { name: '胸', at: b => [[b.chest, [.07, .165, .075], [.07, .06, .04]], [b.chest, [-.07, .165, .075], [.07, .06, .04]]] },
+  deepNeck:  { name: '首の前', at: b => [[b.neck, [0, .045, .03], [.036, .045, .025]]] },
+  upperBack: { name: '背中の上部', at: b => [[b.chest, [0, .14, -.07], [.125, .085, .04]]] },
+  abdomen:   { name: 'お腹', at: b => [[b.lspine, [0, .1, .068], [.095, .1, .04]]] },
+  lowBack:   { name: '腰', at: b => [[b.lspine, [0, .1, -.068], [.09, .095, .04]]] },
+  glutes:    { name: 'お尻', at: b => [[b.pelvis, [.068, -.045, -.1], [.075, .075, .04]], [b.pelvis, [-.068, -.045, -.1], [.075, .075, .04]]] },
+  hipFlexor: { name: '足の付け根の前', at: b => [1, -1].map(s => [b.legs[s].th, [0, -.08, .06], [.055, .085, .035]]) },
+  hamstring: { name: '太ももの裏', at: b => [1, -1].map(s => [b.legs[s].th, [0, -.24, -.055], [.055, .12, .035]]) },
+};
+const PATCH_TEXT = {
+  tight: '縮こまりやすく、こりや張りを感じやすいと言われる部位です。ストレッチやほぐしで緩めるのがおすすめです。',
+  weak: 'ゆるみやすく、支える力が弱くなりやすいと言われる部位です。トレーニングで鍛えるのがおすすめです。',
+};
+export function patchPlan(ms, type) {
+  const g = id => ms.find(m => m.id === id), cva = g('cva'), tr = g('trunk'), ps = g('pelvisS');
+  const upper = (cva && cva.lv) || (tr && tr.lv && tr.dir.includes('前')) || /猫背|ストレートネック/.test(type);
+  const lower = (ps && ps.lv && ps.dir.includes('後ろ')) || /反り腰/.test(type);
+  const sway = (ps && ps.lv && ps.dir.includes('前に出')) || /スウェイ|後傾/.test(type);
+  const tight = new Set(), weak = new Set();
+  if (upper) { tight.add('neckBack'); tight.add('chest'); weak.add('deepNeck'); weak.add('upperBack'); }
+  if (lower) { tight.add('lowBack'); tight.add('hipFlexor'); weak.add('abdomen'); weak.add('glutes'); }
+  if (sway) { tight.add('hamstring'); weak.add('hipFlexor'); weak.add('upperBack'); weak.add('glutes'); }
+  tight.forEach(k => weak.delete(k));
+  return { tight: [...tight], weak: [...weak] };
+}
+function makePatches(b) {
+  const out = {};
+  for (const [k, def] of Object.entries(PATCH)) {
+    out[k] = def.at(b).map(([parent, pos, sc]) => {
+      const m = new THREE.Mesh(new THREE.SphereGeometry(1, 28, 20), new THREE.MeshStandardMaterial({ color: COL.tight, roughness: .6, transparent: true, opacity: .95, polygonOffset: true, polygonOffsetFactor: -2 }));
+      m.position.set(...pos); m.scale.set(...sc); m.visible = false; m.userData.patch = k; parent.add(m); return m;
+    });
+  }
+  return out;
 }
 
 /* ---------- 理想の姿勢と重ねる位置（かかと・骨盤・肩） ---------- */
@@ -215,14 +258,8 @@ export function create(el, opts = {}) {
   scene.add(body.root); scene.add(ghost.root); applyPose(ghost, {});
   ghost.root.visible = opts.ghost !== false;
 
-  const tex = glowTexture(), glows = {};
-  const anchors = { neck: () => body.neck, shoulder: () => body.chest, back: () => body.chest, lowback: () => body.lspine, pelvis: () => body.pelvis, knee: () => body.legs[1].kn };
-  const offs = { neck: [0, .06, 0], shoulder: [0, .24, .0], back: [0, .12, -.1], lowback: [0, .1, -.08], pelvis: [0, 0, 0], knee: [0, 0, 0] };
-  for (const r of Object.keys(REGIONS)) {
-    const s = new THREE.Sprite(new THREE.SpriteMaterial({ map: tex, color: 0xffffff, transparent: true, depthWrite: false, depthTest: false, blending: THREE.AdditiveBlending, opacity: 0 }));
-    s.renderOrder = 5; scene.add(s); glows[r] = s;
-    if (r === 'knee') { const s2 = s.clone(); s2.material = s.material; scene.add(s2); glows.knee2 = s2; }
-  }
+  const patches = makePatches(body), patchMeshes = Object.values(patches).flat();
+  let plan = { tight: [], weak: [] };
 
   let state = { ms: [], type: '', k: 1, lv: {}, sel: null, anchor: 'heel' };
   // 理想と実際の対応する点を結ぶ「ずれ線」
@@ -243,28 +280,19 @@ export function create(el, opts = {}) {
     diff.visible = dots.visible = ghost.root.visible;
   }
   const v = new THREE.Vector3();
-  function placeGlows(t) {
-    for (const r of Object.keys(REGIONS)) {
-      const g = glows[r], L = state.lv[r] || { lv: 0 };
-      anchors[r]().localToWorld(v.set(...offs[r])); g.position.copy(v);
-      const base = [0, .55, .9][L.lv], puls = reduce ? 1 : 1 + Math.sin(t / 380 + r.length) * .12 * L.lv;
-      const sz = (r === 'knee' ? .22 : r === 'neck' ? .26 : .36) * (L.lv ? 1.25 : 1) * puls;
-      g.scale.set(sz, sz, 1); g.material.color.setHex(COL.lv[L.lv]); g.material.opacity = L.lv ? base : 0;
-      if (r === 'knee') { body.legs[-1].kn.localToWorld(v.set(0, 0, 0)); glows.knee2.position.copy(v); glows.knee2.scale.copy(g.scale); }
-    }
-  }
   function paint() {
     for (const me of body.meshes) {
-      const r = me.userData.region, L = state.lv[r];
-      const m = me.material;
-      if (L && L.lv) { m.color.setHex(COL.lv[L.lv]).lerp(new THREE.Color(COL.base), .35); m.emissive.setHex(COL.lv[L.lv]); m.emissiveIntensity = state.sel === r ? .55 : .22; }
-      else if (L) { m.color.setHex(COL.lv[0]).lerp(new THREE.Color(COL.base), .65); m.emissive.setHex(0); }
-      else { m.color.setHex(COL.base); m.emissive.setHex(0); }
+      const m = me.material; m.color.setHex(COL.base);
+      m.emissive.setHex(state.sel === me.userData.region ? 0xffffff : 0); m.emissiveIntensity = .14;
+    }
+    for (const [k, list] of Object.entries(patches)) {
+      const kind = plan.tight.includes(k) ? 'tight' : plan.weak.includes(k) ? 'weak' : null;
+      list.forEach(m => { m.visible = !!kind; if (kind) { m.material.color.setHex(COL[kind]); m.material.emissive.setHex(state.sel === 'p:' + k ? 0xffffff : 0); m.material.emissiveIntensity = .18; } });
     }
   }
   function set(ms, type, k) {
     state.ms = ms; state.type = type; state.k = k ?? state.k;
-    state.lv = regionLevels(ms);
+    state.lv = regionLevels(ms); plan = patchPlan(ms, type);
     applyPose(body, poseFrom(ms, type, 1.6 * state.k));
     paint(); align();
   }
@@ -276,7 +304,12 @@ export function create(el, opts = {}) {
     const rc = renderer.domElement.getBoundingClientRect();
     ptr.set((e.clientX - rc.left) / rc.width * 2 - 1, -((e.clientY - rc.top) / rc.height) * 2 + 1);
     ray.setFromCamera(ptr, cam);
-    const hit = ray.intersectObjects(body.meshes)[0];
+    const hit = ray.intersectObjects([...patchMeshes.filter(m => m.visible), ...body.meshes])[0];
+    const pk = hit && hit.object.userData.patch;
+    if (pk) {
+      const kind = plan.tight.includes(pk) ? 'tight' : 'weak'; state.sel = 'p:' + pk; paint();
+      opts.onSelect && opts.onSelect({ key: 'p:' + pk, name: PATCH[pk].name, kind, text: PATCH_TEXT[kind], lv: null, hits: [] }); return;
+    }
     const r = hit && REGIONS[hit.object.userData.region] ? hit.object.userData.region : null;
     state.sel = r; paint();
     opts.onSelect && opts.onSelect(r ? { key: r, ...REGIONS[r], ...state.lv[r] } : null);
@@ -286,8 +319,9 @@ export function create(el, opts = {}) {
     renderer.setSize(w, h, false); cam.aspect = w / h; cam.updateProjectionMatrix();
   }
   const ro = new ResizeObserver(resize); ro.observe(el); resize();
-  let raf, alive = true;
-  (function loop(t) { if (!alive) return; if (el.offsetParent !== null) { ctl.update(); placeGlows(t || 0); renderer.render(scene, cam); } raf = requestAnimationFrame(loop); })();
+  let raf, alive = true, seen = true;
+  const io = new IntersectionObserver(es => { seen = es[0].isIntersecting; }); io.observe(el);
+  (function loop(t) { if (!alive) return; if (seen && el.offsetParent !== null) { ctl.update(); renderer.render(scene, cam); } raf = requestAnimationFrame(loop); })();
   const views = { front: [0, 1.2, 3.9], side: [3.9, 1.2, 0], back: [0, 1.2, -3.9], angle: [1.95, 1.3, 3.2] };
   return {
     set,
@@ -296,7 +330,58 @@ export function create(el, opts = {}) {
     align(key) { state.anchor = key; align(); },
     select(r) { state.sel = r; paint(); },
     snapshot() { renderer.render(scene, cam); return renderer.domElement.toDataURL('image/png'); },
+    // 傾きが強まった場合のイメージ（横から）を画像にする
+    futureShot(k = 1.7) {
+      const keep = { k: state.k, g: ghost.root.visible, p: cam.position.clone(), t: ctl.target.clone() };
+      applyPose(body, poseFrom(state.ms, state.type, 1.6 * k)); ghost.root.visible = diff.visible = dots.visible = false;
+      cam.position.set(4.6, 1.05, 1.1); ctl.target.set(0, .88, 0); cam.lookAt(ctl.target); renderer.render(scene, cam);
+      const url = renderer.domElement.toDataURL('image/png');
+      applyPose(body, poseFrom(state.ms, state.type, 1.6 * keep.k)); ghost.root.visible = keep.g; align();
+      cam.position.copy(keep.p); ctl.target.copy(keep.t); ctl.update(); return url;
+    },
+    plan: () => ({ tight: plan.tight.map(k => ({ key: k, name: PATCH[k].name })), weak: plan.weak.map(k => ({ key: k, name: PATCH[k].name })) }),
+    selectPatch(k) { state.sel = 'p:' + k; paint(); },
     regions: () => Object.entries(state.lv).map(([k, x]) => ({ key: k, name: REGIONS[k].name, text: REGIONS[k].text, ...x })),
-    dispose() { alive = false; cancelAnimationFrame(raf); ro.disconnect(); renderer.dispose(); },
+    dispose() { alive = false; cancelAnimationFrame(raf); ro.disconnect(); io.disconnect(); renderer.dispose(); },
+  };
+}
+
+/* ---------- 歩き方（今の姿勢のまま／理想の姿勢）のアニメーション ---------- */
+function walkPose(b, ph) {
+  for (const s of [1, -1]) {
+    const q = ph + (s === 1 ? 0 : Math.PI), L = b.legs[s], A = b.arms[s];
+    L.th.rotation.x += -.42 * Math.sin(q);
+    L.kn.rotation.x += .8 * Math.pow(Math.max(0, Math.cos(q - .5)), 1.6);
+    A.ua.rotation.x += .38 * Math.sin(q);
+  }
+  b.pelvis.position.y += .012 * Math.cos(2 * ph);
+  b.chest.rotation.y += .07 * Math.sin(ph);
+  b.pelvis.rotation.y -= .05 * Math.sin(ph);
+  b.root.updateMatrixWorld(true);
+}
+export function createWalk(el) {
+  const reduce = matchMedia('(prefers-reduced-motion: reduce)').matches;
+  const renderer = new THREE.WebGLRenderer({ antialias: true, alpha: true });
+  renderer.setPixelRatio(Math.min(devicePixelRatio || 1, 2)); renderer.outputColorSpace = THREE.SRGBColorSpace;
+  el.appendChild(renderer.domElement);
+  const scene = new THREE.Scene(), cam = new THREE.PerspectiveCamera(30, 1, .1, 20);
+  cam.position.set(4.2, 1.2, 0); cam.lookAt(0, .9, 0);
+  scene.add(new THREE.HemisphereLight(0xffffff, 0xc9d3de, 1.6));
+  const key = new THREE.DirectionalLight(0xffffff, 1.6); key.position.set(3, 3, 1.5); scene.add(key);
+  const cur = makeBody(false), ideal = makeBody(false, COL.idealWalk);
+  cur.root.position.z = .6; ideal.root.position.z = -.6; scene.add(cur.root, ideal.root);
+  for (const z of [.6, -.6]) { const f = new THREE.Mesh(new THREE.CircleGeometry(.42, 40), new THREE.MeshBasicMaterial({ color: 0x16243d, transparent: true, opacity: .06 })); f.rotation.x = -Math.PI / 2; f.position.z = z; scene.add(f); }
+  let pose = {}, playing = !reduce, ph = 0, last = 0, seen = true, alive = true, raf;
+  const io = new IntersectionObserver(es => { seen = es[0].isIntersecting; }); io.observe(el);
+  function resize() { const w = el.clientWidth, h = el.clientHeight; if (!w || !h) return; renderer.setSize(w, h, false); cam.aspect = w / h; cam.updateProjectionMatrix(); }
+  const ro = new ResizeObserver(resize); ro.observe(el); resize();
+  function frame() { applyPose(cur, pose); applyPose(ideal, {}); walkPose(cur, ph); walkPose(ideal, ph); renderer.render(scene, cam); }
+  (function loop(t) { if (!alive) return; const dt = Math.min(.05, ((t || 0) - last) / 1000); last = t || 0;
+    if (seen && el.offsetParent !== null) { if (playing) ph += dt * 2 * Math.PI * .85; frame(); } raf = requestAnimationFrame(loop); })();
+  return {
+    set(ms, type) { pose = poseFrom(ms, type, 1.6); frame(); },
+    play(on) { playing = on; },
+    get playing() { return playing; },
+    dispose() { alive = false; cancelAnimationFrame(raf); ro.disconnect(); io.disconnect(); renderer.dispose(); },
   };
 }
