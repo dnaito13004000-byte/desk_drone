@@ -503,6 +503,7 @@ body.focus .toast{bottom:auto;top:calc(var(--safe-t) + 112px)}
     <button class="btn" id="ai-side"><i data-ic="sparkles"></i>AIで再検出</button>
     <button class="btn" id="clr-side"><i data-ic="refresh-cw"></i>点を打ち直す</button>
     <button class="btn" id="flip"><i data-ic="flip-horizontal-2"></i>向き：<span id="facing">右向き</span></button>
+    <button class="btn" id="c7-btn"><i data-ic="activity"></i>首の付け根を置く（任意）</button>
     <button class="btn" data-next="3"><i data-ic="camera"></i>撮り直す</button>
    </div>
   </div>
@@ -626,7 +627,7 @@ const store={get(k,d){try{return JSON.parse(localStorage.getItem(k))??d}catch(e)
 
 const KEYS={
  front:[['earR','右耳',8],['earL','左耳',7],['shR','右肩',12],['shL','左肩',11],['hipR','右腰',24],['hipL','左腰',23],['kneeR','右膝',26],['kneeL','左膝',25],['ankR','右足首',28],['ankL','左足首',27]],
- side:[['ear','耳',7,8],['sh','肩',11,12],['hip','腰（足の付け根）',23,24],['knee','膝',25,26],['ank','くるぶし',27,28],['c7','首の付け根',null,null]]
+ side:[['ear','耳',7,8],['sh','肩',11,12],['hip','腰（足の付け根）',23,24],['knee','膝',25,26],['ank','くるぶし',27,28],['c7','首の付け根',null,null,1]]
 };
 const SAMPLE={
  front:{earR:[268,152],earL:[332,145],shR:[228,236],shL:[380,224],hipR:[256,462],hipL:[350,455],kneeR:[262,642],kneeL:[342,640],ankR:[266,822],ankL:[336,820]},
@@ -691,7 +692,7 @@ function render(view){
  if(cv.width!==W||cv.height!==H){cv.width=W;cv.height=H}
  V[view].tf=drawView(view,cv.getContext('2d'),W,H,true,true);zoomUI(view);
  V[view].dpr=dpr;
- const miss=KEYS[view].find(([k])=>!V[view].pts[k]);
+ const miss=KEYS[view].find(([k,,,,o])=>!o&&!V[view].pts[k]);
  if(!V[view].img)setStatus(view,'「ガイド撮影」か「写真」ボタンから写真を入れてください。');else if(miss&&!V[view].busy)setStatus(view,`次の点をタップ：<b>${miss[1]}</b>`);
 }
 function setStatus(view,h){$('st-'+view).innerHTML=h}
@@ -705,8 +706,8 @@ function setStatus(view,h){$('st-'+view).innerHTML=h}
   const v=V[view],p=toImg(e),tol=34*v.dpr/v.tf.s;let best=null,bd=1e9;
   KEYS[view].forEach(([k])=>{const q=v.pts[k];if(!q)return;const d=Math.hypot(q[0]-p[0],q[1]-p[1]);if(d<bd){bd=d;best=k}});
   if(best&&bd<tol){drag=best;setState(view,'manual');cv.setPointerCapture(e.pointerId);e.preventDefault();return}
-  const miss=KEYS[view].find(([k])=>!v.pts[k]);
-  if(miss){setState(view,'manual');v.pts[miss[0]]=p;if(view==='side'&&!v.pts.c7&&v.pts.ear&&v.pts.sh){v.pts.c7=estimateC7(v.pts.ear,v.pts.sh,v.facing,v.mask);v.c7auto=true}render(view);update();const n=KEYS[view].find(([k])=>!v.pts[k]);if(!n)setStatus(view,'すべての点がそろいました。ずれていればドラッグで直せます。')}
+  const miss=KEYS[view].find(([k,,,,o])=>!o&&!v.pts[k]);
+  if(miss){setState(view,'manual');v.pts[miss[0]]=p;render(view);update();const n=KEYS[view].find(([k,,,,o])=>!o&&!v.pts[k]);if(!n)setStatus(view,'すべての点がそろいました。ずれていればドラッグで直せます。')}
  });
  cv.addEventListener('pointermove',e=>{if(!drag)return;const v=V[view],p=toImg(e);v.pts[drag]=[Math.max(0,Math.min(v.w,p[0])),Math.max(0,Math.min(v.h,p[1]))];if(view==='side'){if(drag==='c7')v.c7auto=false;else if(v.c7auto&&(drag==='ear'||drag==='sh'))v.pts.c7=estimateC7(v.pts.ear,v.pts.sh,v.facing,v.mask)}render(view);update()});
  const end=()=>{drag=null};cv.addEventListener('pointerup',end);cv.addEventListener('pointercancel',end);
@@ -746,7 +747,7 @@ async function detect(view){
   else{
    const vis=a=>[0,1].map(j=>KEYS.side.reduce((t,r)=>t+(r[2]==null?0:lm[r[2+j]].visibility||0),0));const [vl,vr]=vis();const j=vl>=vr?0:1;
    KEYS.side.forEach(r=>{if(r[2]!=null)v.pts[r[0]]=P(r[2+j])});
-   const ear=lm[j?8:7],nose=lm[0];v.facing=nose.x>=ear.x?1:-1;$('facing').textContent=v.facing>0?'右向き':'左向き';v.pts.c7=estimateC7(v.pts.ear,v.pts.sh,v.facing,v.mask);v.c7auto=true;
+   const ear=lm[j?8:7],nose=lm[0];v.facing=nose.x>=ear.x?1:-1;$('facing').textContent=v.facing>0?'右向き':'左向き';
   }
   v.busy=false;v.outline=v.mask?maskOutline(v.mask,v.img):null;setState(view,'ok');render(view);update();
   setStatus(view,'AIが点を打ちました。ずれていればドラッグで直せます。');
@@ -781,7 +782,7 @@ const DEF_MENU={
 let MENU=Object.assign({},DEF_MENU,store.get('miel-menu',{}));
 function metrics(){
  const out=[];
- const f=V.front.pts,s=V.side.pts,okF=KEYS.front.every(([k])=>f[k]),okS=KEYS.side.every(([k])=>s[k]);
+ const f=V.front.pts,s=V.side.pts,okF=KEYS.front.every(([k,,,,o])=>o||f[k]),okS=KEYS.side.every(([k,,,,o])=>o||s[k]);
  if(okF){
   const tilt=(L,R)=>Math.atan2(L[1]-R[1],Math.abs(L[0]-R[0])||1)*D;
   const h=tilt(f.earL,f.earR),sh=tilt(f.shL,f.shR),hp=tilt(f.hipL,f.hipR);
@@ -804,7 +805,8 @@ function metrics(){
   const hf=ang(s.ear,s.sh),tr=ang(s.sh,s.hip),pv=ang(s.hip,s.ank);
   {let cva=null;if(s.c7)cva=Math.atan2(s.c7[1]-s.ear[1],(s.ear[0]-s.c7[0])*F)*D;
   if(cva!=null)out.push({id:'cva',mk:'headFwd',inv:1,v:'側面',name:'首の角度（CVA）',val:cva,lvv:60-cva,unit:'°',a:10,b:16,src:'cva',dir:cva>=50?'頭が首の付け根の上にあります':cva>=44?'頭がやや前に出ています（前方頭位の傾向）':'頭が前に出ています（前方頭位の傾向）',
-   risk:'頭が前に出ると首まわりの筋肉への負担が増えやすく、首・肩のこりを感じる方が多い姿勢です。'});}
+   risk:'頭が前に出ると首まわりの筋肉への負担が増えやすく、首・肩のこりを感じる方が多い姿勢です。'});
+  else{const hf=Math.atan2((s.ear[0]-s.sh[0])*F,(s.sh[1]-s.ear[1])||1)*D;out.push({id:'headFwd',v:'側面',name:'頭の前方位置',val:Math.max(0,hf),unit:'°',a:10,b:20,src:'hf',dir:hf<10?'頭は肩の上にのっています':'頭が肩より前に出ています（ストレートネック傾向）',risk:'頭が前に出ると首まわりの筋肉への負担が増えやすく、首・肩のこりを感じる方が多い姿勢です。'})}}
   out.push({id:'trunk',v:'側面',name:'上半身の傾き',val:Math.abs(tr),unit:'°',a:5,b:10,dir:Math.abs(tr)<1?'まっすぐです':tr>0?'上半身が前に傾いています（猫背傾向）':'上半身が後ろに反っています',
    risk:'背中が丸まった姿勢が続くと、肩や腰まわりに負担がかかりやすいと言われています。'});
   out.push({id:'pelvisS',v:'側面',name:'骨盤の前後位置',val:Math.abs(pv),unit:'°',a:5,b:9,dir:Math.abs(pv)<1?'くるぶしの真上です':pv>0?'骨盤が前に出ています（スウェイバック傾向）':'骨盤が後ろに引けています（反り腰傾向）',
@@ -821,7 +823,7 @@ function metrics(){
 }
 function postureType(ms){
  const g=id=>ms.find(m=>m.id===id);
- const hf=g('cva'),tr=g('trunk'),pv=g('pelvisS');
+ const hf=g('cva')||g('headFwd'),tr=g('trunk'),pv=g('pelvisS');
  if(!hf)return['側面の写真待ち','側面の点がそろうと、姿勢のタイプが出ます。'];
  const t=tr.dir.includes('前'),pf=pv.dir.includes('前に出'),pb=pv.dir.includes('後ろ');
  if(pv.lv&&pf&&!t)return['スウェイバック型','骨盤が前に出て、上半身が後ろに残る立ち方です。'];
@@ -1229,21 +1231,43 @@ $('client-form').addEventListener('submit',e=>{e.preventDefault();const n=$('cli
 function MODEL_C(){return store.get('miel-acc','std')==='high'?2:1}
 function maskCanvas(m,w,h){try{const c=document.createElement('canvas');c.width=w;c.height=h;c.getContext('2d').drawImage(m,0,0,w,h);return c}catch(e){return null}}
 // 首の付け根（第7頸椎あたり）を、耳と肩の位置と体の輪郭から推定する
+// 首の付け根（第7頸椎あたり）を推定する：首の後ろの輪郭がいちばん内側にくびれた所から、背中へ張り出し始める所
 function estimateC7(ear,sh,F,mask){
  if(!ear||!sh)return null;
- const d=Math.max(20,sh[1]-ear[1]),y=sh[1]-.12*d;let x=sh[0]-F*.4*d;
+ const d=Math.max(20,sh[1]-ear[1]);
+ let y=ear[1]+.55*d,x=ear[0]-F*.3*d;
  if(mask){try{
-  const w=mask.width,row=mask.getContext('2d').getImageData(0,Math.max(0,Math.round(y)),w,1).data;
-  let last=null;
-  for(let k=0;k<w;k++){const xx=Math.round(sh[0]-F*k);if(xx<0||xx>=w)break;const on=Math.max(row[xx*4],row[xx*4+3]===255?0:0)>127;if(on)last=xx;else if(last!=null&&k>4)break}
-  if(last!=null){const cand=last+F*.05*d,off=Math.abs(cand-sh[0]);if(off>d*.12&&off<d*1.1)x=cand}
+  const w=mask.width,h=mask.height,y0=Math.max(0,Math.round(ear[1]+.2*d)),y1=Math.min(h-1,Math.round(sh[1]+.1*d));
+  const data=mask.getContext('2d').getImageData(0,y0,w,y1-y0+1).data,on=(xx,yy)=>xx>=0&&xx<w&&data[((yy-y0)*w+xx)*4]>127;
+  const x0=Math.round(ear[0]),rows=[];
+  for(let yy=y0;yy<=y1;yy++){
+   let k=0,seen=false,edge=null;
+   for(;k<1.5*d;k++){const xx=Math.round(x0-F*k);if(on(xx,yy)){seen=true;edge=xx}else if(seen)break}
+   if(edge!=null)rows.push([yy,(x0-edge)*F,edge]);
+  }
+  if(rows.length>5){
+   const lo=ear[1]+.25*d,cand=rows.filter(r=>r[0]>=lo&&r[0]<=sh[1]);
+   if(cand.length){
+    const m=cand.reduce((a,b)=>b[1]<a[1]?b:a);
+    let hit=rows.find(r=>r[0]>m[0]&&r[1]>m[1]+.12*d)||m;
+    const yy=Math.max(ear[1]+.35*d,Math.min(ear[1]+.8*d,hit[0]-.03*d)),r=rows.reduce((a,b)=>Math.abs(b[0]-yy)<Math.abs(a[0]-yy)?b:a);
+    const off=(ear[0]-r[2])*F;
+    if(off>.05*d&&off<.9*d){y=yy;x=r[2]+F*.02*d}
+   }
+  }
  }catch(e){}}
  return [x,y];
 }
 const SOURCES={
+ hf:'判定の基準：耳と肩の位置関係から見た目安で、境目は暫定です。確認画面で「首の付け根」の点を置くと、研究で使われる首の角度（CVA）で判定します。',
  cva:'判定の基準：首の角度（CVA）は、写真で頭の前方突出を評価する代表的な指標です。50°未満を前方頭位の目安とする研究が多く、44°を基準に提案した研究もあります（基準値は研究によって異なります）。前回との差が5°未満のときは、測定のぶれの範囲として「変化なし」と表示します。',
  tmp:'判定の基準：この項目の境目は暫定の目安で、研究で確立された基準値ではありません。健康な人でも小さな左右差やずれは普通に見られると報告されています。'
 };
+function c7Label(){const b=$('c7-btn');if(b)b.innerHTML=ic('activity')+(V.side.pts.c7?'首の付け根を外す':'首の付け根を置く（任意）')}
+document.addEventListener('click',e=>{if(!e.target.closest('#c7-btn'))return;const v=V.side;
+ if(v.pts.c7){delete v.pts.c7;v.c7auto=false;toast('首の付け根の点を外しました。耳と肩の位置で判定します','ok')}
+ else{if(!v.pts.ear||!v.pts.sh){toast('先に耳と肩の点をそろえてください','alert');return}v.pts.c7=estimateC7(v.pts.ear,v.pts.sh,v.facing,v.mask);v.c7auto=true;toast('首の付け根の点を置きました。首を前に倒したときに出っ張る骨に合わせてください','ok')}
+ render('side');update()});
 const srcHtml=m=>`<p class="src">${ic('info')}<span>${esc(SOURCES[m.src]||SOURCES.tmp)}</span></p>`;
 document.querySelectorAll('#acc-seg button').forEach(b=>b.addEventListener('click',()=>{store.set('miel-acc',b.dataset.acc);document.querySelectorAll('#acc-seg button').forEach(x=>x.setAttribute('aria-pressed',x===b));if(posePromise)posePromise.then(p=>p.setOptions({modelComplexity:MODEL_C()})).catch(()=>{});toast(b.dataset.acc==='high'?'高精度モードにしました。解析に少し時間がかかります':'標準モードにしました','ok')}));
 document.querySelectorAll('#acc-seg button').forEach(b=>b.setAttribute('aria-pressed',b.dataset.acc===store.get('miel-acc','std')));
@@ -1297,7 +1321,7 @@ function showLoupe(view,cx,cy){
    for(const id of P.keys())if(id!==e.pointerId)cv.dispatchEvent(new PointerEvent('pointercancel',{pointerId:id,bubbles:true}));
    const [a,b]=[...P.values()];pinch={d:Math.hypot(a[0]-b[0],a[1]-b[1])||1,m:[(a[0]+b[0])/2,(a[1]+b[1])/2]};dragPt=null;hideLoupe(view);return}
   if(P.size>2){e.stopPropagation();return}
-  const np=near(e),miss=KEYS[view].some(([k])=>!V[view].pts[k]);
+  const np=near(e),miss=KEYS[view].some(([k,,,,o])=>!o&&!V[view].pts[k]);
   if(np){dragPt=np;showLoupe(view,e.clientX,e.clientY);return}
   e.stopPropagation();
   if(miss)tap={x:e.clientX,y:e.clientY};else if(zoomed())pan={p:cpos(e)};
@@ -1329,7 +1353,7 @@ function showLoupe(view,cx,cy){
 var SAVED_T=0;
 let STEP=1,seg4View='front',resView='front';
 const STEP_NAMES=['','お客様','正面の撮影','側面の撮影','ポイント確認','分析結果'];
-const ptsDone=v=>KEYS[v].every(([k])=>V[v].pts[k]);
+const ptsDone=v=>KEYS[v].every(([k,,,,o])=>o||V[v].pts[k]);
 function reach(){
  if(!$('cname').value.trim())return 1;
  if(!V.front.img)return 2;
@@ -1363,6 +1387,7 @@ function afterUpdate(){
  const r=reach();
  document.querySelectorAll('#prog button').forEach(b=>{const k=+b.dataset.step;b.className=k===STEP?'cur':k<STEP||k<=r?'done':'';b.disabled=k>r;if(k===STEP)b.setAttribute('aria-current','step');else b.removeAttribute('aria-current')});
  [[2,'front'],[3,'side']].forEach(([n,v])=>{const has=!!V[v].img;$('cap-'+n).hidden=has;$('pick-'+n).hidden=has;$('next-'+n).hidden=!has;$('re-'+n).hidden=!has});$('next-4').classList.toggle('is-off',r<5);
+ c7Label();
  ['front','side'].forEach(v=>{$('ck-'+v).innerHTML=V[v].img&&ptsDone(v)?ic('circle-check'):''});
  if(STEP===5){if(r<5){goStep(4,true);return}drawResult();renderCmp()}
 }
@@ -1408,7 +1433,7 @@ function markReg(k){document.querySelectorAll('#b3-regs button').forEach(b=>b.se
 let WALK=null;
 const FUTURE={
  '猫背・ストレートネック型':'頭が前に出て、背中が丸まる姿勢です。この傾きが強まると、首の後ろや胸の筋肉が縮こまりやすく、首の前や背中の筋肉はゆるみやすいと言われています。胸を開くストレッチと、あごを引く・肩甲骨を寄せるトレーニングがおすすめです。',
- 'ストレートネック型':'頭が首の付け根より前に出ている姿勢です。この傾きが強まると、首の後ろの筋肉に負担がかかり続けやすいと言われています。あごを軽く引いて、頭を首の上に戻す練習がおすすめです。',
+ 'ストレートネック型':'頭が肩より前に出ている姿勢です。この傾きが強まると、首の後ろの筋肉に負担がかかり続けやすいと言われています。あごを軽く引いて、頭を首の上に戻す練習がおすすめです。',
  '猫背型':'背中が丸まり、上半身が前に傾く姿勢です。この傾きが強まると、胸の前が縮こまり、背中の筋肉がゆるみやすいと言われています。胸を開くストレッチと背中のトレーニングがおすすめです。',
  '反り腰型':'骨盤が前に傾き、腰が反りやすい姿勢です。この傾きが強まると、腰や足の付け根の前が縮こまり、お腹やお尻の筋肉がゆるみやすいと言われています。足の付け根のストレッチと、お腹・お尻のトレーニングがおすすめです。',
  'スウェイバック型':'骨盤が前に出て、上半身が後ろに残る姿勢です。この傾きが強まると、太ももの裏が張りやすく、足の付け根やお尻、背中の筋肉がゆるみやすいと言われています。お尻と背中のトレーニングで、骨盤をくるぶしの上に戻す意識をつけましょう。',
@@ -1461,7 +1486,7 @@ function renderCmp(){
 }
 
 /* 新しい版が出ていたら自動で読み込み直す（ブラウザに古い画面が残るのを防ぐ） */
-const APP_VER='202612191732';
+const APP_VER='202612191739';
 fetch('version.json?t='+Date.now(),{cache:'no-store'}).then(r=>r.ok?r.json():null).then(j=>{
  if(j&&j.v&&j.v!==APP_VER){const k='miel-reload-'+j.v;try{if(sessionStorage.getItem(k))return;sessionStorage.setItem(k,'1')}catch(e){}
   const u=new URL(location.href);u.searchParams.set('v',j.v);location.replace(u.toString())}
