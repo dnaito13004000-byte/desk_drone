@@ -24,7 +24,7 @@ function poseFrom(ms, type, k) {
   const g = id => ms.find(m => m.id === id);
   const sgn = (m, pos, neg) => !m ? 0 : m.dir.includes(pos) ? 1 : m.dir.includes(neg) ? -1 : 0;
   const pr = PRESETS[type] || {};
-  const p = { thor: 0, round: 0, neck: 0, pAnt: 0, lumb: 0, pShift: 0, kyph: 0, ...pr };
+  const p = { thor: 0, round: 0, hn: 0, legT: 0, pAnt: 0, lumb: 0, kyph: 0, ...pr };
   // 正面（左＝お客様の左＝画面の+x側）
   const head = g('head'), sh = g('shoulder'), pel = g('pelvis'), cen = g('center'), kn = g('knee');
   const hf = g('cva'), hfw = g('headFwd'), tr = g('trunk'), ps = g('pelvisS'), ks = g('kneeS');
@@ -34,13 +34,14 @@ function poseFrom(ms, type, k) {
   p.lean = cen ? -sgn(cen, '左', '右') * Math.min(cen.val * 2.2, 10) : 0;
   p.knee = kn && kn.lv ? (kn.dir.includes('O脚') ? 1 : kn.dir.includes('X脚') ? -1 : 0) * Math.min(kn.val * 1.4, 10) : 0;
   // 側面（前＝+z）
-  p.neck += hf ? Math.max(0, 54 - hf.val) * .9 : hfw ? Math.max(0, hfw.val - 8) * .9 : 0;
-  p.thor += tr ? sgn(tr, '前', '後ろ') * tr.val : 0;
-  if (ps) p.pShift += sgn(ps, '前に出', '後ろ') * Math.min(ps.val, 12) * .006;
+  // それぞれ「床に対する角度」として測った値（関節ごとに逆向きでも再現できる）
+  p.thor += tr ? sgn(tr, '前', '後ろ') * tr.val : 0;          // 胴：腰→肩の線の傾き
+  p.hn += hf ? (90 - hf.val) - 40 : hfw ? hfw.val : 0;          // 首：肩（首の付け根）→耳の線の傾き
+  p.legT += ps ? sgn(ps, '前に出', '後ろ') * ps.val : 0;        // 脚：くるぶし→腰の線の傾き
   p.kneeHyper = ks ? (ks.dir.includes('反') ? 1 : ks.dir.includes('曲が') ? -1 : 0) * ks.val : 0;
   for (const key in p) p[key] *= k;
   // 見た目が破綻しないように上限をかける
-  const lim = { neck: 35, thor: 28, pAnt: 18, lumb: 18, kyph: 15, headTilt: 15, shTilt: 12, pelTilt: 10, lean: 12, knee: 12, kneeHyper: 12, round: 1.5, pShift: .09 };
+  const lim = { hn: 40, legT: 15, thor: 28, pAnt: 18, lumb: 18, kyph: 15, headTilt: 15, shTilt: 12, pelTilt: 10, lean: 12, knee: 12, kneeHyper: 12, round: 1.5 };
   for (const key in lim) if (p[key] != null) p[key] = Math.max(-lim[key], Math.min(lim[key], p[key]));
   return p;
 }
@@ -147,27 +148,30 @@ function makeBody(ghost, color) {
 }
 
 function applyPose(b, p) {
-  // 測った角度は「床に対する傾き」なので、上の部位では下の部位の回転を打ち消して再現する
+  // 測った角度は「床（垂直線）に対する傾き」。各関節では、下の部位の傾きを差し引いて回す
   const v = k => p[k] || 0;
-  const pX = v('pAnt'), tX = v('thor') + v('lumb'), cX = v('kyph'), nX = v('neck');
+  const pX = v('pAnt'), T = v('thor'), lumb = v('lumb'), K = v('kyph'), Hn = v('hn'), Lg = v('legT');
   const pZ = v('pelTilt'), tZ = v('lean') - pZ, cZ = v('shTilt') - v('lean');
-  b.pelvis.position.set(0, .95, v('pShift'));
+  b.pelvis.position.set(0, .95, 0);
   b.pelvis.rotation.set(pX * D, 0, pZ * D);
-  b.lspine.rotation.set((tX - pX) * D, 0, tZ * D);
-  b.chest.rotation.set(cX * D, 0, cZ * D);
-  b.neck.rotation.set(nX * D, 0, 0);
-  // 顔は前を向いたまま（目線は水平）、頭の左右の傾きは測った値どおり
-  b.head.rotation.set(-(tX + cX + nX) * D, 0, (v('headTilt') - v('shTilt')) * D);
+  b.lspine.rotation.set((T + lumb - pX) * D, 0, tZ * D);       // 胴の傾き＝T
+  b.chest.rotation.set((K - lumb) * D, 0, cZ * D);             // 背中の丸み
+  b.neck.rotation.set((Hn - T - K) * D, 0, 0);                 // 首の傾き＝Hn（胴が後ろでも首は前に出せる）
+  b.head.rotation.set(-Hn * D, 0, (v('headTilt') - v('shTilt')) * D); // 目線は水平
   for (const s of [1, -1]) {
     const a = b.arms[s], r = v('round');
     a.shG.position.set(s * (.19 - r * .02), .225, r * .045);
-    // 腕は体が傾いても真下に垂れる
-    a.ua.rotation.set((r * 8 - (tX + cX)) * D, 0, (s * (6 + r * 4) - v('shTilt')) * D);
+    a.ua.rotation.set((r * 8 - (T + K)) * D, 0, (s * (6 + r * 4) - v('shTilt')) * D); // 腕は真下に垂れる
     a.el.rotation.set(-12 * D, 0, 0);
     const L = b.legs[s], kq = v('knee') * D, kh = v('kneeHyper') * D;
-    L.th.rotation.set(kh - pX * D, 0, s * kq - pZ * D);
+    L.th.rotation.set(kh + (Lg - pX) * D, 0, s * kq - pZ * D);   // 脚の傾き＝Lg（腰が前に出るとき）
     L.kn.rotation.set(-2 * kh, 0, -s * 2 * kq);
   }
+  // くるぶしが床の同じ位置にくるよう、体全体の位置を合わせる
+  b.root.updateMatrixWorld(true);
+  const a1 = b.legs[1].an.getWorldPosition(new THREE.Vector3()), a2 = b.legs[-1].an.getWorldPosition(new THREE.Vector3());
+  const m = b.root.worldToLocal(a1.add(a2).multiplyScalar(.5));
+  b.pelvis.position.set(-m.x, .95 - (m.y - .01), -m.z);
   b.root.updateMatrixWorld(true);
 }
 
@@ -329,7 +333,7 @@ export function create(el, opts = {}) {
   let raf, alive = true, seen = true;
   const io = new IntersectionObserver(es => { seen = es[0].isIntersecting; }); io.observe(el);
   (function loop(t) { if (!alive) return; if (seen && el.offsetParent !== null) { ctl.update(); renderer.render(scene, cam); } raf = requestAnimationFrame(loop); })();
-  const views = { front: [0, 1.2, 3.9], side: [3.9, 1.2, 0], back: [0, 1.2, -3.9], angle: [1.95, 1.3, 3.2] };
+  const views = { front: [0, 1.2, 3.9], side: [-3.9, 1.2, 0], back: [0, 1.2, -3.9], angle: [1.95, 1.3, 3.2] };
   return {
     set,
     view(name) { const p = views[name] || views.angle; cam.position.set(...p); ctl.target.set(0, .92, 0); ctl.update(); },
@@ -341,7 +345,7 @@ export function create(el, opts = {}) {
     futureShot(k = 2) {
       const keep = { k: state.k, g: ghost.root.visible, p: cam.position.clone(), t: ctl.target.clone() };
       applyPose(body, poseFrom(state.ms, state.type, k)); ghost.root.visible = diff.visible = dots.visible = false;
-      cam.position.set(4.6, 1.05, 1.1); ctl.target.set(0, .88, 0); cam.lookAt(ctl.target); renderer.render(scene, cam);
+      cam.position.set(-4.6, 1.05, 1.1); ctl.target.set(0, .88, 0); cam.lookAt(ctl.target); renderer.render(scene, cam);
       const url = renderer.domElement.toDataURL('image/png');
       applyPose(body, poseFrom(state.ms, state.type, keep.k)); ghost.root.visible = keep.g; align();
       cam.position.copy(keep.p); ctl.target.copy(keep.t); ctl.update(); return url;
@@ -372,11 +376,11 @@ export function createWalk(el) {
   renderer.setPixelRatio(Math.min(devicePixelRatio || 1, 2)); renderer.outputColorSpace = THREE.SRGBColorSpace;
   el.appendChild(renderer.domElement);
   const scene = new THREE.Scene(), cam = new THREE.PerspectiveCamera(30, 1, .1, 20);
-  cam.position.set(4.2, 1.2, 0); cam.lookAt(0, .9, 0);
+  cam.position.set(-4.2, 1.2, 0); cam.lookAt(0, .9, 0);
   scene.add(new THREE.HemisphereLight(0xffffff, 0xc9d3de, 1.6));
   const key = new THREE.DirectionalLight(0xffffff, 1.6); key.position.set(3, 3, 1.5); scene.add(key);
   const cur = makeBody(false), ideal = makeBody(false, COL.idealWalk);
-  cur.root.position.z = .6; ideal.root.position.z = -.6; scene.add(cur.root, ideal.root);
+  cur.root.position.z = -.6; ideal.root.position.z = .6; scene.add(cur.root, ideal.root);
   for (const z of [.6, -.6]) { const f = new THREE.Mesh(new THREE.CircleGeometry(.42, 40), new THREE.MeshBasicMaterial({ color: 0x16243d, transparent: true, opacity: .06 })); f.rotation.x = -Math.PI / 2; f.position.z = z; scene.add(f); }
   let pose = {}, playing = !reduce, ph = 0, last = 0, seen = true, alive = true, raf;
   const io = new IntersectionObserver(es => { seen = es[0].isIntersecting; }); io.observe(el);
