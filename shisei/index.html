@@ -168,7 +168,7 @@ body.focus .toast{bottom:auto;top:calc(var(--safe-t) + 112px)}
     <div class="stat"><small><i data-ic="calendar"></i>本日の測定</small><b class="num" id="st-today"><span class="skel" style="display:inline-block;width:48px;height:30px"></span></b></div>
     <div class="stat"><small><i data-ic="users"></i>登録顧客</small><b class="num" id="st-clients"><span class="skel" style="display:inline-block;width:48px;height:30px"></span></b></div>
    </div>
-   <button class="demo" id="home-demo"><span class="di"><i data-ic="circle-play"></i></span><span><b>デモを体験する</b><small>サンプル写真で、測定の流れを試せます</small></span><i data-ic="chevron-right"></i></button>
+   <button class="demo" id="home-demo"><span class="di"><i data-ic="circle-play"></i></span><span><b>分析結果の見本を見る</b><small>撮影なしで骨格線と評価を確認できます</small></span><i data-ic="chevron-right"></i></button>
   </div>
   <div>
    <div class="sec-title"><h2>最近の測定</h2><button class="btn btn-ghost btn-sm" data-go="history">すべて見る<i data-ic="chevron-right"></i></button></div>
@@ -368,6 +368,15 @@ body.focus .toast{bottom:auto;top:calc(var(--safe-t) + 112px)}
 @media(min-width:900px){.res-grid{grid-template-columns:minmax(0,.9fr) minmax(0,1.1fr);align-items:start}}
 .res-photo{display:grid;gap:12px}
 .res-photo .stage{max-width:420px}
+#jumps{display:flex;gap:6px;flex-wrap:wrap}
+#jumps button{flex:1;white-space:nowrap;min-height:44px;border-radius:14px;background:var(--surface);border:1px solid var(--line);font-size:13px;font-weight:700;color:var(--primary-ink);cursor:pointer;padding:0 6px}
+.res-photo{grid-template-columns:minmax(0,1fr) auto;align-items:center}
+.res-photo .stage{grid-column:1/-1}
+#lines{font-size:13px;padding:0 10px;min-height:44px}
+#s-measure.example :is(#prog,#cond5,#save,#report,#copy,[data-to="cmp"],.step-h small,#compare-card){display:none}
+#s-measure.example #res-who{color:var(--primary-ink);font-weight:700}
+#s-measure :is(.res-photo,#mets,#compare-card,.card.b3){scroll-margin-top:135px}
+@media(max-width:370px){.res-photo{grid-template-columns:1fr}}
 .mets{display:grid;gap:var(--s1)}
 .met{background:var(--surface);box-shadow:var(--shadow-1);border-radius:var(--r-md)}
 .met summary{list-style:none;display:grid;grid-template-columns:minmax(0,1fr) auto auto 20px;gap:10px;align-items:center;padding:12px 14px;min-height:64px;cursor:pointer}
@@ -549,6 +558,42 @@ body.focus .toast{bottom:auto;top:calc(var(--safe-t) + 112px)}
      <div><h3 id="type">--</h3><p id="typeText"></p><span class="delta" id="sdelta"></span></div>
     </div>
    </div>
+   <div id="jumps"><button data-to="res-stage">骨格線</button><button data-to="mets">部位別</button><button data-to="cmp">前回比較</button><button data-to="b3">3D表示</button></div>
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+   <div class="res-grid">
+    <div class="card card-tight res-photo">
+     <div class="seg" id="seg5"><button data-v="front" aria-pressed="true">正面</button><button data-v="side" aria-pressed="false">側面</button></div>
+     <button id="lines" class="btn" aria-pressed="true">骨格線を隠す</button>
+     <div class="stage" id="res-stage"><canvas id="res-cv"></canvas></div>
+    </div>
+    <div class="stack">
+     <div class="card cond" id="cond5"></div>
+     <div class="oob" id="oob5" hidden></div>
+     <div><div class="sec-title" style="margin-top:0"><h2>部位別の評価</h2><span class="note">タップで詳細</span></div><div class="mets" id="mets"></div></div>
+     <div class="card" id="compare-card"><h2 style="font-size:17px;font-weight:700;margin-bottom:12px">前回との比較</h2><div id="cmp"></div></div>
+    </div>
+   </div>
    <div class="card b3">
     <div class="b3-h"><h2>3D姿勢マップ</h2><span class="note">指で回せます</span></div>
     <div class="b3-stage" id="b3"><div class="b3-load" id="b3-load">3Dを読み込んでいます…</div></div>
@@ -570,18 +615,6 @@ body.focus .toast{bottom:auto;top:calc(var(--safe-t) + 112px)}
     <div class="walk-lbl"><span>今の姿勢のまま</span><span>理想の姿勢</span></div>
     <ul class="tips" id="walk-tips"></ul>
     <p class="note">写真から歩き方を推定したものではありません。姿勢のタイプから見た、歩くときの一般的なポイントです。</p>
-   </div>
-   <div class="res-grid">
-    <div class="card card-tight res-photo">
-     <div class="seg" id="seg5"><button data-v="front" aria-pressed="true">正面</button><button data-v="side" aria-pressed="false">側面</button></div>
-     <div class="stage" id="res-stage"><canvas id="res-cv"></canvas></div>
-    </div>
-    <div class="stack">
-     <div class="card cond" id="cond5"></div>
-     <div class="oob" id="oob5" hidden></div>
-     <div><div class="sec-title" style="margin-top:0"><h2>部位別の評価</h2><span class="note">タップで詳細</span></div><div class="mets" id="mets"></div></div>
-     <div class="card"><h2 style="font-size:17px;font-weight:700;margin-bottom:12px">前回との比較</h2><div id="cmp"></div></div>
-    </div>
    </div>
    <div class="card pg"><h2 style="font-size:17px;font-weight:700;margin-bottom:12px">おすすめのプログラム</h2><ul id="progs"></ul></div>
    <details class="fold"><summary>姿勢から考えられること<i data-ic="chevron-right"></i></summary><div class="pg"><ul id="risks"></ul></div></details>
@@ -739,6 +772,13 @@ function setStatus(view,h){$('st-'+view).innerHTML=h}
 
 /* ---------- AI（MediaPipe Pose） ---------- */
 let posePromise=null;
+let webglOK;
+function supportsGL(){
+ if(webglOK===undefined){
+  try{const gl=document.createElement('canvas').getContext('webgl2');webglOK=!!gl;gl?.getExtension('WEBGL_lose_context')?.loseContext()}catch{webglOK=false}
+ }
+ return webglOK;
+}
 function loadScript(src){return new Promise((res,rej)=>{const s=document.createElement('script');s.src=src;s.onload=res;s.onerror=()=>rej(new Error('load '+src));document.head.appendChild(s)})}
 function getPose(){
  if(posePromise)return posePromise;
@@ -762,8 +802,11 @@ async function detect(view){
  const v=V[view];if(!v.img)return;
  v.busy=true;setState(view,'ai');setStatus(view,'AIが姿勢を読み取っています…（初回はAIの読み込みに少し時間がかかります）');
  try{
+  if(!supportsGL())throw Error('WebGL');
   const p=await getPose();
+  if(v!==V[view])return;
   const lm=await new Promise((res,rej)=>{p.onResults(r=>{v.mask=r.segmentationMask?maskCanvas(r.segmentationMask,v.w,v.h):null;res(r.poseLandmarks||null)});p.reset();p.send({image:v.img}).catch(rej);setTimeout(()=>rej(new Error('timeout')),30000)});
+  if(v!==V[view])return;
   if(!lm){v.busy=false;setState(view,'fail');setStatus(view,'人が見つかりませんでした。全身が入った写真にするか、点を手でタップしてください。');v.pts={};render(view);update();return}
   const P=i=>[lm[i].x*v.w,lm[i].y*v.h];
   v.pts={};
@@ -776,22 +819,27 @@ async function detect(view){
   v.busy=false;v.outline=v.mask?maskOutline(v.mask,v.img):null;setState(view,'ok');render(view);update();
   setStatus(view,'AIが点を打ちました。ずれていればドラッグで直せます。');
  }catch(e){
-  v.busy=false;setState(view,'fail');v.pts={};render(view);update();
-  setStatus(view,'AIを読み込めなかったので、手で点を打ってください。次：<b>'+KEYS[view][0][1]+'</b>');
+  if(v!==V[view])return;
+  v.busy=false;setState(view,'fail');render(view);update();
+  const next=KEYS[view].find(([k,,,,o])=>!o&&!v.pts[k]);
+  setStatus(view,'AI解析を利用できません。'+(next?'写真の上で<b>'+next[1]+'</b>をタップして、手動で続けられます。':'設定済みの点で続けられます。'));
  }
 }
 function loadFile(view,file){
  if(!file)return;
+ if(example)return;
+ const target=V[view]={...V[view],busy:false};
  setState(view,'loading');setStatus(view,'画像を読み込んでいます…');$('m-demo').hidden=true;
  const url=URL.createObjectURL(file),im=new Image();
  im.onload=()=>{
+  if(target!==V[view]){URL.revokeObjectURL(url);return}
   const m=1400,sc=Math.min(1,m/Math.max(im.naturalWidth,im.naturalHeight));
   const c=document.createElement('canvas');c.width=Math.round(im.naturalWidth*sc);c.height=Math.round(im.naturalHeight*sc);
   c.getContext('2d').drawImage(im,0,0,c.width,c.height);URL.revokeObjectURL(url);
   Object.assign(V[view],{img:c,w:c.width,h:c.height,pts:{},sample:false,outline:null,mask:null,edited:false,camTilt:file&&file.camTilt!=null?file.camTilt:null});
   render(view);update();detect(view);
  };
- im.onerror=()=>setState(view,'fail')||setStatus(view,'この画像は読み込めませんでした。JPEGかPNGでお試しください。');
+ im.onerror=()=>{URL.revokeObjectURL(url);if(target!==V[view])return;setState(view,'fail');setStatus(view,'この画像は読み込めませんでした。JPEGかPNGでお試しください。')};
  im.src=url;
 }
 
@@ -900,6 +948,7 @@ function renderHist(){
 }
 $('hist').addEventListener('click',e=>{const t=e.target.dataset.del;if(!t)return;if(e.target.dataset.sure){HIST=HIST.filter(h=>String(h.t)!==t);store.set('miel-hist',HIST);renderHist();update()}else{e.target.dataset.sure=1;e.target.classList.add('sure');e.target.textContent='本当に削除'}});
 $('save').addEventListener('click',()=>{
+ if(example)return;
  if(SAVED_T){toast('このカルテは保存済みです','ok');return}
  const {ms,sc,done}=update();if(!done){toast('正面と側面の点がそろってから保存してください','alert');return}
  const m={};ms.forEach(x=>m[x.id]=Math.round(x.val*10)/10);
@@ -1158,6 +1207,7 @@ $('cam-shot').addEventListener('click',()=>{
 $('cam-close').addEventListener('click',closeCam);
 $('cam-flip').addEventListener('click',()=>{CAM.facing=CAM.facing==='environment'?'user':'environment';startStream()});
 $('cam-timer').addEventListener('click',e=>{const b=e.target.closest('[data-t]');if(!b)return;CAM.timer=b.dataset.t==='auto'?'auto':+b.dataset.t;CAM.chk.okN=0;document.querySelectorAll('#cam-timer button').forEach(x=>x.setAttribute('aria-pressed',x===b))});
+if(!supportsGL())$('cam-timer').querySelector('[data-t="auto"]').hidden=true;
 document.addEventListener('click',e=>{const b=e.target.closest('[data-cam]');if(b)openCam(b.dataset.cam)});
 
 /* 通知・ダイアログ（ブラウザ標準のalertは使わない） */
@@ -1194,7 +1244,7 @@ function renderShell(){
  $('st-today').innerHTML=HIST.filter(h=>h.date===t).length+'<span>件</span>';
  $('st-clients').innerHTML=rows.length+'<span>名</span>';
  $('home-recent').innerHTML=list.length?list.slice(0,5).map(histRow).join('')
-  :`<div class="card empty"><span class="em-ic">${ic('scan-line')}</span><h3>まだ測定がありません</h3><p class="note">「新しい測定を始める」から、正面と側面の写真を撮ってみましょう。操作を試すだけなら、デモ体験がおすすめです。</p><button class="btn btn-primary" data-act="demo">${ic('circle-play')}デモを体験する</button></div>`;
+  :`<div class="card empty"><span class="em-ic">${ic('scan-line')}</span><h3>まだ測定がありません</h3><p class="note">「新しい測定を始める」から、正面と側面の写真を撮ってみましょう。</p></div>`;
  $('client-count').textContent=rows.length?rows.length+'名':'';
  $('client-list').innerHTML=rows.length?rows.map(r=>`<button class="row-item" data-client="${esc(r.name)}"><span class="avatar">${esc(r.name.slice(0,1))}</span><span><b>${esc(r.name)}</b><small>${r.last?`最終測定 ${esc(r.last.date)}｜${r.count}回`:'まだ測定していません'}</small></span><span style="display:flex;align-items:center;gap:6px;color:var(--primary-ink);font-size:13px;font-weight:700">測定${ic('chevron-right')}</span></button>`).join('')
   :`<div class="card empty"><span class="em-ic">${ic('users')}</span><h3>お客様はまだいません</h3><p class="note">上の欄から登録するか、測定でカルテを保存すると自動で追加されます。</p></div>`;
@@ -1225,8 +1275,13 @@ document.addEventListener('click',e=>{
 });
 
 /* 測定の開始・デモ */
-const hasWork=()=>!!(V.front.img||V.side.img||$('cname').value.trim()||$('cmemo').value.trim());
+let example=false;
+const hasWork=()=>!example&&!!(V.front.img||V.side.img||$('cname').value.trim()||$('cmemo').value.trim());
 function resetMeasure(name){
+ example=false;STEP=1;$('s-measure').classList.remove('example');
+ $('lines').setAttribute('aria-pressed','true');$('lines').textContent='骨格線を隠す';
+ document.querySelectorAll('#seg5 button').forEach(b=>b.setAttribute('aria-pressed',b.dataset.v==='front'));
+ V.front={};V.side={};
  ['front','side'].forEach(v=>{Object.assign(V[v],{img:null,w:600,h:900,pts:{},sample:false,busy:false});setState(v,'idle')});
  V.side.facing=1;$('facing').textContent='右向き';
  $('cname').value=name||'';$('cmemo').value='';$('cdate').value=today();$('m-demo').hidden=true;SAVED_T=0;seg4View='front';resView='front';
@@ -1239,18 +1294,20 @@ async function startNew(name){
  }
  resetMeasure(name);STEP=name?2:1;go('measure');
 }
-function loadSample(view){return new Promise(res=>{setState(view,'loading');const im=new Image();im.onload=()=>{const c=document.createElement('canvas');c.width=im.naturalWidth;c.height=im.naturalHeight;c.getContext('2d').drawImage(im,0,0);Object.assign(V[view],{img:c,w:c.width,h:c.height,pts:{},sample:true,outline:null,mask:null});render(view);update();res(true)};im.onerror=()=>{setState(view,'fail');setStatus(view,'サンプル写真を読み込めませんでした。');res(false)};im.src='sample-'+view+'.jpg'})}
+
 async function startDemo(){
  if(hasWork()){const r=await dialog('デモを始めますか？','いま入力中の測定内容は消えます。',[{label:'デモを始める',value:1,primary:true},{label:'キャンセル',value:null}]);if(!r)return}
- resetMeasure('デモ（サンプル）');$('m-demo').hidden=false;STEP=2;go('measure');
- if(await loadSample('front'))await detect('front');
- goStep(3);
- if(await loadSample('side'))await detect('side');
- goStep(update().done?5:4);
+ resetMeasure('デモ（サンプル）');example=true;$('s-measure').classList.add('example');
+ for(const view of ['front','side'])Object.assign(V[view],{img:mannequin(view),pts:JSON.parse(JSON.stringify(SAMPLE[view])),sample:true});
+ STEP=5;go('measure');
+
+
+
+
 }
 $('home-new').addEventListener('click',()=>startNew());
 $('home-demo').addEventListener('click',startDemo);
-$('m-back').addEventListener('click',()=>STEP>1?goStep(STEP-1):go('home'));
+$('m-back').addEventListener('click',()=>!example&&STEP>1?goStep(STEP-1):go('home'));
 $('m-close').addEventListener('click',()=>go('home'));
 $('m-new').addEventListener('click',()=>startNew());
 $('m-home').addEventListener('click',()=>go('home'));
@@ -1416,12 +1473,14 @@ function placePanes(){
  requestAnimationFrame(()=>{render('front');render('side')});
 }
 function goStep(n,quiet){
+ if(example)n=5;
  n=Math.max(1,Math.min(5,n||1));
  const r=reach();
  if(n>r){if(!quiet)toast(WHY[r+1]||WHY[n],'alert');n=Math.min(n,r)}
  const changed=n!==STEP;STEP=n;
  document.querySelectorAll('#s-measure .step').forEach(el=>el.classList.toggle('on',+el.dataset.step===STEP));
  $('m-title').textContent=STEP_NAMES[STEP];
+ if(example)$('m-title').textContent='分析結果の見本';
  if(STEP===1)renderPick();
  placePanes();
  if(changed)window.scrollTo(0,0);
@@ -1445,10 +1504,24 @@ function renderPick(){
 }
 document.querySelectorAll('#seg4 button').forEach(b=>b.addEventListener('click',()=>{seg4View=b.dataset.v;placePanes()}));
 document.querySelectorAll('#seg5 button').forEach(b=>b.addEventListener('click',()=>{resView=b.dataset.v;document.querySelectorAll('#seg5 button').forEach(x=>x.setAttribute('aria-pressed',x===b));drawResult()}));
+$('lines').onclick=()=>{
+ const on=$('lines').getAttribute('aria-pressed')!=='true';
+ $('lines').setAttribute('aria-pressed',on);$('lines').textContent=on?'骨格線を隠す':'骨格線を表示';drawResult();
+};
+$('jumps').onclick=e=>{
+ const id=e.target.dataset.to;if(!id)return;
+ const el=id==='mets'?$(id):$(id).closest('.card');
+ el.scrollIntoView({behavior:reduce?'instant':'smooth',block:'start'});
+};
 function drawResult(){
  const cv=$('res-cv'),r=cv.getBoundingClientRect();if(!r.width)return;
  const d=Math.min(devicePixelRatio||1,2),W=Math.round(r.width*d),H=Math.round(r.height*d);
  if(cv.width!==W||cv.height!==H){cv.width=W;cv.height=H}
+ if($('lines').getAttribute('aria-pressed')==='false'){
+  const v=V[resView],ctx=cv.getContext('2d'),s=Math.min(W/v.w,H/v.h);
+  if(!v.img)return;
+  ctx.fillStyle='#0b111a';ctx.fillRect(0,0,W,H);ctx.drawImage(v.img,(W-v.w*s)/2,(H-v.h*s)/2,v.w*s,v.h*s);return;
+ }
  drawView(resView,cv.getContext('2d'),W,H,true);
 }
 new ResizeObserver(()=>{if(STEP===5)drawResult()}).observe($('res-stage'));
@@ -1459,6 +1532,7 @@ function enterResult(){
  const C=326.7,g=$('g-val');
  g.style.stroke=sc>=85?'var(--success)':sc>=65?'var(--primary)':'var(--warning)';
  const nm=$('cname').value.trim();$('res-who').textContent=(nm?nm+' 様':'')+'　'+($('cdate').value||today());
+ if(example)$('res-who').textContent='見本 ｜ 全身イラストと固定の測定点を使用。履歴には残りません。';
  if(reduce){g.style.strokeDashoffset=C*(1-sc/100);return}
  g.style.transition='none';g.style.strokeDashoffset=C;g.getBoundingClientRect();g.style.transition='';
  requestAnimationFrame(()=>{g.style.strokeDashoffset=C*(1-sc/100)});
@@ -1501,10 +1575,15 @@ function renderExtras(ms,type){
 }
 $('b3-plan').addEventListener('click',e=>{const b=e.target.closest('[data-patch]');if(!b||!B3)return;B3.selectPatch(b.dataset.patch);showRegion({name:b.textContent,kind:b.dataset.kind,text:b.dataset.kind==='tight'?'縮こまりやすく、こりや張りを感じやすいと言われる部位です。ストレッチやほぐしで緩めるのがおすすめです。':'ゆるみやすく、支える力が弱くなりやすいと言われる部位です。トレーニングで鍛えるのがおすすめです。'})});
 $('walk-play').addEventListener('click',e=>{if(!WALK)return;const on=!WALK.playing;WALK.play(on);e.currentTarget.setAttribute('aria-pressed',on);e.currentTarget.textContent=on?'一時停止':'再生'});
+function hide3D(){
+ $('b3').closest('.card').hidden=true;$('walk').closest('.card').hidden=true;
+ document.querySelector('[data-to="b3"]').hidden=true;
+}
 async function render3d(){
+ if(!supportsGL()){hide3D();return}
  const ms=metrics(),type=postureType(ms)[0];
  if(!B3){
-  if(!B3load)B3load=import('./body3d.js').then(mod=>{B3=mod.create($('b3'),{onSelect:showRegion});$('b3-load').remove()}).catch(()=>{$('b3-load').textContent='3D表示を読み込めませんでした。通信環境をご確認のうえ、もう一度お試しください。';B3load=null});
+  if(!B3load)B3load=import('./body3d.js').then(mod=>{B3=mod.create($('b3'),{onSelect:showRegion});$('b3-load').remove()}).catch(()=>{hide3D();$('b3-load').textContent='3D表示を読み込めませんでした。通信環境をご確認のうえ、もう一度お試しください。';B3load=null});
   await B3load;if(!B3)return;
  }
  B3.set(ms,type,+$('b3-k').value);{const a=document.querySelector('#b3-anchor [aria-pressed=true]');if(a)B3.align(a.dataset.a)}
@@ -1551,6 +1630,7 @@ CAM.chk={busy:false,last:0,okN:0};
 function chkIdle(){return new Promise(r=>{const t0=Date.now();const w=()=>{if(!CAM.chk.busy||Date.now()-t0>3000)r();else setTimeout(w,50)};w()})}
 function camCheck(){
  const vd=$('camv'),el=$('cam-body'),c=CAM.chk;
+ if(!supportsGL()){el.textContent='全身の自動判定は使えません。手動で撮影してください。';return}
  if(c.busy||!vd.videoWidth||!CAM.stream||CAM.busy||performance.now()-c.last<300)return;
  c.busy=true;c.last=performance.now();
  if(!posePromise&&!el.textContent)el.textContent='全身チェックを準備中…';
