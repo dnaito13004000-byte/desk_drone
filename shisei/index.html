@@ -187,6 +187,20 @@ body.focus .toast{bottom:auto;top:calc(var(--safe-t) + 112px)}
 .hi{display:grid;grid-template-columns:40px 40px minmax(0,1fr) auto;gap:10px;align-items:center;padding:12px;border-radius:var(--r-md);background:var(--surface);box-shadow:var(--shadow-1)}
 .hi img{width:40px;height:60px;object-fit:cover;border-radius:8px;background:#E9EEF3}
 .hi b{display:block;font-size:15px}
+.hbadge{display:inline-block;margin:4px 4px 0 0;font-size:11px;font-weight:700;padding:2px 8px;border-radius:99px;background:#EEF2F6;color:var(--text-2)}
+.hbadge.w{background:var(--warning-soft);color:var(--warning-ink)}
+#dlg-m{white-space:pre-line}
+.cond h3{font-size:15px;font-weight:700;display:flex;justify-content:space-between;align-items:center;margin-bottom:8px}
+.cond h3 span{font:700 12px "Inter","Noto Sans JP";padding:3px 10px;border-radius:99px;background:var(--success);color:#fff}
+.cond h3 span.w{background:var(--warning)}
+.cond .cr{display:grid;grid-template-columns:22px 1fr;gap:8px;padding:8px 0;border-top:1px solid var(--line);font-size:14px;line-height:1.5}
+.cond .cr svg.ic{width:20px;height:20px;margin-top:1px}
+.cond .cr.ok svg.ic{color:var(--success)}.cond .cr.w svg.ic{color:var(--warning)}.cond .cr.i svg.ic{color:var(--text-3)}
+.cond .cr small{display:block;color:var(--text-2);font-size:12px}
+.prev-note{display:block;font-size:12px;color:var(--warning-ink);margin-top:2px}
+.cam-body{position:absolute;left:50%;transform:translateX(-50%);top:calc(var(--safe-t) + 124px);z-index:3;font-size:14px;font-weight:700;color:#fff;padding:6px 14px;border-radius:99px;background:rgba(0,0,0,.55);white-space:nowrap}
+.cam-body:empty{display:none}
+.cam-body.ok{background:var(--success)}
 .hi .sc{font:700 22px/1 "Inter";text-align:right;margin-bottom:6px}
 .hl{display:grid;gap:var(--s1)}
 .menuset{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:12px}
@@ -223,6 +237,17 @@ body.focus .toast{bottom:auto;top:calc(var(--safe-t) + 112px)}
   <h2 style="font-size:17px;font-weight:700">おすすめメニューの名前</h2>
   <p class="note" style="margin:4px 0 var(--s2)">分析結果で提案するメニュー名を、お店のメニューに合わせて変更できます。</p>
   <div class="menuset" id="menuset"></div>
+ </div>
+ <div class="sec-title"><h2>データのバックアップ</h2></div>
+ <div class="card">
+  <p style="font-size:15px;font-weight:700" id="bk-last"></p>
+  <div class="oob" id="bk-warn" hidden></div>
+  <div class="stack" style="gap:8px;margin-top:12px">
+   <button class="btn btn-block btn-primary" id="bk-export"><i data-ic="download"></i>バックアップを書き出す</button>
+   <button class="btn btn-block" id="bk-import"><i data-ic="upload"></i>バックアップから復元する</button>
+   <input type="file" id="bk-file" accept="application/json,.json" hidden>
+  </div>
+  <p class="note" style="margin-top:12px">お客様・測定履歴・写真（縮小した画像）・設定を1つのファイルにまとめます。<b>お客様の名前と写真（未成年のお子さまを含む）が入っている</b>ため、店舗で管理するパソコンやクラウドなど、関係者以外が見られない場所に保管してください。</p>
  </div>
  <div class="sec-title"><h2>解析の精度</h2></div>
  <div class="card">
@@ -552,6 +577,7 @@ body.focus .toast{bottom:auto;top:calc(var(--safe-t) + 112px)}
      <div class="stage" id="res-stage"><canvas id="res-cv"></canvas></div>
     </div>
     <div class="stack">
+     <div class="card cond" id="cond5"></div>
      <div class="oob" id="oob5" hidden></div>
      <div><div class="sec-title" style="margin-top:0"><h2>部位別の評価</h2><span class="note">タップで詳細</span></div><div class="mets" id="mets"></div></div>
      <div class="card"><h2 style="font-size:17px;font-weight:700;margin-bottom:12px">前回との比較</h2><div id="cmp"></div></div>
@@ -602,10 +628,11 @@ body.focus .toast{bottom:auto;top:calc(var(--safe-t) + 112px)}
   <b id="cam-title">正面の撮影</b>
   <span class="cam-level" id="cam-level"></span>
  </div>
+ <div class="cam-body" id="cam-body"></div>
  <p class="cam-hint" id="cam-hint">白い人型の線に体を合わせ、黄色い線に腰の高さを合わせてください</p>
  <div class="cam-count" id="cam-count" hidden></div>
  <div class="cam-bot">
-  <div class="cam-timer" id="cam-timer"><button data-t="0" aria-pressed="true">すぐ</button><button data-t="3" aria-pressed="false">3秒</button><button data-t="10" aria-pressed="false">10秒</button></div>
+  <div class="cam-timer" id="cam-timer"><button data-t="0" aria-pressed="true">すぐ</button><button data-t="3" aria-pressed="false">3秒</button><button data-t="10" aria-pressed="false">10秒</button><button data-t="auto" aria-pressed="false">自動</button></div>
   <div class="cam-row"><span style="width:52px"></span><button class="cam-shutter" id="cam-shot" aria-label="撮影する"></button><button class="cam-ic" id="cam-flip" aria-label="カメラを切り替える"><i data-ic="refresh-cw"></i></button></div>
  </div>
 </div>
@@ -704,9 +731,9 @@ function setStatus(view,h){$('st-'+view).innerHTML=h}
   KEYS[view].forEach(([k])=>{const q=v.pts[k];if(!q)return;const d=Math.hypot(q[0]-p[0],q[1]-p[1]);if(d<bd){bd=d;best=k}});
   if(best&&bd<tol){drag=best;setState(view,'manual');cv.setPointerCapture(e.pointerId);e.preventDefault();return}
   const miss=KEYS[view].find(([k,,,,o])=>!o&&!v.pts[k]);
-  if(miss){setState(view,'manual');v.pts[miss[0]]=p;render(view);update();const n=KEYS[view].find(([k,,,,o])=>!o&&!v.pts[k]);if(!n)setStatus(view,'すべての点がそろいました。ずれていればドラッグで直せます。')}
+  if(miss){v.edited=true;setState(view,'manual');v.pts[miss[0]]=p;render(view);update();const n=KEYS[view].find(([k,,,,o])=>!o&&!v.pts[k]);if(!n)setStatus(view,'すべての点がそろいました。ずれていればドラッグで直せます。')}
  });
- cv.addEventListener('pointermove',e=>{if(!drag)return;const v=V[view],p=toImg(e);v.pts[drag]=[Math.max(0,Math.min(v.w,p[0])),Math.max(0,Math.min(v.h,p[1]))];if(view==='side'){if(drag==='c7')v.c7auto=false;else if(v.c7auto&&(drag==='ear'||drag==='sh'))v.pts.c7=estimateC7(v.pts.ear,v.pts.sh,v.facing,v.mask)}render(view);update()});
+ cv.addEventListener('pointermove',e=>{if(!drag)return;const v=V[view],p=toImg(e);v.edited=true;v.pts[drag]=[Math.max(0,Math.min(v.w,p[0])),Math.max(0,Math.min(v.h,p[1]))];if(view==='side'){if(drag==='c7')v.c7auto=false;else if(v.c7auto&&(drag==='ear'||drag==='sh'))v.pts.c7=estimateC7(v.pts.ear,v.pts.sh,v.facing,v.mask)}render(view);update()});
  const end=()=>{drag=null};cv.addEventListener('pointerup',end);cv.addEventListener('pointercancel',end);
 });
 
@@ -761,7 +788,7 @@ function loadFile(view,file){
   const m=1400,sc=Math.min(1,m/Math.max(im.naturalWidth,im.naturalHeight));
   const c=document.createElement('canvas');c.width=Math.round(im.naturalWidth*sc);c.height=Math.round(im.naturalHeight*sc);
   c.getContext('2d').drawImage(im,0,0,c.width,c.height);URL.revokeObjectURL(url);
-  Object.assign(V[view],{img:c,w:c.width,h:c.height,pts:{},sample:false,outline:null,mask:null,camTilt:file&&file.camTilt!=null?file.camTilt:null});
+  Object.assign(V[view],{img:c,w:c.width,h:c.height,pts:{},sample:false,outline:null,mask:null,edited:false,camTilt:file&&file.camTilt!=null?file.camTilt:null});
   render(view);update();detect(view);
  };
  im.onerror=()=>setState(view,'fail')||setStatus(view,'この画像は読み込めませんでした。JPEGかPNGでお試しください。');
@@ -846,7 +873,7 @@ function update(){
  if(done&&pr&&pr.score!=null){const d=sc-pr.score;sd.textContent=`前回（${pr.date}）${pr.score}点 → ${d>=0?'+':''}${d}点`;sd.style.color=d>=0?'var(--success-ink)':'var(--danger-ink)'}else sd.textContent='';
  $('mets').innerHTML=ms.length?ms.map(m=>{
   const mx=m.b*1.6,pos=Math.max(0,Math.min((m.lvv??m.val)/mx,1))*100,pv=pr&&pr.m[m.id];
-  let pt='';if(pv!=null){const d=m.val-pv,same=m.id==='cva'?Math.abs(d)<5:Math.abs(d)<.05,good=m.inv?d>0:d<0;pt=same?`<span class="prev" style="color:var(--text-2)">前回 ${fmt(pv)}${m.unit} → 変化なし${m.id==='cva'?'（測定のぶれの範囲）':''}</span>`:`<span class="prev ${good?'up':'down'}">前回 ${fmt(pv)}${m.unit} → ${good?'改善':'悪化'} ${fmt(Math.abs(d))}${m.unit}</span>`}
+  let pt='';if(pv!=null){const d=m.val-pv,same=m.id==='cva'?Math.abs(d)<5:Math.abs(d)<.05,good=m.inv?d>0:d<0;pt=same?`<span class="prev" style="color:var(--text-2)">前回 ${fmt(pv)}${m.unit} → 変化なし${m.id==='cva'?'（測定のぶれの範囲）':''}</span>`:`<span class="prev ${good?'up':'down'}">前回 ${fmt(pv)}${m.unit} → ${good?'改善':'悪化'} ${fmt(Math.abs(d))}${m.unit}</span>${m.unit==='°'&&Math.abs(d)>=(m.id==='cva'?8:4)?'<span class="prev-note">差が大きいため、撮影条件（立ち位置・カメラの傾き）の違いの可能性もあります</span>':''}`}
   return `<details class="met"><summary><span class="mt-l"><small>${esc(m.v)}</small><b>${esc(m.name)}</b></span><span class="mv">${fmt(m.val)}<small>${m.unit}</small></span>${lvBadge(m.lv)}${ic('chevron-right')}</summary>
   <div class="met-d"><p class="mc"><em>${esc(m.dir)}</em></p><div><div class="bar" style="--a:${m.a/mx*100}%;--b:${m.b/mx*100}%"><i style="left:${pos}%"></i></div><div class="scale"><span>良好</span><span>注意</span><span>要ケア</span></div></div>${pt}${m.lv?`<p class="note">${esc(m.risk)}</p>`:''}${srcHtml(m)}</div></details>`}).join('')
  :'<p class="note">正面か側面の点がそろうと、ここに数値が出ます。</p>';
@@ -867,7 +894,7 @@ $('menuset').addEventListener('input',e=>{const k=e.target.dataset.k;if(!k)retur
 function thumb(view){const c=document.createElement('canvas');c.width=120;c.height=180;drawView(view,c.getContext('2d'),120,180,false);return c.toDataURL('image/jpeg',.7)}
 function renderHist(){
  const list=[...HIST].sort((a,b)=>b.t-a.t);
- $('hist').innerHTML=list.length?list.map(h=>`<div class="hi"><img src="${h.tf}" alt="正面"><img src="${h.ts}" alt="側面"><div><b>${esc(h.name||'名前なし')}</b><span class="note">${esc(h.date)}｜${esc(h.type)}</span></div><div style="text-align:right"><div class="sc">${h.score}</div><button class="hist-del" data-del="${h.t}">削除</button></div></div>`).join('')
+ $('hist').innerHTML=list.length?list.map(h=>`<div class="hi"><img src="${h.tf}" alt="正面"><img src="${h.ts}" alt="側面"><div><b>${esc(h.name||'名前なし')}</b><span class="note">${esc(h.date)}｜${esc(h.type)}</span>${h.cond&&(h.cond.edited.front||h.cond.edited.side)?'<span class="hbadge">手動修正あり</span>':''}${h.cond&&(!h.cond.full||h.cond.level==='warn')?'<span class="hbadge w">撮影条件に注意</span>':''}</div><div style="text-align:right"><div class="sc">${h.score}</div><button class="hist-del" data-del="${h.t}">削除</button></div></div>`).join('')
  :EMPTY_HIST;
  renderShell();
 }
@@ -876,7 +903,7 @@ $('save').addEventListener('click',()=>{
  if(SAVED_T){toast('このカルテは保存済みです','ok');return}
  const {ms,sc,done}=update();if(!done){toast('正面と側面の点がそろってから保存してください','alert');return}
  const m={};ms.forEach(x=>m[x.id]=Math.round(x.val*10)/10);
- HIST.push({t:SAVED_T=Date.now(),name:$('cname').value.trim(),date:$('cdate').value||today(),memo:$('cmemo').value,score:sc,type:postureType(ms)[0],m,tf:thumb('front'),ts:thumb('side')});
+ HIST.push({t:SAVED_T=Date.now(),name:$('cname').value.trim(),date:$('cdate').value||today(),memo:$('cmemo').value,score:sc,type:postureType(ms)[0],m,cond:condInfo(),tf:thumb('front'),ts:thumb('side')});
  if(!store.set('miel-hist',HIST)){HIST.shift();store.set('miel-hist',HIST)}
  addClient($('cname').value);renderHist();toast('カルテを保存しました','ok');
 });
@@ -929,9 +956,10 @@ $('report').addEventListener('click',()=>{
 $('flip').addEventListener('click',()=>{V.side.facing*=-1;if(V.side.c7auto&&V.side.pts.ear&&V.side.pts.sh)V.side.pts.c7=estimateC7(V.side.pts.ear,V.side.pts.sh,V.side.facing,V.side.mask);render('side');$('facing').textContent=V.side.facing>0?'右向き':'左向き';update()});
 $('cname').addEventListener('input',update);
 
+var BK_FMT=1,BK_SKIP=['miel-lastbk'];
 
 /* ========== アプリの枠（新UI） ========== */
-const ICONS={"house": "<path d=\"M15 21v-8a1 1 0 0 0-1-1h-4a1 1 0 0 0-1 1v8\" /> <path d=\"M3 10a2 2 0 0 1 .709-1.528l7-5.999a2 2 0 0 1 2.582 0l7 5.999A2 2 0 0 1 21 10v9a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2z\" />", "users": "<path d=\"M16 21v-2a4 4 0 0 0-4-4H6a4 4 0 0 0-4 4v2\" /> <circle cx=\"9\" cy=\"7\" r=\"4\" /> <path d=\"M22 21v-2a4 4 0 0 0-3-3.87\" /> <path d=\"M16 3.13a4 4 0 0 1 0 7.75\" />", "scan-line": "<path d=\"M3 7V5a2 2 0 0 1 2-2h2\" /> <path d=\"M17 3h2a2 2 0 0 1 2 2v2\" /> <path d=\"M21 17v2a2 2 0 0 1-2 2h-2\" /> <path d=\"M7 21H5a2 2 0 0 1-2-2v-2\" /> <path d=\"M7 12h10\" />", "history": "<path d=\"M3 12a9 9 0 1 0 9-9 9.75 9.75 0 0 0-6.74 2.74L3 8\" /> <path d=\"M3 3v5h5\" /> <path d=\"M12 7v5l4 2\" />", "settings": "<path d=\"M12.22 2h-.44a2 2 0 0 0-2 2v.18a2 2 0 0 1-1 1.73l-.43.25a2 2 0 0 1-2 0l-.15-.08a2 2 0 0 0-2.73.73l-.22.38a2 2 0 0 0 .73 2.73l.15.1a2 2 0 0 1 1 1.72v.51a2 2 0 0 1-1 1.74l-.15.09a2 2 0 0 0-.73 2.73l.22.38a2 2 0 0 0 2.73.73l.15-.08a2 2 0 0 1 2 0l.43.25a2 2 0 0 1 1 1.73V20a2 2 0 0 0 2 2h.44a2 2 0 0 0 2-2v-.18a2 2 0 0 1 1-1.73l.43-.25a2 2 0 0 1 2 0l.15.08a2 2 0 0 0 2.73-.73l.22-.39a2 2 0 0 0-.73-2.73l-.15-.08a2 2 0 0 1-1-1.74v-.5a2 2 0 0 1 1-1.74l.15-.09a2 2 0 0 0 .73-2.73l-.22-.38a2 2 0 0 0-2.73-.73l-.15.08a2 2 0 0 1-2 0l-.43-.25a2 2 0 0 1-1-1.73V4a2 2 0 0 0-2-2z\" /> <circle cx=\"12\" cy=\"12\" r=\"3\" />", "camera": "<path d=\"M14.5 4h-5L7 7H4a2 2 0 0 0-2 2v9a2 2 0 0 0 2 2h16a2 2 0 0 0 2-2V9a2 2 0 0 0-2-2h-3l-2.5-3z\" /> <circle cx=\"12\" cy=\"13\" r=\"3\" />", "chevron-left": "<path d=\"m15 18-6-6 6-6\" />", "x": "<path d=\"M18 6 6 18\" /> <path d=\"m6 6 12 12\" />", "plus": "<path d=\"M5 12h14\" /> <path d=\"M12 5v14\" />", "sparkles": "<path d=\"M9.937 15.5A2 2 0 0 0 8.5 14.063l-6.135-1.582a.5.5 0 0 1 0-.962L8.5 9.936A2 2 0 0 0 9.937 8.5l1.582-6.135a.5.5 0 0 1 .963 0L14.063 8.5A2 2 0 0 0 15.5 9.937l6.135 1.581a.5.5 0 0 1 0 .964L15.5 14.063a2 2 0 0 0-1.437 1.437l-1.582 6.135a.5.5 0 0 1-.963 0z\" /> <path d=\"M20 3v4\" /> <path d=\"M22 5h-4\" /> <path d=\"M4 17v2\" /> <path d=\"M5 18H3\" />", "copy": "<rect width=\"14\" height=\"14\" x=\"8\" y=\"8\" rx=\"2\" ry=\"2\" /> <path d=\"M4 16c-1.1 0-2-.9-2-2V4c0-1.1.9-2 2-2h10c1.1 0 2 .9 2 2\" />", "image": "<rect width=\"18\" height=\"18\" x=\"3\" y=\"3\" rx=\"2\" ry=\"2\" /> <circle cx=\"9\" cy=\"9\" r=\"2\" /> <path d=\"m21 15-3.086-3.086a2 2 0 0 0-2.828 0L6 21\" />", "save": "<path d=\"M15.2 3a2 2 0 0 1 1.4.6l3.8 3.8a2 2 0 0 1 .6 1.4V19a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2z\" /> <path d=\"M17 21v-7a1 1 0 0 0-1-1H8a1 1 0 0 0-1 1v7\" /> <path d=\"M7 3v4a1 1 0 0 0 1 1h7\" />", "user-round": "<circle cx=\"12\" cy=\"8\" r=\"5\" /> <path d=\"M20 21a8 8 0 0 0-16 0\" />", "circle-play": "<circle cx=\"12\" cy=\"12\" r=\"10\" /> <polygon points=\"10 8 16 12 10 16 10 8\" />", "circle-check": "<circle cx=\"12\" cy=\"12\" r=\"10\" /> <path d=\"m9 12 2 2 4-4\" />", "triangle-alert": "<path d=\"m21.73 18-8-14a2 2 0 0 0-3.48 0l-8 14A2 2 0 0 0 4 21h16a2 2 0 0 0 1.73-3\" /> <path d=\"M12 9v4\" /> <path d=\"M12 17h.01\" />", "circle-alert": "<circle cx=\"12\" cy=\"12\" r=\"10\" /> <line x1=\"12\" x2=\"12\" y1=\"8\" y2=\"12\" /> <line x1=\"12\" x2=\"12.01\" y1=\"16\" y2=\"16\" />", "chevron-right": "<path d=\"m9 18 6-6-6-6\" />", "trash-2": "<path d=\"M3 6h18\" /> <path d=\"M19 6v14c0 1-1 2-2 2H7c-1 0-2-1-2-2V6\" /> <path d=\"M8 6V4c0-1 1-2 2-2h4c1 0 2 1 2 2v2\" /> <line x1=\"10\" x2=\"10\" y1=\"11\" y2=\"17\" /> <line x1=\"14\" x2=\"14\" y1=\"11\" y2=\"17\" />", "info": "<circle cx=\"12\" cy=\"12\" r=\"10\" /> <path d=\"M12 16v-4\" /> <path d=\"M12 8h.01\" />", "refresh-cw": "<path d=\"M3 12a9 9 0 0 1 9-9 9.75 9.75 0 0 1 6.74 2.74L21 8\" /> <path d=\"M21 3v5h-5\" /> <path d=\"M21 12a9 9 0 0 1-9 9 9.75 9.75 0 0 1-6.74-2.74L3 16\" /> <path d=\"M8 16H3v5\" />", "flip-horizontal-2": "<path d=\"m3 7 5 5-5 5V7\" /> <path d=\"m21 7-5 5 5 5V7\" /> <path d=\"M12 20v2\" /> <path d=\"M12 14v2\" /> <path d=\"M12 8v2\" /> <path d=\"M12 2v2\" />", "activity": "<path d=\"M22 12h-2.48a2 2 0 0 0-1.93 1.46l-2.35 8.36a.25.25 0 0 1-.48 0L9.24 2.18a.25.25 0 0 0-.48 0l-2.35 8.36A2 2 0 0 1 4.49 12H2\" />", "calendar": "<path d=\"M8 2v4\" /> <path d=\"M16 2v4\" /> <rect width=\"18\" height=\"18\" x=\"3\" y=\"4\" rx=\"2\" /> <path d=\"M3 10h18\" />", "shield-check": "<path d=\"M20 13c0 5-3.5 7.5-7.66 8.95a1 1 0 0 1-.67-.01C7.5 20.5 4 18 4 13V6a1 1 0 0 1 1-1c2 0 4.5-1.2 6.24-2.72a1.17 1.17 0 0 1 1.52 0C14.51 3.81 17 5 19 5a1 1 0 0 1 1 1z\" /> <path d=\"m9 12 2 2 4-4\" />", "minus": "<path d=\"M5 12h14\" />", "maximize": "<path d=\"M8 3H5a2 2 0 0 0-2 2v3\" /> <path d=\"M21 8V5a2 2 0 0 0-2-2h-3\" /> <path d=\"M3 16v3a2 2 0 0 0 2 2h3\" /> <path d=\"M16 21h3a2 2 0 0 0 2-2v-3\" />", "zoom-in": "<circle cx=\"11\" cy=\"11\" r=\"8\" /> <line x1=\"21\" x2=\"16.65\" y1=\"21\" y2=\"16.65\" /> <line x1=\"11\" x2=\"11\" y1=\"8\" y2=\"14\" /> <line x1=\"8\" x2=\"14\" y1=\"11\" y2=\"11\" />"};
+const ICONS={"house": "<path d=\"M15 21v-8a1 1 0 0 0-1-1h-4a1 1 0 0 0-1 1v8\" /> <path d=\"M3 10a2 2 0 0 1 .709-1.528l7-5.999a2 2 0 0 1 2.582 0l7 5.999A2 2 0 0 1 21 10v9a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2z\" />", "users": "<path d=\"M16 21v-2a4 4 0 0 0-4-4H6a4 4 0 0 0-4 4v2\" /> <circle cx=\"9\" cy=\"7\" r=\"4\" /> <path d=\"M22 21v-2a4 4 0 0 0-3-3.87\" /> <path d=\"M16 3.13a4 4 0 0 1 0 7.75\" />", "scan-line": "<path d=\"M3 7V5a2 2 0 0 1 2-2h2\" /> <path d=\"M17 3h2a2 2 0 0 1 2 2v2\" /> <path d=\"M21 17v2a2 2 0 0 1-2 2h-2\" /> <path d=\"M7 21H5a2 2 0 0 1-2-2v-2\" /> <path d=\"M7 12h10\" />", "history": "<path d=\"M3 12a9 9 0 1 0 9-9 9.75 9.75 0 0 0-6.74 2.74L3 8\" /> <path d=\"M3 3v5h5\" /> <path d=\"M12 7v5l4 2\" />", "settings": "<path d=\"M12.22 2h-.44a2 2 0 0 0-2 2v.18a2 2 0 0 1-1 1.73l-.43.25a2 2 0 0 1-2 0l-.15-.08a2 2 0 0 0-2.73.73l-.22.38a2 2 0 0 0 .73 2.73l.15.1a2 2 0 0 1 1 1.72v.51a2 2 0 0 1-1 1.74l-.15.09a2 2 0 0 0-.73 2.73l.22.38a2 2 0 0 0 2.73.73l.15-.08a2 2 0 0 1 2 0l.43.25a2 2 0 0 1 1 1.73V20a2 2 0 0 0 2 2h.44a2 2 0 0 0 2-2v-.18a2 2 0 0 1 1-1.73l.43-.25a2 2 0 0 1 2 0l.15.08a2 2 0 0 0 2.73-.73l.22-.39a2 2 0 0 0-.73-2.73l-.15-.08a2 2 0 0 1-1-1.74v-.5a2 2 0 0 1 1-1.74l.15-.09a2 2 0 0 0 .73-2.73l-.22-.38a2 2 0 0 0-2.73-.73l-.15.08a2 2 0 0 1-2 0l-.43-.25a2 2 0 0 1-1-1.73V4a2 2 0 0 0-2-2z\" /> <circle cx=\"12\" cy=\"12\" r=\"3\" />", "camera": "<path d=\"M14.5 4h-5L7 7H4a2 2 0 0 0-2 2v9a2 2 0 0 0 2 2h16a2 2 0 0 0 2-2V9a2 2 0 0 0-2-2h-3l-2.5-3z\" /> <circle cx=\"12\" cy=\"13\" r=\"3\" />", "chevron-left": "<path d=\"m15 18-6-6 6-6\" />", "x": "<path d=\"M18 6 6 18\" /> <path d=\"m6 6 12 12\" />", "plus": "<path d=\"M5 12h14\" /> <path d=\"M12 5v14\" />", "sparkles": "<path d=\"M9.937 15.5A2 2 0 0 0 8.5 14.063l-6.135-1.582a.5.5 0 0 1 0-.962L8.5 9.936A2 2 0 0 0 9.937 8.5l1.582-6.135a.5.5 0 0 1 .963 0L14.063 8.5A2 2 0 0 0 15.5 9.937l6.135 1.581a.5.5 0 0 1 0 .964L15.5 14.063a2 2 0 0 0-1.437 1.437l-1.582 6.135a.5.5 0 0 1-.963 0z\" /> <path d=\"M20 3v4\" /> <path d=\"M22 5h-4\" /> <path d=\"M4 17v2\" /> <path d=\"M5 18H3\" />", "copy": "<rect width=\"14\" height=\"14\" x=\"8\" y=\"8\" rx=\"2\" ry=\"2\" /> <path d=\"M4 16c-1.1 0-2-.9-2-2V4c0-1.1.9-2 2-2h10c1.1 0 2 .9 2 2\" />", "image": "<rect width=\"18\" height=\"18\" x=\"3\" y=\"3\" rx=\"2\" ry=\"2\" /> <circle cx=\"9\" cy=\"9\" r=\"2\" /> <path d=\"m21 15-3.086-3.086a2 2 0 0 0-2.828 0L6 21\" />", "save": "<path d=\"M15.2 3a2 2 0 0 1 1.4.6l3.8 3.8a2 2 0 0 1 .6 1.4V19a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2z\" /> <path d=\"M17 21v-7a1 1 0 0 0-1-1H8a1 1 0 0 0-1 1v7\" /> <path d=\"M7 3v4a1 1 0 0 0 1 1h7\" />", "user-round": "<circle cx=\"12\" cy=\"8\" r=\"5\" /> <path d=\"M20 21a8 8 0 0 0-16 0\" />", "circle-play": "<circle cx=\"12\" cy=\"12\" r=\"10\" /> <polygon points=\"10 8 16 12 10 16 10 8\" />", "circle-check": "<circle cx=\"12\" cy=\"12\" r=\"10\" /> <path d=\"m9 12 2 2 4-4\" />", "triangle-alert": "<path d=\"m21.73 18-8-14a2 2 0 0 0-3.48 0l-8 14A2 2 0 0 0 4 21h16a2 2 0 0 0 1.73-3\" /> <path d=\"M12 9v4\" /> <path d=\"M12 17h.01\" />", "circle-alert": "<circle cx=\"12\" cy=\"12\" r=\"10\" /> <line x1=\"12\" x2=\"12\" y1=\"8\" y2=\"12\" /> <line x1=\"12\" x2=\"12.01\" y1=\"16\" y2=\"16\" />", "chevron-right": "<path d=\"m9 18 6-6-6-6\" />", "trash-2": "<path d=\"M3 6h18\" /> <path d=\"M19 6v14c0 1-1 2-2 2H7c-1 0-2-1-2-2V6\" /> <path d=\"M8 6V4c0-1 1-2 2-2h4c1 0 2 1 2 2v2\" /> <line x1=\"10\" x2=\"10\" y1=\"11\" y2=\"17\" /> <line x1=\"14\" x2=\"14\" y1=\"11\" y2=\"17\" />", "info": "<circle cx=\"12\" cy=\"12\" r=\"10\" /> <path d=\"M12 16v-4\" /> <path d=\"M12 8h.01\" />", "refresh-cw": "<path d=\"M3 12a9 9 0 0 1 9-9 9.75 9.75 0 0 1 6.74 2.74L21 8\" /> <path d=\"M21 3v5h-5\" /> <path d=\"M21 12a9 9 0 0 1-9 9 9.75 9.75 0 0 1-6.74-2.74L3 16\" /> <path d=\"M8 16H3v5\" />", "flip-horizontal-2": "<path d=\"m3 7 5 5-5 5V7\" /> <path d=\"m21 7-5 5 5 5V7\" /> <path d=\"M12 20v2\" /> <path d=\"M12 14v2\" /> <path d=\"M12 8v2\" /> <path d=\"M12 2v2\" />", "activity": "<path d=\"M22 12h-2.48a2 2 0 0 0-1.93 1.46l-2.35 8.36a.25.25 0 0 1-.48 0L9.24 2.18a.25.25 0 0 0-.48 0l-2.35 8.36A2 2 0 0 1 4.49 12H2\" />", "calendar": "<path d=\"M8 2v4\" /> <path d=\"M16 2v4\" /> <rect width=\"18\" height=\"18\" x=\"3\" y=\"4\" rx=\"2\" /> <path d=\"M3 10h18\" />", "shield-check": "<path d=\"M20 13c0 5-3.5 7.5-7.66 8.95a1 1 0 0 1-.67-.01C7.5 20.5 4 18 4 13V6a1 1 0 0 1 1-1c2 0 4.5-1.2 6.24-2.72a1.17 1.17 0 0 1 1.52 0C14.51 3.81 17 5 19 5a1 1 0 0 1 1 1z\" /> <path d=\"m9 12 2 2 4-4\" />", "minus": "<path d=\"M5 12h14\" />", "maximize": "<path d=\"M8 3H5a2 2 0 0 0-2 2v3\" /> <path d=\"M21 8V5a2 2 0 0 0-2-2h-3\" /> <path d=\"M3 16v3a2 2 0 0 0 2 2h3\" /> <path d=\"M16 21h3a2 2 0 0 0 2-2v-3\" />", "zoom-in": "<circle cx=\"11\" cy=\"11\" r=\"8\" /> <line x1=\"21\" x2=\"16.65\" y1=\"21\" y2=\"16.65\" /> <line x1=\"11\" x2=\"11\" y1=\"8\" y2=\"14\" /> <line x1=\"8\" x2=\"14\" y1=\"11\" y2=\"11\" />", "download": "<path d=\"M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4\" /> <polyline points=\"7 10 12 15 17 10\" /> <line x1=\"12\" x2=\"12\" y1=\"15\" y2=\"3\" />", "upload": "<path d=\"M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4\" /> <polyline points=\"17 8 12 3 7 8\" /> <line x1=\"12\" x2=\"12\" y1=\"3\" y2=\"15\" />", "hand": "<path d=\"M18 11V6a2 2 0 0 0-2-2a2 2 0 0 0-2 2\" /> <path d=\"M14 10V4a2 2 0 0 0-2-2a2 2 0 0 0-2 2v2\" /> <path d=\"M10 10.5V6a2 2 0 0 0-2-2a2 2 0 0 0-2 2v8\" /> <path d=\"M18 8a2 2 0 1 1 4 0v6a8 8 0 0 1-8 8h-2c-2.8 0-4.5-.86-5.99-2.34l-3.6-3.6a2 2 0 0 1 2.83-2.82L7 15\" />", "user-check": "<path d=\"M16 21v-2a4 4 0 0 0-4-4H6a4 4 0 0 0-4 4v2\" /> <circle cx=\"9\" cy=\"7\" r=\"4\" /> <polyline points=\"16 11 18 13 22 9\" />", "circle-dashed": "<path d=\"M10.1 2.182a10 10 0 0 1 3.8 0\" /> <path d=\"M13.9 21.818a10 10 0 0 1-3.8 0\" /> <path d=\"M17.609 3.721a10 10 0 0 1 2.69 2.7\" /> <path d=\"M2.182 13.9a10 10 0 0 1 0-3.8\" /> <path d=\"M20.279 17.609a10 10 0 0 1-2.7 2.69\" /> <path d=\"M21.818 10.1a10 10 0 0 1 0 3.8\" /> <path d=\"M3.721 6.391a10 10 0 0 1 2.7-2.69\" /> <path d=\"M6.391 20.279a10 10 0 0 1-2.69-2.7\" />"};
 const ic=n=>`<svg class="ic" viewBox="0 0 24 24" aria-hidden="true">${ICONS[n]||''}</svg>`;
 function hydrate(root){(root||document).querySelectorAll('i[data-ic]').forEach(el=>{el.outerHTML=ic(el.dataset.ic)})}
 
@@ -1110,6 +1138,7 @@ function camLoop(){
  yline(ctx,oy+WAIST[CAM.view]*s,0,W,u,'腰の高さ');
  const lv=$('cam-level');
  if(CAM.ori){const ok=CAM.ori.roll<2&&CAM.ori.pitch<8;lv.textContent=ok?'水平OK':CAM.ori.roll>=2?`左右に${CAM.ori.roll.toFixed(1)}°傾いています`:'カメラを立ててください';lv.className='cam-level'+(ok?' ok':'')}else lv.textContent='';
+ camCheck();
  CAM.raf=requestAnimationFrame(camLoop);
 }
 function capture(){
@@ -1118,17 +1147,17 @@ function capture(){
  if(CAM.facing==='user'){x.translate(c.width,0);x.scale(-1,1)}
  x.drawImage(vd,0,0);
  const roll=CAM.ori?CAM.ori.roll:null;
- c.toBlob(b=>{const v=CAM.view;closeCam();if(b){b.camTilt=roll;loadFile(v,b)}},'image/jpeg',.92);
+ c.toBlob(async b=>{const v=CAM.view;closeCam();await chkIdle();if(b){b.camTilt=roll;loadFile(v,b)}},'image/jpeg',.92);
 }
 $('cam-shot').addEventListener('click',()=>{
  if(CAM.busy)return;CAM.busy=true;
- let n=CAM.timer;if(!n){capture();return}
+ let n=CAM.timer;if(n==='auto'){CAM.busy=false;toast('全身が枠に入って水平になると、自動で撮影します');return}if(!n){capture();return}
  const el=$('cam-count');el.hidden=false;el.textContent=n;
  const tick=()=>{n--;if(!CAM.stream){el.hidden=true;return}if(n<=0){el.hidden=true;capture()}else{el.textContent=n;setTimeout(tick,1000)}};setTimeout(tick,1000);
 });
 $('cam-close').addEventListener('click',closeCam);
 $('cam-flip').addEventListener('click',()=>{CAM.facing=CAM.facing==='environment'?'user':'environment';startStream()});
-$('cam-timer').addEventListener('click',e=>{const b=e.target.closest('[data-t]');if(!b)return;CAM.timer=+b.dataset.t;document.querySelectorAll('#cam-timer button').forEach(x=>x.setAttribute('aria-pressed',x===b))});
+$('cam-timer').addEventListener('click',e=>{const b=e.target.closest('[data-t]');if(!b)return;CAM.timer=b.dataset.t==='auto'?'auto':+b.dataset.t;CAM.chk.okN=0;document.querySelectorAll('#cam-timer button').forEach(x=>x.setAttribute('aria-pressed',x===b))});
 document.addEventListener('click',e=>{const b=e.target.closest('[data-cam]');if(b)openCam(b.dataset.cam)});
 
 /* 通知・ダイアログ（ブラウザ標準のalertは使わない） */
@@ -1175,6 +1204,7 @@ function renderShell(){
 /* 画面遷移 */
 const SCREENS=['home','clients','measure','history','settings'];
 function go(name,push){
+ if(name==='settings')renderBk();
  if(!SCREENS.includes(name))name='home';
  SCREENS.forEach(s=>$('s-'+s).classList.toggle('on',s===name));
  document.querySelectorAll('.tab').forEach(b=>{if(b.dataset.go===name)b.setAttribute('aria-current','page');else b.removeAttribute('aria-current')});
@@ -1271,6 +1301,7 @@ function qualityNote(){
   const skip=Object.keys(NEEDS).filter(id=>(SIDE_IDS.includes(id)?'side':'front')===view&&NEEDS[id].some(k=>o.includes(k))&&!(id==='cva'&&!V.side.pts.c7));
   lines.push(`${view==='front'?'正面':'側面'}の写真に${o.map(k=>PTNAME[k]||k).join('・')}が写っていないため、${skip.map(id=>'「'+MLABEL[id]+'」').join('')}は測定していません。足先まで入るように撮り直すと測れます。`)}
  for(const view of ['front','side']){const t=V[view].camTilt;if(t!=null&&t>=2)lines.push(`${view==='front'?'正面':'側面'}の撮影時にスマホが約${t.toFixed(1)}°傾いていました。傾きの数値に同じくらいの誤差が出ることがあります。`)}
+ renderCond();
  for(const id of ['oob4','oob5']){const el=$(id);if(!el)continue;el.hidden=!lines.length;el.innerHTML=lines.map(l=>`<p>${ic('triangle-alert')}<span>${esc(l)}</span></p>`).join('')}
 }
 const SOURCES={
@@ -1498,7 +1529,7 @@ function renderCmp(){
 }
 
 /* 新しい版が出ていたら自動で読み込み直す（ブラウザに古い画面が残るのを防ぐ） */
-const APP_VER='202612191800';
+const APP_VER='202612192335';
 fetch('version.json?t='+Date.now(),{cache:'no-store'}).then(r=>r.ok?r.json():null).then(j=>{
  if(j&&j.v&&j.v!==APP_VER){const k='miel-reload-'+j.v;try{if(sessionStorage.getItem(k))return;sessionStorage.setItem(k,'1')}catch(e){}
   const u=new URL(location.href);u.searchParams.set('v',j.v);location.replace(u.toString())}
@@ -1514,6 +1545,114 @@ render('front');render('side');update();renderHist();
 goStep(1,true);
 go(location.hash.slice(1)||'home',false);
 if(location.hash.slice(1)==='measure'&&!hasWork())go('home',false);
+
+/* ===== 撮影中の全身チェック（骨格検出で撮影可を色表示・自動シャッター） ===== */
+CAM.chk={busy:false,last:0,okN:0};
+function chkIdle(){return new Promise(r=>{const t0=Date.now();const w=()=>{if(!CAM.chk.busy||Date.now()-t0>3000)r();else setTimeout(w,50)};w()})}
+function camCheck(){
+ const vd=$('camv'),el=$('cam-body'),c=CAM.chk;
+ if(c.busy||!vd.videoWidth||!CAM.stream||CAM.busy||performance.now()-c.last<300)return;
+ c.busy=true;c.last=performance.now();
+ if(!posePromise&&!el.textContent)el.textContent='全身チェックを準備中…';
+ getPose().then(p=>{
+  const cv=c.cv||(c.cv=document.createElement('canvas')),k=256/Math.max(vd.videoWidth,vd.videoHeight);
+  cv.width=Math.round(vd.videoWidth*k);cv.height=Math.round(vd.videoHeight*k);cv.getContext('2d').drawImage(vd,0,0,cv.width,cv.height);
+  return new Promise(res=>{p.onResults(r=>res(r.poseLandmarks||null));p.send({image:cv}).catch(()=>res(null));setTimeout(()=>res(null),4000)});
+ }).then(lm=>{c.busy=false;if(CAM.stream)judgeFrame(lm)}).catch(()=>{c.busy=false;el.textContent=''});
+}
+function judgeFrame(lm){
+ const el=$('cam-body'),c=CAM.chk;let msg,ok=false;
+ const vis=i=>lm&&lm[i]&&(lm[i].visibility==null||lm[i].visibility>.5);
+ const inF=i=>vis(i)&&lm[i].x>.02&&lm[i].x<.98&&lm[i].y>.01&&lm[i].y<.99;
+ const any=(a,b)=>CAM.view==='side'?(inF(a)||inF(b)):(inF(a)&&inF(b));
+ if(!lm||!vis(0))msg='人が見つかりません';
+ else if(!inF(0))msg='頭まで枠に入れてください';
+ else if(!any(27,28)||!any(31,32)&&!any(29,30))msg='足先まで枠に入れてください';
+ else if(!any(11,12)||!any(23,24))msg='体全体を枠に入れてください';
+ else{const ay=Math.max(...[27,28].filter(vis).map(i=>lm[i].y)),h=ay-lm[0].y;
+  if(h<.45)msg='もう少し近づいてください';else{ok=true;msg='全身OK'}}
+ const lvOK=!CAM.ori||(CAM.ori.roll<2&&CAM.ori.pitch<8);
+ if(ok&&!lvOK)msg='全身OK・カメラを水平に';
+ const go=ok&&lvOK;el.textContent=msg;el.className='cam-body'+(go?' ok':'');
+ c.okN=go?c.okN+1:0;
+ if(CAM.timer==='auto'&&c.okN>=3&&!CAM.busy){CAM.busy=true;el.textContent='撮影しました';capture()}
+}
+
+/* ===== 撮影条件のチェック ===== */
+function condInfo(){
+ const both=['front','side'].every(v=>V[v].img&&KEYS[v].every(([k,,,,o])=>o||V[v].pts[k]));
+ const out=['front','side'].flatMap(v=>[...new Set(outKeys(v))].map(k=>(v==='front'?'正面の':'側面の')+(PTNAME[k]||k)));
+ const tl=['front','side'].map(v=>V[v].camTilt).filter(t=>t!=null);
+ return {both,full:!out.length,out,level:!tl.length?'unk':tl.some(t=>t>=2)?'warn':'ok',tilt:tl.length?Math.round(Math.max(...tl)*10)/10:null,
+  edited:{front:!!V.front.edited,side:!!V.side.edited}};
+}
+function renderCond(){
+ const el=$('cond5');if(!el)return;const c=condInfo();
+ const row=(st,t,sub)=>`<div class="cr ${st}">${ic(st==='ok'?'circle-check':st==='w'?'triangle-alert':'info')}<div>${esc(t)}${sub?`<small>${esc(sub)}</small>`:''}</div></div>`;
+ const ed=[c.edited.front&&'正面',c.edited.side&&'側面'].filter(Boolean);
+ const n=[c.full,c.level!=='warn',c.both].filter(Boolean).length;
+ el.innerHTML=`<h3>撮影条件のチェック<span class="${n<3?'w':''}">${n<3?'注意あり':'OK'}</span></h3>`+
+  row(c.full?'ok':'w',c.full?'頭から足先まで写っています':'全身が写っていません',c.full?'':c.out.join('・')+'が枠の外です')+
+  row(c.level==='ok'?'ok':c.level==='warn'?'w':'i',c.level==='ok'?`カメラは水平でした（傾き${c.tilt}°）`:c.level==='warn'?`カメラが約${c.tilt}°傾いていました`:'カメラの水平は確認できませんでした',c.level==='unk'?'「ガイド撮影」で撮った写真だけ、自動で確認できます':c.level==='warn'?'2°以上の傾きは、肩や骨盤の傾きの数値に影響します':'')+
+  row(c.both?'ok':'w',c.both?'正面と側面の両方がそろっています':'正面か側面の点がそろっていません')+
+  row('i',ed.length?`骨格ポイントを手で修正しました（${ed.join('・')}）`:'骨格ポイントの手動修正はありません',ed.length?'カルテの履歴に「手動修正あり」と残ります':'');
+}
+
+/* ===== バックアップ／復元 ===== */
+if(localStorage.getItem('miel-format')==null)store.set('miel-format',BK_FMT);
+function bkKeys(){const a=[];for(let i=0;i<localStorage.length;i++){const k=localStorage.key(i);if(k&&k.startsWith('miel-')&&!BK_SKIP.includes(k))a.push(k)}return a}
+function bkNow(){const d={};bkKeys().forEach(k=>{try{d[k]=JSON.parse(localStorage.getItem(k))}catch(e){d[k]=localStorage.getItem(k)}});return d}
+function bkCount(d){const h=Array.isArray(d['miel-hist'])?d['miel-hist']:[],c=Array.isArray(d['miel-clients'])?d['miel-clients']:[];
+ return {clients:new Set([...c,...h.map(x=>x&&x.name).filter(Boolean)]).size,records:h.length}}
+function p2(n){return String(n).padStart(2,'0')}
+function fmtDT(t){const d=new Date(t);return isNaN(d)?'不明':`${d.getFullYear()}/${p2(d.getMonth()+1)}/${p2(d.getDate())} ${p2(d.getHours())}:${p2(d.getMinutes())}`}
+function renderBk(){
+ const last=store.get('miel-lastbk',0),c=bkCount(bkNow()),w=$('bk-warn');
+ $('bk-last').textContent=last?`最終バックアップ：${fmtDT(last)}`:'まだバックアップしていません';
+ const old=c.records>0&&(!last||Date.now()-last>30*864e5);w.hidden=!old;
+ w.innerHTML=old?`<p>${ic('triangle-alert')}<span>${last?'前回のバックアップから30日以上たっています。':'測定データのバックアップがありません。'}ブラウザのデータは、履歴の消去や機種変更で消えることがあります。定期的に書き出してください。</span></p>`:'';
+}
+$('bk-export').addEventListener('click',async()=>{
+ const data=bkNow(),c=bkCount(data);
+ const ok=await dialog('バックアップを書き出す',`お客様 ${c.clients}名・測定 ${c.records}件を、1つのファイルに書き出します。\nお客様の名前と写真が入っているため、保管場所に注意してください。`,[{label:'書き出す',value:1,primary:true},{label:'キャンセル',value:0}]);
+ if(!ok)return;
+ const now=new Date(),name=`shisei-backup-${now.getFullYear()}${p2(now.getMonth()+1)}${p2(now.getDate())}.json`;
+ const blob=new Blob([JSON.stringify({app:'shisei-miel',format:BK_FMT,exportedAt:now.toISOString(),counts:c,data})],{type:'application/json'});
+ const a=document.createElement('a');a.href=URL.createObjectURL(blob);a.download=name;document.body.appendChild(a);a.click();
+ setTimeout(()=>{URL.revokeObjectURL(a.href);a.remove()},5000);
+ store.set('miel-lastbk',now.getTime());renderBk();toast(`${name} を書き出しました`,'ok');
+});
+$('bk-import').addEventListener('click',()=>$('bk-file').click());
+$('bk-file').addEventListener('change',async e=>{
+ const f=e.target.files[0];e.target.value='';if(!f)return;
+ const bad=m=>dialog('読み込めませんでした',m,[{label:'閉じる',value:0,primary:true}]);
+ let o;try{o=JSON.parse(await f.text())}catch(_){bad('このファイルは姿勢ミエルのバックアップではないようです。今のデータは変更していません。');return}
+ if(!o||o.app!=='shisei-miel'||!o.data||typeof o.data!=='object'||(o.data['miel-hist']!=null&&!Array.isArray(o.data['miel-hist']))||(o.data['miel-clients']!=null&&!Array.isArray(o.data['miel-clients']))){bad('このファイルは姿勢ミエルのバックアップではないようです。今のデータは変更していません。');return}
+ if(+o.format>BK_FMT){bad('新しい形式のバックアップです。アプリを最新にしてから読み込んでください。今のデータは変更していません。');return}
+ const cur=bkNow(),cc=bkCount(cur),fc=bkCount(o.data);
+ const mode=await dialog('バックアップから復元',`ファイル：お客様 ${fc.clients}名・測定 ${fc.records}件（${fmtDT(o.exportedAt)} 書き出し）\nこの端末：お客様 ${cc.clients}名・測定 ${cc.records}件\n\n「追加」は今のデータを残したまま、ファイルにだけある測定とお客様を加えます。\n「上書き」は今のデータを消して、ファイルの内容に置き換えます。`,
+  [{label:'追加する',value:'add',primary:true},{label:'上書きする',value:'over'},{label:'キャンセル',value:null}]);
+ if(!mode)return;
+ if(mode==='over'&&cc.records+cc.clients>0){const y=await dialog('上書きしますか？',`この端末の測定 ${cc.records}件・お客様 ${cc.clients}名は消えて、ファイルの内容に置き換わります。元に戻せません。`,[{label:'上書きする',value:1,primary:true},{label:'キャンセル',value:0}]);if(!y)return}
+ let next;
+ if(mode==='over')next=o.data;
+ else{next=Object.assign({},o.data,cur);
+  const h=Array.isArray(cur['miel-hist'])?cur['miel-hist']:[],seen=new Set(h.map(x=>x&&x.t));
+  const add=(o.data['miel-hist']||[]).filter(x=>x&&!seen.has(x.t));next['miel-hist']=h.concat(add);
+  next['miel-clients']=[...new Set([...(cur['miel-clients']||[]),...(o.data['miel-clients']||[])])];
+  next['miel-menu']=Object.assign({},o.data['miel-menu']||{},cur['miel-menu']||{});}
+ const snap={};bkKeys().forEach(k=>snap[k]=localStorage.getItem(k));
+ try{
+  if(mode==='over')Object.keys(snap).forEach(k=>localStorage.removeItem(k));
+  for(const [k,v] of Object.entries(next)){if(!k.startsWith('miel-')||BK_SKIP.includes(k))continue;localStorage.setItem(k,JSON.stringify(v))}
+  localStorage.setItem('miel-format',JSON.stringify(BK_FMT));
+ }catch(err){
+  try{bkKeys().forEach(k=>localStorage.removeItem(k));Object.entries(snap).forEach(([k,v])=>localStorage.setItem(k,v))}catch(_){}
+  bad('端末の保存容量が足りないため、復元できませんでした。今のデータはそのまま残っています。');return}
+ const r=bkCount(bkNow());sessionStorage.setItem('miel-restored',`復元しました（お客様 ${r.clients}名・測定 ${r.records}件）`);location.reload();
+});
+renderBk();
+{const m=sessionStorage.getItem('miel-restored');if(m){sessionStorage.removeItem('miel-restored');setTimeout(()=>toast(m,'ok'),300)}}
 
 }
 </script>
