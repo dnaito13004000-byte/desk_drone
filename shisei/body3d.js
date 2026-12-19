@@ -10,12 +10,13 @@ const COL = { base: 0x9b8de0, tight: 0xee4d6c, weak: 0xf5b83d, idealWalk: 0xf2b8
 // 単位：角度は度、移動はm
 const PRESETS = {
   'バランス良好型': {},
-  '猫背・ストレートネック型': { thor: 10, round: 1, neck: 6 },
-  'ストレートネック型': { neck: 8, round: .5 },
-  '猫背型': { thor: 10, round: 1 },
-  '反り腰型': { pAnt: 12, lumb: -12 },
-  'スウェイバック型': { pShift: .05, pAnt: -6, thor: 6, chestBack: -8 },
-  '後傾型': { chestBack: -6 },
+  // 写真で測っていない部分（肩の巻き込み・背中の丸み・骨盤の前後の傾き）だけを補う
+  '猫背・ストレートネック型': { round: 1, kyph: 6 },
+  'ストレートネック型': { round: .5 },
+  '猫背型': { round: 1, kyph: 8 },
+  '反り腰型': { pAnt: 8, lumb: -8 },
+  'スウェイバック型': { pAnt: -4, lumb: 3 },
+  '後傾型': {},
 };
 
 /* ---------- 測定値から姿勢パラメータへ ---------- */
@@ -23,7 +24,7 @@ function poseFrom(ms, type, k) {
   const g = id => ms.find(m => m.id === id);
   const sgn = (m, pos, neg) => !m ? 0 : m.dir.includes(pos) ? 1 : m.dir.includes(neg) ? -1 : 0;
   const pr = PRESETS[type] || {};
-  const p = { thor: 0, round: 0, neck: 0, pAnt: 0, lumb: 0, pShift: 0, chestBack: 0, ...pr };
+  const p = { thor: 0, round: 0, neck: 0, pAnt: 0, lumb: 0, pShift: 0, kyph: 0, ...pr };
   // 正面（左＝お客様の左＝画面の+x側）
   const head = g('head'), sh = g('shoulder'), pel = g('pelvis'), cen = g('center'), kn = g('knee');
   const hf = g('cva'), tr = g('trunk'), ps = g('pelvisS'), ks = g('kneeS');
@@ -39,7 +40,7 @@ function poseFrom(ms, type, k) {
   p.kneeHyper = ks ? (ks.dir.includes('反') ? 1 : ks.dir.includes('曲が') ? -1 : 0) * ks.val : 0;
   for (const key in p) p[key] *= k;
   // 見た目が破綻しないように上限をかける
-  const lim = { neck: 35, thor: 28, pAnt: 18, lumb: 18, chestBack: 15, headTilt: 15, shTilt: 12, pelTilt: 10, lean: 12, knee: 12, kneeHyper: 12, round: 1.5, pShift: .09 };
+  const lim = { neck: 35, thor: 28, pAnt: 18, lumb: 18, kyph: 15, headTilt: 15, shTilt: 12, pelTilt: 10, lean: 12, knee: 12, kneeHyper: 12, round: 1.5, pShift: .09 };
   for (const key in lim) if (p[key] != null) p[key] = Math.max(-lim[key], Math.min(lim[key], p[key]));
   return p;
 }
@@ -146,19 +147,25 @@ function makeBody(ghost, color) {
 }
 
 function applyPose(b, p) {
-  b.pelvis.position.set(0, .95, p.pShift || 0);
-  b.pelvis.rotation.set((p.pAnt || 0) * D, 0, (p.pelTilt || 0) * D);
-  b.lspine.rotation.set((p.lumb || 0) * D, 0, (p.lean || 0) * D - (p.pelTilt || 0) * D * .6);
-  b.chest.rotation.set(((p.thor || 0) + (p.chestBack || 0) - (p.pAnt || 0) * .3) * D, 0, (p.shTilt || 0) * D - (p.lean || 0) * D * .5);
-  b.neck.rotation.set((p.neck || 0) * 1.0 * D, 0, 0);
-  b.head.rotation.set(-(p.neck || 0) * .8 * D, 0, (p.headTilt || 0) * D - (p.shTilt || 0) * D * .4);
+  // 測った角度は「床に対する傾き」なので、上の部位では下の部位の回転を打ち消して再現する
+  const v = k => p[k] || 0;
+  const pX = v('pAnt'), tX = v('thor') + v('lumb'), cX = v('kyph'), nX = v('neck');
+  const pZ = v('pelTilt'), tZ = v('lean') - pZ, cZ = v('shTilt') - v('lean');
+  b.pelvis.position.set(0, .95, v('pShift'));
+  b.pelvis.rotation.set(pX * D, 0, pZ * D);
+  b.lspine.rotation.set((tX - pX) * D, 0, tZ * D);
+  b.chest.rotation.set(cX * D, 0, cZ * D);
+  b.neck.rotation.set(nX * D, 0, 0);
+  // 顔は前を向いたまま（目線は水平）、頭の左右の傾きは測った値どおり
+  b.head.rotation.set(-(tX + cX + nX) * D, 0, (v('headTilt') - v('shTilt')) * D);
   for (const s of [1, -1]) {
-    const a = b.arms[s], r = p.round || 0;
+    const a = b.arms[s], r = v('round');
     a.shG.position.set(s * (.19 - r * .02), .225, r * .045);
-    a.ua.rotation.set(r * 8 * D, 0, s * (6 + r * 4) * D);
+    // 腕は体が傾いても真下に垂れる
+    a.ua.rotation.set((r * 8 - (tX + cX)) * D, 0, (s * (6 + r * 4) - v('shTilt')) * D);
     a.el.rotation.set(-12 * D, 0, 0);
-    const L = b.legs[s], kq = (p.knee || 0) * D, kh = (p.kneeHyper || 0) * D;
-    L.th.rotation.set(kh - (p.pAnt || 0) * D, 0, s * kq - (p.pelTilt || 0) * D);
+    const L = b.legs[s], kq = v('knee') * D, kh = v('kneeHyper') * D;
+    L.th.rotation.set(kh - pX * D, 0, s * kq - pZ * D);
     L.kn.rotation.set(-2 * kh, 0, -s * 2 * kq);
   }
   b.root.updateMatrixWorld(true);
@@ -293,7 +300,7 @@ export function create(el, opts = {}) {
   function set(ms, type, k) {
     state.ms = ms; state.type = type; state.k = k ?? state.k;
     state.lv = regionLevels(ms); plan = patchPlan(ms, type);
-    applyPose(body, poseFrom(ms, type, 1.6 * state.k));
+    applyPose(body, poseFrom(ms, type, state.k));
     paint(); align();
   }
   // タップで部位を選ぶ
@@ -331,12 +338,12 @@ export function create(el, opts = {}) {
     select(r) { state.sel = r; paint(); },
     snapshot() { renderer.render(scene, cam); return renderer.domElement.toDataURL('image/png'); },
     // 傾きが強まった場合のイメージ（横から）を画像にする
-    futureShot(k = 1.7) {
+    futureShot(k = 2) {
       const keep = { k: state.k, g: ghost.root.visible, p: cam.position.clone(), t: ctl.target.clone() };
-      applyPose(body, poseFrom(state.ms, state.type, 1.6 * k)); ghost.root.visible = diff.visible = dots.visible = false;
+      applyPose(body, poseFrom(state.ms, state.type, k)); ghost.root.visible = diff.visible = dots.visible = false;
       cam.position.set(4.6, 1.05, 1.1); ctl.target.set(0, .88, 0); cam.lookAt(ctl.target); renderer.render(scene, cam);
       const url = renderer.domElement.toDataURL('image/png');
-      applyPose(body, poseFrom(state.ms, state.type, 1.6 * keep.k)); ghost.root.visible = keep.g; align();
+      applyPose(body, poseFrom(state.ms, state.type, keep.k)); ghost.root.visible = keep.g; align();
       cam.position.copy(keep.p); ctl.target.copy(keep.t); ctl.update(); return url;
     },
     plan: () => ({ tight: plan.tight.map(k => ({ key: k, name: PATCH[k].name })), weak: plan.weak.map(k => ({ key: k, name: PATCH[k].name })) }),
@@ -379,7 +386,7 @@ export function createWalk(el) {
   (function loop(t) { if (!alive) return; const dt = Math.min(.05, ((t || 0) - last) / 1000); last = t || 0;
     if (seen && el.offsetParent !== null) { if (playing) ph += dt * 2 * Math.PI * .85; frame(); } raf = requestAnimationFrame(loop); })();
   return {
-    set(ms, type) { pose = poseFrom(ms, type, 1.6); frame(); },
+    set(ms, type) { pose = poseFrom(ms, type, 1); frame(); },
     play(on) { playing = on; },
     get playing() { return playing; },
     dispose() { alive = false; cancelAnimationFrame(raf); ro.disconnect(); io.disconnect(); renderer.dispose(); },
