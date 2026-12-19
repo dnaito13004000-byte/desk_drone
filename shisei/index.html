@@ -389,6 +389,9 @@ body.focus .toast{bottom:auto;top:calc(var(--safe-t) + 112px)}
 .disclaimer{display:flex;gap:10px;align-items:flex-start;padding:var(--s2);border-radius:var(--r-md);background:var(--surface);box-shadow:var(--shadow-1)}
 .disclaimer svg.ic{color:var(--primary-ink);margin-top:2px}
 .stack{display:grid;gap:var(--s2)}
+.oob{display:grid;gap:8px;background:var(--warning-soft);border-radius:var(--r-md);padding:12px 14px}
+.oob p{display:flex;gap:8px;font-size:14px;color:var(--warning-ink);line-height:1.6}
+.oob svg.ic{width:18px;height:18px;flex:none;margin-top:2px}
 .src{display:flex;gap:6px;align-items:flex-start;font-size:12px;line-height:1.6;color:var(--text-2);background:var(--bg);border-radius:10px;padding:8px 10px}
 .src svg.ic{width:14px;height:14px;margin-top:3px;color:var(--primary-ink)}
 .src-list ul{margin:12px 0 0;padding-left:18px;display:grid;gap:8px;font-size:14px}
@@ -493,6 +496,7 @@ body.focus .toast{bottom:auto;top:calc(var(--safe-t) + 112px)}
   <div class="step-h"><small>STEP 4 / 5</small><h2>骨格ポイントを確認</h2><p>ずれている点は指でドラッグして直せます。2本の指で広げると拡大でき、右上のボタンでも拡大・縮小できます。点が足りないときは、画面の案内どおりにタップしてください。</p></div>
   <div class="cap stack">
    <div class="seg" id="seg4"><button data-v="front" aria-pressed="true">正面<span id="ck-front"></span></button><button data-v="side" aria-pressed="false">側面<span id="ck-side"></span></button></div>
+   <div class="oob" id="oob4" hidden></div>
    <div class="pane" id="slot-4"></div>
    <div class="tools" id="tools-front">
     <button class="btn" id="ai-front"><i data-ic="sparkles"></i>AIで再検出</button>
@@ -529,19 +533,11 @@ body.focus .toast{bottom:auto;top:calc(var(--safe-t) + 112px)}
      <button class="tgl" id="b3-ghost" aria-pressed="true"><i data-ic="activity"></i>理想の姿勢を重ねる</button>
     </div>
     <div class="rng" id="b3-anchor-box"><span class="field" style="font-size:13px">理想の姿勢をそろえる位置</span><div class="seg b3-views" id="b3-anchor" style="grid-template-columns:repeat(3,minmax(0,1fr))"><button data-a="heel" aria-pressed="true">かかと</button><button data-a="pelvis" aria-pressed="false">骨盤</button><button data-a="shoulder" aria-pressed="false">肩</button></div><span class="note">青い線が、理想の姿勢とのずれ（頭・首の付け根・肩・骨盤・膝）です。</span></div>
-    <label class="rng"><span class="field" style="font-size:13px">傾きの強さ</span><input type="range" id="b3-k" min="1" max="2" step="0.05" value="1"><span class="ends"><span>いまの姿勢</span><span>傾きが強まった場合のイメージ</span></span></label>
+    <label class="rng"><span class="field" style="font-size:13px">傾きの強調（見やすくするための表示です）</span><input type="range" id="b3-k" min="1" max="2" step="0.05" value="1"><span class="ends"><span>実際の角度</span><span>2倍に強調</span></span></label>
     <div class="plan-box" id="b3-plan"></div>
     <div class="b3-info" id="b3-info"><b>部位をタップしてください</b><span class="note">色の付いた部位をタップすると、負担がかかりやすい理由を表示します。</span></div>
     <div class="reg-chips" id="b3-regs"></div>
-    <p class="note">タイプ別の基本姿勢に、測定した角度を強調して反映したイメージです。実際の骨格を再現したものではなく、将来の状態を予測するものでもありません。部位の色分けは、一般的に知られる姿勢パターン（上位交差症候群・下位交差症候群の考え方）を元にした目安です。</p>
-   </div>
-   <div class="card fut">
-    <div class="b3-h"><h2>未来姿勢のイメージ</h2></div>
-    <div class="fut-grid">
-     <div class="fut-img"><img id="fut-img" alt="傾きが強まった場合の姿勢のイメージ"><div class="b3-load" id="fut-load">作成中…</div></div>
-     <div class="fut-txt"><b id="fut-t"></b><p id="fut-p"></p><div class="legend"><span><i class="sw sw-t"></i>こりやすい部位</span><span><i class="sw sw-w"></i>ゆるみやすい部位</span></div></div>
-    </div>
-    <p class="note">今の傾きがこのまま強まった場合を、わかりやすく強調して描いたイメージです。将来こうなると予測するものではありません。</p>
+    <p class="note">写真から測った角度（胴・首・脚の傾き、左右の傾き）を人形に反映したイメージです。実際の骨格を再現したものではありません。部位の色分けは、一般的に知られる姿勢パターン（上位交差症候群・下位交差症候群の考え方）を元にした目安です。</p>
    </div>
    <div class="card walk">
     <div class="b3-h"><h2>理想の歩き方</h2><button class="tgl" id="walk-play" aria-pressed="true">一時停止</button></div>
@@ -556,6 +552,7 @@ body.focus .toast{bottom:auto;top:calc(var(--safe-t) + 112px)}
      <div class="stage" id="res-stage"><canvas id="res-cv"></canvas></div>
     </div>
     <div class="stack">
+     <div class="oob" id="oob5" hidden></div>
      <div><div class="sec-title" style="margin-top:0"><h2>部位別の評価</h2><span class="note">タップで詳細</span></div><div class="mets" id="mets"></div></div>
      <div class="card"><h2 style="font-size:17px;font-weight:700;margin-bottom:12px">前回との比較</h2><div id="cmp"></div></div>
     </div>
@@ -764,7 +761,7 @@ function loadFile(view,file){
   const m=1400,sc=Math.min(1,m/Math.max(im.naturalWidth,im.naturalHeight));
   const c=document.createElement('canvas');c.width=Math.round(im.naturalWidth*sc);c.height=Math.round(im.naturalHeight*sc);
   c.getContext('2d').drawImage(im,0,0,c.width,c.height);URL.revokeObjectURL(url);
-  Object.assign(V[view],{img:c,w:c.width,h:c.height,pts:{},sample:false,outline:null,mask:null});
+  Object.assign(V[view],{img:c,w:c.width,h:c.height,pts:{},sample:false,outline:null,mask:null,camTilt:file&&file.camTilt!=null?file.camTilt:null});
   render(view);update();detect(view);
  };
  im.onerror=()=>setState(view,'fail')||setStatus(view,'この画像は読み込めませんでした。JPEGかPNGでお試しください。');
@@ -790,7 +787,7 @@ function metrics(){
    risk:'首や肩の片側に負担がかかりやすい姿勢と言われています。頭痛や目の疲れを感じる方もいます。'});
   out.push({id:'shoulder',v:'正面',name:'肩の高さの差',val:Math.abs(sh),unit:'°',a:2,b:4,dir:Math.abs(sh)<.5?'左右そろっています':sh>0?'左肩が下がっています':'右肩が下がっています',
    risk:'左右の肩の高さに差があると、片側の肩まわりに負担が偏りやすいと言われています。'});
-  out.push({id:'pelvis',v:'正面',name:'骨盤の傾き',val:Math.abs(hp),unit:'°',a:1.5,b:3.5,dir:Math.abs(hp)<.5?'左右そろっています':hp>0?'骨盤の左側が下がっています':'骨盤の右側が下がっています',
+  out.push({id:'pelvis',v:'正面',name:'骨盤の傾き',val:Math.abs(hp),unit:'°',a:2,b:3.5,dir:Math.abs(hp)<.5?'左右そろっています':hp>0?'骨盤の左側が下がっています':'骨盤の右側が下がっています',
    risk:'骨盤の左右差は、腰や股関節まわりの負担の偏りにつながることがあります。'});
   const em=mid(f.earL,f.earR),am=mid(f.ankL,f.ankR),sm=mid(f.shL,f.shR),H=Math.abs(am[1]-em[1])||1,dir=Math.sign(f.ankL[0]-f.ankR[0])||1;
   const c=(sm[0]-am[0])*dir/H*100;
@@ -818,12 +815,13 @@ function metrics(){
   out.push({id:'kneeS',v:'側面',name:'膝の曲がり・反り',val:kd,unit:'°',a:5,b:10,dir:kd<2?'まっすぐです':ahead>0?'膝が少し曲がっています':'膝が後ろに反っています（反張膝傾向）',
    risk:'膝が反る・曲がるクセは、膝まわりや太ももに負担がかかることがあります。'});
  }
+ for(let i=out.length-1;i>=0;i--)if(oob(out[i].id))out.splice(i,1);
  out.forEach(m=>{m.lv=lvl(m.lvv??m.val,m.a,m.b);m.menu=MENU[m.mk||m.id];m.src=m.src||'tmp'});
  return out;
 }
 function postureType(ms){
  const g=id=>ms.find(m=>m.id===id);
- const hf=g('cva')||g('headFwd'),tr=g('trunk'),pv=g('pelvisS');
+ const hf=g('cva')||g('headFwd'),tr=g('trunk')||{dir:'',lv:0},pv=g('pelvisS')||{dir:'',lv:0};
  if(!hf)return['側面の写真待ち','側面の点がそろうと、姿勢のタイプが出ます。'];
  const t=tr.dir.includes('前'),pf=pv.dir.includes('前に出'),pb=pv.dir.includes('後ろ');
  if(pv.lv&&pf&&!t)return['スウェイバック型','骨盤が前に出て、上半身が後ろに残る立ち方です。'];
@@ -1086,7 +1084,7 @@ async function openCam(view){
  if(!navigator.mediaDevices||!navigator.mediaDevices.getUserMedia){openSrc(view);return}
  CAM.view=view;$('cam-title').textContent=view==='front'?'正面の撮影':'側面の撮影';
  $('cam-hint').textContent=view==='front'?'白い人型の線に体を合わせ、黄色い線に腰の高さを合わせてください':'真横を向いてもらい、白い線に体を合わせてください';
- try{if(window.DeviceOrientationEvent&&DeviceOrientationEvent.requestPermission)DeviceOrientationEvent.requestPermission().catch(()=>{})}catch(e){}
+ try{if(window.DeviceMotionEvent&&DeviceMotionEvent.requestPermission)DeviceMotionEvent.requestPermission().catch(()=>{})}catch(e){}
  $('camx').hidden=false;document.body.style.overflow='hidden';
  await startStream();
 }
@@ -1100,7 +1098,8 @@ async function startStream(){
 }
 function stopStream(){if(CAM.stream){CAM.stream.getTracks().forEach(t=>t.stop());CAM.stream=null}}
 function closeCam(){stopStream();cancelAnimationFrame(CAM.raf);$('camx').hidden=true;$('cam-count').hidden=true;document.body.style.overflow='';CAM.busy=false}
-addEventListener('deviceorientation',e=>{if(e.beta==null)return;CAM.ori={b:e.beta,g:e.gamma}});
+// スマホの傾き（重力の向きから）：画面内の回転と前後の傾き
+addEventListener('devicemotion',e=>{const g=e.accelerationIncludingGravity;if(!g||g.x==null||g.y==null)return;const ay=Math.abs(g.y)||1e-3;CAM.ori={roll:Math.abs(Math.atan2(g.x,ay)*D),pitch:Math.abs(Math.atan2(g.z||0,ay)*D)}});
 function camLoop(){
  const cv=$('camo'),r=cv.getBoundingClientRect(),d=Math.min(devicePixelRatio||1,2),W=Math.round(r.width*d),H=Math.round(r.height*d);
  if(cv.width!==W||cv.height!==H){cv.width=W;cv.height=H}
@@ -1110,7 +1109,7 @@ function camLoop(){
  strokeGuide(ctx,CAM.view,s,ox,oy,u);
  yline(ctx,oy+WAIST[CAM.view]*s,0,W,u,'腰の高さ');
  const lv=$('cam-level');
- if(CAM.ori){const tilt=Math.max(Math.abs(CAM.ori.b-90),Math.abs(CAM.ori.g||0)),ok=tilt<4;lv.textContent=ok?'水平OK':'カメラが傾いています';lv.className='cam-level'+(ok?' ok':'')}else lv.textContent='';
+ if(CAM.ori){const ok=CAM.ori.roll<2&&CAM.ori.pitch<8;lv.textContent=ok?'水平OK':CAM.ori.roll>=2?`左右に${CAM.ori.roll.toFixed(1)}°傾いています`:'カメラを立ててください';lv.className='cam-level'+(ok?' ok':'')}else lv.textContent='';
  CAM.raf=requestAnimationFrame(camLoop);
 }
 function capture(){
@@ -1118,7 +1117,8 @@ function capture(){
  const c=document.createElement('canvas');c.width=vd.videoWidth;c.height=vd.videoHeight;const x=c.getContext('2d');
  if(CAM.facing==='user'){x.translate(c.width,0);x.scale(-1,1)}
  x.drawImage(vd,0,0);
- c.toBlob(b=>{const v=CAM.view;closeCam();if(b)loadFile(v,b)},'image/jpeg',.92);
+ const roll=CAM.ori?CAM.ori.roll:null;
+ c.toBlob(b=>{const v=CAM.view;closeCam();if(b){b.camTilt=roll;loadFile(v,b)}},'image/jpeg',.92);
 }
 $('cam-shot').addEventListener('click',()=>{
  if(CAM.busy)return;CAM.busy=true;
@@ -1258,10 +1258,25 @@ function estimateC7(ear,sh,F,mask){
  }catch(e){}}
  return [x,y];
 }
+// 写真に写っていない点（枠の外に推定された点）を使う項目は測定しない
+const NEEDS={head:['earL','earR'],shoulder:['shL','shR'],pelvis:['hipL','hipR'],center:['ankL','ankR','shL','shR'],knee:['kneeL','kneeR','ankL','ankR'],headFwd:['ear','sh'],cva:['ear','sh','c7'],trunk:['sh','hip'],pelvisS:['hip','ank'],kneeS:['hip','knee','ank']};
+const SIDE_IDS=['headFwd','cva','trunk','pelvisS','kneeS'];
+function outKeys(view){const v=V[view];if(!v.img)return[];return Object.entries(v.pts).filter(([k,p])=>p&&(p[0]<0||p[1]<0||p[0]>v.w||p[1]>v.h)).map(([k])=>k)}
+function oob(id){const o=outKeys(SIDE_IDS.includes(id)?'side':'front');return (NEEDS[id]||[]).some(k=>o.includes(k))}
+const PTNAME={ankL:'左足首',ankR:'右足首',ank:'くるぶし',kneeL:'左膝',kneeR:'右膝',knee:'膝',hip:'腰',hipL:'左腰',hipR:'右腰',ear:'耳',earL:'左耳',earR:'右耳',sh:'肩',shL:'左肩',shR:'右肩',c7:'首の付け根'};
+const MLABEL={head:'頭の傾き',shoulder:'肩の高さの差',pelvis:'骨盤の傾き',center:'重心の左右ズレ',knee:'膝のすき間',headFwd:'頭の前方位置',cva:'首の角度',trunk:'上半身の傾き',pelvisS:'骨盤の前後位置',kneeS:'膝の曲がり・反り'};
+function qualityNote(){
+ const lines=[];
+ for(const view of ['front','side']){const o=[...new Set(outKeys(view))];if(!o.length)continue;
+  const skip=Object.keys(NEEDS).filter(id=>(SIDE_IDS.includes(id)?'side':'front')===view&&NEEDS[id].some(k=>o.includes(k))&&!(id==='cva'&&!V.side.pts.c7));
+  lines.push(`${view==='front'?'正面':'側面'}の写真に${o.map(k=>PTNAME[k]||k).join('・')}が写っていないため、${skip.map(id=>'「'+MLABEL[id]+'」').join('')}は測定していません。足先まで入るように撮り直すと測れます。`)}
+ for(const view of ['front','side']){const t=V[view].camTilt;if(t!=null&&t>=2)lines.push(`${view==='front'?'正面':'側面'}の撮影時にスマホが約${t.toFixed(1)}°傾いていました。傾きの数値に同じくらいの誤差が出ることがあります。`)}
+ for(const id of ['oob4','oob5']){const el=$(id);if(!el)continue;el.hidden=!lines.length;el.innerHTML=lines.map(l=>`<p>${ic('triangle-alert')}<span>${esc(l)}</span></p>`).join('')}
+}
 const SOURCES={
  hf:'判定の基準：耳と肩の位置関係から見た目安で、境目は暫定です。確認画面で「首の付け根」の点を置くと、研究で使われる首の角度（CVA）で判定します。',
  cva:'判定の基準：首の角度（CVA）は、写真で頭の前方突出を評価する代表的な指標です。50°未満を前方頭位の目安とする研究が多く、44°を基準に提案した研究もあります（基準値は研究によって異なります）。前回との差が5°未満のときは、測定のぶれの範囲として「変化なし」と表示します。',
- tmp:'判定の基準：この項目の境目は暫定の目安で、研究で確立された基準値ではありません。健康な人でも小さな左右差やずれは普通に見られると報告されています。'
+ tmp:'判定の基準：この項目の境目は暫定の目安で、研究で確立された基準値ではありません。健康な人でも小さな左右差やずれは普通に見られると報告されています。このアプリで同じ写真の大きさや切り取りを変えて検証したところ、測定値には±1〜2°ほどのぶれがありました。また、カメラが2°傾くと傾きの値も約2°変わります。'
 };
 function c7Label(){const b=$('c7-btn');if(b)b.innerHTML=ic('activity')+(V.side.pts.c7?'首の付け根を外す':'首の付け根を置く（任意）')}
 document.addEventListener('click',e=>{if(!e.target.closest('#c7-btn'))return;const v=V.side;
@@ -1387,7 +1402,7 @@ function afterUpdate(){
  const r=reach();
  document.querySelectorAll('#prog button').forEach(b=>{const k=+b.dataset.step;b.className=k===STEP?'cur':k<STEP||k<=r?'done':'';b.disabled=k>r;if(k===STEP)b.setAttribute('aria-current','step');else b.removeAttribute('aria-current')});
  [[2,'front'],[3,'side']].forEach(([n,v])=>{const has=!!V[v].img;$('cap-'+n).hidden=has;$('pick-'+n).hidden=has;$('next-'+n).hidden=!has;$('re-'+n).hidden=!has});$('next-4').classList.toggle('is-off',r<5);
- c7Label();
+ c7Label();qualityNote();
  ['front','side'].forEach(v=>{$('ck-'+v).innerHTML=V[v].img&&ptsDone(v)?ic('circle-check'):''});
  if(STEP===5){if(r<5){goStep(4,true);return}drawResult();renderCmp()}
 }
@@ -1449,9 +1464,6 @@ const TIPS={
 function renderExtras(ms,type){
  const pl=B3.plan(),row=(kind,list)=>list.length?`<div class="plan-row"><b><i class="sw ${kind==='tight'?'sw-t':'sw-w'}"></i>${kind==='tight'?'ほぐしたい':'鍛えたい'}</b>${list.map(x=>`<button data-patch="${x.key}" data-kind="${kind}">${esc(x.name)}</button>`).join('')}</div>`:'';
  $('b3-plan').innerHTML=(pl.tight.length||pl.weak.length)?`<div class="legend"><span><i class="sw sw-t"></i>こりやすい部位</span><span><i class="sw sw-w"></i>ゆるみやすい部位</span></div>`+row('tight',pl.tight)+row('weak',pl.weak):'<p class="note">色で示すほどの、目立つ偏りは見られませんでした。</p>';
- $('fut-t').textContent='傾きがこのまま強まった場合のイメージ：'+type;
- $('fut-p').textContent=FUTURE[type]||FUTURE['バランス良好型'];
- requestAnimationFrame(()=>{try{$('fut-img').src=B3.futureShot();const l=$('fut-load');if(l)l.remove()}catch(e){}});
  const tk=/猫背|ストレートネック/.test(type)?'upper':/反り腰/.test(type)?'lower':/スウェイ|後傾/.test(type)?'sway':'good';
  $('walk-tips').innerHTML=TIPS[tk].map(t=>`<li>${esc(t)}</li>`).join('');
  import('./body3d.js').then(mod=>{if(!WALK){WALK=mod.createWalk($('walk'));const l=$('walk-load');if(l)l.remove()}WALK.set(ms,type)}).catch(()=>{$('walk-load').textContent='3D表示を読み込めませんでした。'});
@@ -1486,7 +1498,7 @@ function renderCmp(){
 }
 
 /* 新しい版が出ていたら自動で読み込み直す（ブラウザに古い画面が残るのを防ぐ） */
-const APP_VER='202612191745';
+const APP_VER='202612191800';
 fetch('version.json?t='+Date.now(),{cache:'no-store'}).then(r=>r.ok?r.json():null).then(j=>{
  if(j&&j.v&&j.v!==APP_VER){const k='miel-reload-'+j.v;try{if(sessionStorage.getItem(k))return;sessionStorage.setItem(k,'1')}catch(e){}
   const u=new URL(location.href);u.searchParams.set('v',j.v);location.replace(u.toString())}
