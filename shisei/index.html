@@ -788,7 +788,7 @@ function loadFile(view,file){
   const m=1400,sc=Math.min(1,m/Math.max(im.naturalWidth,im.naturalHeight));
   const c=document.createElement('canvas');c.width=Math.round(im.naturalWidth*sc);c.height=Math.round(im.naturalHeight*sc);
   c.getContext('2d').drawImage(im,0,0,c.width,c.height);URL.revokeObjectURL(url);
-  Object.assign(V[view],{img:c,w:c.width,h:c.height,pts:{},sample:false,outline:null,mask:null,edited:false,camTilt:file&&file.camTilt!=null?file.camTilt:null});
+  Object.assign(V[view],{img:c,w:c.width,h:c.height,pts:{},sample:false,outline:null,mask:null,edited:false,camTilt:file&&file.camTilt!=null?file.camTilt:null,camFix:file&&file.camFix!=null?file.camFix:null});
   render(view);update();detect(view);
  };
  im.onerror=()=>setState(view,'fail')||setStatus(view,'この画像は読み込めませんでした。JPEGかPNGでお試しください。');
@@ -1127,7 +1127,7 @@ async function startStream(){
 function stopStream(){if(CAM.stream){CAM.stream.getTracks().forEach(t=>t.stop());CAM.stream=null}}
 function closeCam(){stopStream();cancelAnimationFrame(CAM.raf);$('camx').hidden=true;$('cam-count').hidden=true;document.body.style.overflow='';CAM.busy=false}
 // スマホの傾き（重力の向きから）：画面内の回転と前後の傾き
-addEventListener('devicemotion',e=>{const g=e.accelerationIncludingGravity;if(!g||g.x==null||g.y==null)return;const ay=Math.abs(g.y)||1e-3;CAM.ori={roll:Math.abs(Math.atan2(g.x,ay)*D),pitch:Math.abs(Math.atan2(g.z||0,ay)*D)}});
+addEventListener('devicemotion',e=>{const g=e.accelerationIncludingGravity;if(!g||g.x==null||g.y==null)return;const ay=Math.abs(g.y)||1e-3;const sg=g.y<0?-1:1;CAM.ori={roll:Math.abs(Math.atan2(g.x,ay)*D),pitch:Math.abs(Math.atan2(g.z||0,ay)*D),sroll:Math.abs(g.y)>Math.abs(g.x)?Math.atan2(-sg*g.x,ay)*D:null}});
 function camLoop(){
  const cv=$('camo'),r=cv.getBoundingClientRect(),d=Math.min(devicePixelRatio||1,2),W=Math.round(r.width*d),H=Math.round(r.height*d);
  if(cv.width!==W||cv.height!==H){cv.width=W;cv.height=H}
@@ -1137,7 +1137,7 @@ function camLoop(){
  strokeGuide(ctx,CAM.view,s,ox,oy,u);
  yline(ctx,oy+WAIST[CAM.view]*s,0,W,u,'腰の高さ');
  const lv=$('cam-level');
- if(CAM.ori){const ok=CAM.ori.roll<2&&CAM.ori.pitch<8;lv.textContent=ok?'水平OK':CAM.ori.roll>=2?`左右に${CAM.ori.roll.toFixed(1)}°傾いています`:'カメラを立ててください';lv.className='cam-level'+(ok?' ok':'')}else lv.textContent='';
+ if(CAM.ori){const fx=CAM.ori.sroll!=null&&CAM.ori.roll<=15,ok=(CAM.ori.roll<2||fx)&&CAM.ori.pitch<8;lv.textContent=CAM.ori.pitch>=8?'カメラを立ててください':CAM.ori.roll<2?'水平OK':fx?`傾き${CAM.ori.roll.toFixed(1)}°・自動で補正します`:`左右に${CAM.ori.roll.toFixed(1)}°傾いています`;lv.className='cam-level'+(ok?' ok':'')}else lv.textContent='';
  camCheck();
  CAM.raf=requestAnimationFrame(camLoop);
 }
@@ -1146,8 +1146,13 @@ function capture(){
  const c=document.createElement('canvas');c.width=vd.videoWidth;c.height=vd.videoHeight;const x=c.getContext('2d');
  if(CAM.facing==='user'){x.translate(c.width,0);x.scale(-1,1)}
  x.drawImage(vd,0,0);
- const roll=CAM.ori?CAM.ori.roll:null;
- c.toBlob(async b=>{const v=CAM.view;closeCam();await chkIdle();if(b){b.camTilt=roll;loadFile(v,b)}},'image/jpeg',.92);
+ /* カメラの左右の傾きを、画像を逆に回して補正する（人の傾きはそのまま残る） */
+ const sr=CAM.ori&&CAM.ori.sroll!=null?CAM.ori.sroll:null;let out=c,roll=CAM.ori?CAM.ori.roll:null,fix=null;
+ if(sr!=null&&Math.abs(sr)>=.2&&Math.abs(sr)<=15){
+  out=document.createElement('canvas');out.width=c.width;out.height=c.height;const y=out.getContext('2d');
+  y.fillStyle='#808080';y.fillRect(0,0,out.width,out.height);y.translate(out.width/2,out.height/2);y.rotate(sr*Math.PI/180);y.drawImage(c,-c.width/2,-c.height/2);
+  fix=Math.round(sr*10)/10;roll=0}
+ out.toBlob(async b=>{const v=CAM.view;closeCam();await chkIdle();if(b){b.camTilt=roll;b.camFix=fix;loadFile(v,b)}},'image/jpeg',.92);
 }
 $('cam-shot').addEventListener('click',()=>{
  if(CAM.busy)return;CAM.busy=true;
@@ -1529,7 +1534,7 @@ function renderCmp(){
 }
 
 /* 新しい版が出ていたら自動で読み込み直す（ブラウザに古い画面が残るのを防ぐ） */
-const APP_VER='202612192335';
+const APP_VER='202612201129';
 fetch('version.json?t='+Date.now(),{cache:'no-store'}).then(r=>r.ok?r.json():null).then(j=>{
  if(j&&j.v&&j.v!==APP_VER){const k='miel-reload-'+j.v;try{if(sessionStorage.getItem(k))return;sessionStorage.setItem(k,'1')}catch(e){}
   const u=new URL(location.href);u.searchParams.set('v',j.v);location.replace(u.toString())}
@@ -1571,7 +1576,7 @@ function judgeFrame(lm){
  else if(!any(11,12)||!any(23,24))msg='体全体を枠に入れてください';
  else{const ay=Math.max(...[27,28].filter(vis).map(i=>lm[i].y)),h=ay-lm[0].y;
   if(h<.45)msg='もう少し近づいてください';else{ok=true;msg='全身OK'}}
- const lvOK=!CAM.ori||(CAM.ori.roll<2&&CAM.ori.pitch<8);
+ const lvOK=!CAM.ori||((CAM.ori.roll<2||(CAM.ori.sroll!=null&&CAM.ori.roll<=15))&&CAM.ori.pitch<8);
  if(ok&&!lvOK)msg='全身OK・カメラを水平に';
  const go=ok&&lvOK;el.textContent=msg;el.className='cam-body'+(go?' ok':'');
  c.okN=go?c.okN+1:0;
@@ -1582,8 +1587,8 @@ function judgeFrame(lm){
 function condInfo(){
  const both=['front','side'].every(v=>V[v].img&&KEYS[v].every(([k,,,,o])=>o||V[v].pts[k]));
  const out=['front','side'].flatMap(v=>[...new Set(outKeys(v))].map(k=>(v==='front'?'正面の':'側面の')+(PTNAME[k]||k)));
- const tl=['front','side'].map(v=>V[v].camTilt).filter(t=>t!=null);
- return {both,full:!out.length,out,level:!tl.length?'unk':tl.some(t=>t>=2)?'warn':'ok',tilt:tl.length?Math.round(Math.max(...tl)*10)/10:null,
+ const tl=['front','side'].map(v=>V[v].camTilt).filter(t=>t!=null),fx=['front','side'].map(v=>V[v].camFix).filter(t=>t!=null).map(Math.abs);
+ return {both,full:!out.length,out,level:!tl.length?'unk':tl.some(t=>t>=2)?'warn':'ok',tilt:tl.length?Math.round(Math.max(...tl)*10)/10:null,fix:fx.length?Math.max(...fx):null,
   edited:{front:!!V.front.edited,side:!!V.side.edited}};
 }
 function renderCond(){
@@ -1593,7 +1598,7 @@ function renderCond(){
  const n=[c.full,c.level!=='warn',c.both].filter(Boolean).length;
  el.innerHTML=`<h3>撮影条件のチェック<span class="${n<3?'w':''}">${n<3?'注意あり':'OK'}</span></h3>`+
   row(c.full?'ok':'w',c.full?'頭から足先まで写っています':'全身が写っていません',c.full?'':c.out.join('・')+'が枠の外です')+
-  row(c.level==='ok'?'ok':c.level==='warn'?'w':'i',c.level==='ok'?`カメラは水平でした（傾き${c.tilt}°）`:c.level==='warn'?`カメラが約${c.tilt}°傾いていました`:'カメラの水平は確認できませんでした',c.level==='unk'?'「ガイド撮影」で撮った写真だけ、自動で確認できます':c.level==='warn'?'2°以上の傾きは、肩や骨盤の傾きの数値に影響します':'')+
+  row(c.level==='ok'?'ok':c.level==='warn'?'w':'i',c.level==='ok'?(c.fix?`カメラの傾き${c.fix}°を自動で補正しました`:`カメラは水平でした（傾き${c.tilt}°）`):c.level==='warn'?`カメラが約${c.tilt}°傾いていました`:'カメラの水平は確認できませんでした',c.level==='unk'?'「ガイド撮影」で撮った写真だけ、自動で確認できます':c.level==='warn'?'2°以上の傾きは、肩や骨盤の傾きの数値に影響します':'')+
   row(c.both?'ok':'w',c.both?'正面と側面の両方がそろっています':'正面か側面の点がそろっていません')+
   row('i',ed.length?`骨格ポイントを手で修正しました（${ed.join('・')}）`:'骨格ポイントの手動修正はありません',ed.length?'カルテの履歴に「手動修正あり」と残ります':'');
 }
