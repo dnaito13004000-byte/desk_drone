@@ -177,7 +177,20 @@ const EP12={key:'ep12',thumb:'story/thumb/ep12.webp',no:'第12話',title:'紫の
   endBig:{video:'story/ep12/big.mp4',images:['story/ep12/big1.webp','story/ep12/big2.webp']}},
  finale:[],
  outro:['story/ep12/out.webp#44,23,1030,514','story/ep12/out.webp#44,567,1030,499','story/ep12/out.webp#44,1095,1030,633','story/ep12/out.webp#45,1757,1029,465','story/ep12/out.webp#44,2240,1029,559','story/ep12/out.webp#44,2822,1029,513','story/ep12/out.webp#44,3364,1029,533','story/ep12/out.webp#44,3920,1029,560']};
-const EPISODES=[EP1,EP2,EP3,EP4,EP5,EP6,EP7,EP8,EP9,EP10,EP11,EP12];
+// 第13話：異国の神々。大会予選で異国の使い手（異国の主神ゼウス、相棒ゼウスとは別人格）と対戦。相手は必ず進化し、その瞬間に大ゴマ。締めは朔が歪みの広がりに反応する
+const EP13={key:'ep13',thumb:'story/thumb/ep13.webp',no:'第13話',title:'異国の神々',
+ intro:['story/ep13/in.webp#56,0,912,469','story/ep13/in.webp#56,486,912,476','story/ep13/in.webp#56,979,912,478','story/ep13/in.webp#56,1474,912,479','story/ep13/in.webp#56,1970,912,480','story/ep13/in.webp#56,2466,912,474','story/ep13/in.webp#56,2957,912,475','story/ep13/in.webp#56,3443,912,653'],
+ battle:{type:'story',hero:2,foe:{id:20,stage:0,shrines:2},rival:'異国の使い手',note:'大会予選。異国の使い手と、異国の主神ゼウス。落雷に崩される前に決めよう！',
+  setup(){p.gauge=1},           // 勝てるように：ライガの進化ゲージは1から（相手の神殿は2枚）
+  spareHero:()=>p.stage<2,       // ライガが天穿雷神になるまでは、相手は主神を直接ねらわない
+  keepShrine:()=>p.stage<2?1:0,  // 同じく天穿雷神になるまでは、最後の神殿1枚は割らない
+  forceFoeAscend:{evolveTurn:2,awakenTurn:99},   // 異国のゼウスは2回目の番で必ず進化（雷雲解放ゼウス）。覚醒はしない
+  foeEvolveSplash:['story/ep13/big1.webp','story/ep13/big2.webp'],
+  traitModal:'あのゼウスは、ぼくとは別人だよ。<b>雷霆</b>で直接<b>落雷</b>してくるから、しもべを並べすぎないで！',
+  hints:{final:'相手の神殿はもうないよ。異国のゼウスを倒せば勝ち！'}},
+ finale:['story/ep13/big3.webp'],
+ outro:['story/ep13/out.webp#24,0,977,488','story/ep13/out.webp#24,502,977,498','story/ep13/out.webp#24,1014,977,490','story/ep13/out.webp#24,1518,977,499','story/ep13/out.webp#24,2030,977,503','story/ep13/out.webp#24,2546,977,515','story/ep13/out.webp#24,3074,977,502','story/ep13/out.webp#24,3589,977,507']};
+const EPISODES=[EP1,EP2,EP3,EP4,EP5,EP6,EP7,EP8,EP9,EP10,EP11,EP12,EP13];
 const epByKey=k=>EPISODES.find(e=>e.key===k);
 function epSave(){let s=storySave();if(!s.ep)s.ep={};return s.ep}
 function epUnlocked(ep){let i=EPISODES.indexOf(ep);return i<=0||!!epSave()[EPISODES[i-1].key]}
