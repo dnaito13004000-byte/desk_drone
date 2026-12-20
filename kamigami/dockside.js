@@ -5,7 +5,15 @@ function dockSide(){
  let fs=ar.querySelector('.zone.foe>.shrinerow'),ms=ar.querySelector('.zone.mine>.shrinerow');if(!fs||!ms)return;
  let a=ar.getBoundingClientRect(),t=fs.getBoundingClientRect().top-a.top,b=ms.getBoundingClientRect().bottom-a.top;
  ar.style.setProperty('--sbT',Math.round(t)+'px');ar.style.setProperty('--sbH',Math.max(92,Math.round(b-t))+'px');
+ // 神力：自分の情報列（墓地｜効果｜デッキ）の高さに合わせて置く（dock からの相対位置）
+ let vi=ar.querySelector('.zone.mine>.v2info'),mz=ar.querySelector('.near>.dock>.manazone');
+ if(vi&&mz){let vr=vi.getBoundingClientRect();ar.style.setProperty('--mzT',Math.round(vr.top-a.top-t+(vr.height-mz.offsetHeight)/2)+'px');ar.style.setProperty('--mzW',(mz.offsetWidth+8)+'px')}
 }
+function dsToast(el,txt){document.querySelectorAll('.ds-toast').forEach(x=>x.remove());let r=el.getBoundingClientRect(),t=document.createElement('div');t.className='ds-toast';t.textContent=txt;
+ t.style.left=Math.min(innerWidth-70,Math.max(70,r.left+r.width/2))+'px';t.style.top=Math.max(40,r.top-6)+'px';document.body.appendChild(t);setTimeout(()=>t.remove(),1500)}
+document.addEventListener('click',e=>{try{if(!document.querySelector('.arena.duel'))return;
+ let d=e.target.closest('.arena.duel .pile-deck');if(d){let f=d.classList.contains('mine')?p:c;dsToast(d,(f===p?'自分':'相手')+'の山札 残り'+f.deck.length+'枚');return}
+ let h=e.target.closest('.arena.duel>.opp .ohand');if(h&&c)dsToast(h,'相手の手札 '+c.hand.length+'枚')}catch(err){}},true);
 function evoCut(label,sub){
  if(window.__NOR||window.__autoBattle)return;
  document.querySelectorAll('.evo-cut').forEach(x=>x.remove());

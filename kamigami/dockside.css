@@ -48,3 +48,25 @@
 @keyframes ecTxt{0%{opacity:0;transform:translateX(40px)}22%{opacity:1;transform:translateX(0)}80%{opacity:1;transform:translateX(0)}100%{opacity:0;transform:translateX(0)}}
 @keyframes ecShine{0%,20%{transform:translateX(-100%)}60%,100%{transform:translateX(260%)}}
 @media (prefers-reduced-motion:reduce){.evo-cut *{animation-duration:.01s!important}}
+
+/* ==== 2026-12-20 調整2 ==== */
+/* 墓地・デッキ・相手の手札の枚数は出さない（タップで表示） */
+.arena.duel.v2 .plab,.arena.duel.v2>.opp .stat{display:none!important}
+.arena.duel.v2 .pile-deck,.arena.duel.v2>.opp .ohand{cursor:pointer}
+.ds-toast{position:fixed;z-index:320;padding:6px 14px;border-radius:999px;background:#071618f2;border:1px solid #c9a65a;color:#f6ecd0;font:700 14px/1.3 "Shippori Mincho B1","Yu Mincho",serif;white-space:nowrap;pointer-events:none;box-shadow:0 6px 16px #000b;transform:translate(-50%,-100%);animation:dsToast 1.4s ease-out forwards}
+@keyframes dsToast{0%{opacity:0}12%{opacity:1}75%{opacity:1}100%{opacity:0}}
+/* 自分の神力は手札のすぐ上（墓地の右） */
+.arena.duel.v2>.near>.dock>.manazone{top:var(--mzT,auto)!important;left:46px!important;transform:none!important;flex-direction:row!important;gap:6px!important;padding:4px 12px 4px 6px!important;border-radius:999px!important}
+.arena.duel.v2>.near>.dock>.manazone .mnum{width:auto!important;flex-wrap:nowrap!important;gap:0 4px!important}
+.arena.duel.v2>.near>.dock>.manazone .mnum small{flex:none!important}
+.arena.duel.v2>.near>.dock>.manazone .mnum b{font-size:22px!important}
+.arena.duel.v2 .zone.mine>.v2info>.v2i-mid{margin-left:var(--mzW,0px)!important}
+/* 神殿の帯：右の進化・ターン終了とぶつからないよう、左寄せで詰める */
+.arena.duel.v2>.zone>.shrinerow{padding-left:6px!important;padding-right:calc(var(--sbw) + 12px)!important;box-sizing:border-box}
+.arena.duel.v2>.zone>.shrinerow .shrine{max-width:100%;gap:6px!important}
+.arena.duel.v2>.zone>.shrinerow .keep{font-size:11px!important;padding:3px 6px!important;white-space:nowrap}
+.arena.duel.v2>.near>.dock>.v2evo b{font-size:16px!important;line-height:1!important;white-space:nowrap}
+.arena.duel.v2>.near>.dock>.v2evo{overflow:hidden;padding:0 4px!important;display:grid!important;place-items:center}
+/* 「最終決戦」「主神むき出し」の表記は出さない（神殿0の表示だけ） */
+.arena.duel.v2 .zone .shrinerow::after,.arena.duel.v2 .zone .shrinerow::before{display:none!important;content:none!important}
+.arena.duel.v2 .zone .shrine .keep{display:none!important}
