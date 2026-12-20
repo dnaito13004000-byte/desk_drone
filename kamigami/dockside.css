@@ -1,0 +1,50 @@
+/* ==== 2026-12-20 操作ボタンを神殿の横へ ====
+   神力（左）・進化／ターン終了（右）を、相手と自分の神殿が並ぶ帯の左右に置く。
+   下の操作列がなくなった分、バトル場（カード）を大きくする。 */
+.arena.duel.v2{--B:calc(85svh - 84px);--hw:min(170px,calc((min(100vw,600px) - 20px)/2.7),calc((min(100vw,600px) - 84px)/2.21),calc((var(--B)*.4 - 62px)/1.205),calc((var(--B)*.6 - 122px)/1.47))}
+.arena.duel.v2>.near>.dock{position:absolute!important;grid-area:auto!important;left:0;right:0;top:var(--sbT,45%);height:var(--sbH,90px);min-height:0!important;margin:0!important;padding:0!important;display:block!important;pointer-events:none;z-index:8;background:none!important;border:0!important;box-shadow:none!important}
+.arena.duel.v2>.near>.dock>*{pointer-events:auto}
+/* 左：神力 */
+.arena.duel.v2>.near>.dock>.manazone{position:absolute!important;left:6px;top:50%;transform:translateY(-50%);width:auto!important;height:auto!important;flex-direction:column;gap:2px!important;padding:6px 10px!important;border-radius:14px!important}
+.arena.duel.v2>.near>.dock>.manazone .mnum{flex-wrap:wrap;justify-content:center;align-items:baseline;gap:0 2px!important;width:58px}
+.arena.duel.v2>.near>.dock>.manazone .mnum small{flex:0 0 100%;text-align:center}
+.arena.duel.v2>.near>.dock>.manazone .mnum small{font-size:11px}
+.arena.duel.v2>.near>.dock>.manazone .mnum b{font-size:24px!important}
+/* 右：進化・ターン終了（選択中は 攻撃する・くわしく・× ／ 技の対象選びは やめる） */
+.arena.duel.v2{--sbw:clamp(104px,30vw,132px)}
+.arena.duel.v2>.near>.dock>.v2evo,.arena.duel.v2>.near>.dock>.ends{position:absolute!important;right:6px;width:var(--sbw)!important;height:40px!important;min-height:0!important;margin:0!important}
+.arena.duel.v2>.near>.dock>.v2evo{top:calc(50% - 44px)}
+.arena.duel.v2>.near>.dock>.ends{top:calc(50% + 4px);display:block!important}
+.arena.duel.v2>.near>.dock>.ends>button.end{width:100%!important;height:40px!important;min-height:0!important;padding:0 6px!important;font-size:16px!important;border-radius:12px!important}
+.arena.duel.v2>.near>.dock>.v2evo b{font-size:16px}
+.arena.duel.v2>.near>.dock>.detail{position:absolute!important;right:6px;top:calc(50% - 44px);width:var(--sbw)!important;height:auto!important;background:none!important;border:0!important;box-shadow:none!important;padding:0!important}
+.arena.duel.v2>.near>.dock>.detail.idle{display:none!important}
+.arena.duel.v2>.near>.dock>.detail>p{display:none!important}
+.arena.duel.v2>.near>.dock>.detail .acts{display:grid!important;gap:6px}
+.arena.duel.v2>.near>.dock>.detail .acts button{width:100%;height:40px!important;min-height:0;border-radius:12px;padding:0 6px!important}
+.arena.duel.v2>.near>.dock>.v2act{position:absolute!important;right:6px;top:calc(50% - 44px);width:var(--sbw)!important;height:auto!important}
+.arena.duel.v2>.near>.dock>.v2act .v2a-btns{display:grid!important;grid-template-columns:minmax(0,1fr) 40px;gap:6px 6px!important;height:auto!important}
+.arena.duel.v2>.near>.dock>.v2act .v2a{height:40px!important;min-height:0;font-size:13px;padding:0 4px!important;width:100%}
+.arena.duel.v2>.near>.dock>.v2act .v2a.atk,.arena.duel.v2>.near>.dock>.v2act .v2a.skill{grid-column:1/-1}
+.arena.duel.v2>.near>.dock.acting>.v2evo,.arena.duel.v2>.near>.dock.acting>.ends{display:none!important}
+
+/* ==== 進化できるようになった瞬間のカットイン「進化可能」（約1.7秒） ==== */
+.evo-cut{position:fixed;inset:0;z-index:300;pointer-events:none;display:grid;place-items:center;overflow:hidden}
+.evo-cut .ec-band{position:absolute;left:0;right:0;top:50%;height:132px;margin-top:-66px;
+ background:linear-gradient(90deg,transparent,#0b1d24e8 12%,#0b1d24f2 50%,#0b1d24e8 88%,transparent);
+ border-top:2px solid #e9cf86;border-bottom:2px solid #e9cf86;box-shadow:0 0 40px #e2c27a55,inset 0 0 30px #000a;
+ animation:ecBand 1.7s ease-out forwards}
+.evo-cut .ec-rays{position:absolute;left:50%;top:50%;width:620px;height:620px;margin:-310px 0 0 -310px;border-radius:50%;
+ background:repeating-conic-gradient(from 0deg,#ffe9a833 0 4deg,transparent 4deg 15deg);-webkit-mask-image:radial-gradient(circle,#000 20%,transparent 66%);mask-image:radial-gradient(circle,#000 20%,transparent 66%);
+ animation:ecRays 1.7s ease-out forwards}
+.evo-cut .ec-txt{position:relative;text-align:center;animation:ecTxt 1.7s ease-out forwards}
+.evo-cut .ec-txt b{display:block;font:800 52px/1.05 "Shippori Mincho B1","Yu Mincho","Hiragino Mincho ProN",serif;letter-spacing:.14em;padding-left:.14em;
+ background:linear-gradient(180deg,#fff8dc 0%,#ffe08a 45%,#c9973a 100%);-webkit-background-clip:text;background-clip:text;color:transparent;
+ filter:drop-shadow(0 0 10px #ffd76acc) drop-shadow(0 2px 0 #4a3510)}
+.evo-cut .ec-txt small{display:block;margin-top:6px;font:700 13px/1.3 "Shippori Mincho B1",serif;letter-spacing:.3em;color:#f3e6c4;opacity:.9}
+.evo-cut .ec-shine{position:absolute;top:50%;left:0;width:40%;height:132px;margin-top:-66px;background:linear-gradient(100deg,transparent,#fff6d266 50%,transparent);animation:ecShine 1.7s ease-out forwards}
+@keyframes ecBand{0%{clip-path:inset(0 100% 0 0);opacity:1}18%{clip-path:inset(0 0 0 0);opacity:1}80%{opacity:1}100%{clip-path:inset(0 0 0 0);opacity:0}}
+@keyframes ecRays{0%{opacity:0;transform:rotate(0) scale(.7)}25%{opacity:1}80%{opacity:.8}100%{opacity:0;transform:rotate(24deg) scale(1)}}
+@keyframes ecTxt{0%{opacity:0;transform:translateX(40px)}22%{opacity:1;transform:translateX(0)}80%{opacity:1;transform:translateX(0)}100%{opacity:0;transform:translateX(0)}}
+@keyframes ecShine{0%,20%{transform:translateX(-100%)}60%,100%{transform:translateX(260%)}}
+@media (prefers-reduced-motion:reduce){.evo-cut *{animation-duration:.01s!important}}
