@@ -4,7 +4,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
 <title>おしゃべり録</title>
-<meta name="claude:search" content="事務所での雑談や気づきをスマホでワンタップ録音し、声で話した人を見分けた文字起こしとAIのまとめを自動で保存していく記録アプリ。お題カード、声の登録、話した時間のランキング、記録一覧の検索ができる。ボイスレコーダーと業務日誌を合わせたような画面。">
+<meta name="claude:search" content="事務所での雑談や気づきをスマホでワンタップ録音し、声で話した人を見分けた文字起こしとAIのまとめを自動で保存していく記録アプリ。お題カード、声の登録、話した時間のランキング、記録一覧の検索ができる。下のタブで、利用者さんの買い物補助リスト（声で品物を追加、預かり金とおつりの計算）と、社長の人脈でつながるお店の社員向け特典一覧（お店で見せる利用画面つき）にも切り替えられる。ボイスレコーダーと業務日誌を合わせたような画面。">
 <meta name="apple-mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-title" content="おしゃべり録">
 <meta name="theme-color" content="#1f4e5f">
@@ -15,7 +15,7 @@
    IDEA: 大きな録音ボタンのついた「交換日記」。話すと、名前つきの会話になって返ってくる
    PICTURE: お題カードと丸い録音ボタンが最初の画面の主役
    COLOUR and TYPE: 深い青緑の帯、白い紙面、珊瑚色の録音ボタン / Zen Maru Gothic + Noto Sans JP
-   LAYOUT: 1カラム。録音 → 話した時間 → 記録 → 声の登録 → 設定 */
+   LAYOUT: 1カラム＋下のタブ（録音／買い物／福利厚生）。録音 → 話した時間 → 記録 → 声の登録 → 設定 */
 :root{color-scheme:light dark;--bg:light-dark(#f7f8f7,#111a1d);--card:light-dark(#fff,#1a262a);--ink:light-dark(#1b2629,#e8efef);--mut:light-dark(#5d6b6e,#9fb0b3);--line:light-dark(#dde3e3,#2b3a3e);--deep:#1f4e5f;--rec:#e8603f;--soft:light-dark(#e8f1f2,#1f3238);--ok:light-dark(#2f7d5b,#6cc59b)}
 :root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
 *{box-sizing:border-box;min-width:0}
@@ -42,7 +42,7 @@ header p{margin:4px 0 0;opacity:.85;font-size:14px}
 .stats b{font-size:22px;font-family:"Zen Maru Gothic",sans-serif;margin-right:2px}
 </style>
 <header><div class="wrap">
-  <div class="hrow"><div><h1>おしゃべり録</h1><p>事務所の雑談を、会社の財産に。</p></div>
+  <div class="hrow"><div><h1>おしゃべり録</h1><p id="hsub">事務所の雑談を、会社の財産に。</p></div>
   <button class="gear" id="openSet" type="button"><span class="conn" id="conn"></span>設定</button></div>
   <div class="stats" id="stats"></div>
 </div></header>
@@ -70,6 +70,7 @@ header p{margin:4px 0 0;opacity:.85;font-size:14px}
 .live{margin-top:12px;font-size:14px;color:var(--mut);white-space:pre-wrap;max-height:6.5em;overflow:auto}
 </style>
 <main class="wrap">
+<div id="v-rec">
 <section class="panel" aria-label="録音">
   <div class="odai">
     <div><small>今日のお題</small><strong id="odai"></strong></div>
@@ -151,8 +152,8 @@ header p{margin:4px 0 0;opacity:.85;font-size:14px}
 .out{margin:34px 0 0;padding:18px;background:var(--soft);border-radius:18px;font-size:14px}
 details summary{cursor:pointer;font-weight:600;min-height:40px;display:flex;align-items:center}
 details ol{padding-left:1.3em;margin:6px 0;color:var(--mut)}
-footer{padding:30px 0 calc(env(safe-area-inset-bottom) + 30px);font-size:12px;color:var(--mut);text-align:center}
-.toast{position:fixed;left:50%;bottom:calc(env(safe-area-inset-bottom) + 20px);transform:translateX(-50%);background:#1b2629;color:#fff;padding:12px 18px;border-radius:12px;font-size:14px;z-index:40;max-width:90vw;box-shadow:0 6px 20px rgba(0,0,0,.25)}
+footer{padding:30px 0 calc(env(safe-area-inset-bottom) + 96px);font-size:12px;color:var(--mut);text-align:center}
+.toast{position:fixed;left:50%;bottom:calc(env(safe-area-inset-bottom) + 84px);transform:translateX(-50%);background:#1b2629;color:#fff;padding:12px 18px;border-radius:12px;font-size:14px;z-index:40;max-width:90vw;box-shadow:0 6px 20px rgba(0,0,0,.25)}
 </style>
 <section class="out" aria-label="使い方">
   <details><summary>使い方と注意</summary><ol>
@@ -164,6 +165,83 @@ footer{padding:30px 0 calc(env(safe-area-inset-bottom) + 30px);font-size:12px;co
     <li>声の登録は、本人に「話した人を自動で分けるために使う」と説明して、同意をもらってから行ってください。</li>
   </ol></details>
 </section>
+</div>
+<style>
+.tview[hidden],.stats[hidden]{display:none}
+.who-in{display:flex;gap:8px;align-items:center;margin-top:12px}
+.who-in input{flex:1;border:1.5px solid var(--line);border-radius:12px;padding:10px 12px;font-size:16px;background:var(--bg)}
+.add{display:flex;gap:8px;margin-top:12px}
+.add input{flex:1;border:1.5px solid var(--line);border-radius:12px;padding:10px 12px;font-size:16px;background:var(--bg)}
+.add button{flex:none;border:0;border-radius:12px;min-height:46px;padding:0 14px;font-weight:600;background:var(--deep);color:#fff}
+.add .mic{background:var(--rec)}
+.add .mic.on{background:#c23b1d;animation:blink 1s infinite}
+.items{margin-top:12px;display:grid;gap:6px}
+.item{display:flex;align-items:center;gap:10px;background:var(--bg);border:1px solid var(--line);border-radius:12px;padding:6px 6px 6px 12px}
+.item label{flex:1;display:flex;align-items:center;gap:10px;min-height:40px;font-size:16px;cursor:pointer}
+.item input[type=checkbox]{width:22px;height:22px;accent-color:var(--ok);flex:none}
+.item.done label span{text-decoration:line-through;color:var(--mut)}
+.item button{border:0;background:transparent;color:var(--mut);min-width:40px;min-height:40px;font-size:18px}
+.money{display:grid;grid-template-columns:1fr 1fr;gap:10px;margin-top:14px}
+.money label{font-size:13px;color:var(--mut)}
+.money input{display:block;width:100%;margin-top:4px;border:1.5px solid var(--line);border-radius:12px;padding:10px 12px;font-size:18px;background:var(--bg);font-variant-numeric:tabular-nums}
+.change{margin-top:12px;background:var(--soft);border-radius:14px;padding:12px 16px;display:flex;justify-content:space-between;align-items:baseline}
+.change b{font:700 26px "Zen Maru Gothic",sans-serif;font-variant-numeric:tabular-nums}
+.hist{background:var(--card);border:1px solid var(--line);border-radius:14px;padding:12px 14px;margin-top:8px}
+.hist h3{font-size:16px;display:flex;justify-content:space-between;gap:8px}
+.hist p{margin:4px 0 0;font-size:14px;color:var(--mut)}
+.hist .row{margin-top:8px}.hist .btn{min-height:40px;padding:8px 12px;font-size:14px}
+.perk{background:var(--card);border:1px solid var(--line);border-radius:16px;padding:14px 16px;margin-top:10px}
+.perk h3{font-size:18px;display:flex;gap:8px;align-items:center;flex-wrap:wrap}
+.perk .gift{margin-top:8px;font:700 17px "Zen Maru Gothic",sans-serif;color:var(--rec)}
+.perk p{margin:6px 0 0;font-size:14px;color:var(--mut)}
+.perk .row{margin-top:10px}.perk .btn{min-height:42px;font-size:14px}
+</style>
+
+<div id="v-shop" class="tview" hidden>
+<section class="panel" aria-label="買い物補助リスト">
+  <h2 style="font-size:22px">買い物メモ</h2>
+  <div class="who-in"><input id="shClient" placeholder="利用者さん（例：Kさん）" maxlength="20" aria-label="利用者さん"></div>
+  <div class="lbl">いつもの品（押すと追加）</div>
+  <div class="chips" id="shUsual"></div>
+  <div class="add">
+    <input id="shItem" placeholder="品物（例：牛乳 1本）" enterkeyhint="done" aria-label="品物">
+    <button id="shAdd" type="button">追加</button>
+    <button id="shMic" class="mic" type="button" aria-label="声で追加">声</button>
+  </div>
+  <p class="note" id="shMicNote" hidden>「牛乳と食パンとバナナ」のように続けて言えます。もう一度押すと止まります。</p>
+  <div class="items" id="shItems"></div>
+  <div class="money">
+    <label>預かったお金<input id="shDep" type="number" inputmode="numeric" min="0" placeholder="0"></label>
+    <label>使ったお金（レシート）<input id="shSpent" type="number" inputmode="numeric" min="0" placeholder="0"></label>
+  </div>
+  <div class="change"><span id="shChgL">おつり</span><b id="shChg">¥0</b></div>
+  <label class="f">メモ（任意）<input id="shMemo" placeholder="例：パンはいつもの店で品切れ、別のものに"></label>
+  <div class="row">
+    <button class="btn" id="shShare" type="button">メモを送る</button>
+    <button class="btn main" id="shDone" type="button">買い物を終える</button>
+  </div>
+  <p class="note">利用者さんのお名前はイニシャルでどうぞ。このメモはこの端末に保存されます。</p>
+</section>
+<section class="sec" aria-label="買い物の記録">
+  <h2>これまでの買い物</h2>
+  <div id="shHist"></div>
+</section>
+</div>
+
+<div id="v-perk" class="tview" hidden>
+<section class="panel" aria-label="人脈福利厚生">
+  <h2 style="font-size:22px">つながりのお店の特典</h2>
+  <p class="note" style="margin-top:6px">社長のつながりのお店や会社で、社員さんが受けられるサービスです。お店では「利用画面」を見せてください。</p>
+  <input class="search" id="pkQ" type="search" placeholder="お店や特典で探す" style="margin-top:12px">
+  <div class="chips filters" id="pkCats"></div>
+  <div class="row"><button class="btn" id="pkMe" type="button">名前を入れる</button><button class="btn main" id="pkAdd" type="button">お店を追加</button></div>
+</section>
+<section class="sec" aria-label="特典の一覧">
+  <h2>特典の一覧 <span class="pill" id="pkCount"></span></h2>
+  <div id="pkList"></div>
+</section>
+</div>
+
 </main>
 <footer>おしゃべり録 ／ ルックアップドローン</footer>
 
@@ -223,6 +301,51 @@ audio{width:100%;margin-top:10px}
   <p>URLを空にして保存すると、お試しモードに戻ります。</p>
   <div class="row"><button class="btn" id="sClose" type="button">閉じる</button><button class="btn main" id="sOk" type="button">つながるか確かめて保存</button></div>
 </div></div>
+<style>
+.tabbar{position:fixed;left:0;right:0;bottom:0;z-index:15;background:var(--card);border-top:1px solid var(--line);padding:6px 8px calc(env(safe-area-inset-bottom) + 6px);display:flex;justify-content:center}
+.tabbar div{display:flex;max-width:640px;width:100%;gap:4px}
+.tabbar button{flex:1;border:0;background:transparent;border-radius:12px;min-height:54px;font:600 13px "Noto Sans JP",sans-serif;color:var(--mut);display:grid;place-items:center;gap:0;padding:4px}
+.tabbar button i{font-style:normal;font-size:20px;line-height:1}
+.tabbar button[aria-selected=true]{color:var(--deep);background:var(--soft)}
+@media (prefers-color-scheme:dark){.tabbar button[aria-selected=true]{color:#8fd0de}}
+.passcard{background:var(--deep);color:#fff;border-radius:20px;padding:22px 20px;margin-top:12px;text-align:center}
+.passcard small{display:block;opacity:.8;font-size:13px}
+.passcard strong{display:block;font:700 26px "Zen Maru Gothic",sans-serif;margin-top:6px}
+.passcard .g{margin-top:14px;font:700 22px "Zen Maru Gothic",sans-serif;background:#fff;color:var(--deep);border-radius:14px;padding:12px}
+.passcard .clock{margin-top:12px;font:700 20px "Zen Maru Gothic",sans-serif;font-variant-numeric:tabular-nums}
+.f select{display:block;width:100%;margin-top:4px;border:1.5px solid var(--line);border-radius:12px;padding:10px 12px;font-size:16px;background:var(--bg)}
+</style>
+<nav class="tabbar" id="tabbar" aria-label="切り替え"><div role="tablist">
+  <button type="button" role="tab" data-tab="rec" aria-selected="true"><i aria-hidden="true">●</i>録音</button>
+  <button type="button" role="tab" data-tab="shop" aria-selected="false"><i aria-hidden="true">✓</i>買い物</button>
+  <button type="button" role="tab" data-tab="perk" aria-selected="false"><i aria-hidden="true">♡</i>福利厚生</button>
+</div></nav>
+
+<div class="sheet" id="pkEdit" hidden><div role="dialog" aria-labelledby="pkh">
+  <h2 id="pkh">お店を追加</h2>
+  <label class="f">お店・会社の名前<input id="pName" maxlength="40"></label>
+  <label class="f">ジャンル<select id="pCat"></select></label>
+  <label class="f">特典<input id="pGift" maxlength="60" placeholder="例：お会計10％オフ"></label>
+  <label class="f">つながり（紹介者）<input id="pFrom" maxlength="40" placeholder="例：社長の同級生のお店"></label>
+  <label class="f">場所・連絡先<input id="pWhere" maxlength="80" placeholder="例：大分市○○ 097-xxx-xxxx"></label>
+  <label class="f">使い方・注意<textarea id="pHow" maxlength="200" placeholder="例：予約のときに「○○の社員です」と伝える。月1回まで"></textarea></label>
+  <div class="row"><button class="btn warn" id="pDel" type="button">消す</button><button class="btn" id="pClose" type="button">やめる</button><button class="btn main" id="pOk" type="button">保存</button></div>
+</div></div>
+
+<div class="sheet" id="pkPass" hidden><div role="dialog" aria-labelledby="pph">
+  <h2 id="pph">お店で見せる画面</h2>
+  <div class="passcard">
+    <small id="ppCo">社員さん用の特典</small>
+    <strong id="ppShop"></strong>
+    <div class="g" id="ppGift"></div>
+    <small style="margin-top:12px">ご利用の社員</small>
+    <strong id="ppMe" style="font-size:22px"></strong>
+    <div class="clock" id="ppClock"></div>
+  </div>
+  <p id="ppHow"></p>
+  <div class="row"><button class="btn" id="ppClose" type="button">閉じる</button><button class="btn main" id="ppUsed" type="button">使いました</button></div>
+</div></div>
+
 <div class="toast" id="toast" hidden></div>
 
 <script>
@@ -471,6 +594,137 @@ $('#sOk').onclick=async()=>{let url=$('#sUrl').value.replace(/\s+/g,'').replace(
     $('#sMsg').textContent=j.problems?.length?'つながりました。ただしサーバー側の設定がまだです：'+j.problems.join('、'):'つながりました。';
     loadVoices();renderMode();recs.filter(r=>r.status=='error'&&/設定|つなぎ先/.test(r.error||'')).forEach(r=>{r.status='local';dbPut(r)});renderAll()}
   catch(e){server=old;setConn(false);$('#sMsg').textContent='つながりませんでした：'+e.message}};
+
+/* ---------- 下のタブ ---------- */
+const HSUB={rec:'事務所の雑談を、会社の財産に。',shop:'利用者さんの買い物を、もれなく・まちがいなく。',perk:'社長のつながりを、社員さんの特典に。'};
+function showTab(t){
+  document.querySelectorAll('#tabbar [data-tab]').forEach(b=>b.setAttribute('aria-selected',b.dataset.tab==t));
+  ['rec','shop','perk'].forEach(k=>$('#v-'+k).hidden=k!=t);
+  $('#hsub').textContent=HSUB[t];$('#stats').hidden=t!='rec';
+  if(t=='shop')renderShop();if(t=='perk')renderPerks();
+  window.scrollTo(0,0);
+}
+document.querySelectorAll('#tabbar [data-tab]').forEach(b=>b.onclick=()=>{
+  if(b.dataset.tab!='rec'&&$('#recbtn').classList.contains('on')){toast('録音中です。録音を止めてから切り替えてください');return}
+  showTab(b.dataset.tab)});
+
+/* ---------- 買い物補助リスト ---------- */
+const yen=n=>'¥'+Math.abs(Math.round(n||0)).toLocaleString('ja-JP');
+let shop=LS.get('osh_shop',{cur:{client:'',items:[],dep:'',spent:'',memo:''},hist:[]});
+const saveShop=()=>LS.set('osh_shop',shop);
+function usualFor(client){
+  const cnt={};shop.hist.filter(h=>!client||h.client==client).forEach(h=>h.items.forEach(i=>cnt[i.n]=(cnt[i.n]||0)+1));
+  const have=new Set(shop.cur.items.map(i=>i.n));
+  return Object.entries(cnt).filter(([n])=>!have.has(n)).sort((a,b)=>b[1]-a[1]).slice(0,10).map(x=>x[0]);
+}
+function addItems(txt){
+  let parts=String(txt).split(/[、,，。\n]+|\s+/).map(x=>x.trim()).filter(Boolean),out=[];
+  parts.forEach(p=>{const t=p.split('と');out.push(...(t.length>1&&t.every(x=>x.length>=2)?t:[p]))});
+  out=out.filter(n=>!shop.cur.items.some(i=>i.n==n));
+  out.forEach(n=>shop.cur.items.push({n,done:false}));
+  if(out.length){saveShop();renderShop()}return out.length;
+}
+function renderShop(){
+  const c=shop.cur;$('#shClient').value=c.client;$('#shDep').value=c.dep;$('#shSpent').value=c.spent;$('#shMemo').value=c.memo||'';
+  const u=usualFor(c.client.trim());
+  $('#shUsual').innerHTML=u.length?u.map(n=>`<button class="chip" type="button" data-u="${esc(n)}">＋ ${esc(n)}</button>`).join(''):'<span class="note" style="margin:0">買い物を終えると、よく買う品がここに出ます。</span>';
+  $('#shItems').innerHTML=c.items.length?c.items.map((i,k)=>`<div class="item${i.done?' done':''}"><label><input type="checkbox" data-k="${k}" ${i.done?'checked':''}><span>${esc(i.n)}</span></label><button type="button" data-x="${k}" aria-label="${esc(i.n)}を消す">×</button></div>`).join(''):'<div class="empty" style="margin-top:0">品物を入れるか、「声」を押して話してください。</div>';
+  renderChange();
+  $('#shHist').innerHTML=shop.hist.length?shop.hist.slice(0,30).map((h,k)=>`<div class="hist"><h3><span>${esc(h.client||'（名前なし）')}</span><span class="pill">${fmtDate(h.at)}</span></h3>
+    <p>${h.items.map(i=>esc(i.n)+(i.done?'':'（買えず）')).join('、')}</p>
+    <p>預かり ${yen(h.dep)} ／ 使った ${yen(h.spent)} ／ ${h.dep-h.spent>=0?'おつり '+yen(h.dep-h.spent):'立て替え '+yen(h.spent-h.dep)}${h.memo?'<br>メモ：'+esc(h.memo):''}</p>
+    <div class="row"><button class="btn" type="button" data-again="${k}">同じ内容で作る</button><button class="btn" type="button" data-hs="${k}">送る</button><button class="btn warn" type="button" data-hd="${k}">消す</button></div></div>`).join(''):'<div class="empty">まだありません。</div>';
+}
+function renderChange(){
+  const d=+shop.cur.dep||0,s=+shop.cur.spent||0;
+  $('#shChgL').textContent=d-s>=0?'おつり':'立て替え（足りない分）';$('#shChg').textContent=yen(d-s);
+  $('#shChg').style.color=d-s>=0?'':'#c23b1d';
+}
+function shopText(h){
+  return `【買い物メモ】${h.client||''}　${fmtDate(h.at||Date.now())}\n`+h.items.map(i=>(i.done?'✓ ':'□ ')+i.n).join('\n')+
+    `\n預かり ${yen(h.dep)}／使った ${yen(h.spent)}／${(+h.dep||0)-(+h.spent||0)>=0?'おつり '+yen((+h.dep||0)-(+h.spent||0)):'立て替え '+yen((+h.spent||0)-(+h.dep||0))}`+(h.memo?'\nメモ：'+h.memo:'');
+}
+async function shareText(t){try{if(navigator.share){await navigator.share({text:t});return}}catch(e){if(e.name=='AbortError')return}
+  try{await navigator.clipboard.writeText(t);toast('コピーしました。LINEなどに貼り付けてください')}catch(e){toast('送れませんでした')}}
+$('#shClient').oninput=e=>{shop.cur.client=e.target.value;saveShop()};
+$('#shClient').onchange=()=>renderShop();
+$('#shDep').oninput=e=>{shop.cur.dep=e.target.value;saveShop();renderChange()};
+$('#shSpent').oninput=e=>{shop.cur.spent=e.target.value;saveShop();renderChange()};
+$('#shMemo').oninput=e=>{shop.cur.memo=e.target.value;saveShop()};
+$('#shAdd').onclick=()=>{const v=$('#shItem').value.trim();if(!v)return;const c=shop.cur.items.length;shop.cur.items.push({n:v,done:false});saveShop();$('#shItem').value='';renderShop();$('#shItem').focus()};
+$('#shItem').onkeydown=e=>{if(e.key=='Enter'&&!e.isComposing){e.preventDefault();$('#shAdd').click()}};
+$('#shUsual').onclick=e=>{const b=e.target.closest('[data-u]');if(b){shop.cur.items.push({n:b.dataset.u,done:false});saveShop();renderShop()}};
+$('#shItems').onclick=e=>{const x=e.target.closest('[data-x]');if(x){shop.cur.items.splice(+x.dataset.x,1);saveShop();renderShop()}};
+$('#shItems').onchange=e=>{const k=e.target.dataset.k;if(k!=null){shop.cur.items[+k].done=e.target.checked;saveShop();renderShop()}};
+$('#shShare').onclick=()=>{if(!shop.cur.items.length){toast('品物がまだありません');return}shareText(shopText({...shop.cur,at:Date.now()}))};
+$('#shDone').onclick=()=>{const c=shop.cur;if(!c.items.length){toast('品物がまだありません');return}
+  const left=c.items.filter(i=>!i.done).length;
+  if(left&&!confirm(`まだ ${left} 品にチェックがありません。このまま終えますか？`))return;
+  shop.hist.unshift({...c,dep:+c.dep||0,spent:+c.spent||0,at:Date.now()});shop.hist=shop.hist.slice(0,200);
+  shop.cur={client:c.client,items:[],dep:'',spent:'',memo:''};saveShop();renderShop();toast('買い物を記録しました');window.scrollTo(0,0)};
+$('#shHist').onclick=e=>{const a=e.target.closest('[data-again]'),s=e.target.closest('[data-hs]'),d=e.target.closest('[data-hd]');
+  if(a){const h=shop.hist[+a.dataset.again];if(shop.cur.items.length&&!confirm('いまのメモを置きかえますか？'))return;
+    shop.cur={client:h.client,items:h.items.map(i=>({n:i.n,done:false})),dep:'',spent:'',memo:''};saveShop();renderShop();window.scrollTo(0,0);toast('前回と同じ品物を入れました')}
+  if(s)shareText(shopText(shop.hist[+s.dataset.hs]));
+  if(d&&confirm('この買い物の記録を消しますか？')){shop.hist.splice(+d.dataset.hd,1);saveShop();renderShop()}};
+/* 声で品物を追加（端末の音声認識） */
+let shSr=null;
+if(!SR){$('#shMic').hidden=true}
+$('#shMic').onclick=()=>{
+  if(shSr){try{shSr.stop()}catch(e){}return}
+  try{shSr=new SR();shSr.lang='ja-JP';shSr.continuous=false;shSr.interimResults=false;
+    shSr.onresult=ev=>{let t='';for(const r of ev.results)if(r.isFinal)t+=r[0].transcript+' ';const n=addItems(t);toast(n?n+'品を追加しました':'聞き取れませんでした。もう一度どうぞ')};
+    shSr.onend=()=>{shSr=null;$('#shMic').classList.remove('on');$('#shMicNote').hidden=true};
+    shSr.onerror=e=>{if(e.error=='not-allowed')toast('マイクの許可が必要です')};
+    shSr.start();$('#shMic').classList.add('on');$('#shMicNote').hidden=false}catch(e){shSr=null;toast('声の入力が使えませんでした')}};
+
+/* ---------- 人脈福利厚生 ---------- */
+const PK_CATS=['食事','美容・健康','車・住まい','暮らし・子育て','学び・趣味','その他'];
+const PK_SAMPLE=[
+  {id:'s1',name:'（見本）〇〇食堂',cat:'食事',gift:'ランチのドリンク1杯サービス',from:'社長の同級生のお店',where:'大分市内',how:'注文のときにこの画面を見せる。1日1回まで',sample:true,uses:[]},
+  {id:'s2',name:'（見本）△△整骨院',cat:'美容・健康',gift:'初回の施術 半額',from:'交流会でつながった院長',where:'電話予約',how:'予約のときに「社員です」と伝える',sample:true,uses:[]},
+  {id:'s3',name:'（見本）□□自動車',cat:'車・住まい',gift:'車検の基本料金 10％オフ',from:'社長の取引先',where:'見積りのときに相談',how:'家族の車もOK',sample:true,uses:[]}];
+let perks=LS.get('osh_perks',null)||PK_SAMPLE, pkCat='すべて', pkEditId=null, pkPassId=null, pkClock=null;
+let me=LS.get('osh_me','');
+const savePerks=()=>LS.set('osh_perks',perks);
+$('#pCat').innerHTML=PK_CATS.map(c=>`<option>${c}</option>`).join('');
+function renderPerks(){
+  $('#pkCats').innerHTML=['すべて',...PK_CATS].map(c=>`<button class="chip" type="button" data-c="${esc(c)}" aria-pressed="${c==pkCat}">${esc(c)}</button>`).join('');
+  const q=$('#pkQ').value.trim();
+  const xs=perks.filter(p=>(pkCat=='すべて'||p.cat==pkCat)&&(!q||[p.name,p.gift,p.from,p.where,p.how,p.cat].join(' ').includes(q)));
+  $('#pkCount').textContent=xs.length+'件';
+  $('#pkMe').textContent=me?'名前：'+me:'名前を入れる';
+  $('#pkList').innerHTML=xs.length?xs.map(p=>{const used=(p.uses||[]).length;
+    return `<article class="perk"><h3>${esc(p.name)} <span class="pill">${esc(p.cat)}</span>${used?`<span class="pill done">${used}回利用</span>`:''}</h3>
+    <div class="gift">${esc(p.gift)}</div>
+    ${p.from?`<p>つながり：${esc(p.from)}</p>`:''}${p.where?`<p>${esc(p.where)}</p>`:''}${p.how?`<p>${esc(p.how)}</p>`:''}
+    <div class="row"><button class="btn" type="button" data-pe="${esc(p.id)}">直す</button><button class="btn main" type="button" data-pp="${esc(p.id)}">利用画面を出す</button></div></article>`}).join(''):'<div class="empty">まだありません。「お店を追加」から入れてください。</div>';
+}
+$('#pkQ').oninput=renderPerks;
+$('#pkCats').onclick=e=>{const b=e.target.closest('[data-c]');if(b){pkCat=b.dataset.c;renderPerks()}};
+$('#pkMe').onclick=()=>{const v=prompt('お店で見せる画面に出す、あなたの名前',me);if(v!=null){me=v.trim().slice(0,20);LS.set('osh_me',me);renderPerks()}};
+function openPerk(id){pkEditId=id;const p=perks.find(x=>x.id==id)||{name:'',cat:PK_CATS[0],gift:'',from:'',where:'',how:''};
+  $('#pkh').textContent=id?'お店を直す':'お店を追加';$('#pDel').hidden=!id;
+  $('#pName').value=p.name.replace(/^（見本）/,'');$('#pCat').value=p.cat;$('#pGift').value=p.gift;$('#pFrom').value=p.from;$('#pWhere').value=p.where;$('#pHow').value=p.how;
+  $('#pkEdit').hidden=false;setTimeout(()=>$('#pName').focus(),50)}
+$('#pkAdd').onclick=()=>openPerk(null);
+$('#pClose').onclick=()=>$('#pkEdit').hidden=true;
+$('#pOk').onclick=()=>{const v={name:$('#pName').value.trim(),cat:$('#pCat').value,gift:$('#pGift').value.trim(),from:$('#pFrom').value.trim(),where:$('#pWhere').value.trim(),how:$('#pHow').value.trim()};
+  if(!v.name||!v.gift){toast('お店の名前と特典を入れてください');return}
+  if(pkEditId){const p=perks.find(x=>x.id==pkEditId);Object.assign(p,v);delete p.sample}
+  else perks.unshift({id:'p'+Date.now().toString(36),...v,uses:[]});
+  savePerks();$('#pkEdit').hidden=true;renderPerks();toast('保存しました')};
+$('#pDel').onclick=()=>{if(!confirm('このお店を一覧から消しますか？'))return;perks=perks.filter(x=>x.id!=pkEditId);savePerks();$('#pkEdit').hidden=true;renderPerks()};
+function pkTick(){const d=new Date();$('#ppClock').textContent=`${d.getFullYear()}/${d.getMonth()+1}/${d.getDate()} ${pad(d.getHours())}:${pad(d.getMinutes())}:${pad(d.getSeconds())}`}
+$('#pkList').onclick=e=>{const ed=e.target.closest('[data-pe]'),pp=e.target.closest('[data-pp]');
+  if(ed)openPerk(ed.dataset.pe);
+  if(pp){if(!me){$('#pkMe').click();if(!me)return}
+    const p=perks.find(x=>x.id==pp.dataset.pp);pkPassId=p.id;
+    $('#ppShop').textContent=p.name;$('#ppGift').textContent=p.gift;$('#ppMe').textContent=me;$('#ppHow').textContent=p.how||'';
+    pkTick();clearInterval(pkClock);pkClock=setInterval(pkTick,1000);$('#pkPass').hidden=false}};
+const closePass=()=>{clearInterval(pkClock);$('#pkPass').hidden=true};
+$('#ppClose').onclick=closePass;
+$('#ppUsed').onclick=()=>{const p=perks.find(x=>x.id==pkPassId);if(p){(p.uses=p.uses||[]).push({at:Date.now(),by:me});savePerks()}closePass();renderPerks();toast('利用を記録しました')};
 
 function renderAll(){renderStats();renderFilters();renderList()}
 function renderMode(){$('#demoNote').hidden=!isDemo()}
