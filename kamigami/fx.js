@@ -82,3 +82,43 @@ impactFx=function(pt,col){
  w.innerHTML=h;fxLayer().appendChild(w);setTimeout(()=>w.remove(),780);
 };
 })();
+
+// 軌跡v2：均一な帯をやめ、両端が尖る三日月の刃形＋グラデーションにする
+aim=function(a,b,ally,col,node){
+ col=col||(ally?'#ffd76a':'#ff8f74');
+ let s=document.createElementNS('http://www.w3.org/2000/svg','svg');
+ let dx=b.x-a.x,dy=b.y-a.y,len=Math.hypot(dx,dy)||1,nx=-dy/len,ny=dx/len;
+ let bend=Math.min(120,len*.36)*(dx>=0?1:-1);
+ let mx=(a.x+b.x)/2+nx*bend,my=(a.y+b.y)/2+ny*bend;
+ const pt=t=>{let u=1-t;return{x:u*u*a.x+2*u*t*mx+t*t*b.x,y:u*u*a.y+2*u*t*my+t*t*b.y}};
+ const crescent=w=>{
+  let L=[],R=[];
+  for(let i=0;i<=20;i++){let t=i/20,p=pt(t),q=pt(Math.min(1,t+.02));
+   let vx=q.x-p.x,vy=q.y-p.y,vl=Math.hypot(vx,vy)||1,px=-vy/vl,py=vx/vl;
+   let hw=w*Math.sin(Math.PI*Math.pow(t,.8));
+   L.push((p.x+px*hw).toFixed(1)+' '+(p.y+py*hw).toFixed(1));
+   R.unshift((p.x-px*hw).toFixed(1)+' '+(p.y-py*hw).toFixed(1));}
+  return 'M'+L.join('L')+'L'+R.join('L')+'Z'};
+ let id='sl'+Math.floor(Math.random()*1e9);
+ s.setAttribute('class','aim slashfx');
+ s.setAttribute('width',innerWidth);s.setAttribute('height',innerHeight);
+ s.innerHTML='<defs>'
+  +'<linearGradient id="'+id+'g" x1="'+a.x+'" y1="'+a.y+'" x2="'+b.x+'" y2="'+b.y+'" gradientUnits="userSpaceOnUse">'
+  +'<stop offset="0" stop-color="'+col+'" stop-opacity="0"/>'
+  +'<stop offset=".45" stop-color="'+col+'"/>'
+  +'<stop offset=".8" stop-color="#fff"/>'
+  +'<stop offset="1" stop-color="#fff"/></linearGradient>'
+  +'<filter id="'+id+'f" x="-30%" y="-30%" width="160%" height="160%"><feGaussianBlur stdDeviation="7"/></filter></defs>'
+  +'<path d="'+crescent(17)+'" fill="'+col+'" opacity=".5" filter="url(#'+id+'f)" class="blade"/>'
+  +'<path d="'+crescent(10)+'" fill="url(#'+id+'g)" class="blade"/>'
+  +'<path d="'+crescent(3.4)+'" fill="#fff" opacity=".95" class="blade blade2"/>'
+  +'<circle cx="'+b.x+'" cy="'+b.y+'" r="15" fill="none" stroke="'+col+'" stroke-width="3" opacity=".9"/>'
+  +'<circle cx="'+b.x+'" cy="'+b.y+'" r="4" fill="#fff"/>';
+ fxLayer().appendChild(s);
+ if(node&&!calm()){
+  let r=body(node,.5),g=document.createElement('i');
+  g.className='atkflare';g.style.cssText='left:'+r.x+'px;top:'+r.y+'px;--ec:'+col;
+  fxLayer().appendChild(g);setTimeout(()=>g.remove(),520);
+ }
+ return s;
+};
