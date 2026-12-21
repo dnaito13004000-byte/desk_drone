@@ -163,10 +163,10 @@ aim=function(a,b,ally,col,node){
  let wrap=document.createElement('div');
  let dx=b.x-a.x,dy=b.y-a.y,len=Math.hypot(dx,dy)||1;
  let ang=Math.atan2(dy,dx)*180/Math.PI;
- let size=Math.max(260,Math.min(520,len*1.5));
+ let size=Math.max(240,Math.min(460,len*1.35));
  let hue=FX_HUE[col]||0;
  wrap.style.cssText='position:fixed;left:'+((a.x+b.x)/2)+'px;top:'+((a.y+b.y)/2)+'px;width:'+size+'px;height:'+size
-  +'px;translate:-50% -50%;pointer-events:none;z-index:55;mix-blend-mode:screen';
+  +'px;translate:-50% -50%;pointer-events:none;z-index:55';
  wrap.innerHTML='<img src="art/fx_slash.webp" alt="" style="width:100%;height:100%;filter:hue-rotate('+hue+'deg) saturate(1.25)">';
  fxLayer().appendChild(wrap);
  if(!calm())wrap.animate([
@@ -195,7 +195,7 @@ impactFx=function(pt,col){
  let hue=FX_HUE_IMP[col]||0;
  let w=document.createElement('div');
  w.style.cssText='position:fixed;left:'+pt.x+'px;top:'+pt.y+'px;width:300px;height:300px;translate:-50% -50%;'
-  +'pointer-events:none;z-index:60;mix-blend-mode:screen';
+  +'pointer-events:none;z-index:60';
  w.innerHTML='<img src="art/fx_impact.webp" alt="" style="width:100%;height:100%;filter:hue-rotate('+hue+'deg) saturate(1.2)">';
  fxLayer().appendChild(w);
  w.animate([
