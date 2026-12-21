@@ -122,3 +122,34 @@ aim=function(a,b,ally,col,node){
  }
  return s;
 };
+
+// 軌跡v3：線は引かない。突進の残像＋着弾で見せる
+aim=function(a,b,ally,col,node){
+ col=col||(ally?'#ffd76a':'#ff8f74');
+ let s=document.createElementNS('http://www.w3.org/2000/svg','svg');
+ s.setAttribute('class','aim slashfx');
+ s.setAttribute('width',innerWidth);s.setAttribute('height',innerHeight);
+ s.innerHTML='<circle cx="'+b.x+'" cy="'+b.y+'" r="16" fill="none" stroke="'+col+'" stroke-width="3" opacity=".85">'
+  +'<animate attributeName="r" values="22;13;16" dur=".38s" fill="freeze"/>'
+  +'<animate attributeName="opacity" values="0;.9;.85" dur=".38s" fill="freeze"/></circle>'
+  +'<circle cx="'+b.x+'" cy="'+b.y+'" r="3.5" fill="#fff"/>';
+ fxLayer().appendChild(s);
+ if(node&&!calm()){
+  let r=node.getBoundingClientRect();
+  let n=0,timer=setInterval(()=>{
+   n++;
+   let cs=getComputedStyle(node);
+   if(n>16||cs.transform==='none'&&n>4){clearInterval(timer);return}
+   let g=node.cloneNode(true);
+   g.removeAttribute('id');
+   g.style.cssText='position:fixed;left:'+r.left+'px;top:'+r.top+'px;width:'+r.width+'px;height:'+r.height
+    +'px;margin:0;pointer-events:none;z-index:45;opacity:.4;filter:brightness(1.7) saturate(.4) drop-shadow(0 0 12px '+col+');transform:'+cs.transform;
+   document.body.appendChild(g);
+   g.animate([{opacity:.4},{opacity:0}],{duration:300,easing:'ease-out'}).finished.then(()=>g.remove());
+  },34);
+  let fr=body(node,.5),fl=document.createElement('i');
+  fl.className='atkflare';fl.style.cssText='left:'+fr.x+'px;top:'+fr.y+'px;--ec:'+col;
+  fxLayer().appendChild(fl);setTimeout(()=>fl.remove(),520);
+ }
+ return s;
+};
