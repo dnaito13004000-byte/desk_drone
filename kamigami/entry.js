@@ -77,3 +77,66 @@ window.deckSelect=function(){
  }catch(e){}
  return r}}
 })();
+
+// ==== スタート特典：主神＋スタンダードデッキ（レア入り20枚）をまるごともらう ====
+function starterDeckCards(id){
+ const ally=k=>typeof k==='number'||isSum(k);
+ const rank=k=>({R:0,U:1,N:2}[cardRarity(k)]??2);
+ let pool=[...SET_ALL.allies,...SET_ALL.spells].filter(k=>battleReady(k)&&monoOK(id,k));
+ let A=pool.filter(ally).sort((a,b)=>rank(a)-rank(b)||costOf(handKey(a))-costOf(handKey(b)));
+ let S=pool.filter(k=>!ally(k)).sort((a,b)=>rank(a)-rank(b)||costOf(handKey(a))-costOf(handKey(b)));
+ let deck=[];
+ A.slice(0,6).forEach(k=>deck.push(k,k));
+ S.slice(0,4).forEach(k=>deck.push(k,k));
+ // 足りなければ残りから補う
+ [...A.slice(6),...S.slice(4)].forEach(k=>{if(deck.length<20)deck.push(k)});
+ return deck.slice(0,20);
+}
+{const st0=starter;starter=function(){
+ if(admin())return st0.apply(this,arguments);
+ tag.textContent='';
+ app.innerHTML='<div class="scene starter"><div class="sc-bg dim"></div><div class="sc-frame"></div>'
+ +'<header class="sc-head"><span></span><b>スタートデッキ</b><span></span></header>'
+ +'<div class="st-body"><p class="st-lead">ようこそ。最初の<b>スタンダードデッキ</b>を1つえらんでください。<br>'
+ +'<small>主神とレアカード入りのデッキ20枚をまるごともらえます。ほかの主神はパックで当てていきましょう</small></p>'
+ +'<div class="st-list">'+HERO_IDS.map(i=>{
+   let d=starterDeckCards(i),r=d.filter(k=>cardRarity(k)==='R').length;
+   return '<button class="st-god" onclick="starterDeckPick('+i+')">'+gcard(i,0,null,'mini')
+    +'<span><small>'+GOD_CARDS[i].type+'</small>'+GOD_CARDS[i].name+'のデッキ'
+    +'<br><small>20枚・レア'+r+'枚入り</small></span></button>'}).join('')
+ +'</div></div></div>';
+ try{fitCards(app)}catch(e){}
+}}
+window.starterDeckPick=function(i){
+ let o=document.createElement('div');o.className='handzoom confirm';o.setAttribute('role','dialog');
+ o.innerHTML='<div class="hz-in"><div class="hz-card">'+gcard(i,2,null,'')+'</div>'
+  +'<div class="hz-text"><h3>'+GOD_CARDS[i].type+' '+GOD_CARDS[i].name+'のデッキ</h3>'
+  +'<p class="hz-eff">主神（SR形態つき）とデッキ20枚を受け取りますか？</p></div>'
+  +'<div class="hz-acts"><button class="hz-btn gold" data-a="ok">受け取る</button>'
+  +'<button class="hz-btn ghost" data-a="no">えらびなおす</button></div></div>';
+ o.querySelector('.hz-card').style.width='min(52vw,220px)';
+ o.onclick=e=>{let b=e.target.closest('button');
+  if(e.target===o||b&&b.dataset.a==='no'){o.remove();return}
+  if(!b)return;o.remove();
+  let deck=starterDeckCards(i);
+  if(!ownForm(i,'N'))save.cards.push([i,'N']);
+  if(!ownForm(i,'SR'))save.cards.push([i,'SR']);
+  deck.forEach(k=>save.cards.push([k,cardRarity(k)]));
+  save.deck={hero:i,cards:[...deck]};save.starterDeckDone=true;
+  delete save.starterPending;persist();
+  let r=deck.filter(k=>cardRarity(k)==='R').length;
+  app.innerHTML='<div class="scene revealscreen"><div class="sc-bg dim"></div><div class="sc-frame"></div>'
+  +'<header class="sc-head"><span></span><b>スタートデッキ</b><span></span></header>'
+  +'<div class="rv-stage sr hero flip"><i class="rv-aura"></i><div class="flipper"><div class="face front" style="visibility:visible">'
+  +card([i,'SR'])+'</div></div></div>'
+  +'<p class="rv-tip"><b class="srtxt">'+GOD_CARDS[i].name+'のデッキを受け取りました！</b><br>'
+  +'主神＋20枚（レア'+r+'枚入り）。マイデッキにも登録済みです</p>'
+  +'<button class="btn-gold-s" onclick="if(!save.tutorialDone&&typeof epOpen===\'function\')epOpen();'
+  +'else if(!save.tutorialDone&&typeof tutorialStart===\'function\')tutorialStart();else home()">はじめる</button></div>';
+  try{sfx('summon')}catch(e){}
+ };
+ document.body.appendChild(o);
+};
+
+// すでに始めてしまったプレイヤーにも、カードが少ないうちはスタートデッキを配る
+if(!admin()&&!save.starterDeckDone&&save.cards.length<25)save.starterPending=true;
