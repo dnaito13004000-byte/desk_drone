@@ -85,7 +85,10 @@ document.addEventListener('click',e=>{try{if(!document.body.classList.contains('
   st={x0:ev.clientX,y0:ev.clientY,slid:false,i:-1,top:rt.top,cx:cs.map(b=>{if(L()){let w=parseFloat(getComputedStyle(b).width)||53;return 263+(parseFloat(b.style.left)||0)+w/2}let r=b.getBoundingClientRect();return r.left+r.width/2})};
   show(nearest(toX(ev.clientX)))}catch(e){}},true);
  document.addEventListener('pointermove',ev=>{try{if(!st)return;if(Math.abs(ev.clientX-st.x0)+Math.abs(ev.clientY-st.y0)>10)st.slid=true;show(nearest(toX(ev.clientX)))}catch(e){}},true);
- document.addEventListener('pointerup',ev=>{try{let s=end();if(s&&s.slid){const stop=e=>{e.stopPropagation();e.preventDefault()};document.addEventListener('click',stop,{capture:true,once:true});setTimeout(()=>document.removeEventListener('click',stop,true),400)}}catch(e){}},true);
+ // 指を離したら、そのとき大きく出ていたカードを選ぶ（タップでも、すべらせてからでも1回で決まる）
+ document.addEventListener('pointerup',ev=>{try{let s=end();if(!s||s.i<0)return;let b=cards()[s.i];if(!b)return;
+  const stop=e=>{if(e.__lvOwn)return;e.stopPropagation();e.preventDefault()};document.addEventListener('click',stop,true);setTimeout(()=>document.removeEventListener('click',stop,true),450);
+  let e=new MouseEvent('click',{bubbles:true,cancelable:true});e.__lvOwn=true;b.dispatchEvent(e)}catch(e){}},true);
  document.addEventListener('pointercancel',()=>{try{end()}catch(e){}},true);
 }
 // 調査用：URLに ?dbg を付けると、タッチした場所と、その下にある部品の名前を画面に出す
