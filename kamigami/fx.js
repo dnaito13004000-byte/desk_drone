@@ -163,7 +163,7 @@ aim=function(a,b,ally,col,node){
  let wrap=document.createElement('div');
  let dx=b.x-a.x,dy=b.y-a.y,len=Math.hypot(dx,dy)||1;
  let ang=Math.atan2(dy,dx)*180/Math.PI;
- let size=Math.max(240,Math.min(460,len*1.35));
+ let size=Math.max(180,Math.min(350,len*1.05));
  let SLASH={'#ff6a2a':'art/fx_atk_fire.webp?v=1','#3fd6ff':'art/fx_atk_water.webp?v=1','#4fd46a':'art/fx_atk_nature.webp?v=1','#b46bff':'art/fx_atk_dark.webp?v=1'};
  let slashSrc=SLASH[col]||'art/fx_slash.webp?v=2';
  let hue=SLASH[col]?0:(FX_HUE[col]||0);
@@ -207,3 +207,17 @@ impactFx=function(pt,col){
  ],{duration:560,easing:'cubic-bezier(.2,.8,.3,1)',fill:'forwards'});
  setTimeout(()=>w.remove(),600);
 };
+
+// 落雷：図形のジグザグを画像素材に差し替え
+{const bs=burst;burst=function(kind,x,y){
+ if(kind!=='bolt'||calm())return bs.apply(this,arguments);
+ let w=document.createElement('div');
+ w.style.cssText='position:fixed;left:'+x+'px;top:'+(y+30)+'px;width:210px;height:340px;translate:-50% -100%;pointer-events:none;z-index:62';
+ w.innerHTML='<img src="art/fx_bolt.webp?v=1" alt="" style="width:100%;height:100%;object-fit:contain;object-position:bottom">';
+ fxLayer().appendChild(w);
+ w.animate([{opacity:0,transform:'scaleY(.6)'},{opacity:1,transform:'scaleY(1)',offset:.18},
+  {opacity:.55,offset:.4},{opacity:1,offset:.55},{opacity:0,transform:'scaleY(1.02)'}],
+  {duration:620,easing:'ease-out',fill:'forwards'});
+ setTimeout(()=>w.remove(),660);
+ return bs.call(this,'spark',x,y);
+}}
