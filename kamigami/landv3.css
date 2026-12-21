@@ -116,3 +116,58 @@ body:not(.lv3on) .lv-pan,body:not(.lv3on) .lv-det,body:not(.lv3on) .lv-can,body:
 .lv-peek.on{opacity:1}
 .lv-peek>*{width:100%!important;max-width:none!important}
 .lv-peek .gc{--w:150px;width:150px!important}
+
+/* ==== 2026-12-21 盤を広く（左を細く・右は触ったときだけ・手札は頭だけ・神殿は中央の帯）==== */
+.arena.duel.v2.lv3:before{left:112px!important;top:34px!important;width:722px!important;height:296px!important;transform:perspective(1100px) rotateX(16deg)!important;transform-origin:361px 148px!important;
+ background:linear-gradient(90deg,transparent 0 9%,#ffffff08 9% 9.15%,transparent 9.15% 90.85%,#ffffff08 90.85% 91%,transparent 91%),
+  linear-gradient(transparent calc(50% - 14px),#c9a65a14 calc(50% - 14px) calc(50% + 14px),transparent calc(50% + 14px)),linear-gradient(#18393f,#10292e)!important}
+.arena.duel.v2.lv3{--hw:84px!important;--fhw:80px!important}
+.arena.duel.v2.lv3 .zone>.gods{left:200px!important;width:546px!important;transform-origin:273px 50%!important}
+.arena.duel.v2.lv3 .zone.foe>.gods{--s:.95;top:40px!important;height:126px!important}
+.arena.duel.v2.lv3 .zone.mine>.gods{--s:1;top:200px!important;height:126px!important}
+.arena.duel.v2.lv3 .zone>.shrinerow{--s:.9;top:168px!important;height:30px!important;width:300px!important}
+.arena.duel.v2.lv3 .zone.foe>.shrinerow{left:150px!important;justify-content:flex-start!important}
+.arena.duel.v2.lv3 .zone.mine>.shrinerow{left:496px!important;justify-content:flex-end!important}
+.arena.duel.v2.lv3 .zone.foe>.shrinerow .shrine{transform-origin:left center}
+.arena.duel.v2.lv3 .zone.mine>.shrinerow .shrine{transform-origin:right center}
+.arena.duel.v2.lv3 .gods>.piles .pile-grave{left:-72px!important;top:46px!important}
+.arena.duel.v2.lv3 .gods>.piles .pile-deck{right:-72px!important;top:46px!important}
+.arena.duel.v2.lv3 .v2info>.pile-grave,.arena.duel.v2.lv3 .v2info>.pile-deck{top:246px!important}
+.arena.duel.v2.lv3 .v2info>.pile-grave{left:136px!important}
+.arena.duel.v2.lv3 .v2info>.pile-deck{left:784px!important}
+.arena.duel.v2.lv3 .opp>.ohand{left:473px!important}
+.arena.duel.v2.lv3>.near>.handrail{left:263px!important;width:420px!important;top:338px!important}
+.arena.duel.v2.lv3>.v2gear{right:8px!important;top:2px!important;width:32px!important;height:32px!important}
+/* 左：細いパネル */
+.lv-pan{width:96px!important;padding:6px 7px!important}
+.lv-pan.foe{top:6px!important}.lv-pan.me{top:176px!important}
+.lv-pan .who{gap:6px;margin-bottom:3px}
+.lv-pan .av{width:30px;height:30px}
+.lv-pan .life{margin-left:auto;font:800 24px/1 "Shippori Mincho B1",serif;text-align:right}
+.lv-pan .life small{display:block;font:700 9px/1.2 "Zen Kaku Gothic New";color:#9fb7b8}
+.lv-pan .life i{font-style:normal;font-size:10px;color:#9fb7b8}
+.lv-pan .row{height:16px;font-size:10px}
+.lv-pan .row.mana b{font-size:13px;color:#f3ead6}
+.lv-pan .dots{gap:2px}.lv-pan .dots i{width:8px;height:8px}
+.lv-turn{width:96px!important;top:126px!important}
+.lv-turn small{letter-spacing:.06em!important}
+.lv-turn b{font-size:15px!important}
+.arena.duel.v2.lv3>.near>.dock{width:96px!important;top:290px!important;height:94px!important}
+.arena.duel.v2.lv3>.near>.dock>.v2evo{left:0!important;top:0!important;width:96px!important;height:40px!important}
+.arena.duel.v2.lv3>.near>.dock>.ends{left:0!important;top:46px!important;width:96px!important;height:48px!important}
+.arena.duel.v2.lv3>.near>.dock>.ends>button.end{height:48px!important;font-size:14px!important}
+.arena.duel.v2.lv3>.near>.dock>.v2act,.arena.duel.v2.lv3>.near>.dock>.detail{width:96px!important}
+.arena.duel.v2.lv3>.near>.dock>.v2act .v2a-btns,.arena.duel.v2.lv3>.near>.dock>.detail .acts{grid-template-columns:1fr!important}
+/* 右：詳細は手札を触っている間だけ。できることはボタンで開く */
+.lv-det{display:none!important;right:8px!important;top:44px!important;z-index:21!important;height:auto!important;max-height:230px}
+body.lv-peeking .arena.duel.v2.lv3>.lv-det{display:block!important}
+.lv-can{display:none!important;right:8px!important;top:38px!important;z-index:22!important;height:auto!important}
+body.lv-canopen .arena.duel.v2.lv3>.lv-can{display:block!important}
+.lv-canbtn{position:absolute;z-index:22;right:46px;top:4px;height:28px;padding:0 12px;border-radius:14px;border:1px solid #2b5960;background:#0b262ce6;color:#e2c27a;font:700 12px/1 "Zen Kaku Gothic New",sans-serif;cursor:pointer}
+body.lv-canopen .arena.duel.v2.lv3>.lv-canbtn{background:#e2c27a;color:#1d1406}
+body:not(.lv3on) .lv-canbtn{display:none!important}
+.lv-peek{width:150px}
+.arena.duel.v2.lv3 .zone>.gods{--hw:84px!important;--fhw:80px!important}
+.arena.duel.v2.lv3 .zone.foe>.shrinerow,.arena.duel.v2.lv3 .zone.mine>.shrinerow{top:168px!important;height:30px!important}
+.arena.duel.v2.lv3 .zone.foe>.gods{top:50px!important;height:116px!important}
+.arena.duel.v2.lv3 .opp>.ohand{top:-10px!important;transform:translateX(-50%) scale(.66)!important}

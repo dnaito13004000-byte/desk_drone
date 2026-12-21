@@ -1,7 +1,7 @@
 // ==== 2026-12-21 横画面のバトル画面（lv3）====
 // 横向きのときだけ .lv3 を付け、左右のパネルを足す。見た目だけで、ルール・数値・セーブは変えない。
 function lvOn(){return innerWidth>innerHeight&&innerHeight<=600}
-let lvFocus=null; // {k:'u',uid} か {k:'h',i}
+let lvFocus=null,lvPeeking=false,lvCanOpen=false; // {k:'u',uid} か {k:'h',i}
 function lvFit(ar){let vv=window.visualViewport,W=vv?vv.width:innerWidth,H=vv?vv.height:innerHeight;
  let pr=document.getElementById('lv-sa');if(!pr){pr=document.createElement('div');pr.id='lv-sa';pr.style.cssText='position:fixed;left:0;top:0;width:0;height:0;visibility:hidden;pointer-events:none;padding-left:env(safe-area-inset-left);padding-right:env(safe-area-inset-right)';document.body.appendChild(pr)}
  let cs=getComputedStyle(pr),sl=parseFloat(cs.paddingLeft)||0,sr=parseFloat(cs.paddingRight)||0;
@@ -12,10 +12,10 @@ function lvPanel(f,foe){let h=heroOf(f),st=(()=>{try{return routeStage(f)}catch(
  let name=h?stageOf(h.id,st).name:'',img=h?document.querySelector('#u'+h.uid+' img'):null,src=img?img.getAttribute('src'):'';
  let hp=h?h.hp:0,mx=h?h.max:1,sh=(f.shrines||[]).length,mp=f.mp||0,mmax=f.max||mp;
  let dots=(n,m)=>Array.from({length:Math.max(m,n)},(_,i)=>'<i class="'+(i<n?'on':'')+'"></i>').join('');
- return '<div class="who"><div class="av" style="background-image:url(\''+lvEsc(src)+'\')"></div><div><small>'+(foe?'CPU':'あなた')+'</small><b>'+lvEsc(name)+'</b></div></div>'+
-  '<div class="lhp"><span>体力</span><b>'+hp+'<small>/'+mx+'</small></b></div><div class="bar"><i style="width:'+Math.max(0,Math.min(100,hp/mx*100))+'%"></i></div>'+
+ return '<div class="who" title="'+lvEsc(name)+'"><div class="av" style="background-image:url(\''+lvEsc(src)+'\')"></div><div class="life"><small>'+(foe?'相手':'あなた')+'</small>'+hp+'<i>/'+mx+'</i></div></div>'+
+  '<div class="bar"><i style="width:'+Math.max(0,Math.min(100,hp/mx*100))+'%"></i></div>'+
   '<div class="row"><span>神殿</span><span class="dots sh">'+dots(sh,3)+'</span></div>'+
-  '<div class="row"><span>神力 '+mp+'/'+mmax+'</span><span class="dots">'+dots(mp,mmax)+'</span></div>'}
+  '<div class="row mana"><span>神力 <b>'+mp+'</b>/'+mmax+'</span></div><div class="row"><span class="dots">'+dots(mp,mmax)+'</span></div>'}
 function lvDetail(){let f=null,u=null,html='',name='',kind='',live='',txt='',atk=null,hp=null,mx=null,where='';
  if(lvFocus&&lvFocus.k==='h'){let k=p.hand[lvFocus.i];if(k==null)lvFocus=null;else{html=ucard(/^g\d+$/.test(k)?+k.slice(1):k);name=cardLabel(k);kind=isSum(k)?'しもべ':'呪文';where='手札';
   try{txt=isSum(k)?cardText(sumId(k)).replace(/^攻撃力\d+ \/ 体力\d+。/,''):cardFull(k)}catch(e){txt=''};kind+='・神力'+costOf(k)}}
@@ -44,10 +44,12 @@ function lvCan(){let mine=turn===p,L=[];
  return '<h4>このターンできること<span>神力 '+p.mp+'/'+(p.max||p.mp)+'</span></h4><ul>'+L.filter(Boolean).map(([a,[c,t]])=>'<li><span>'+a+'</span><b class="'+c+'">'+t+'</b></li>').join('')+'</ul>'}
 function lvApply(){let ar=document.querySelector('.arena.duel.v2');let on=!!ar&&lvOn()&&typeof p!=='undefined'&&p&&c;
  document.body.classList.toggle('lv3on',!!on);
- if(!ar)return;ar.classList.toggle('lv3',!!on);if(!on)return;lvFit(ar);
+ if(!ar)return;ar.classList.toggle('lv3',!!on);if(!on)return;document.body.classList.toggle('lv-peeking',lvPeeking);document.body.classList.toggle('lv-canopen',lvCanOpen);lvFit(ar);
  const put=(cls,html)=>{let e=ar.querySelector(':scope>.'+cls.replace(/ /g,'.'));if(!e){e=document.createElement('div');e.className=cls;ar.appendChild(e)}if(e.__h!==html){e.innerHTML=html;e.__h=html}};
  put('lv-pan foe',lvPanel(c,true));put('lv-pan me',lvPanel(p,false));
- put('lv-turn','<small>'+(typeof round!=='undefined'?round:1)+' ターン目</small><b>'+(turn===p?'あなたの番':'相手の番')+'</b>');
+ put('lv-turn','<small>'+(typeof round!=='undefined'?round:1)+'ターン目</small><b>'+(turn===p?'あなたの番':'相手の番')+'</b>');
+ if(!ar.querySelector(':scope>.lv-canbtn')){let bt=document.createElement('button');bt.type='button';bt.className='lv-canbtn';bt.textContent='できること';bt.setAttribute('aria-expanded','false');
+  bt.onclick=e=>{e.stopPropagation();lvCanOpen=!lvCanOpen;document.body.classList.toggle('lv-canopen',lvCanOpen);bt.setAttribute('aria-expanded',lvCanOpen)};ar.appendChild(bt)}
  put('lv-det',lvDetail());put('lv-can',lvCan());
 }
 {const rd=render;render=function(){let r=rd.apply(this,arguments);try{lvApply()}catch(e){console.error(e)}return r}}
@@ -66,12 +68,12 @@ document.addEventListener('click',e=>{try{if(!document.body.classList.contains('
  const cards=()=>{let a=ar();return a?[...a.querySelectorAll('.handrail>.spell')]:[]};
  const peekEl=()=>{let a=ar();if(!a)return null;let e=a.querySelector(':scope>.lv-peek');if(!e){e=document.createElement('div');e.className='lv-peek';a.appendChild(e)}return e};
  const toDesign=(x,y)=>{let a=ar(),r=a.getBoundingClientRect(),k=r.width/844;return [(x-r.left)/k,(y-r.top)/k]};
- function show(i){if(!st)return;if(st.i===i)return;st.i=i;let cs=cards();cs.forEach((b,j)=>b.classList.toggle('lv-on',j===i));
+ function show(i){if(!st)return;if(st.i===i)return;st.i=i;let cs=cards();cs.forEach((b,j)=>b.classList.toggle('lv-on',j===i));lvPeeking=true;document.body.classList.add('lv-peeking');
   let k=p.hand[i],e=peekEl();if(k==null||!e){if(e)e.classList.remove('on');return}
-  e.innerHTML=ucard(/^g\d+$/.test(k)?+k.slice(1):k);let c=st.cx[i];e.style.left=Math.max(90,Math.min(560,c))+'px';e.style.top='312px';e.classList.add('on');
+  e.innerHTML=ucard(/^g\d+$/.test(k)?+k.slice(1):k);let c=st.cx[i];e.style.left=Math.max(200,Math.min(560,c))+'px';e.style.top='330px';e.classList.add('on');
   lvFocus={k:'h',i};let d=ar().querySelector(':scope>.lv-det');if(d){let h=lvDetail();d.innerHTML=h;d.__h=h}}
  function nearest(x){let best=-1,bd=1e9;st.cx.forEach((c,j)=>{let d=Math.abs(c-x);if(d<bd){bd=d;best=j}});return best}
- function end(){if(!st)return;cards().forEach(b=>b.classList.remove('lv-on'));let e=ar()&&ar().querySelector(':scope>.lv-peek');if(e)e.classList.remove('on');let s=st;st=null;return s}
+ function end(){if(!st)return;cards().forEach(b=>b.classList.remove('lv-on'));lvPeeking=false;document.body.classList.remove('lv-peeking');let e=ar()&&ar().querySelector(':scope>.lv-peek');if(e)e.classList.remove('on');let s=st;st=null;return s}
  document.addEventListener('pointerdown',ev=>{try{if(!document.body.classList.contains('lv3on'))return;let rail=ev.target.closest('.arena.duel.v2.lv3 .handrail');if(!rail)return;
   let cs=cards();if(!cs.length)return;st={x0:ev.clientX,y0:ev.clientY,slid:false,i:-1,cx:cs.map(b=>{let r=b.getBoundingClientRect();return toDesign(r.left+r.width/2,0)[0]})};
   show(nearest(toDesign(ev.clientX,0)[0]))}catch(e){}},true);
