@@ -157,7 +157,7 @@ aim=function(a,b,ally,col,node){
 // 軌跡v4：画像素材（斬撃スプライト＋着弾バースト）。黒背景をscreen合成で抜く
 const FX_HUE={'#9fd4ff':0,'#ff6a2a':165,'#3fd6ff':-12,'#4fd46a':85,'#b46bff':55,'#ffd76a':140};
 const FX_HUE_IMP={'#9fd4ff':165,'#ff6a2a':0,'#3fd6ff':150,'#4fd46a':75,'#b46bff':230,'#ffd76a':0};
-['art/fx_slash.webp?v=2','art/fx_impact.webp?v=2','art/fx_atk_fire.webp?v=1','art/fx_atk_water.webp?v=1','art/fx_atk_nature.webp?v=1','art/fx_atk_dark.webp?v=1','art/fx_bolt.webp?v=1'].forEach(src=>{let im=new Image();im.src=src});
+['art/fx_slash.webp?v=2','art/fx_impact.webp?v=2','art/fx_atk_fire.webp?v=1','art/fx_atk_water.webp?v=1','art/fx_atk_nature.webp?v=1','art/fx_atk_dark.webp?v=1','art/fx_bolt.webp?v=1','art/fx_guard.webp?v=1','art/fx_heal.webp?v=1','art/fx_rock.webp?v=1','art/fx_fox.webp?v=1'].forEach(src=>{let im=new Image();im.src=src});
 aim=function(a,b,ally,col,node){
  col=col||(ally?'#ffd76a':'#ff8f74');
  let wrap=document.createElement('div');
