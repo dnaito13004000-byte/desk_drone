@@ -157,14 +157,14 @@ aim=function(a,b,ally,col,node){
 // 軌跡v4：画像素材（斬撃スプライト＋着弾バースト）。黒背景をscreen合成で抜く
 const FX_HUE={'#9fd4ff':0,'#ff6a2a':165,'#3fd6ff':-12,'#4fd46a':85,'#b46bff':55,'#ffd76a':140};
 const FX_HUE_IMP={'#9fd4ff':165,'#ff6a2a':0,'#3fd6ff':150,'#4fd46a':75,'#b46bff':230,'#ffd76a':0};
-['art/fx_slash.webp?v=2','art/fx_impact.webp?v=2','art/fx_slash_fire.webp?v=1','art/fx_slash_water.webp?v=1','art/fx_slash_nature.webp?v=1','art/fx_slash_dark.webp?v=1'].forEach(src=>{let im=new Image();im.src=src});
+['art/fx_slash.webp?v=2','art/fx_impact.webp?v=2','art/fx_atk_fire.webp?v=1','art/fx_atk_water.webp?v=1','art/fx_atk_nature.webp?v=1','art/fx_atk_dark.webp?v=1'].forEach(src=>{let im=new Image();im.src=src});
 aim=function(a,b,ally,col,node){
  col=col||(ally?'#ffd76a':'#ff8f74');
  let wrap=document.createElement('div');
  let dx=b.x-a.x,dy=b.y-a.y,len=Math.hypot(dx,dy)||1;
  let ang=Math.atan2(dy,dx)*180/Math.PI;
  let size=Math.max(240,Math.min(460,len*1.35));
- let SLASH={'#ff6a2a':'art/fx_slash_fire.webp?v=1','#3fd6ff':'art/fx_slash_water.webp?v=1','#4fd46a':'art/fx_slash_nature.webp?v=1','#b46bff':'art/fx_slash_dark.webp?v=1'};
+ let SLASH={'#ff6a2a':'art/fx_atk_fire.webp?v=1','#3fd6ff':'art/fx_atk_water.webp?v=1','#4fd46a':'art/fx_atk_nature.webp?v=1','#b46bff':'art/fx_atk_dark.webp?v=1'};
  let slashSrc=SLASH[col]||'art/fx_slash.webp?v=2';
  let hue=SLASH[col]?0:(FX_HUE[col]||0);
  wrap.style.cssText='position:fixed;left:'+((a.x+b.x)/2)+'px;top:'+((a.y+b.y)/2)+'px;width:'+size+'px;height:'+size
