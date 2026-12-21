@@ -96,3 +96,7 @@ if(/[?&]dbg/.test(location.search)){let box=document.createElement('div');box.st
  addEventListener('load',()=>document.body.appendChild(box));
  for(const t of ['touchstart','pointerdown','click'])document.addEventListener(t,e=>{let x=e.touches?e.touches[0].clientX:e.clientX,y=e.touches?e.touches[0].clientY:e.clientY,el=document.elementFromPoint(x,y);
   box.textContent=t+' '+Math.round(x)+','+Math.round(y)+'\n target: '+(e.target&&e.target.className||e.target.tagName)+'\n under: '+(el?(el.tagName+'.'+el.className):'none')+'\n lv3:'+document.body.classList.contains('lv3on')+' k='+(window.__lvK||0).toFixed(2)+' busy='+(typeof busy!=='undefined'?busy:'?')+'\n'+box.textContent.split('\n').slice(0,8).join('\n')},true)}
+
+// ストーリーの話一覧：まだ開いていない話（ボタンが無効）の上から指をすべらせると、iPhoneでスクロールが始まらないことがある。
+// 無効のボタンを「押せない見た目のふつうのボタン」に置き換えて、どこから触ってもスクロールできるようにする
+{const sm=storyMenu;storyMenu=function(){let r=sm.apply(this,arguments);try{document.querySelectorAll('.storymenu .ep-row[disabled]').forEach(b=>{b.removeAttribute('disabled');b.setAttribute('aria-disabled','true');b.onclick=e=>{e.preventDefault()}})}catch(e){}return r}}
