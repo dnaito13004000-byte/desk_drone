@@ -140,3 +140,32 @@ window.starterDeckPick=function(i){
 
 // すでに始めてしまったプレイヤーにも、カードが少ないうちはスタートデッキを配る
 if(!admin()&&!save.starterDeckDone&&save.cards.length<25)save.starterPending=true;
+
+// ==== 第2弾パックの解放：条件は伏せる。満たしたら知らせる ====
+function pack2Unlocked(){
+ return admin()||!!save.pack2Open;
+}
+function checkPack2(){
+ if(admin()||save.pack2Open)return;
+ if((save.tower||0)>=5||(save.wins||0)>=15){
+  save.pack2Open=true;persist();
+  let d=document.createElement('div');
+  d.innerHTML='✦ 新しいパックが解放された ✦<br><b>第2弾「異国の神々たち」</b><br><small>パック開封から選べるようになりました</small>';
+  d.style.cssText='position:fixed;left:50%;top:16%;transform:translateX(-50%);z-index:9999;'
+   +'background:linear-gradient(160deg,rgba(24,16,48,.95),rgba(8,6,20,.95));color:#e6dcff;'
+   +'border:1px solid #9a7fe8;border-radius:14px;padding:16px 24px;text-align:center;'
+   +'font-weight:700;box-shadow:0 8px 32px rgba(0,0,0,.55);pointer-events:none;max-width:86vw';
+  document.body.appendChild(d);
+  setTimeout(()=>{d.animate([{opacity:1},{opacity:0}],{duration:600}).finished.then(()=>d.remove())},4600);
+ }
+}
+{const gr2=grantReward;grantReward=function(won){
+ let r=gr2.apply(this,arguments);
+ setTimeout(checkPack2,600);
+ return r}}
+// 未解放の間は第2弾タブを隠し、第1弾に固定する
+new MutationObserver(()=>{
+ if(pack2Unlocked())return;
+ document.querySelectorAll('.pk-tabs button').forEach((b,i)=>{if(i>0)b.remove()});
+ try{if(localStorage.getItem('kamigami-packno')==='2')localStorage.setItem('kamigami-packno','1')}catch(e){}
+}).observe(document.body,{childList:true,subtree:true});
