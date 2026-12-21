@@ -163,7 +163,7 @@ aim=function(a,b,ally,col,node){
  let wrap=document.createElement('div');
  let dx=b.x-a.x,dy=b.y-a.y,len=Math.hypot(dx,dy)||1;
  let ang=Math.atan2(dy,dx)*180/Math.PI;
- let size=Math.max(190,Math.min(430,len*1.25));
+ let size=Math.max(260,Math.min(520,len*1.5));
  let hue=FX_HUE[col]||0;
  wrap.style.cssText='position:fixed;left:'+((a.x+b.x)/2)+'px;top:'+((a.y+b.y)/2)+'px;width:'+size+'px;height:'+size
   +'px;translate:-50% -50%;pointer-events:none;z-index:55;mix-blend-mode:screen';
@@ -173,8 +173,8 @@ aim=function(a,b,ally,col,node){
   {transform:'rotate('+(ang+38)+'deg) scale(.55)',opacity:0},
   {transform:'rotate('+(ang+6)+'deg) scale(1.05)',opacity:1,offset:.45},
   {transform:'rotate('+(ang-16)+'deg) scale(1.18)',opacity:0}
- ],{duration:520,easing:'cubic-bezier(.2,.8,.3,1)',fill:'forwards'});
- setTimeout(()=>wrap.remove(),560);
+ ],{duration:720,easing:'cubic-bezier(.2,.8,.3,1)',fill:'forwards'});
+ setTimeout(()=>wrap.remove(),760);
  // 残像
  if(node&&!calm()){
   let r=node.getBoundingClientRect(),n=0,timer=setInterval(()=>{
