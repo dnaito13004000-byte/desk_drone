@@ -208,6 +208,22 @@ body.focus .toast{bottom:auto;top:calc(var(--safe-t) + 112px)}
 .ex-ic{width:40px;height:40px;border-radius:10px;background:var(--primary);color:#fff;display:grid;place-items:center}.ex-ic svg.ic{width:20px;height:20px}
 .ex b{display:block;font-size:14px}.ex small{font-size:12px;color:var(--text-2)}
 .ex-note{margin:4px 0 8px 18px;font-size:13px;color:var(--text-2);line-height:1.7}
+.zv{position:fixed;inset:0;z-index:60;background:#05080d;display:grid;grid-template-rows:auto 1fr auto;color:#fff}
+.zv-h,.zv-f{display:flex;align-items:center;justify-content:space-between;gap:12px;padding:calc(var(--safe-t,0px) + 10px) 14px 10px}.zv-f{padding:10px 14px calc(env(safe-area-inset-bottom) + 12px)}.zv-f .note{color:#9AA7B6}
+.zv-b{width:44px;height:44px;border-radius:50%;border:0;background:rgba(255,255,255,.14);color:#fff;display:grid;place-items:center}.zv-b svg.ic{width:22px;height:22px}
+.zv-b.dark{background:#EEF2F6;color:var(--text)}
+.zv-st{position:relative;overflow:hidden;touch-action:none}.zv-st img{position:absolute;left:0;top:0;transform-origin:0 0;user-select:none;-webkit-user-select:none}
+.hv{position:fixed;inset:0;z-index:50;background:var(--bg);overflow:auto}
+.hv-h{position:sticky;top:0;z-index:2;display:flex;align-items:center;gap:12px;padding:calc(var(--safe-t,0px) + 10px) 16px 10px;background:var(--surface);box-shadow:var(--shadow-1)}.hv-h b{font-size:16px}
+.hv-b{padding:16px;display:grid;gap:16px;max-width:720px;margin:0 auto;padding-bottom:calc(env(safe-area-inset-bottom) + 40px)}
+.hv-top{display:flex;gap:16px;align-items:center;background:var(--surface);border-radius:var(--r-lg);padding:16px;box-shadow:var(--shadow-1)}.hv-top .sc{font:800 40px "Inter";color:var(--primary)}.hv-top .sc small{font-size:14px}.hv-top b{display:block;font-size:16px}.hv-top .delta{display:inline-block;margin-top:6px}
+.hv-phs{display:grid;grid-template-columns:1fr 1fr;gap:10px}.hv-ph{position:relative;border:0;padding:0;border-radius:var(--r-md);overflow:hidden;background:#0b111a}.hv-ph img{display:block;width:100%;aspect-ratio:2/3;object-fit:contain}
+.hv-ph span{position:absolute;left:8px;bottom:8px;display:flex;gap:4px;align-items:center;font-size:12px;font-weight:700;color:#fff;background:rgba(0,0,0,.55);padding:3px 8px;border-radius:99px}.hv-ph span svg.ic{width:14px;height:14px}
+.hv-memo{background:var(--surface);border-radius:var(--r-md);padding:12px 14px;font-size:14px}.hv-memo b{display:block;font-size:12px;color:var(--text-2)}
+.hv-b .dsec{background:var(--surface);border-radius:var(--r-lg);padding:16px;box-shadow:var(--shadow-1)}
+.hv-m{display:grid;grid-template-columns:1fr auto auto;gap:10px;padding:8px 0;border-top:1px solid var(--line);font-size:14px}.hv-m small{color:var(--text-3)}
+.hi{cursor:pointer}
+.dcv,#res-cv{cursor:zoom-in}
 .hbadge{display:inline-block;margin:4px 4px 0 0;font-size:11px;font-weight:700;padding:2px 8px;border-radius:99px;background:#EEF2F6;color:var(--text-2)}
 .hbadge.w{background:var(--warning-soft);color:var(--warning-ink)}
 #dlg-m{white-space:pre-line}
@@ -645,6 +661,8 @@ body.focus .toast{bottom:auto;top:calc(var(--safe-t) + 112px)}
 </ul></nav>
 
 <div class="toast" id="toast" role="status" aria-live="polite"></div>
+<div class="zv" id="zv" hidden role="dialog" aria-modal="true" aria-label="写真の拡大"><div class="zv-h"><b id="zv-t"></b><button class="zv-b" id="zv-x" aria-label="閉じる"><i data-ic="x"></i></button></div><div class="zv-st" id="zv-st"><img id="zv-img" alt="拡大した写真" draggable="false"></div><div class="zv-f"><button class="zv-b" id="zv-out" aria-label="縮小"><i data-ic="zoom-out"></i></button><span class="note">2本指で広げる・ダブルタップで拡大</span><button class="zv-b" id="zv-in" aria-label="拡大"><i data-ic="zoom-in"></i></button></div></div>
+<div class="hv" id="hv" hidden role="dialog" aria-modal="true"><div class="hv-h"><button class="zv-b dark" id="hv-x" aria-label="閉じる"><i data-ic="x"></i></button><b id="hv-t"></b></div><div class="hv-b" id="hv-b"></div></div>
 <div class="dlg" id="dlg" role="dialog" aria-modal="true"><div class="sheet"><h3 id="dlg-t"></h3><p class="note" id="dlg-m"></p><div class="list" id="dlg-b"></div></div></div>
 <div class="camx" id="camx" hidden role="dialog" aria-modal="true" aria-label="ガイド付き撮影">
  <video id="camv" playsinline autoplay muted></video>
@@ -929,8 +947,9 @@ $('save').addEventListener('click',()=>{
  if(SAVED_T){toast('このカルテは保存済みです','ok');return}
  const {ms,sc,done}=update();if(!done){toast('正面と側面の点がそろってから保存してください','alert');return}
  const m={};ms.forEach(x=>m[x.id]=Math.round(x.val*10)/10);
- HIST.push({t:SAVED_T=Date.now(),name:$('cname').value.trim(),date:$('cdate').value||today(),memo:$('cmemo').value,score:sc,type:postureType(ms)[0],m,cond:condInfo(),age:AGEV(),height:HGTV(),tf:thumb('front'),ts:thumb('side')});
- if(!store.set('miel-hist',HIST)){HIST.shift();store.set('miel-hist',HIST)}
+ HIST.push({t:SAVED_T=Date.now(),name:$('cname').value.trim(),date:$('cdate').value||today(),memo:$('cmemo').value,score:sc,type:postureType(ms)[0],m,cond:condInfo(),age:AGEV(),height:HGTV(),dt:slimDetail(),big:1,tf:thumb('front'),ts:thumb('side')});
+ if(!store.set('miel-hist',HIST)){HIST.pop();SAVED_T=0;toast('端末の保存容量がいっぱいです。設定からバックアップを書き出し、古い記録を削除してください','alert');return}
+ IDB.put(SAVED_T,{pf:bigShot('front'),ps:bigShot('side')}).catch(()=>{});
  addClient($('cname').value);renderHist();toast('カルテを保存しました','ok');
 });
 function flash(id,t){toast(t,'ok')}
@@ -982,10 +1001,17 @@ $('report').addEventListener('click',()=>{
 $('flip').addEventListener('click',()=>{V.side.facing*=-1;if(V.side.c7auto&&V.side.pts.ear&&V.side.pts.sh)V.side.pts.c7=estimateC7(V.side.pts.ear,V.side.pts.sh,V.side.facing,V.side.mask);render('side');$('facing').textContent=V.side.facing>0?'右向き':'左向き';update()});
 $('cname').addEventListener('input',update);
 
+const IDB={db:null,open(){return this.db||(this.db=new Promise((res,rej)=>{try{const r=indexedDB.open('miel',1);r.onupgradeneeded=()=>r.result.createObjectStore('ph');r.onsuccess=()=>res(r.result);r.onerror=()=>rej(r.error)}catch(e){rej(e)}}))},
+ async tx(mode,fn){const d=await this.open();return new Promise((res,rej)=>{const t=d.transaction('ph',mode),st=t.objectStore('ph');let out;const r=fn(st);if(r)r.onsuccess=()=>{out=r.result};t.oncomplete=()=>res(out);t.onerror=()=>rej(t.error);t.onabort=()=>rej(t.error)})},
+ put(k,v){return this.tx('readwrite',s=>s.put(v,String(k)))},get(k){return this.tx('readonly',s=>s.get(String(k)))},del(k){return this.tx('readwrite',s=>s.delete(String(k)))},
+ keys(){return this.tx('readonly',s=>s.getAllKeys())},clear(){return this.tx('readwrite',s=>s.clear())},
+ async all(){const ks=await this.keys()||[],o={};for(const k of ks)o[k]=await this.get(k);return o}};
+async function idbGC(){try{const ks=await IDB.keys()||[],live=new Set(HIST.map(h=>String(h.t)));for(const k of ks)if(!live.has(k))await IDB.del(k)}catch(e){}}
+setTimeout(idbGC,1500);
 var BK_FMT=1,BK_SKIP=['miel-lastbk'];
 
 /* ========== アプリの枠（新UI） ========== */
-const ICONS={"house": "<path d=\"M15 21v-8a1 1 0 0 0-1-1h-4a1 1 0 0 0-1 1v8\" /> <path d=\"M3 10a2 2 0 0 1 .709-1.528l7-5.999a2 2 0 0 1 2.582 0l7 5.999A2 2 0 0 1 21 10v9a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2z\" />", "users": "<path d=\"M16 21v-2a4 4 0 0 0-4-4H6a4 4 0 0 0-4 4v2\" /> <circle cx=\"9\" cy=\"7\" r=\"4\" /> <path d=\"M22 21v-2a4 4 0 0 0-3-3.87\" /> <path d=\"M16 3.13a4 4 0 0 1 0 7.75\" />", "scan-line": "<path d=\"M3 7V5a2 2 0 0 1 2-2h2\" /> <path d=\"M17 3h2a2 2 0 0 1 2 2v2\" /> <path d=\"M21 17v2a2 2 0 0 1-2 2h-2\" /> <path d=\"M7 21H5a2 2 0 0 1-2-2v-2\" /> <path d=\"M7 12h10\" />", "history": "<path d=\"M3 12a9 9 0 1 0 9-9 9.75 9.75 0 0 0-6.74 2.74L3 8\" /> <path d=\"M3 3v5h5\" /> <path d=\"M12 7v5l4 2\" />", "settings": "<path d=\"M12.22 2h-.44a2 2 0 0 0-2 2v.18a2 2 0 0 1-1 1.73l-.43.25a2 2 0 0 1-2 0l-.15-.08a2 2 0 0 0-2.73.73l-.22.38a2 2 0 0 0 .73 2.73l.15.1a2 2 0 0 1 1 1.72v.51a2 2 0 0 1-1 1.74l-.15.09a2 2 0 0 0-.73 2.73l.22.38a2 2 0 0 0 2.73.73l.15-.08a2 2 0 0 1 2 0l.43.25a2 2 0 0 1 1 1.73V20a2 2 0 0 0 2 2h.44a2 2 0 0 0 2-2v-.18a2 2 0 0 1 1-1.73l.43-.25a2 2 0 0 1 2 0l.15.08a2 2 0 0 0 2.73-.73l.22-.39a2 2 0 0 0-.73-2.73l-.15-.08a2 2 0 0 1-1-1.74v-.5a2 2 0 0 1 1-1.74l.15-.09a2 2 0 0 0 .73-2.73l-.22-.38a2 2 0 0 0-2.73-.73l-.15.08a2 2 0 0 1-2 0l-.43-.25a2 2 0 0 1-1-1.73V4a2 2 0 0 0-2-2z\" /> <circle cx=\"12\" cy=\"12\" r=\"3\" />", "camera": "<path d=\"M14.5 4h-5L7 7H4a2 2 0 0 0-2 2v9a2 2 0 0 0 2 2h16a2 2 0 0 0 2-2V9a2 2 0 0 0-2-2h-3l-2.5-3z\" /> <circle cx=\"12\" cy=\"13\" r=\"3\" />", "chevron-left": "<path d=\"m15 18-6-6 6-6\" />", "x": "<path d=\"M18 6 6 18\" /> <path d=\"m6 6 12 12\" />", "plus": "<path d=\"M5 12h14\" /> <path d=\"M12 5v14\" />", "sparkles": "<path d=\"M9.937 15.5A2 2 0 0 0 8.5 14.063l-6.135-1.582a.5.5 0 0 1 0-.962L8.5 9.936A2 2 0 0 0 9.937 8.5l1.582-6.135a.5.5 0 0 1 .963 0L14.063 8.5A2 2 0 0 0 15.5 9.937l6.135 1.581a.5.5 0 0 1 0 .964L15.5 14.063a2 2 0 0 0-1.437 1.437l-1.582 6.135a.5.5 0 0 1-.963 0z\" /> <path d=\"M20 3v4\" /> <path d=\"M22 5h-4\" /> <path d=\"M4 17v2\" /> <path d=\"M5 18H3\" />", "copy": "<rect width=\"14\" height=\"14\" x=\"8\" y=\"8\" rx=\"2\" ry=\"2\" /> <path d=\"M4 16c-1.1 0-2-.9-2-2V4c0-1.1.9-2 2-2h10c1.1 0 2 .9 2 2\" />", "image": "<rect width=\"18\" height=\"18\" x=\"3\" y=\"3\" rx=\"2\" ry=\"2\" /> <circle cx=\"9\" cy=\"9\" r=\"2\" /> <path d=\"m21 15-3.086-3.086a2 2 0 0 0-2.828 0L6 21\" />", "save": "<path d=\"M15.2 3a2 2 0 0 1 1.4.6l3.8 3.8a2 2 0 0 1 .6 1.4V19a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2z\" /> <path d=\"M17 21v-7a1 1 0 0 0-1-1H8a1 1 0 0 0-1 1v7\" /> <path d=\"M7 3v4a1 1 0 0 0 1 1h7\" />", "user-round": "<circle cx=\"12\" cy=\"8\" r=\"5\" /> <path d=\"M20 21a8 8 0 0 0-16 0\" />", "circle-play": "<circle cx=\"12\" cy=\"12\" r=\"10\" /> <polygon points=\"10 8 16 12 10 16 10 8\" />", "circle-check": "<circle cx=\"12\" cy=\"12\" r=\"10\" /> <path d=\"m9 12 2 2 4-4\" />", "triangle-alert": "<path d=\"m21.73 18-8-14a2 2 0 0 0-3.48 0l-8 14A2 2 0 0 0 4 21h16a2 2 0 0 0 1.73-3\" /> <path d=\"M12 9v4\" /> <path d=\"M12 17h.01\" />", "circle-alert": "<circle cx=\"12\" cy=\"12\" r=\"10\" /> <line x1=\"12\" x2=\"12\" y1=\"8\" y2=\"12\" /> <line x1=\"12\" x2=\"12.01\" y1=\"16\" y2=\"16\" />", "chevron-right": "<path d=\"m9 18 6-6-6-6\" />", "trash-2": "<path d=\"M3 6h18\" /> <path d=\"M19 6v14c0 1-1 2-2 2H7c-1 0-2-1-2-2V6\" /> <path d=\"M8 6V4c0-1 1-2 2-2h4c1 0 2 1 2 2v2\" /> <line x1=\"10\" x2=\"10\" y1=\"11\" y2=\"17\" /> <line x1=\"14\" x2=\"14\" y1=\"11\" y2=\"17\" />", "info": "<circle cx=\"12\" cy=\"12\" r=\"10\" /> <path d=\"M12 16v-4\" /> <path d=\"M12 8h.01\" />", "refresh-cw": "<path d=\"M3 12a9 9 0 0 1 9-9 9.75 9.75 0 0 1 6.74 2.74L21 8\" /> <path d=\"M21 3v5h-5\" /> <path d=\"M21 12a9 9 0 0 1-9 9 9.75 9.75 0 0 1-6.74-2.74L3 16\" /> <path d=\"M8 16H3v5\" />", "flip-horizontal-2": "<path d=\"m3 7 5 5-5 5V7\" /> <path d=\"m21 7-5 5 5 5V7\" /> <path d=\"M12 20v2\" /> <path d=\"M12 14v2\" /> <path d=\"M12 8v2\" /> <path d=\"M12 2v2\" />", "activity": "<path d=\"M22 12h-2.48a2 2 0 0 0-1.93 1.46l-2.35 8.36a.25.25 0 0 1-.48 0L9.24 2.18a.25.25 0 0 0-.48 0l-2.35 8.36A2 2 0 0 1 4.49 12H2\" />", "calendar": "<path d=\"M8 2v4\" /> <path d=\"M16 2v4\" /> <rect width=\"18\" height=\"18\" x=\"3\" y=\"4\" rx=\"2\" /> <path d=\"M3 10h18\" />", "shield-check": "<path d=\"M20 13c0 5-3.5 7.5-7.66 8.95a1 1 0 0 1-.67-.01C7.5 20.5 4 18 4 13V6a1 1 0 0 1 1-1c2 0 4.5-1.2 6.24-2.72a1.17 1.17 0 0 1 1.52 0C14.51 3.81 17 5 19 5a1 1 0 0 1 1 1z\" /> <path d=\"m9 12 2 2 4-4\" />", "minus": "<path d=\"M5 12h14\" />", "maximize": "<path d=\"M8 3H5a2 2 0 0 0-2 2v3\" /> <path d=\"M21 8V5a2 2 0 0 0-2-2h-3\" /> <path d=\"M3 16v3a2 2 0 0 0 2 2h3\" /> <path d=\"M16 21h3a2 2 0 0 0 2-2v-3\" />", "zoom-in": "<circle cx=\"11\" cy=\"11\" r=\"8\" /> <line x1=\"21\" x2=\"16.65\" y1=\"21\" y2=\"16.65\" /> <line x1=\"11\" x2=\"11\" y1=\"8\" y2=\"14\" /> <line x1=\"8\" x2=\"14\" y1=\"11\" y2=\"11\" />", "download": "<path d=\"M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4\" /> <polyline points=\"7 10 12 15 17 10\" /> <line x1=\"12\" x2=\"12\" y1=\"15\" y2=\"3\" />", "upload": "<path d=\"M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4\" /> <polyline points=\"17 8 12 3 7 8\" /> <line x1=\"12\" x2=\"12\" y1=\"3\" y2=\"15\" />", "hand": "<path d=\"M18 11V6a2 2 0 0 0-2-2a2 2 0 0 0-2 2\" /> <path d=\"M14 10V4a2 2 0 0 0-2-2a2 2 0 0 0-2 2v2\" /> <path d=\"M10 10.5V6a2 2 0 0 0-2-2a2 2 0 0 0-2 2v8\" /> <path d=\"M18 8a2 2 0 1 1 4 0v6a8 8 0 0 1-8 8h-2c-2.8 0-4.5-.86-5.99-2.34l-3.6-3.6a2 2 0 0 1 2.83-2.82L7 15\" />", "user-check": "<path d=\"M16 21v-2a4 4 0 0 0-4-4H6a4 4 0 0 0-4 4v2\" /> <circle cx=\"9\" cy=\"7\" r=\"4\" /> <polyline points=\"16 11 18 13 22 9\" />", "circle-dashed": "<path d=\"M10.1 2.182a10 10 0 0 1 3.8 0\" /> <path d=\"M13.9 21.818a10 10 0 0 1-3.8 0\" /> <path d=\"M17.609 3.721a10 10 0 0 1 2.69 2.7\" /> <path d=\"M2.182 13.9a10 10 0 0 1 0-3.8\" /> <path d=\"M20.279 17.609a10 10 0 0 1-2.7 2.69\" /> <path d=\"M21.818 10.1a10 10 0 0 1 0 3.8\" /> <path d=\"M3.721 6.391a10 10 0 0 1 2.7-2.69\" /> <path d=\"M6.391 20.279a10 10 0 0 1-2.69-2.7\" />", "play": "<polygon points=\"6 3 20 12 6 21 6 3\" />"};
+const ICONS={"house": "<path d=\"M15 21v-8a1 1 0 0 0-1-1h-4a1 1 0 0 0-1 1v8\" /> <path d=\"M3 10a2 2 0 0 1 .709-1.528l7-5.999a2 2 0 0 1 2.582 0l7 5.999A2 2 0 0 1 21 10v9a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2z\" />", "users": "<path d=\"M16 21v-2a4 4 0 0 0-4-4H6a4 4 0 0 0-4 4v2\" /> <circle cx=\"9\" cy=\"7\" r=\"4\" /> <path d=\"M22 21v-2a4 4 0 0 0-3-3.87\" /> <path d=\"M16 3.13a4 4 0 0 1 0 7.75\" />", "scan-line": "<path d=\"M3 7V5a2 2 0 0 1 2-2h2\" /> <path d=\"M17 3h2a2 2 0 0 1 2 2v2\" /> <path d=\"M21 17v2a2 2 0 0 1-2 2h-2\" /> <path d=\"M7 21H5a2 2 0 0 1-2-2v-2\" /> <path d=\"M7 12h10\" />", "history": "<path d=\"M3 12a9 9 0 1 0 9-9 9.75 9.75 0 0 0-6.74 2.74L3 8\" /> <path d=\"M3 3v5h5\" /> <path d=\"M12 7v5l4 2\" />", "settings": "<path d=\"M12.22 2h-.44a2 2 0 0 0-2 2v.18a2 2 0 0 1-1 1.73l-.43.25a2 2 0 0 1-2 0l-.15-.08a2 2 0 0 0-2.73.73l-.22.38a2 2 0 0 0 .73 2.73l.15.1a2 2 0 0 1 1 1.72v.51a2 2 0 0 1-1 1.74l-.15.09a2 2 0 0 0-.73 2.73l.22.38a2 2 0 0 0 2.73.73l.15-.08a2 2 0 0 1 2 0l.43.25a2 2 0 0 1 1 1.73V20a2 2 0 0 0 2 2h.44a2 2 0 0 0 2-2v-.18a2 2 0 0 1 1-1.73l.43-.25a2 2 0 0 1 2 0l.15.08a2 2 0 0 0 2.73-.73l.22-.39a2 2 0 0 0-.73-2.73l-.15-.08a2 2 0 0 1-1-1.74v-.5a2 2 0 0 1 1-1.74l.15-.09a2 2 0 0 0 .73-2.73l-.22-.38a2 2 0 0 0-2.73-.73l-.15.08a2 2 0 0 1-2 0l-.43-.25a2 2 0 0 1-1-1.73V4a2 2 0 0 0-2-2z\" /> <circle cx=\"12\" cy=\"12\" r=\"3\" />", "camera": "<path d=\"M14.5 4h-5L7 7H4a2 2 0 0 0-2 2v9a2 2 0 0 0 2 2h16a2 2 0 0 0 2-2V9a2 2 0 0 0-2-2h-3l-2.5-3z\" /> <circle cx=\"12\" cy=\"13\" r=\"3\" />", "chevron-left": "<path d=\"m15 18-6-6 6-6\" />", "x": "<path d=\"M18 6 6 18\" /> <path d=\"m6 6 12 12\" />", "plus": "<path d=\"M5 12h14\" /> <path d=\"M12 5v14\" />", "sparkles": "<path d=\"M9.937 15.5A2 2 0 0 0 8.5 14.063l-6.135-1.582a.5.5 0 0 1 0-.962L8.5 9.936A2 2 0 0 0 9.937 8.5l1.582-6.135a.5.5 0 0 1 .963 0L14.063 8.5A2 2 0 0 0 15.5 9.937l6.135 1.581a.5.5 0 0 1 0 .964L15.5 14.063a2 2 0 0 0-1.437 1.437l-1.582 6.135a.5.5 0 0 1-.963 0z\" /> <path d=\"M20 3v4\" /> <path d=\"M22 5h-4\" /> <path d=\"M4 17v2\" /> <path d=\"M5 18H3\" />", "copy": "<rect width=\"14\" height=\"14\" x=\"8\" y=\"8\" rx=\"2\" ry=\"2\" /> <path d=\"M4 16c-1.1 0-2-.9-2-2V4c0-1.1.9-2 2-2h10c1.1 0 2 .9 2 2\" />", "image": "<rect width=\"18\" height=\"18\" x=\"3\" y=\"3\" rx=\"2\" ry=\"2\" /> <circle cx=\"9\" cy=\"9\" r=\"2\" /> <path d=\"m21 15-3.086-3.086a2 2 0 0 0-2.828 0L6 21\" />", "save": "<path d=\"M15.2 3a2 2 0 0 1 1.4.6l3.8 3.8a2 2 0 0 1 .6 1.4V19a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2z\" /> <path d=\"M17 21v-7a1 1 0 0 0-1-1H8a1 1 0 0 0-1 1v7\" /> <path d=\"M7 3v4a1 1 0 0 0 1 1h7\" />", "user-round": "<circle cx=\"12\" cy=\"8\" r=\"5\" /> <path d=\"M20 21a8 8 0 0 0-16 0\" />", "circle-play": "<circle cx=\"12\" cy=\"12\" r=\"10\" /> <polygon points=\"10 8 16 12 10 16 10 8\" />", "circle-check": "<circle cx=\"12\" cy=\"12\" r=\"10\" /> <path d=\"m9 12 2 2 4-4\" />", "triangle-alert": "<path d=\"m21.73 18-8-14a2 2 0 0 0-3.48 0l-8 14A2 2 0 0 0 4 21h16a2 2 0 0 0 1.73-3\" /> <path d=\"M12 9v4\" /> <path d=\"M12 17h.01\" />", "circle-alert": "<circle cx=\"12\" cy=\"12\" r=\"10\" /> <line x1=\"12\" x2=\"12\" y1=\"8\" y2=\"12\" /> <line x1=\"12\" x2=\"12.01\" y1=\"16\" y2=\"16\" />", "chevron-right": "<path d=\"m9 18 6-6-6-6\" />", "trash-2": "<path d=\"M3 6h18\" /> <path d=\"M19 6v14c0 1-1 2-2 2H7c-1 0-2-1-2-2V6\" /> <path d=\"M8 6V4c0-1 1-2 2-2h4c1 0 2 1 2 2v2\" /> <line x1=\"10\" x2=\"10\" y1=\"11\" y2=\"17\" /> <line x1=\"14\" x2=\"14\" y1=\"11\" y2=\"17\" />", "info": "<circle cx=\"12\" cy=\"12\" r=\"10\" /> <path d=\"M12 16v-4\" /> <path d=\"M12 8h.01\" />", "refresh-cw": "<path d=\"M3 12a9 9 0 0 1 9-9 9.75 9.75 0 0 1 6.74 2.74L21 8\" /> <path d=\"M21 3v5h-5\" /> <path d=\"M21 12a9 9 0 0 1-9 9 9.75 9.75 0 0 1-6.74-2.74L3 16\" /> <path d=\"M8 16H3v5\" />", "flip-horizontal-2": "<path d=\"m3 7 5 5-5 5V7\" /> <path d=\"m21 7-5 5 5 5V7\" /> <path d=\"M12 20v2\" /> <path d=\"M12 14v2\" /> <path d=\"M12 8v2\" /> <path d=\"M12 2v2\" />", "activity": "<path d=\"M22 12h-2.48a2 2 0 0 0-1.93 1.46l-2.35 8.36a.25.25 0 0 1-.48 0L9.24 2.18a.25.25 0 0 0-.48 0l-2.35 8.36A2 2 0 0 1 4.49 12H2\" />", "calendar": "<path d=\"M8 2v4\" /> <path d=\"M16 2v4\" /> <rect width=\"18\" height=\"18\" x=\"3\" y=\"4\" rx=\"2\" /> <path d=\"M3 10h18\" />", "shield-check": "<path d=\"M20 13c0 5-3.5 7.5-7.66 8.95a1 1 0 0 1-.67-.01C7.5 20.5 4 18 4 13V6a1 1 0 0 1 1-1c2 0 4.5-1.2 6.24-2.72a1.17 1.17 0 0 1 1.52 0C14.51 3.81 17 5 19 5a1 1 0 0 1 1 1z\" /> <path d=\"m9 12 2 2 4-4\" />", "minus": "<path d=\"M5 12h14\" />", "maximize": "<path d=\"M8 3H5a2 2 0 0 0-2 2v3\" /> <path d=\"M21 8V5a2 2 0 0 0-2-2h-3\" /> <path d=\"M3 16v3a2 2 0 0 0 2 2h3\" /> <path d=\"M16 21h3a2 2 0 0 0 2-2v-3\" />", "zoom-in": "<circle cx=\"11\" cy=\"11\" r=\"8\" /> <line x1=\"21\" x2=\"16.65\" y1=\"21\" y2=\"16.65\" /> <line x1=\"11\" x2=\"11\" y1=\"8\" y2=\"14\" /> <line x1=\"8\" x2=\"14\" y1=\"11\" y2=\"11\" />", "download": "<path d=\"M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4\" /> <polyline points=\"7 10 12 15 17 10\" /> <line x1=\"12\" x2=\"12\" y1=\"15\" y2=\"3\" />", "upload": "<path d=\"M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4\" /> <polyline points=\"17 8 12 3 7 8\" /> <line x1=\"12\" x2=\"12\" y1=\"3\" y2=\"15\" />", "hand": "<path d=\"M18 11V6a2 2 0 0 0-2-2a2 2 0 0 0-2 2\" /> <path d=\"M14 10V4a2 2 0 0 0-2-2a2 2 0 0 0-2 2v2\" /> <path d=\"M10 10.5V6a2 2 0 0 0-2-2a2 2 0 0 0-2 2v8\" /> <path d=\"M18 8a2 2 0 1 1 4 0v6a8 8 0 0 1-8 8h-2c-2.8 0-4.5-.86-5.99-2.34l-3.6-3.6a2 2 0 0 1 2.83-2.82L7 15\" />", "user-check": "<path d=\"M16 21v-2a4 4 0 0 0-4-4H6a4 4 0 0 0-4 4v2\" /> <circle cx=\"9\" cy=\"7\" r=\"4\" /> <polyline points=\"16 11 18 13 22 9\" />", "circle-dashed": "<path d=\"M10.1 2.182a10 10 0 0 1 3.8 0\" /> <path d=\"M13.9 21.818a10 10 0 0 1-3.8 0\" /> <path d=\"M17.609 3.721a10 10 0 0 1 2.69 2.7\" /> <path d=\"M2.182 13.9a10 10 0 0 1 0-3.8\" /> <path d=\"M20.279 17.609a10 10 0 0 1-2.7 2.69\" /> <path d=\"M21.818 10.1a10 10 0 0 1 0 3.8\" /> <path d=\"M3.721 6.391a10 10 0 0 1 2.7-2.69\" /> <path d=\"M6.391 20.279a10 10 0 0 1-2.69-2.7\" />", "play": "<polygon points=\"6 3 20 12 6 21 6 3\" />", "zoom-out": "<circle cx=\"11\" cy=\"11\" r=\"8\" /> <line x1=\"21\" x2=\"16.65\" y1=\"21\" y2=\"16.65\" /> <line x1=\"8\" x2=\"14\" y1=\"11\" y2=\"11\" />"};
 const ic=n=>`<svg class="ic" viewBox="0 0 24 24" aria-hidden="true">${ICONS[n]||''}</svg>`;
 function hydrate(root){(root||document).querySelectorAll('i[data-ic]').forEach(el=>{el.outerHTML=ic(el.dataset.ic)})}
 
@@ -1560,7 +1586,7 @@ function renderCmp(){
 }
 
 /* 新しい版が出ていたら自動で読み込み直す（ブラウザに古い画面が残るのを防ぐ） */
-const APP_VER='202612211548';
+const APP_VER='202612211601';
 fetch('version.json?t='+Date.now(),{cache:'no-store'}).then(r=>r.ok?r.json():null).then(j=>{
  if(j&&j.v&&j.v!==APP_VER){const k='miel-reload-'+j.v;try{if(sessionStorage.getItem(k))return;sessionStorage.setItem(k,'1')}catch(e){}
   const u=new URL(location.href);u.searchParams.set('v',j.v);location.replace(u.toString())}
@@ -1644,11 +1670,11 @@ function renderBk(){
  w.innerHTML=old?`<p>${ic('triangle-alert')}<span>${last?'前回のバックアップから30日以上たっています。':'測定データのバックアップがありません。'}ブラウザのデータは、履歴の消去や機種変更で消えることがあります。定期的に書き出してください。</span></p>`:'';
 }
 $('bk-export').addEventListener('click',async()=>{
- const data=bkNow(),c=bkCount(data);
+ const data=bkNow(),c=bkCount(data);let ph={};try{ph=await IDB.all()}catch(e){}
  const ok=await dialog('バックアップを書き出す',`お客様 ${c.clients}名・測定 ${c.records}件を、1つのファイルに書き出します。\nお客様の名前と写真が入っているため、保管場所に注意してください。`,[{label:'書き出す',value:1,primary:true},{label:'キャンセル',value:0}]);
  if(!ok)return;
  const now=new Date(),name=`shisei-backup-${now.getFullYear()}${p2(now.getMonth()+1)}${p2(now.getDate())}.json`;
- const blob=new Blob([JSON.stringify({app:'shisei-miel',format:BK_FMT,exportedAt:now.toISOString(),counts:c,data})],{type:'application/json'});
+ const blob=new Blob([JSON.stringify({app:'shisei-miel',format:BK_FMT,exportedAt:now.toISOString(),counts:c,data,photos:ph})],{type:'application/json'});
  const a=document.createElement('a');a.href=URL.createObjectURL(blob);a.download=name;document.body.appendChild(a);a.click();
  setTimeout(()=>{URL.revokeObjectURL(a.href);a.remove()},5000);
  store.set('miel-lastbk',now.getTime());renderBk();toast(`${name} を書き出しました`,'ok');
@@ -1680,6 +1706,7 @@ $('bk-file').addEventListener('change',async e=>{
  }catch(err){
   try{bkKeys().forEach(k=>localStorage.removeItem(k));Object.entries(snap).forEach(([k,v])=>localStorage.setItem(k,v))}catch(_){}
   bad('端末の保存容量が足りないため、復元できませんでした。今のデータはそのまま残っています。');return}
+ try{if(mode==='over')await IDB.clear();const have=new Set((await IDB.keys())||[]);for(const [k,v] of Object.entries(o.photos||{}))if(mode==='over'||!have.has(k))await IDB.put(k,v)}catch(e){}
  const r=bkCount(bkNow());sessionStorage.setItem('miel-restored',`復元しました（お客様 ${r.clients}名・測定 ${r.records}件）`);location.reload();
 });
 renderBk();
@@ -1831,6 +1858,49 @@ function renderGaitEx(it){
 /* 年代に合わせた「負担がかかりやすい理由」 */
 const KID_RISK={head:'頭が傾いたままだと、首や肩の片側に負担がかかりやすくなります。',shoulder:'左右の肩の高さの差は、投げる・打つなどの動きの左右差につながりやすい部分です。',pelvis:'骨盤の左右差は、走るときの軸のブレにつながりやすい部分です。',center:'片足に体重が乗りやすい立ち方で、膝や足首の負担が偏ることがあります。',knee:'成長期は膝まわりに負担が出やすい時期です。痛みが続くときは医療機関に相談してください。',headFwd:'頭が前に出ると首や肩に負担がかかりやすくなります。勉強やゲームの姿勢を見直しましょう。',cva:'頭が前に出ると首や肩に負担がかかりやすくなります。勉強やゲームの姿勢を見直しましょう。',trunk:'背中が丸まった姿勢は、肩や腰に負担がかかりやすくなります。',pelvisS:'骨盤の前後の位置がずれると、腰に負担が集まりやすくなります。',kneeS:'成長期は膝まわりに負担が出やすい時期です。痛みが続くときは医療機関に相談してください。'};
 function ageRisk(m){const a=AGEV();return (a==='kid'||a==='teen')?KID_RISK[m.id]:null}
+
+/* ===== 写真の拡大ビューア（ピンチ・ダブルタップ・ボタン） ===== */
+const ZV={k:1,x:0,y:0,p:new Map(),last:0};
+function zvApply(){$('zv-img').style.transform=`translate(${ZV.x}px,${ZV.y}px) scale(${ZV.k})`}
+function zvFit(){const im=$('zv-img'),st=$('zv-st'),W=st.clientWidth,H=st.clientHeight,iw=im.naturalWidth||1,ih=im.naturalHeight||1,s=Math.min(W/iw,H/ih);im.style.width=iw*s+'px';im.style.height=ih*s+'px';ZV.k=1;ZV.x=(W-iw*s)/2;ZV.y=(H-ih*s)/2;ZV.bw=iw*s;ZV.bh=ih*s;zvApply()}
+function zvZoom(f,px,py){const st=$('zv-st');if(px==null){px=st.clientWidth/2;py=st.clientHeight/2}const k2=Math.max(1,Math.min(8,ZV.k*f));ZV.x=px-(px-ZV.x)*(k2/ZV.k);ZV.y=py-(py-ZV.y)*(k2/ZV.k);ZV.k=k2;if(k2===1)zvFit();else zvApply()}
+function openZoom(src,title){const z=$('zv');$('zv-t').textContent=title||'';z.hidden=false;document.body.style.overflow='hidden';const im=$('zv-img');im.onload=zvFit;im.src=src;if(im.complete)zvFit()}
+function closeZoom(){$('zv').hidden=true;document.body.style.overflow=''}
+function viewShot(view){const v=V[view];if(!v.img)return null;const H=1600,W=Math.round(H*v.w/v.h),c=document.createElement('canvas');c.width=W;c.height=H;drawView(view,c.getContext('2d'),W,H,true);return c.toDataURL('image/jpeg',.9)}
+(()=>{const st=$('zv-st'),pos=e=>{const r=st.getBoundingClientRect();return [e.clientX-r.left,e.clientY-r.top]};
+ st.addEventListener('pointerdown',e=>{st.setPointerCapture(e.pointerId);ZV.p.set(e.pointerId,pos(e));const n=Date.now();if(ZV.p.size===1&&n-ZV.last<300){const [x,y]=pos(e);ZV.k>1?zvFit():zvZoom(2.5,x,y)}ZV.last=n});
+ st.addEventListener('pointermove',e=>{if(!ZV.p.has(e.pointerId))return;const prev=[...ZV.p.values()],q=pos(e);
+  if(ZV.p.size===2){const o=[...ZV.p.entries()].find(([id])=>id!==e.pointerId)[1],old=ZV.p.get(e.pointerId),d0=Math.hypot(old[0]-o[0],old[1]-o[1])||1,d1=Math.hypot(q[0]-o[0],q[1]-o[1]);ZV.p.set(e.pointerId,q);zvZoom(d1/d0,(q[0]+o[0])/2,(q[1]+o[1])/2)}
+  else if(ZV.k>1){const old=ZV.p.get(e.pointerId);ZV.x+=q[0]-old[0];ZV.y+=q[1]-old[1];ZV.p.set(e.pointerId,q);zvApply()}else ZV.p.set(e.pointerId,q)});
+ const up=e=>ZV.p.delete(e.pointerId);st.addEventListener('pointerup',up);st.addEventListener('pointercancel',up);
+ st.addEventListener('wheel',e=>{e.preventDefault();const [x,y]=pos(e);zvZoom(e.deltaY<0?1.2:1/1.2,x,y)},{passive:false});
+ $('zv-in').onclick=()=>zvZoom(1.6);$('zv-out').onclick=()=>zvZoom(1/1.6);$('zv-x').onclick=closeZoom;
+ addEventListener('resize',()=>{if(!$('zv').hidden)zvFit()});
+})();
+$('dtl').addEventListener('click',e=>{const c=e.target.closest('.dcv');if(!c)return;const s=viewShot(c.dataset.v);if(s)openZoom(s,c.dataset.v==='front'?'正面':'側面')});
+$('res-cv').addEventListener('click',()=>{const s=viewShot(resView);if(s)openZoom(s,resView==='front'?'正面':'側面')});
+
+/* ===== 過去のカルテを見る ===== */
+function bigShot(view){const v=V[view];if(!v.img)return null;const H=900,W=Math.round(H*v.w/v.h),c=document.createElement('canvas');c.width=W;c.height=H;drawView(view,c.getContext('2d'),W,H,true);return c.toDataURL('image/jpeg',.72)}
+function slimDetail(){try{const it=detailItems();const f=o=>({id:o.id,name:o.name,val:Math.round(o.val*10)/10,u:o.u,a:o.a,b:o.b,lab:o.lab,grp:o.grp,one:o.one,ref:o.ref,lv:o.lv,cell:o.cell,sg:o.sg});return {front:it.front.map(f),side:it.side.map(f)}}catch(e){return null}}
+async function openHist(t){
+ const h=HIST.find(x=>String(x.t)===String(t));if(!h)return;
+ const prev=HIST.filter(x=>x.name&&x.name===h.name&&x.t<h.t).sort((a,b)=>b.t-a.t)[0];
+ const ageL=(AGES.find(a=>a[0]===h.age)||[,''])[1];
+ const ph=h.big?await IDB.get(h.t).catch(()=>null):null;
+ const photo=(src,lbl,big)=>src?`<button class="hv-ph" data-big="${big?1:0}" data-k="${lbl}"><img src="${src}" alt="${lbl}"><span>${lbl}${ic('zoom-in')}</span></button>`:'';
+ let body=`<div class="hv-top"><div class="sc">${h.score}<small>点</small></div><div><b>${esc(h.type||'')}</b><span class="note">${esc(h.date)}${ageL?'｜'+esc(ageL):''}${h.height?'｜身長'+h.height+'cm':''}</span>${prev?`<span class="delta ${h.score>=prev.score?'up':'down'}">前回 ${prev.score}点 → ${h.score>=prev.score?'+':''}${h.score-prev.score}点</span>`:''}</div></div>`;
+ body+=`<div class="hv-phs">${photo(ph&&ph.pf||h.tf,'正面',!!(ph&&ph.pf))}${photo(ph&&ph.ps||h.ts,'側面',!!(ph&&ph.ps))}</div>`;
+ if(!(ph&&ph.pf))body+='<p class="note">この記録は小さな画像だけが保存されています（2026年12月21日より前の記録）。</p>';
+ if(h.memo)body+=`<p class="hv-memo"><b>メモ</b>${esc(h.memo)}</p>`;
+ if(h.dt){const sec=(v,t)=>h.dt[v]&&h.dt[v].length?`<div class="dsec"><h3>${t}</h3><div class="dbars">${h.dt[v].map(barRow).join('')}</div></div>`:'';body+=sec('front','立位正面')+sec('side','立位側面')}
+ else if(h.m){body+='<div class="dsec"><h3>測定値</h3>'+Object.entries(h.m).map(([k,v])=>`<div class="hv-m"><span>${esc(MLABEL[k]||k)}</span><b>${v}</b>${prev&&prev.m&&prev.m[k]!=null?`<small>前回 ${prev.m[k]}</small>`:''}</div>`).join('')+'</div>'}
+ if(h.cond)body+=`<p class="note">${h.cond.edited&&(h.cond.edited.front||h.cond.edited.side)?'骨格ポイントの手動修正あり。':''}${h.cond.full===false?'全身が写っていない写真です。':''}${h.cond.level==='warn'?'撮影時にカメラが傾いていました。':''}</p>`;
+ $('hv-t').textContent=(h.name||'名前なし')+' 様のカルテ';$('hv-b').innerHTML=body;$('hv').hidden=false;$('hv').scrollTop=0;document.body.style.overflow='hidden';
+ $('hv-b').querySelectorAll('.hv-ph').forEach(b=>b.onclick=()=>openZoom(b.querySelector('img').src,b.dataset.k));
+}
+$('hist').addEventListener('click',e=>{if(e.target.closest('[data-del]')){setTimeout(idbGC,100);return}const row=e.target.closest('.hi');if(!row)return;const d=row.querySelector('[data-del]');if(d)openHist(d.dataset.del)});
+$('hv-x').onclick=()=>{$('hv').hidden=true;document.body.style.overflow=''};
 
 }
 </script>
