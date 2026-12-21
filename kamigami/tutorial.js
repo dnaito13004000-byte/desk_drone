@@ -66,7 +66,7 @@ function tutorialResult(){let won=ending==='勝利';if(TUT)tutEnd(false);save.tu
 function tutPos(s,mid){let p0=s.pos||(s.top?'low':mid==null?'top':mid<innerHeight*0.5?'low':'top');TUT.el.classList.toggle('low',p0==='low');TUT.el.classList.toggle('mid',p0==='mid')}
 
 // ---- 指示以外は押せないようにする（説明の箱のボタンと、光っている所だけ反応） ----
-function tutGuard(e){if(!TUT)return;let t=e.target;if(t.closest&&t.closest('.tut-box'))return;if(t.closest&&t.closest('.cm-splash'))return;if(t.closest&&t.closest('.handzoom.breach'))return;if(t.closest&&t.closest('.handzoom.ask'))return;
+function tutGuard(e){if(!TUT)return;let t=e.target;if(t.closest&&t.closest('.tut-box'))return;if(t.closest&&t.closest('.cm-splash'))return;if(t.closest&&t.closest('.handzoom.breach'))return;if(t.closest&&t.closest('.handzoom.ask'))return;if(t.closest&&t.closest('.tapview')){let b=t.closest('button');if(!b)return;let st2=TUT_STEPS[TUT.i],sel2=st2&&st2.hl&&st2.hl(),a2=sel2&&[...document.querySelectorAll(sel2)].find(x=>x.getClientRects().length);if(/閉じる|くわしく/.test(b.textContent))return;if(a2&&b.textContent.trim()===a2.textContent.trim())return;}
  let st=TUT_STEPS[TUT.i],sel=st&&st.wait&&st.hl&&st.hl(),a=sel&&[...document.querySelectorAll(sel)].find(x=>x.getClientRects().length);if(a&&(a===t||a.contains(t)))return;
  e.preventDefault();e.stopPropagation();if(e.type==='click'){TUT.el&&TUT.el.classList.remove('nudge');void (TUT.el&&TUT.el.offsetWidth);TUT.el&&TUT.el.classList.add('nudge')}}
 const TUT_EVENTS=['click','pointerdown','pointerup','mousedown','mouseup','touchstart','touchend','dragstart','dblclick','contextmenu'];

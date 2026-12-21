@@ -29,3 +29,19 @@ document.head.appendChild(style);
  save.epModalSeen[key]=1;persist();
  return em.apply(this,arguments)}}
 })();
+
+// 案内中も通常バトルと同じく、カードを選ぶと拡大表示が出る。光らせる場所は拡大表示のボタンに合わせる
+(function(){
+ const tvBtn=sel=>{
+  if(!document.querySelector('.tapview')||!sel)return sel;
+  let a=[...document.querySelectorAll(sel)].find(x=>x.getClientRects().length);
+  if(!a)return sel;
+  let txt=a.textContent.trim();
+  let b=[...document.querySelectorAll('.tapview .tv-btns button')].find(x=>x.textContent.trim()===txt);
+  if(b){b.dataset.tut='1';return '.tapview .tv-btns button[data-tut="1"]'}
+  return sel;
+ };
+ const pt=playTarget;playTarget=function(){return tvBtn(pt.apply(this,arguments))};
+ const at=attackTargetFor;attackTargetFor=function(){return tvBtn(at.apply(this,arguments))};
+ if(typeof epAtk==='function'){const ea=epAtk;epAtk=function(){return tvBtn(ea.apply(this,arguments))}}
+})();

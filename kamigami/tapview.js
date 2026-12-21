@@ -26,7 +26,7 @@ body:has(.tapview) .gdetail{z-index:9300}
 // 覚醒ボタンに虹色クラス
 {const vl=v2Layout;v2Layout=function(){let r=vl.apply(this,arguments);try{let b=document.querySelector('.arena.duel .v2evo');if(b){let on=p&&p.stage===1&&typeof canAwaken==='function'&&canAwaken(p)&&!ending;b.classList.toggle('awk',!!on)}}catch(e){}return r}}
 
-const off=()=>window.__autoBattle||window.__tutorial||ending||!document.querySelector('.arena.duel');
+const off=()=>window.__autoBattle||ending||!document.querySelector('.arena.duel');
 const targeting=()=>{try{if(attacker!=null&&attacker>=0)return true;if(skillMode)return true;if(typeof attackMode!=='undefined'&&attackMode)return true;
  if(document.querySelector('.handzoom,.ep-modal,.tapview,.autoread,.gdetail,.sr-video,.srfx'))return true}catch(e){}return false};
 let pre=null;
