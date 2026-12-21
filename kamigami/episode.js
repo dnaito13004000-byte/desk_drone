@@ -11,9 +11,9 @@ function epAtk(getU,getV){if(busy)return null;if(document.querySelector('.handzo
 async function epAutoStrike(u,v){document.querySelectorAll('.handzoom').forEach(x=>x.remove());if(!u)return;attackMode=false;attacker=-1;await strike(p,u,c,v||null);render()}
 const EP1_STEPS=[
  {say:'ぼくはゼウス。悠真、まずは<b>基本</b>をいっしょにやってみよう！'},
- {hl:()=>playTarget('sun',null,'.handzoom [data-a=charge]'),say:'カードを使うには<b>神力</b>がいるよ。光っているカードをタップして「<b>神力に置く</b>」',wait:()=>p.charged,
+ {hl:()=>playTarget('sun',null,'.handzoom [data-a=charge]'),say:'カードを使うには<b>神力</b>がいるよ。光っているカードをタップして「<b>神力に置く</b>」',wait:()=>p.charged&&!busy&&!document.querySelector('.handzoom'),
   auto:async()=>{closeHandZoom();let i=p.hand.indexOf('sun');if(i>=0)await chargeUI(p,i)}},
- {hl:()=>playTarget('sky-1'),say:'神力を使って<b>しもべ</b>を出そう。「雲紡ぎのアヤ」をタップして「<b>召喚する</b>」',wait:()=>p.units.some(u=>u.id==='sky-1'),
+ {hl:()=>playTarget('sky-1'),say:'神力を使って<b>しもべ</b>を出そう。「雲紡ぎのアヤ」をタップして「<b>召喚する</b>」',wait:()=>p.units.some(u=>u.id==='sky-1')&&!busy&&!document.querySelector('.handzoom'),
   auto:async()=>{closeHandZoom();let i=p.hand.indexOf('sky-1');if(i>=0)await doPlay(p,i)}},
  {hl:()=>epAtk(ep1Ally,ep1Foe),say:'しもべで<b>攻撃</b>！自分の<b>霙神</b> →「<b>攻撃する</b>」→ 相手の<b>しもべ</b>',wait:()=>!ep1Foe()&&!busy&&!document.querySelector('.handzoom'),
   auto:()=>epAutoStrike(ep1Ally(),ep1Foe())},
