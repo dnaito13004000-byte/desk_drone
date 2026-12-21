@@ -187,6 +187,27 @@ body.focus .toast{bottom:auto;top:calc(var(--safe-t) + 112px)}
 .hi{display:grid;grid-template-columns:40px 40px minmax(0,1fr) auto;gap:10px;align-items:center;padding:12px;border-radius:var(--r-md);background:var(--surface);box-shadow:var(--shadow-1)}
 .hi img{width:40px;height:60px;object-fit:cover;border-radius:8px;background:#E9EEF3}
 .hi b{display:block;font-size:15px}
+.age-seg{display:flex;flex-wrap:wrap;gap:6px;margin-top:6px}.age-seg button{flex:1 1 auto}
+.dtl{display:grid;gap:18px}
+.dsec h3{font-size:16px;font-weight:700;padding-left:10px;border-left:4px solid var(--primary);margin-bottom:10px}
+.dgrid{display:grid;gap:12px}
+@media(min-width:620px){.dgrid{grid-template-columns:200px 1fr;align-items:start}}
+.dcv{width:100%;max-width:240px;justify-self:center;border-radius:12px;background:#0b111a;display:block}
+.dhead,.dr{display:grid;grid-template-columns:1fr 84px 108px;align-items:center;gap:6px}
+.dhead{font-size:11px;font-weight:700;color:var(--text-3)}.dl{display:flex;justify-content:space-between}.dl em{font-style:normal}
+.dr{padding:9px 0;border-top:1px solid var(--line)}
+.db i.x{visibility:hidden}
+.dn{font-size:12.5px;font-weight:700;line-height:1.3}.dn small{margin-left:4px;font-size:10px;font-weight:700;color:var(--text-3);border:1px solid var(--line);border-radius:4px;padding:0 4px}
+.dv{font:700 12px "Inter","Noto Sans JP";color:var(--text-3);text-align:right;white-space:nowrap}.dv.l1{color:var(--warning-ink)}.dv.l2{color:var(--danger)}
+.db{display:grid;grid-template-columns:repeat(7,1fr);gap:3px}
+.db i{height:8px;border-radius:3px;background:#E3E9EF}.db i.z{outline:1.5px solid #C9D3DD;outline-offset:1px}
+.db i.on.l0{background:var(--success)}.db i.on.l1{background:var(--warning)}.db i.on.l2{background:var(--danger)}
+.dc{background:#F7F9FB;border-radius:12px;padding:12px 14px;margin-top:10px}.dc b{display:block;font-size:13px;color:var(--warning-ink);margin-bottom:4px}.dc.ok b{color:var(--success)}.dc p{font-size:14px;line-height:1.7}
+.gait{display:grid;gap:4px;padding-bottom:12px;border-bottom:1px solid var(--line)}.gait b{font-size:18px}
+.ex{display:grid;grid-template-columns:40px 1fr 20px;gap:12px;align-items:center;padding:12px;border:1px solid var(--line);border-radius:12px;margin-bottom:8px;color:inherit;text-decoration:none}
+.ex-ic{width:40px;height:40px;border-radius:10px;background:var(--primary);color:#fff;display:grid;place-items:center}.ex-ic svg.ic{width:20px;height:20px}
+.ex b{display:block;font-size:14px}.ex small{font-size:12px;color:var(--text-2)}
+.ex-note{margin:4px 0 8px 18px;font-size:13px;color:var(--text-2);line-height:1.7}
 .hbadge{display:inline-block;margin:4px 4px 0 0;font-size:11px;font-weight:700;padding:2px 8px;border-radius:99px;background:#EEF2F6;color:var(--text-2)}
 .hbadge.w{background:var(--warning-soft);color:var(--warning-ink)}
 #dlg-m{white-space:pre-line}
@@ -489,6 +510,8 @@ body.focus .toast{bottom:auto;top:calc(var(--safe-t) + 112px)}
      <label class="field full">お客様名<input id="cname" placeholder="例：大分 花子" autocomplete="off" list="client-names"></label><datalist id="client-names"></datalist>
      <label class="field">測定日<input id="cdate" type="date"></label>
      <label class="field">メモ<input id="cmemo" placeholder="主訴など"></label>
+     <div class="field full">年代<div class="seg age-seg" id="cage"></div></div>
+     <label class="field">身長（任意）<input id="cheight" type="number" inputmode="decimal" min="80" max="220" step="0.1" placeholder="例：152.5"></label>
     </div>
     <p class="note" id="cl-prev" style="margin-top:12px"></p>
    </div>
@@ -549,6 +572,7 @@ body.focus .toast{bottom:auto;top:calc(var(--safe-t) + 112px)}
      <div><h3 id="type">--</h3><p id="typeText"></p><span class="delta" id="sdelta"></span></div>
     </div>
    </div>
+   <div class="card dtl" id="dtl"></div>
    <div class="card b3">
     <div class="b3-h"><h2>3D姿勢マップ</h2><span class="note">指で回せます</span></div>
     <div class="b3-stage" id="b3"><div class="b3-load" id="b3-load">3Dを読み込んでいます…</div></div>
@@ -565,12 +589,14 @@ body.focus .toast{bottom:auto;top:calc(var(--safe-t) + 112px)}
     <p class="note">写真から測った角度（胴・首・脚の傾き、左右の傾き）を人形に反映したイメージです。実際の骨格を再現したものではありません。部位の色分けは、一般的に知られる姿勢パターン（上位交差症候群・下位交差症候群の考え方）を元にした目安です。</p>
    </div>
    <div class="card walk">
+    <div class="gait" id="gait-type"></div>
     <div class="b3-h"><h2>理想の歩き方</h2><button class="tgl" id="walk-play" aria-pressed="true">一時停止</button></div>
     <div class="walk-stage" id="walk"><div class="b3-load" id="walk-load">3Dを読み込んでいます…</div></div>
     <div class="walk-lbl"><span>今の姿勢のまま</span><span>理想の姿勢</span></div>
     <ul class="tips" id="walk-tips"></ul>
     <p class="note">写真から歩き方を推定したものではありません。姿勢のタイプから見た、歩くときの一般的なポイントです。</p>
    </div>
+   <div class="card"><h2 style="font-size:17px;font-weight:700;margin-bottom:12px">おすすめエクササイズ</h2><div id="exs"></div></div>
    <div class="res-grid">
     <div class="card card-tight res-photo">
      <div class="seg" id="seg5"><button data-v="front" aria-pressed="true">正面</button><button data-v="side" aria-pressed="false">側面</button></div>
@@ -843,7 +869,7 @@ function metrics(){
    risk:'膝が反る・曲がるクセは、膝まわりや太ももに負担がかかることがあります。'});
  }
  for(let i=out.length-1;i>=0;i--)if(oob(out[i].id))out.splice(i,1);
- out.forEach(m=>{m.lv=lvl(m.lvv??m.val,m.a,m.b);m.menu=MENU[m.mk||m.id];m.src=m.src||'tmp'});
+ out.forEach(m=>{m.risk=(typeof ageRisk==='function'&&ageRisk(m))||m.risk;m.lv=lvl(m.lvv??m.val,m.a,m.b);m.menu=MENU[m.mk||m.id];m.src=m.src||'tmp'});
  return out;
 }
 function postureType(ms){
@@ -903,7 +929,7 @@ $('save').addEventListener('click',()=>{
  if(SAVED_T){toast('このカルテは保存済みです','ok');return}
  const {ms,sc,done}=update();if(!done){toast('正面と側面の点がそろってから保存してください','alert');return}
  const m={};ms.forEach(x=>m[x.id]=Math.round(x.val*10)/10);
- HIST.push({t:SAVED_T=Date.now(),name:$('cname').value.trim(),date:$('cdate').value||today(),memo:$('cmemo').value,score:sc,type:postureType(ms)[0],m,cond:condInfo(),tf:thumb('front'),ts:thumb('side')});
+ HIST.push({t:SAVED_T=Date.now(),name:$('cname').value.trim(),date:$('cdate').value||today(),memo:$('cmemo').value,score:sc,type:postureType(ms)[0],m,cond:condInfo(),age:AGEV(),height:HGTV(),tf:thumb('front'),ts:thumb('side')});
  if(!store.set('miel-hist',HIST)){HIST.shift();store.set('miel-hist',HIST)}
  addClient($('cname').value);renderHist();toast('カルテを保存しました','ok');
 });
@@ -959,7 +985,7 @@ $('cname').addEventListener('input',update);
 var BK_FMT=1,BK_SKIP=['miel-lastbk'];
 
 /* ========== アプリの枠（新UI） ========== */
-const ICONS={"house": "<path d=\"M15 21v-8a1 1 0 0 0-1-1h-4a1 1 0 0 0-1 1v8\" /> <path d=\"M3 10a2 2 0 0 1 .709-1.528l7-5.999a2 2 0 0 1 2.582 0l7 5.999A2 2 0 0 1 21 10v9a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2z\" />", "users": "<path d=\"M16 21v-2a4 4 0 0 0-4-4H6a4 4 0 0 0-4 4v2\" /> <circle cx=\"9\" cy=\"7\" r=\"4\" /> <path d=\"M22 21v-2a4 4 0 0 0-3-3.87\" /> <path d=\"M16 3.13a4 4 0 0 1 0 7.75\" />", "scan-line": "<path d=\"M3 7V5a2 2 0 0 1 2-2h2\" /> <path d=\"M17 3h2a2 2 0 0 1 2 2v2\" /> <path d=\"M21 17v2a2 2 0 0 1-2 2h-2\" /> <path d=\"M7 21H5a2 2 0 0 1-2-2v-2\" /> <path d=\"M7 12h10\" />", "history": "<path d=\"M3 12a9 9 0 1 0 9-9 9.75 9.75 0 0 0-6.74 2.74L3 8\" /> <path d=\"M3 3v5h5\" /> <path d=\"M12 7v5l4 2\" />", "settings": "<path d=\"M12.22 2h-.44a2 2 0 0 0-2 2v.18a2 2 0 0 1-1 1.73l-.43.25a2 2 0 0 1-2 0l-.15-.08a2 2 0 0 0-2.73.73l-.22.38a2 2 0 0 0 .73 2.73l.15.1a2 2 0 0 1 1 1.72v.51a2 2 0 0 1-1 1.74l-.15.09a2 2 0 0 0-.73 2.73l.22.38a2 2 0 0 0 2.73.73l.15-.08a2 2 0 0 1 2 0l.43.25a2 2 0 0 1 1 1.73V20a2 2 0 0 0 2 2h.44a2 2 0 0 0 2-2v-.18a2 2 0 0 1 1-1.73l.43-.25a2 2 0 0 1 2 0l.15.08a2 2 0 0 0 2.73-.73l.22-.39a2 2 0 0 0-.73-2.73l-.15-.08a2 2 0 0 1-1-1.74v-.5a2 2 0 0 1 1-1.74l.15-.09a2 2 0 0 0 .73-2.73l-.22-.38a2 2 0 0 0-2.73-.73l-.15.08a2 2 0 0 1-2 0l-.43-.25a2 2 0 0 1-1-1.73V4a2 2 0 0 0-2-2z\" /> <circle cx=\"12\" cy=\"12\" r=\"3\" />", "camera": "<path d=\"M14.5 4h-5L7 7H4a2 2 0 0 0-2 2v9a2 2 0 0 0 2 2h16a2 2 0 0 0 2-2V9a2 2 0 0 0-2-2h-3l-2.5-3z\" /> <circle cx=\"12\" cy=\"13\" r=\"3\" />", "chevron-left": "<path d=\"m15 18-6-6 6-6\" />", "x": "<path d=\"M18 6 6 18\" /> <path d=\"m6 6 12 12\" />", "plus": "<path d=\"M5 12h14\" /> <path d=\"M12 5v14\" />", "sparkles": "<path d=\"M9.937 15.5A2 2 0 0 0 8.5 14.063l-6.135-1.582a.5.5 0 0 1 0-.962L8.5 9.936A2 2 0 0 0 9.937 8.5l1.582-6.135a.5.5 0 0 1 .963 0L14.063 8.5A2 2 0 0 0 15.5 9.937l6.135 1.581a.5.5 0 0 1 0 .964L15.5 14.063a2 2 0 0 0-1.437 1.437l-1.582 6.135a.5.5 0 0 1-.963 0z\" /> <path d=\"M20 3v4\" /> <path d=\"M22 5h-4\" /> <path d=\"M4 17v2\" /> <path d=\"M5 18H3\" />", "copy": "<rect width=\"14\" height=\"14\" x=\"8\" y=\"8\" rx=\"2\" ry=\"2\" /> <path d=\"M4 16c-1.1 0-2-.9-2-2V4c0-1.1.9-2 2-2h10c1.1 0 2 .9 2 2\" />", "image": "<rect width=\"18\" height=\"18\" x=\"3\" y=\"3\" rx=\"2\" ry=\"2\" /> <circle cx=\"9\" cy=\"9\" r=\"2\" /> <path d=\"m21 15-3.086-3.086a2 2 0 0 0-2.828 0L6 21\" />", "save": "<path d=\"M15.2 3a2 2 0 0 1 1.4.6l3.8 3.8a2 2 0 0 1 .6 1.4V19a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2z\" /> <path d=\"M17 21v-7a1 1 0 0 0-1-1H8a1 1 0 0 0-1 1v7\" /> <path d=\"M7 3v4a1 1 0 0 0 1 1h7\" />", "user-round": "<circle cx=\"12\" cy=\"8\" r=\"5\" /> <path d=\"M20 21a8 8 0 0 0-16 0\" />", "circle-play": "<circle cx=\"12\" cy=\"12\" r=\"10\" /> <polygon points=\"10 8 16 12 10 16 10 8\" />", "circle-check": "<circle cx=\"12\" cy=\"12\" r=\"10\" /> <path d=\"m9 12 2 2 4-4\" />", "triangle-alert": "<path d=\"m21.73 18-8-14a2 2 0 0 0-3.48 0l-8 14A2 2 0 0 0 4 21h16a2 2 0 0 0 1.73-3\" /> <path d=\"M12 9v4\" /> <path d=\"M12 17h.01\" />", "circle-alert": "<circle cx=\"12\" cy=\"12\" r=\"10\" /> <line x1=\"12\" x2=\"12\" y1=\"8\" y2=\"12\" /> <line x1=\"12\" x2=\"12.01\" y1=\"16\" y2=\"16\" />", "chevron-right": "<path d=\"m9 18 6-6-6-6\" />", "trash-2": "<path d=\"M3 6h18\" /> <path d=\"M19 6v14c0 1-1 2-2 2H7c-1 0-2-1-2-2V6\" /> <path d=\"M8 6V4c0-1 1-2 2-2h4c1 0 2 1 2 2v2\" /> <line x1=\"10\" x2=\"10\" y1=\"11\" y2=\"17\" /> <line x1=\"14\" x2=\"14\" y1=\"11\" y2=\"17\" />", "info": "<circle cx=\"12\" cy=\"12\" r=\"10\" /> <path d=\"M12 16v-4\" /> <path d=\"M12 8h.01\" />", "refresh-cw": "<path d=\"M3 12a9 9 0 0 1 9-9 9.75 9.75 0 0 1 6.74 2.74L21 8\" /> <path d=\"M21 3v5h-5\" /> <path d=\"M21 12a9 9 0 0 1-9 9 9.75 9.75 0 0 1-6.74-2.74L3 16\" /> <path d=\"M8 16H3v5\" />", "flip-horizontal-2": "<path d=\"m3 7 5 5-5 5V7\" /> <path d=\"m21 7-5 5 5 5V7\" /> <path d=\"M12 20v2\" /> <path d=\"M12 14v2\" /> <path d=\"M12 8v2\" /> <path d=\"M12 2v2\" />", "activity": "<path d=\"M22 12h-2.48a2 2 0 0 0-1.93 1.46l-2.35 8.36a.25.25 0 0 1-.48 0L9.24 2.18a.25.25 0 0 0-.48 0l-2.35 8.36A2 2 0 0 1 4.49 12H2\" />", "calendar": "<path d=\"M8 2v4\" /> <path d=\"M16 2v4\" /> <rect width=\"18\" height=\"18\" x=\"3\" y=\"4\" rx=\"2\" /> <path d=\"M3 10h18\" />", "shield-check": "<path d=\"M20 13c0 5-3.5 7.5-7.66 8.95a1 1 0 0 1-.67-.01C7.5 20.5 4 18 4 13V6a1 1 0 0 1 1-1c2 0 4.5-1.2 6.24-2.72a1.17 1.17 0 0 1 1.52 0C14.51 3.81 17 5 19 5a1 1 0 0 1 1 1z\" /> <path d=\"m9 12 2 2 4-4\" />", "minus": "<path d=\"M5 12h14\" />", "maximize": "<path d=\"M8 3H5a2 2 0 0 0-2 2v3\" /> <path d=\"M21 8V5a2 2 0 0 0-2-2h-3\" /> <path d=\"M3 16v3a2 2 0 0 0 2 2h3\" /> <path d=\"M16 21h3a2 2 0 0 0 2-2v-3\" />", "zoom-in": "<circle cx=\"11\" cy=\"11\" r=\"8\" /> <line x1=\"21\" x2=\"16.65\" y1=\"21\" y2=\"16.65\" /> <line x1=\"11\" x2=\"11\" y1=\"8\" y2=\"14\" /> <line x1=\"8\" x2=\"14\" y1=\"11\" y2=\"11\" />", "download": "<path d=\"M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4\" /> <polyline points=\"7 10 12 15 17 10\" /> <line x1=\"12\" x2=\"12\" y1=\"15\" y2=\"3\" />", "upload": "<path d=\"M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4\" /> <polyline points=\"17 8 12 3 7 8\" /> <line x1=\"12\" x2=\"12\" y1=\"3\" y2=\"15\" />", "hand": "<path d=\"M18 11V6a2 2 0 0 0-2-2a2 2 0 0 0-2 2\" /> <path d=\"M14 10V4a2 2 0 0 0-2-2a2 2 0 0 0-2 2v2\" /> <path d=\"M10 10.5V6a2 2 0 0 0-2-2a2 2 0 0 0-2 2v8\" /> <path d=\"M18 8a2 2 0 1 1 4 0v6a8 8 0 0 1-8 8h-2c-2.8 0-4.5-.86-5.99-2.34l-3.6-3.6a2 2 0 0 1 2.83-2.82L7 15\" />", "user-check": "<path d=\"M16 21v-2a4 4 0 0 0-4-4H6a4 4 0 0 0-4 4v2\" /> <circle cx=\"9\" cy=\"7\" r=\"4\" /> <polyline points=\"16 11 18 13 22 9\" />", "circle-dashed": "<path d=\"M10.1 2.182a10 10 0 0 1 3.8 0\" /> <path d=\"M13.9 21.818a10 10 0 0 1-3.8 0\" /> <path d=\"M17.609 3.721a10 10 0 0 1 2.69 2.7\" /> <path d=\"M2.182 13.9a10 10 0 0 1 0-3.8\" /> <path d=\"M20.279 17.609a10 10 0 0 1-2.7 2.69\" /> <path d=\"M21.818 10.1a10 10 0 0 1 0 3.8\" /> <path d=\"M3.721 6.391a10 10 0 0 1 2.7-2.69\" /> <path d=\"M6.391 20.279a10 10 0 0 1-2.69-2.7\" />"};
+const ICONS={"house": "<path d=\"M15 21v-8a1 1 0 0 0-1-1h-4a1 1 0 0 0-1 1v8\" /> <path d=\"M3 10a2 2 0 0 1 .709-1.528l7-5.999a2 2 0 0 1 2.582 0l7 5.999A2 2 0 0 1 21 10v9a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2z\" />", "users": "<path d=\"M16 21v-2a4 4 0 0 0-4-4H6a4 4 0 0 0-4 4v2\" /> <circle cx=\"9\" cy=\"7\" r=\"4\" /> <path d=\"M22 21v-2a4 4 0 0 0-3-3.87\" /> <path d=\"M16 3.13a4 4 0 0 1 0 7.75\" />", "scan-line": "<path d=\"M3 7V5a2 2 0 0 1 2-2h2\" /> <path d=\"M17 3h2a2 2 0 0 1 2 2v2\" /> <path d=\"M21 17v2a2 2 0 0 1-2 2h-2\" /> <path d=\"M7 21H5a2 2 0 0 1-2-2v-2\" /> <path d=\"M7 12h10\" />", "history": "<path d=\"M3 12a9 9 0 1 0 9-9 9.75 9.75 0 0 0-6.74 2.74L3 8\" /> <path d=\"M3 3v5h5\" /> <path d=\"M12 7v5l4 2\" />", "settings": "<path d=\"M12.22 2h-.44a2 2 0 0 0-2 2v.18a2 2 0 0 1-1 1.73l-.43.25a2 2 0 0 1-2 0l-.15-.08a2 2 0 0 0-2.73.73l-.22.38a2 2 0 0 0 .73 2.73l.15.1a2 2 0 0 1 1 1.72v.51a2 2 0 0 1-1 1.74l-.15.09a2 2 0 0 0-.73 2.73l.22.38a2 2 0 0 0 2.73.73l.15-.08a2 2 0 0 1 2 0l.43.25a2 2 0 0 1 1 1.73V20a2 2 0 0 0 2 2h.44a2 2 0 0 0 2-2v-.18a2 2 0 0 1 1-1.73l.43-.25a2 2 0 0 1 2 0l.15.08a2 2 0 0 0 2.73-.73l.22-.39a2 2 0 0 0-.73-2.73l-.15-.08a2 2 0 0 1-1-1.74v-.5a2 2 0 0 1 1-1.74l.15-.09a2 2 0 0 0 .73-2.73l-.22-.38a2 2 0 0 0-2.73-.73l-.15.08a2 2 0 0 1-2 0l-.43-.25a2 2 0 0 1-1-1.73V4a2 2 0 0 0-2-2z\" /> <circle cx=\"12\" cy=\"12\" r=\"3\" />", "camera": "<path d=\"M14.5 4h-5L7 7H4a2 2 0 0 0-2 2v9a2 2 0 0 0 2 2h16a2 2 0 0 0 2-2V9a2 2 0 0 0-2-2h-3l-2.5-3z\" /> <circle cx=\"12\" cy=\"13\" r=\"3\" />", "chevron-left": "<path d=\"m15 18-6-6 6-6\" />", "x": "<path d=\"M18 6 6 18\" /> <path d=\"m6 6 12 12\" />", "plus": "<path d=\"M5 12h14\" /> <path d=\"M12 5v14\" />", "sparkles": "<path d=\"M9.937 15.5A2 2 0 0 0 8.5 14.063l-6.135-1.582a.5.5 0 0 1 0-.962L8.5 9.936A2 2 0 0 0 9.937 8.5l1.582-6.135a.5.5 0 0 1 .963 0L14.063 8.5A2 2 0 0 0 15.5 9.937l6.135 1.581a.5.5 0 0 1 0 .964L15.5 14.063a2 2 0 0 0-1.437 1.437l-1.582 6.135a.5.5 0 0 1-.963 0z\" /> <path d=\"M20 3v4\" /> <path d=\"M22 5h-4\" /> <path d=\"M4 17v2\" /> <path d=\"M5 18H3\" />", "copy": "<rect width=\"14\" height=\"14\" x=\"8\" y=\"8\" rx=\"2\" ry=\"2\" /> <path d=\"M4 16c-1.1 0-2-.9-2-2V4c0-1.1.9-2 2-2h10c1.1 0 2 .9 2 2\" />", "image": "<rect width=\"18\" height=\"18\" x=\"3\" y=\"3\" rx=\"2\" ry=\"2\" /> <circle cx=\"9\" cy=\"9\" r=\"2\" /> <path d=\"m21 15-3.086-3.086a2 2 0 0 0-2.828 0L6 21\" />", "save": "<path d=\"M15.2 3a2 2 0 0 1 1.4.6l3.8 3.8a2 2 0 0 1 .6 1.4V19a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2z\" /> <path d=\"M17 21v-7a1 1 0 0 0-1-1H8a1 1 0 0 0-1 1v7\" /> <path d=\"M7 3v4a1 1 0 0 0 1 1h7\" />", "user-round": "<circle cx=\"12\" cy=\"8\" r=\"5\" /> <path d=\"M20 21a8 8 0 0 0-16 0\" />", "circle-play": "<circle cx=\"12\" cy=\"12\" r=\"10\" /> <polygon points=\"10 8 16 12 10 16 10 8\" />", "circle-check": "<circle cx=\"12\" cy=\"12\" r=\"10\" /> <path d=\"m9 12 2 2 4-4\" />", "triangle-alert": "<path d=\"m21.73 18-8-14a2 2 0 0 0-3.48 0l-8 14A2 2 0 0 0 4 21h16a2 2 0 0 0 1.73-3\" /> <path d=\"M12 9v4\" /> <path d=\"M12 17h.01\" />", "circle-alert": "<circle cx=\"12\" cy=\"12\" r=\"10\" /> <line x1=\"12\" x2=\"12\" y1=\"8\" y2=\"12\" /> <line x1=\"12\" x2=\"12.01\" y1=\"16\" y2=\"16\" />", "chevron-right": "<path d=\"m9 18 6-6-6-6\" />", "trash-2": "<path d=\"M3 6h18\" /> <path d=\"M19 6v14c0 1-1 2-2 2H7c-1 0-2-1-2-2V6\" /> <path d=\"M8 6V4c0-1 1-2 2-2h4c1 0 2 1 2 2v2\" /> <line x1=\"10\" x2=\"10\" y1=\"11\" y2=\"17\" /> <line x1=\"14\" x2=\"14\" y1=\"11\" y2=\"17\" />", "info": "<circle cx=\"12\" cy=\"12\" r=\"10\" /> <path d=\"M12 16v-4\" /> <path d=\"M12 8h.01\" />", "refresh-cw": "<path d=\"M3 12a9 9 0 0 1 9-9 9.75 9.75 0 0 1 6.74 2.74L21 8\" /> <path d=\"M21 3v5h-5\" /> <path d=\"M21 12a9 9 0 0 1-9 9 9.75 9.75 0 0 1-6.74-2.74L3 16\" /> <path d=\"M8 16H3v5\" />", "flip-horizontal-2": "<path d=\"m3 7 5 5-5 5V7\" /> <path d=\"m21 7-5 5 5 5V7\" /> <path d=\"M12 20v2\" /> <path d=\"M12 14v2\" /> <path d=\"M12 8v2\" /> <path d=\"M12 2v2\" />", "activity": "<path d=\"M22 12h-2.48a2 2 0 0 0-1.93 1.46l-2.35 8.36a.25.25 0 0 1-.48 0L9.24 2.18a.25.25 0 0 0-.48 0l-2.35 8.36A2 2 0 0 1 4.49 12H2\" />", "calendar": "<path d=\"M8 2v4\" /> <path d=\"M16 2v4\" /> <rect width=\"18\" height=\"18\" x=\"3\" y=\"4\" rx=\"2\" /> <path d=\"M3 10h18\" />", "shield-check": "<path d=\"M20 13c0 5-3.5 7.5-7.66 8.95a1 1 0 0 1-.67-.01C7.5 20.5 4 18 4 13V6a1 1 0 0 1 1-1c2 0 4.5-1.2 6.24-2.72a1.17 1.17 0 0 1 1.52 0C14.51 3.81 17 5 19 5a1 1 0 0 1 1 1z\" /> <path d=\"m9 12 2 2 4-4\" />", "minus": "<path d=\"M5 12h14\" />", "maximize": "<path d=\"M8 3H5a2 2 0 0 0-2 2v3\" /> <path d=\"M21 8V5a2 2 0 0 0-2-2h-3\" /> <path d=\"M3 16v3a2 2 0 0 0 2 2h3\" /> <path d=\"M16 21h3a2 2 0 0 0 2-2v-3\" />", "zoom-in": "<circle cx=\"11\" cy=\"11\" r=\"8\" /> <line x1=\"21\" x2=\"16.65\" y1=\"21\" y2=\"16.65\" /> <line x1=\"11\" x2=\"11\" y1=\"8\" y2=\"14\" /> <line x1=\"8\" x2=\"14\" y1=\"11\" y2=\"11\" />", "download": "<path d=\"M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4\" /> <polyline points=\"7 10 12 15 17 10\" /> <line x1=\"12\" x2=\"12\" y1=\"15\" y2=\"3\" />", "upload": "<path d=\"M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4\" /> <polyline points=\"17 8 12 3 7 8\" /> <line x1=\"12\" x2=\"12\" y1=\"3\" y2=\"15\" />", "hand": "<path d=\"M18 11V6a2 2 0 0 0-2-2a2 2 0 0 0-2 2\" /> <path d=\"M14 10V4a2 2 0 0 0-2-2a2 2 0 0 0-2 2v2\" /> <path d=\"M10 10.5V6a2 2 0 0 0-2-2a2 2 0 0 0-2 2v8\" /> <path d=\"M18 8a2 2 0 1 1 4 0v6a8 8 0 0 1-8 8h-2c-2.8 0-4.5-.86-5.99-2.34l-3.6-3.6a2 2 0 0 1 2.83-2.82L7 15\" />", "user-check": "<path d=\"M16 21v-2a4 4 0 0 0-4-4H6a4 4 0 0 0-4 4v2\" /> <circle cx=\"9\" cy=\"7\" r=\"4\" /> <polyline points=\"16 11 18 13 22 9\" />", "circle-dashed": "<path d=\"M10.1 2.182a10 10 0 0 1 3.8 0\" /> <path d=\"M13.9 21.818a10 10 0 0 1-3.8 0\" /> <path d=\"M17.609 3.721a10 10 0 0 1 2.69 2.7\" /> <path d=\"M2.182 13.9a10 10 0 0 1 0-3.8\" /> <path d=\"M20.279 17.609a10 10 0 0 1-2.7 2.69\" /> <path d=\"M21.818 10.1a10 10 0 0 1 0 3.8\" /> <path d=\"M3.721 6.391a10 10 0 0 1 2.7-2.69\" /> <path d=\"M6.391 20.279a10 10 0 0 1-2.69-2.7\" />", "play": "<polygon points=\"6 3 20 12 6 21 6 3\" />"};
 const ic=n=>`<svg class="ic" viewBox="0 0 24 24" aria-hidden="true">${ICONS[n]||''}</svg>`;
 function hydrate(root){(root||document).querySelectorAll('i[data-ic]').forEach(el=>{el.outerHTML=ic(el.dataset.ic)})}
 
@@ -1234,7 +1260,7 @@ const hasWork=()=>!!(V.front.img||V.side.img||$('cname').value.trim()||$('cmemo'
 function resetMeasure(name){
  ['front','side'].forEach(v=>{Object.assign(V[v],{img:null,w:600,h:900,pts:{},sample:false,busy:false});setState(v,'idle')});
  V.side.facing=1;$('facing').textContent='右向き';
- $('cname').value=name||'';$('cmemo').value='';$('cdate').value=today();$('m-demo').hidden=true;SAVED_T=0;seg4View='front';resView='front';
+ $('cname').value=name||'';$('cmemo').value='';$('cheight').value='';setAge('adult');{const h=name&&[...HIST].reverse().find(x=>x.name===name);if(h){if(h.age)setAge(h.age);if(h.height)$('cheight').value=h.height}}$('cdate').value=today();$('m-demo').hidden=true;SAVED_T=0;seg4View='front';resView='front';
  render('front');render('side');update();
 }
 async function startNew(name){
@@ -1460,7 +1486,7 @@ new ResizeObserver(()=>{if(STEP===5)drawResult()}).observe($('res-stage'));
 const reduce=matchMedia('(prefers-reduced-motion: reduce)').matches;
 function enterResult(){
  const {sc,done}=update();if(!done)return;
- $('b3-k').value=1;render3d();
+ $('b3-k').value=1;render3d();try{renderDetail()}catch(e){console.error(e)}
  const C=326.7,g=$('g-val');
  g.style.stroke=sc>=85?'var(--success)':sc>=65?'var(--primary)':'var(--warning)';
  const nm=$('cname').value.trim();$('res-who').textContent=(nm?nm+' 様':'')+'　'+($('cdate').value||today());
@@ -1534,7 +1560,7 @@ function renderCmp(){
 }
 
 /* 新しい版が出ていたら自動で読み込み直す（ブラウザに古い画面が残るのを防ぐ） */
-const APP_VER='202612201129';
+const APP_VER='202612211548';
 fetch('version.json?t='+Date.now(),{cache:'no-store'}).then(r=>r.ok?r.json():null).then(j=>{
  if(j&&j.v&&j.v!==APP_VER){const k='miel-reload-'+j.v;try{if(sessionStorage.getItem(k))return;sessionStorage.setItem(k,'1')}catch(e){}
   const u=new URL(location.href);u.searchParams.set('v',j.v);location.replace(u.toString())}
@@ -1658,6 +1684,153 @@ $('bk-file').addEventListener('change',async e=>{
 });
 renderBk();
 {const m=sessionStorage.getItem('miel-restored');if(m){sessionStorage.removeItem('miel-restored');setTimeout(()=>toast(m,'ok'),300)}}
+
+/* ===== 年代・身長 ===== */
+const AGES=[['kid','小学生以下'],['teen','中学・高校生'],['adult','大人'],['senior','シニア（65歳〜）']];
+const AGE_H={kid:135,teen:160,adult:165,senior:158};
+function AGEV(){const b=document.querySelector('#cage [aria-pressed=true]');return b?b.dataset.age:'adult'}
+function HGTV(){const v=parseFloat($('cheight').value);return v>=80&&v<=220?v:null}
+function setAge(a){document.querySelectorAll('#cage button').forEach(b=>b.setAttribute('aria-pressed',b.dataset.age===a))}
+$('cage').innerHTML=AGES.map(([k,l])=>`<button type="button" data-age="${k}" aria-pressed="${k==='adult'}">${l}</button>`).join('');
+$('cage').addEventListener('click',e=>{const b=e.target.closest('[data-age]');if(!b)return;setAge(b.dataset.age);if(V.front.img||V.side.img)update()});
+$('cheight').addEventListener('change',()=>{if(V.front.img||V.side.img)update()});
+$('cname').addEventListener('change',()=>{const n=$('cname').value.trim();const h=[...HIST].reverse().find(x=>x.name===n);if(!h)return;if(h.age)setAge(h.age);if(h.height&&!$('cheight').value)$('cheight').value=h.height});
+
+/* ===== 姿勢の詳細（カルティ型の項目） ===== */
+const PTS=v=>V[v].pts;
+function pxPerCm(view){
+ const p=PTS(view),H=HGTV()||AGE_H[AGEV()],r=AGEV()==='kid'?.80:.83;
+ const top=view==='front'?(p.earL&&p.earR&&mid(p.earL,p.earR)):p.ear,bot=view==='front'?(p.ankL&&p.ankR&&mid(p.ankL,p.ankR)):p.ank;
+ if(!top||!bot||outKeys(view).some(k=>/ank/.test(k)))return null;
+ return Math.abs(bot[1]-top[1])/(H*r);
+}
+/* 側面の背中の輪郭から、背中の丸み（猫背）と腰の反りの深さを測る（服の形の影響を受ける参考値） */
+function backProfile(){
+ const v=V.side,p=v.pts,F=v.facing||1,m=v.mask;
+ if(!m||!p.sh||!p.hip||!p.ear)return null;
+ try{
+  const w=m.width,h=m.height,L=p.hip[1]-p.sh[1];if(L<40)return null;
+  const y0=Math.max(0,Math.round(p.sh[1]-.3*L)),y1=Math.min(h-1,Math.round(p.hip[1]+.3*L));
+  const d=m.getContext('2d').getImageData(0,y0,w,y1-y0+1).data,on=(x,y)=>x>=0&&x<w&&d[((y-y0)*w+x)*4]>127;
+  const rows=[];
+  for(let y=y0;y<=y1;y++){
+   const t=(y-p.sh[1])/L,cx=Math.round(t<=0?p.sh[0]:t>=1?p.hip[0]:p.sh[0]+(p.hip[0]-p.sh[0])*t);
+   if(!on(cx,y))continue;let k=0;while(k<L&&on(cx-F*k,y))k++;
+   if(k<L)rows.push([t,k]);
+  }
+  if(rows.length<20)return null;
+  const sm=rows.map((r,i)=>{let s=0,n=0;for(let j=Math.max(0,i-3);j<=Math.min(rows.length-1,i+3);j++){s+=rows[j][1];n++}return [r[0],s/n]});
+  const pick=(a,b,f)=>sm.filter(r=>r[0]>=a&&r[0]<=b).reduce((x,r)=>x==null||f(r[1],x[1])?r:x,null);
+  const P1=pick(0,.5,(a,b)=>a>b),P2=pick(.85,1.3,(a,b)=>a>b);if(!P1||!P2)return null;
+  const Lv=pick(P1[0],P2[0],(a,b)=>a<b),N=pick(-.3,-.12,(a,b)=>a<b);if(!Lv)return null;
+  const chord=(A,B,t)=>A[1]+(B[1]-A[1])*(t-A[0])/((B[0]-A[0])||1);
+  const lord=chord(P1,P2,Lv[0])-Lv[1],kyph=N?P1[1]-chord(N,Lv,P1[0]):null;
+  return {lord,kyph};
+ }catch(e){return null}
+}
+function detailItems(){
+ const out={front:[],side:[]},f=PTS('front'),s=PTS('side'),ms=metrics(),g=id=>ms.find(m=>m.id===id);
+ const add=(view,o)=>{if(o&&o.val!=null&&isFinite(o.val))out[view].push(o)};
+ if(['earL','earR','shL','shR','hipL','hipR'].every(k=>f[k])){
+  const sx=Math.sign(f.shL[0]-f.shR[0])||1,em=mid(f.earL,f.earR),sm=mid(f.shL,f.shR),hm=mid(f.hipL,f.hipR),am=f.ankL&&f.ankR&&!outKeys('front').some(k=>/ank/.test(k))?mid(f.ankL,f.ankR):null,cm=pxPerCm('front');
+  const tv=(t,b)=>Math.atan2((t[0]-b[0])*sx,(b[1]-t[1])||1)*D,th=(L,R)=>Math.atan2(L[1]-R[1],Math.abs(L[0]-R[0])||1)*D;
+  const LR=['右','ずれなし','左'];
+  if(am)add('front',{id:'f_all',name:'全身の左右傾き',val:tv(em,am),u:'°',a:1,b:2,lab:LR,grp:'lr'});
+  add('front',{id:'f_up',name:'上半身の左右傾き',val:tv(sm,hm),u:'°',a:1.5,b:3,lab:LR,grp:'lr'});
+  if(am)add('front',{id:'f_low',name:'下半身の左右傾き',val:tv(hm,am),u:'°',a:1,b:2,lab:LR,grp:'lr'});
+  add('front',{id:'f_head',name:'頭の左右傾き',val:th(f.earL,f.earR),u:'°',a:2,b:4,lab:LR,grp:'head'});
+  if(cm)add('front',{id:'f_neck',name:'首の左右位置ずれ',val:(em[0]-sm[0])*sx/cm,u:'cm',a:1,b:2,lab:LR,grp:'head'});
+  if(cm)add('front',{id:'f_sh',name:'肩の高さずれ',val:(f.shL[1]-f.shR[1])/cm,u:'cm',a:1,b:2,lab:['右が低い','そろっている','左が低い'],grp:'sh'});
+  if(cm)add('front',{id:'f_chest',name:'胸の左右位置ずれ',val:(sm[0]-hm[0])*sx/cm,u:'cm',a:1,b:2,lab:LR,grp:'lr'});
+  add('front',{id:'f_hipt',name:'腰の左右傾き',val:th(f.hipL,f.hipR),u:'°',a:2,b:3.5,lab:['右が低い','そろっている','左が低い'],grp:'pelvis'});
+  if(am&&cm)add('front',{id:'f_hipx',name:'腰の左右位置ずれ',val:(hm[0]-am[0])*sx/cm,u:'cm',a:1,b:2,lab:LR,grp:'lr'});
+  const k=g('knee');if(k)add('front',{id:'f_ox',name:'O脚・X脚の度合い',val:/O脚/.test(k.dir)?k.val:/X脚/.test(k.dir)?-k.val:0,u:'%',a:3,b:6,lab:['X脚','まっすぐ','O脚'],grp:'knee'});
+ }
+ if(['ear','sh','hip'].every(k=>s[k])){
+  const F=V.side.facing||1,an=s.ank&&!outKeys('side').some(k=>/ank/.test(k))?s.ank:null,cm=pxPerCm('side');
+  const tv=(t,b)=>Math.atan2((t[0]-b[0])*F,(b[1]-t[1])||1)*D,FB=['後','ずれなし','前'];
+  if(an)add('side',{id:'s_all',name:'全身の前後傾き',val:tv(s.ear,an),u:'°',a:1.5,b:3,lab:FB,grp:'fb'});
+  add('side',{id:'s_up',name:'上半身の前後傾き',val:tv(s.sh,s.hip),u:'°',a:5,b:10,lab:FB,grp:'trunk'});
+  if(an)add('side',{id:'s_low',name:'下半身の前後傾き',val:tv(s.hip,an),u:'°',a:5,b:9,lab:FB,grp:'fb'});
+  if(!cm){const hf=g('cva')||g('headFwd');if(hf)add('side',{id:'s_headf',name:hf.name,val:hf.id==='cva'?Math.max(0,50-hf.val):hf.val,u:'°',a:hf.id==='cva'?6:10,b:hf.id==='cva'?12:20,lab:['','ずれなし','前'],one:1,grp:'head'})}
+  if(cm)add('side',{id:'s_headx',name:'頭の前後位置ずれ',val:(s.ear[0]-s.sh[0])*F/cm,u:'cm',a:3,b:6,lab:FB,grp:'head'});
+  const bp=backProfile(),cs=cm||(Math.abs((s.ank||s.hip)[1]-s.ear[1])/((HGTV()||AGE_H[AGEV()])*(s.ank?.83:.45)));
+  if(bp&&bp.kyph!=null)add('side',{id:'s_kyph',name:'背中の丸み（猫背）',val:Math.max(0,bp.kyph/cs),u:'cm',a:4,b:7,lab:['','まっすぐ','丸み'],one:1,ref:1,grp:'trunk'});
+  if(bp)add('side',{id:'s_lord',name:'腰の反り（反り腰）',val:Math.max(0,bp.lord/cs),u:'cm',a:4,b:7,lab:['','ふつう','反り'],one:1,ref:1,grp:'lumbar'});
+  if(an&&cm)add('side',{id:'s_hipx',name:'腰の前後位置ずれ',val:(s.hip[0]-an[0])*F/cm,u:'cm',a:4,b:7,lab:FB,grp:'fb'});
+  const k=g('kneeS');if(k)add('side',{id:'s_knee',name:'膝の曲がり度合い',val:/反/.test(k.dir)?-k.val:k.val,u:'°',a:5,b:10,lab:['反り（過伸展）','まっすぐ','曲がり'],grp:'knee'});
+ }
+ for(const v of ['front','side'])out[v].forEach(o=>{const x=Math.abs(o.val);o.lv=x<o.a?0:x<o.b?1:2;o.cell=x<o.a*.4?0:x<o.a?1:x<o.b?2:3;o.sg=o.val<0?-1:1});
+ return out;
+}
+function fmtV(o){const x=Math.abs(o.val);return (x<10?x.toFixed(1):Math.round(x))+(o.u==='°'?'度':o.u)}
+function barRow(o){
+ const c=o.cell,pos=o.one?c:o.sg*c,cells=[];
+ for(let i=-3;i<=3;i++)cells.push(`<i class="${i===pos?'on l'+o.lv:''}${i===0?' z':''}${o.one&&i<0?' x':''}"></i>`);
+ const side=c?(o.one?o.lab[2]:o.lab[o.sg>0?2:0]):'';
+ return `<div class="dr${o.one?' one':''}"><span class="dn">${esc(o.name)}${o.ref?'<small>参考</small>':''}</span><span class="dv${o.lv?' l'+o.lv:''}">${c?`${esc(side)} ${fmtV(o)}`:'ずれなし'}</span><span class="db">${cells.join('')}</span></div>`;
+}
+/* 気になる点：年代で言葉を選ぶ（子どもには体型・見た目の話をしない） */
+const CMT={
+ lr:{base:s=>`体が${s}側に傾いています。左右のどちらかに体重をかけて立つ癖があるかもしれません。`,kid:'走ったり跳んだりするときの軸のブレにつながりやすい傾きです。利き手・利き足ばかりを使わず、左右均等に体を使う遊びや運動を取り入れましょう。',teen:'競技では軸のブレや、片側だけに負担がかかる原因になりやすい傾きです。左右差を意識したウォーミングアップがおすすめです。',adult:'荷物をいつも同じ側で持つ、脚を組むなど、日常の癖を見直すと良いでしょう。',senior:'歩くときのふらつきにつながることもあります。両足に均等に体重を乗せて立つ練習から始めましょう。'},
+ head:{base:s=>`頭が${s}側に寄って（傾いて）います。首まわりの筋肉の使い方に左右差があるかもしれません。`,kid:'勉強やゲームのときに、頭を片側に傾ける癖がないか見てあげてください。',teen:'スマホや勉強の姿勢で、頭を片側に傾ける癖がないか見直しましょう。',adult:'スマホやデスクワークの姿勢、荷物の持ち手を見直すと良いでしょう。',senior:'首を左右ゆっくり回すなど、無理のない範囲で動かしましょう。'},
+ sh:{base:s=>`${s}側の肩が下がっています。`,kid:'投げる・打つなど片側だけを使う動きが多いと、左右差が出やすくなります。反対側も使う運動を取り入れましょう。',teen:'利き腕ばかりを使う競技では左右差が出やすい部分です。反対側のストレッチや補強運動を取り入れましょう。',adult:'カバンを同じ肩にかける癖がないか見直しましょう。',senior:'肩まわりをゆっくり回す体操を習慣にすると良いでしょう。'},
+ pelvis:{base:s=>`骨盤（腰）の${s}側が下がっています。`,kid:'片足重心で立つ癖があると出やすい傾きです。片足立ちを左右同じ時間行うバランス遊びがおすすめです。',teen:'走るときの軸のブレや、片側の脚に負担が偏る原因になりやすいので、左右差を意識しましょう。',adult:'片足に体重をかけて立つ、脚を組むなどの癖を見直すと良いでしょう。',senior:'立つときは両足に均等に体重を乗せることを意識しましょう。'},
+ knee:{base:s=>s,kid:'成長期は膝まわりに負担がかかりやすい時期です。運動後に膝の痛みが続くときは、無理をせず医療機関に相談してください。',teen:'着地や切り返しで膝に負担がかかりやすい形です。着地のときに膝が内側に入らないよう意識しましょう。',adult:'太ももやお尻の筋肉のバランスを整える運動がおすすめです。',senior:'膝の負担を減らすため、太ももの筋肉を鍛える運動を無理のない範囲で続けましょう。'},
+ trunk:{base:s=>s,kid:'背中が丸まりやすい姿勢です。勉強やゲームのときの座り方を見てあげてください。',teen:'スマホや勉強の姿勢で背中が丸まりやすい状態です。胸を開くストレッチを取り入れましょう。',adult:'デスクワークやスマホの時間が長いと出やすい姿勢です。胸を開くストレッチがおすすめです。',senior:'背中が丸まると目線が下がり、歩きにくさにつながることもあります。胸を開く体操を続けましょう。'},
+ back:{base:s=>s,kid:'お腹の力が抜けて、腰で体を支えやすい立ち方です。お腹に軽く力を入れて、まっすぐ立つ練習をしてみましょう。',teen:'お腹の力が抜けて、腰で体を支えやすい立ち方です。体幹トレーニングで、お腹とお尻の筋肉を使う意識を持ちましょう。',adult:'お腹の力が抜けて、腰で体を支えやすい立ち方です。体幹（お腹まわり）の筋力をつける運動がおすすめです。',senior:'かかとに体重が乗りやすく、後ろにふらつきやすい立ち方です。無理のない範囲でお腹に力を入れて立つ練習をしましょう。'},
+ lumbar:{base:s=>s,kid:'腰を反らせて立つ癖があるかもしれません。お腹に軽く力を入れて立つ練習をしてみましょう。',teen:'腰を反らせる動きが多い競技では、腰に負担がかかりやすくなります。お腹とお尻の筋肉を使う意識を持ちましょう。',adult:'腰に負担がかかりやすい姿勢です。足の付け根のストレッチと、お腹の筋肉のトレーニングがおすすめです。',senior:'腰に負担がかかりやすい姿勢です。無理のない範囲で、お腹に力を入れて立つ練習をしましょう。'},
+ fb:{base:s=>s,kid:'立つときの重心の位置に癖があるかもしれません。かかととつま先に均等に体重を乗せる練習をしてみましょう。',teen:'重心の位置がずれていると、ダッシュや切り返しの動き出しに影響することがあります。',adult:'かかととつま先に均等に体重を乗せる意識で立つと良いでしょう。',senior:'重心が前後にずれると、つまずきやすくなることがあります。'}
+};
+function concernText(o){
+ const c=(o.id==='s_up'&&o.val<0?CMT.back:CMT[o.grp])||CMT.lr,side=o.lab[o.sg>0?2:0];let b;
+ if(o.id==='s_headf')b='頭が肩より前に出ています。';
+ else if(o.grp==='lr'||o.grp==='head')b=c.base(side);
+ else if(o.grp==='sh'||o.grp==='pelvis')b=c.base(o.sg>0?'左':'右');
+ else if(o.grp==='knee')b=o.id==='f_ox'?`${side}の傾向があります。`:`膝が${o.sg>0?'少し曲がって':'後ろに反って'}います。`;
+ else if(o.grp==='trunk')b=o.id==='s_kyph'?'背中が丸くなっています（猫背傾向）。':`上半身が${o.sg>0?'前':'後ろ'}に傾いています。`;
+ else if(o.grp==='lumbar')b='腰が反っています（反り腰傾向）。';
+ else b=`${o.name.replace(/の.*$/,'')}が${o.sg>0?'前':'後ろ'}にずれています。`;
+ return b+(c[AGEV()]||c.adult);
+}
+function renderDetail(){
+ const it=detailItems(),box=$('dtl');if(!box)return;
+ const sec=(view,title)=>{
+  const list=it[view];if(!list.length)return '';
+  const top=list.filter(o=>o.lv).sort((a,b)=>b.lv-a.lv||Math.abs(b.val)/b.b-Math.abs(a.val)/a.b).slice(0,2);
+  return `<div class="dsec"><h3>${title}</h3><div class="dgrid"><canvas class="dcv" data-v="${view}"></canvas><div class="dbars"><div class="dhead"><span></span><span></span><span class="dl"><em>${view==='front'?'右':'後'}</em><em>ずれなし</em><em>${view==='front'?'左':'前'}</em></span></div>${list.map(barRow).join('')}</div></div>`+
+   (top.length?top.map((o,i)=>`<div class="dc"><b>気になる点${'①②'[i]}</b><p>${esc(concernText(o))}</p></div>`).join(''):`<div class="dc ok"><b>大きなずれは見られません</b><p>今のバランスを保てるよう、定期的にチェックしていきましょう。</p></div>`)+'</div>';
+ };
+ box.innerHTML=sec('front','立位正面')+sec('side','立位側面')+`<p class="note">左右は、お客様から見た左右です。cmの値は${HGTV()?'入力された身長':'年代の平均的な身長（身長を入力すると正確になります）'}から換算した目安です。「参考」の項目は体の輪郭から測るため、服の形の影響を受けます。</p>`;
+ box.querySelectorAll('.dcv').forEach(cv=>{const v=cv.dataset.v,r=cv.getBoundingClientRect(),W=Math.max(120,Math.round(r.width||160)),H=Math.round(W*4/3),d=devicePixelRatio||1;cv.width=W*d;cv.height=H*d;cv.style.height=H+'px';const x=cv.getContext('2d');x.scale(d,d);try{drawView(v,x,W,H,false)}catch(e){}});
+ renderGaitEx(it);
+}
+/* ===== 歩き方の傾向とおすすめエクササイズ ===== */
+const EXV={
+ neck:['首の動きをよくする','0060SNtNUmE'],scap:['肩甲骨の動きをよくする','s36tfhGdmNI'],thor:['背中（胸椎）の動きをよくする','ooI2MeGCCbA'],
+ hip:['股関節の動きをよくする','3IUeVZMleGE'],hipsp:['股関節と背骨の動きをよくする','DuGwlxwg2Jw'],stab:['上半身と下半身の動きと、体の安定性を高める','4mnQeiPX_r4'],
+ core:['体幹（お腹まわり）の筋力をつける','b84_2gSwofY'],ankle:['足首をやわらかくする','luAu3o_ngvo']
+};
+function renderGaitEx(it){
+ const all=[...it.front,...it.side],has=g=>all.some(o=>o.grp===g&&o.lv),type=$('type').textContent||'';
+ let gait='バランスの良い歩き方',gd='今の姿勢のまま、かかとから着地してつま先で蹴り出せています。';
+ if(/猫背|ストレートネック/.test(type)||has('trunk')){gait='前かがみ歩き';gd='頭や上半身が前に出て、足より先に体が進みやすい歩き方の傾向です。'}
+ else if(/反り腰/.test(type)||has('lumbar')){gait='反り腰歩き';gd='腰を反らせたまま脚を前に出しやすく、お腹とお尻の筋肉が使われにくい歩き方の傾向です。'}
+ else if(/スウェイ|後傾/.test(type)){gait='後ろ重心歩き';gd='骨盤が前に出て上半身が後ろに残り、かかとに体重が乗りやすい歩き方の傾向です。'}
+ if(has('lr')||has('pelvis'))gd+='また、左右の傾きがあるため、体が左右に揺れやすい可能性があります。';
+ const gt=$('gait-type');if(gt)gt.innerHTML=`<span class="note">姿勢から考えられる歩き方の傾向（目安）</span><b>${esc(gait)}</b><p class="note">${esc(gd)}</p>`;
+ const pick=[];const P=k=>{if(!pick.includes(k))pick.push(k)};
+ if(has('head'))P('neck');if(has('trunk')||/猫背|ストレートネック/.test(type)){P('thor');P('scap')}
+ if(has('lumbar')||/反り腰/.test(type)){P('hipsp');P('core')}if(/スウェイ|後傾/.test(type)||has('fb')){P('hip');P('core')}
+ if(has('lr')||has('pelvis')||has('sh'))P('stab');if(has('knee'))P('ankle');
+ if(!pick.length){P('stab');P('core')}
+ const kid=AGEV()==='kid';
+ $('exs').innerHTML=pick.slice(0,3).map(k=>`<a class="ex" href="https://www.youtube.com/watch?v=${EXV[k][1]}" target="_blank" rel="noopener"><span class="ex-ic">${ic('play')}</span><span><b>${esc(EXV[k][0])}</b><small>スポーツ庁 改善エクササイズ（YouTube）</small></span>${ic('chevron-right')}</a>`).join('')+
+  `<ul class="ex-note"><li>エクササイズ中は呼吸を止めない</li><li>痛みが出ない範囲でゆっくり行う</li><li>頻度は2日に1回くらい</li>${kid?'<li>保護者や指導者と一緒に行いましょう</li>':''}</ul><p class="note">出典：<a href="https://www.mext.go.jp/sports/b_menu/sports/jsa_00091.html" target="_blank" rel="noopener">スポーツ庁 身体診断「セルフチェック」動画</a></p>`;
+}
+/* 年代に合わせた「負担がかかりやすい理由」 */
+const KID_RISK={head:'頭が傾いたままだと、首や肩の片側に負担がかかりやすくなります。',shoulder:'左右の肩の高さの差は、投げる・打つなどの動きの左右差につながりやすい部分です。',pelvis:'骨盤の左右差は、走るときの軸のブレにつながりやすい部分です。',center:'片足に体重が乗りやすい立ち方で、膝や足首の負担が偏ることがあります。',knee:'成長期は膝まわりに負担が出やすい時期です。痛みが続くときは医療機関に相談してください。',headFwd:'頭が前に出ると首や肩に負担がかかりやすくなります。勉強やゲームの姿勢を見直しましょう。',cva:'頭が前に出ると首や肩に負担がかかりやすくなります。勉強やゲームの姿勢を見直しましょう。',trunk:'背中が丸まった姿勢は、肩や腰に負担がかかりやすくなります。',pelvisS:'骨盤の前後の位置がずれると、腰に負担が集まりやすくなります。',kneeS:'成長期は膝まわりに負担が出やすい時期です。痛みが続くときは医療機関に相談してください。'};
+function ageRisk(m){const a=AGEV();return (a==='kid'||a==='teen')?KID_RISK[m.id]:null}
 
 }
 </script>
