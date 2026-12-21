@@ -12,8 +12,8 @@ function lvPanel(f,foe){let h=heroOf(f),st=(()=>{try{return routeStage(f)}catch(
  let name=h?stageOf(h.id,st).name:'',img=h?document.querySelector('#u'+h.uid+' img'):null,src=img?img.getAttribute('src'):'';
  let hp=h?h.hp:0,mx=h?h.max:1,sh=(f.shrines||[]).length,mp=f.mp||0,mmax=f.max||mp;
  let dots=(n,m)=>Array.from({length:Math.max(m,n)},(_,i)=>'<i class="'+(i<n?'on':'')+'"></i>').join('');
- return '<div class="who"><div class="av" style="background-image:url(\''+lvEsc(src)+'\')"></div><div><small>'+(foe?'CPU':'あなた')+'</small><b>'+lvEsc(name)+'</b></div><div class="life"><small>体力</small>'+hp+'</div></div>'+
-  '<div class="bar"><i style="width:'+Math.max(0,Math.min(100,hp/mx*100))+'%"></i></div>'+
+ return '<div class="who"><div class="av" style="background-image:url(\''+lvEsc(src)+'\')"></div><div><small>'+(foe?'CPU':'あなた')+'</small><b>'+lvEsc(name)+'</b></div></div>'+
+  '<div class="lhp"><span>体力</span><b>'+hp+'<small>/'+mx+'</small></b></div><div class="bar"><i style="width:'+Math.max(0,Math.min(100,hp/mx*100))+'%"></i></div>'+
   '<div class="row"><span>神殿</span><span class="dots sh">'+dots(sh,3)+'</span></div>'+
   '<div class="row"><span>神力 '+mp+'/'+mmax+'</span><span class="dots">'+dots(mp,mmax)+'</span></div>'}
 function lvDetail(){let f=null,u=null,html='',name='',kind='',live='',txt='',atk=null,hp=null,mx=null,where='';
@@ -47,7 +47,7 @@ function lvApply(){let ar=document.querySelector('.arena.duel.v2');let on=!!ar&&
  if(!ar)return;ar.classList.toggle('lv3',!!on);if(!on)return;lvFit(ar);
  const put=(cls,html)=>{let e=ar.querySelector(':scope>.'+cls.replace(/ /g,'.'));if(!e){e=document.createElement('div');e.className=cls;ar.appendChild(e)}if(e.__h!==html){e.innerHTML=html;e.__h=html}};
  put('lv-pan foe',lvPanel(c,true));put('lv-pan me',lvPanel(p,false));
- put('lv-turn','<small>'+(typeof round!=='undefined'?round:1)+' ターン目</small><b>'+(turn===p?'あなたの番':'相手の番')+'</b><span>'+(turn===p?'メイン':'相手の操作中')+'</span>');
+ put('lv-turn','<small>'+(typeof round!=='undefined'?round:1)+' ターン目</small><b>'+(turn===p?'あなたの番':'相手の番')+'</b>');
  put('lv-det',lvDetail());put('lv-can',lvCan());
 }
 {const rd=render;render=function(){let r=rd.apply(this,arguments);try{lvApply()}catch(e){console.error(e)}return r}}
