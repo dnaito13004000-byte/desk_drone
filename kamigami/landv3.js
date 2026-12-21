@@ -62,26 +62,32 @@ document.addEventListener('click',e=>{try{if(!document.body.classList.contains('
  else if(s)lvFocus={k:'h',i:[...s.parentElement.querySelectorAll(':scope>.spell')].indexOf(s)};else return;
  let ar=document.querySelector('.arena.duel.v2.lv3');if(ar){let d=ar.querySelector(':scope>.lv-det');if(d){let h=lvDetail();d.innerHTML=h;d.__h=h}}}catch(err){}},true);
 
-// 手札を触ると大きく表示。指をすべらせると、指の下のカードに切り替わる。すべらせたあと離したときはカードを使う画面は開かない
+// 手札を触ると大きく表示。指をすべらせると、指の下のカードに切り替わる（縦画面・横画面とも）。すべらせたあと離したときはカードを使う画面は開かない
 {let st=null;
- const ar=()=>document.querySelector('.arena.duel.v2.lv3');
+ const L=()=>document.body.classList.contains('lv3on');
+ const ar=()=>document.querySelector('.arena.duel.v2');
  const cards=()=>{let a=ar();return a?[...a.querySelectorAll('.handrail>.spell')]:[]};
- const peekEl=()=>{let a=ar();if(!a)return null;let e=a.querySelector(':scope>.lv-peek');if(!e){e=document.createElement('div');e.className='lv-peek';a.appendChild(e)}return e};
- const toDesign=(x,y)=>{let k=window.__lvK||1;return [(x-(window.__lvX||0))/k,(y-(window.__lvY||0))/k]};
- function show(i){if(!st)return;if(st.i===i)return;st.i=i;let cs=cards();cs.forEach((b,j)=>b.classList.toggle('lv-on',j===i));lvPeeking=true;document.body.classList.add('lv-peeking');
+ const peekEl=()=>{if(L()){let a=ar();if(!a)return null;let e=a.querySelector(':scope>.lv-peek');if(!e){e=document.createElement('div');e.className='lv-peek';a.appendChild(e)}return e}
+  let e=document.querySelector('body>.pv-peek');if(!e){e=document.createElement('div');e.className='pv-peek';e.setAttribute('aria-hidden','true');document.body.appendChild(e)}return e};
+ const toX=x=>L()?(x-(window.__lvX||0))/(window.__lvK||1):x;
+ function show(i){if(!st||st.i===i)return;st.i=i;let cs=cards();cs.forEach((b,j)=>b.classList.toggle('lv-on',j===i));
   let k=p.hand[i],e=peekEl();if(k==null||!e){if(e)e.classList.remove('on');return}
-  e.innerHTML=ucard(/^g\d+$/.test(k)?+k.slice(1):k);let c=st.cx[i];e.style.left=Math.max(200,Math.min(560,c))+'px';e.style.top='330px';e.classList.add('on');
-  lvFocus={k:'h',i};let d=ar().querySelector(':scope>.lv-det');if(d){let h=lvDetail();d.innerHTML=h;d.__h=h}}
+  e.innerHTML=ucard(/^g\d+$/.test(k)?+k.slice(1):k);
+  if(L()){lvPeeking=true;document.body.classList.add('lv-peeking');e.style.left=Math.max(200,Math.min(560,st.cx[i]))+'px';e.style.top='330px';
+   lvFocus={k:'h',i};let d=ar().querySelector(':scope>.lv-det');if(d){let h=lvDetail();d.innerHTML=h;d.__h=h}}
+  else{let w=Math.min(230,innerWidth*.52);e.style.width=w+'px';e.style.left=Math.max(w/2+8,Math.min(innerWidth-w/2-8,st.cx[i]))+'px';e.style.top=(st.top-10)+'px'}
+  e.classList.add('on')}
  function nearest(x){let best=-1,bd=1e9;st.cx.forEach((c,j)=>{let d=Math.abs(c-x);if(d<bd){bd=d;best=j}});return best}
- function end(){if(!st)return;cards().forEach(b=>b.classList.remove('lv-on'));lvPeeking=false;document.body.classList.remove('lv-peeking');let e=ar()&&ar().querySelector(':scope>.lv-peek');if(e)e.classList.remove('on');let s=st;st=null;return s}
- document.addEventListener('pointerdown',ev=>{try{if(!document.body.classList.contains('lv3on'))return;let rail=ev.target.closest('.arena.duel.v2.lv3 .handrail');if(!rail)return;
-  let cs=cards();if(!cs.length)return;st={x0:ev.clientX,y0:ev.clientY,slid:false,i:-1,cx:cs.map(b=>{let w=parseFloat(getComputedStyle(b).width)||53;return 263+(parseFloat(b.style.left)||0)+w/2})};
-  show(nearest(toDesign(ev.clientX,0)[0]))}catch(e){}},true);
- document.addEventListener('pointermove',ev=>{try{if(!st)return;if(Math.abs(ev.clientX-st.x0)+Math.abs(ev.clientY-st.y0)>10)st.slid=true;show(nearest(toDesign(ev.clientX,0)[0]))}catch(e){}},true);
+ function end(){if(!st)return;cards().forEach(b=>b.classList.remove('lv-on'));lvPeeking=false;document.body.classList.remove('lv-peeking');
+  document.querySelectorAll('.lv-peek,.pv-peek').forEach(e=>e.classList.remove('on'));let s=st;st=null;return s}
+ document.addEventListener('pointerdown',ev=>{try{let rail=ev.target.closest('.arena.duel.v2 .handrail');if(!rail||document.querySelector('.tapview'))return;
+  let cs=cards();if(!cs.length)return;let rt=rail.getBoundingClientRect();
+  st={x0:ev.clientX,y0:ev.clientY,slid:false,i:-1,top:rt.top,cx:cs.map(b=>{if(L()){let w=parseFloat(getComputedStyle(b).width)||53;return 263+(parseFloat(b.style.left)||0)+w/2}let r=b.getBoundingClientRect();return r.left+r.width/2})};
+  show(nearest(toX(ev.clientX)))}catch(e){}},true);
+ document.addEventListener('pointermove',ev=>{try{if(!st)return;if(Math.abs(ev.clientX-st.x0)+Math.abs(ev.clientY-st.y0)>10)st.slid=true;show(nearest(toX(ev.clientX)))}catch(e){}},true);
  document.addEventListener('pointerup',ev=>{try{let s=end();if(s&&s.slid){const stop=e=>{e.stopPropagation();e.preventDefault()};document.addEventListener('click',stop,{capture:true,once:true});setTimeout(()=>document.removeEventListener('click',stop,true),400)}}catch(e){}},true);
  document.addEventListener('pointercancel',()=>{try{end()}catch(e){}},true);
 }
-
 // 調査用：URLに ?dbg を付けると、タッチした場所と、その下にある部品の名前を画面に出す
 if(/[?&]dbg/.test(location.search)){let box=document.createElement('div');box.style.cssText='position:fixed;left:4px;bottom:4px;z-index:9999;max-width:70vw;padding:4px 8px;background:#000c;color:#0f0;font:11px/1.3 monospace;pointer-events:none;white-space:pre-wrap';
  addEventListener('load',()=>document.body.appendChild(box));

@@ -177,3 +177,15 @@ body:not(.lv3on) .lv-canbtn{display:none!important}
 .arena.duel.v2.lv3:after{display:block!important;content:""!important;position:absolute!important;left:112px;top:34px;width:722px;height:296px;z-index:0;pointer-events:none;
  clip-path:polygon(3% 0,97% 0,100% 100%,0 100%,0 calc(100% - 2px),2px calc(100% - 2px),calc(100% - 2px) calc(100% - 2px),calc(97% - 1.5px) 2px,calc(3% + 1.5px) 2px,2px calc(100% - 2px),0 calc(100% - 2px));
  background:#8a6d36;opacity:1!important;animation:none!important;transform:none!important;grid-area:auto!important}
+/* 縦画面の手札：触ると大きく（指をすべらせて切り替え） */
+.arena.duel.v2 .handrail{touch-action:none}
+.arena.duel.v2:not(.lv3) .handrail>.spell.lv-on{filter:brightness(1.15)}
+.pv-peek{position:fixed;z-index:60;pointer-events:none;transform:translate(-50%,-100%);border-radius:10px;box-shadow:0 0 0 2px #e2c27a,0 16px 30px #000d;opacity:0;transition:opacity .12s}
+.pv-peek.on{opacity:1}
+.pv-peek>*{width:100%!important;max-width:none!important}
+body:not(.lv3on) .lv-peek{display:none}body.lv3on .pv-peek{display:none}
+/* カードを選んだ瞬間に下の操作欄のボタンが一瞬見える（すぐ大きな表示に変わる）のを防ぐ：少し遅れて出す */
+.arena.duel.v2>.near>.dock>.v2act{animation:dsActIn .18s .35s both}
+@keyframes dsActIn{from{opacity:0;visibility:hidden}to{opacity:1;visibility:visible}}
+/* 2回タップで画面が拡大されないように */
+html,body{touch-action:manipulation}
