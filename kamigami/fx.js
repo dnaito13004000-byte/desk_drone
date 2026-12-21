@@ -1,0 +1,84 @@
+// ==== 攻撃エフェクト強化：斬撃の弧＋属性色の衝撃（A+B案）====
+(function(){
+const style=document.createElement('style');
+style.textContent=`
+#fx svg.slashfx .blade{stroke-dasharray:100;stroke-dashoffset:100;animation:slashDraw .22s cubic-bezier(.2,.8,.2,1) forwards}
+#fx svg.slashfx .blade2{animation-delay:.05s}
+#fx svg.slashfx .speed{stroke-dasharray:100;stroke-dashoffset:100;animation:slashDraw .3s ease-out forwards;opacity:.5}
+@keyframes slashDraw{to{stroke-dashoffset:0}}
+.impact2{position:fixed;width:0;height:0;pointer-events:none;z-index:60}
+.impact2 .flash{position:absolute;left:-90px;top:-90px;width:180px;height:180px;border-radius:50%;
+ background:radial-gradient(circle,#fff 0 18%,var(--ec) 42%,transparent 68%);animation:impFlash .42s ease-out forwards}
+@keyframes impFlash{0%{transform:scale(.25);opacity:1}100%{transform:scale(1.5);opacity:0}}
+.impact2 .ring{position:absolute;left:-46px;top:-46px;width:92px;height:92px;border-radius:50%;
+ border:5px solid #fff;box-shadow:0 0 22px var(--ec),inset 0 0 16px var(--ec);animation:ringOut2 .55s cubic-bezier(.2,.8,.3,1) forwards}
+.impact2 .ring.r2{border-width:3px;border-color:var(--ec);animation-delay:.09s;opacity:0}
+@keyframes ringOut2{0%{transform:scale(.2);opacity:1}100%{transform:scale(2.1);opacity:0}}
+.impact2 .cut{position:absolute;left:-70px;top:-4px;width:140px;height:8px;border-radius:4px;
+ background:linear-gradient(90deg,transparent,#fff 30%,var(--ec) 55%,transparent);
+ box-shadow:0 0 16px var(--ec);animation:cutIn .38s cubic-bezier(.2,.8,.3,1) forwards}
+.impact2 .cut.c2{animation-delay:.06s}
+@keyframes cutIn{0%{transform:rotate(var(--r)) scaleX(.2);opacity:0}25%{opacity:1}100%{transform:rotate(var(--r)) scaleX(1.25);opacity:0}}
+.impact2 b{position:absolute;left:-2px;top:-11px;width:4px;height:22px;border-radius:2px;
+ background:linear-gradient(#fff,var(--ec));box-shadow:0 0 8px var(--ec);
+ transform:rotate(var(--a));animation:sparkOut2 .62s ease-out forwards}
+@keyframes sparkOut2{0%{transform:rotate(var(--a)) translateY(0);opacity:1}
+ 100%{transform:rotate(var(--a)) translateY(calc(var(--d)*-1));opacity:0}}
+.impact2 .shardp{position:absolute;left:-5px;top:-5px;width:10px;height:10px;background:var(--ec);
+ clip-path:polygon(50% 0,100% 100%,0 80%);animation:shardFly .7s ease-out forwards}
+@keyframes shardFly{0%{transform:translate(0,0) rotate(0);opacity:1}
+ 100%{transform:translate(var(--tx),var(--ty)) rotate(320deg);opacity:0}}
+`;
+document.head.appendChild(style);
+const lite=()=>typeof isLite==='function'&&isLite();
+
+// 軌跡：太い三日月の斬撃弧＋速度線。細い線1本にはしない
+aim=function(a,b,ally,col,node){
+ col=col||(ally?'#ffd76a':'#ff8f74');
+ let s=document.createElementNS('http://www.w3.org/2000/svg','svg');
+ let dx=b.x-a.x,dy=b.y-a.y,len=Math.hypot(dx,dy)||1,nx=-dy/len,ny=dx/len;
+ let bend=Math.min(110,len*.34)*(dx>=0?1:-1);
+ let mx=(a.x+b.x)/2+nx*bend,my=(a.y+b.y)/2+ny*bend;
+ let d='M'+a.x+' '+a.y+'Q'+mx+' '+my+' '+b.x+' '+b.y;
+ let d2='M'+(a.x+nx*14)+' '+(a.y+ny*14)+'Q'+(mx+nx*22)+' '+(my+ny*22)+' '+b.x+' '+b.y;
+ let speeds='';
+ if(!lite())for(let i=0;i<5;i++){
+  let t=.15+i*.16,ox=nx*(18+i*9)*(i%2?1:-1),oy=ny*(18+i*9)*(i%2?1:-1);
+  let sx=a.x+dx*t+ox,sy=a.y+dy*t+oy;
+  speeds+='<path d="M'+sx+' '+sy+'L'+(sx+dx*.16)+' '+(sy+dy*.16)+'" stroke="'+col
+   +'" stroke-width="2.4" fill="none" stroke-linecap="round" pathLength="100" class="speed"/>';
+ }
+ s.setAttribute('class','aim slashfx');
+ s.setAttribute('width',innerWidth);s.setAttribute('height',innerHeight);
+ s.innerHTML=
+  '<path d="'+d+'" stroke="'+col+'" stroke-width="30" fill="none" stroke-linecap="round" pathLength="100" class="blade" opacity=".28"/>'
+ +'<path d="'+d+'" stroke="'+col+'" stroke-width="15" fill="none" stroke-linecap="round" pathLength="100" class="blade" opacity=".75"/>'
+ +'<path d="'+d2+'" stroke="#fff" stroke-width="5" fill="none" stroke-linecap="round" pathLength="100" class="blade blade2"/>'
+ +speeds
+ +'<circle cx="'+b.x+'" cy="'+b.y+'" r="17" fill="none" stroke="'+col+'" stroke-width="3" opacity=".9"/>'
+ +'<circle cx="'+b.x+'" cy="'+b.y+'" r="4.5" fill="#fff"/>';
+ fxLayer().appendChild(s);
+ if(node&&!calm()){
+  let r=body(node,.5),g=document.createElement('i');
+  g.className='atkflare';g.style.cssText='left:'+r.x+'px;top:'+r.y+'px;--ec:'+col;
+  fxLayer().appendChild(g);setTimeout(()=>g.remove(),520);
+ }
+ return s;
+};
+
+// 着弾：閃光＋二重リング＋十字の斬撃＋火花と破片
+impactFx=function(pt,col){
+ if(calm())return;
+ let w=document.createElement('div');w.className='impact2';
+ w.style.cssText='left:'+pt.x+'px;top:'+pt.y+'px;--ec:'+col;
+ let h='<i class="flash"></i><i class="ring"></i><i class="ring r2"></i>'
+  +'<i class="cut" style="--r:-32deg"></i><i class="cut c2" style="--r:38deg"></i>';
+ let n=lite()?8:16;
+ for(let i=0;i<n;i++)h+='<b style="--a:'+(i*(360/n)+((i*37)%19))+'deg;--d:'+(52+(i*17)%46)+'px"></b>';
+ if(!lite())for(let i=0;i<8;i++){
+  let a=Math.random()*Math.PI*2,dd=44+Math.random()*70;
+  h+='<i class="shardp" style="--tx:'+(Math.cos(a)*dd)+'px;--ty:'+(Math.sin(a)*dd-26)+'px"></i>';
+ }
+ w.innerHTML=h;fxLayer().appendChild(w);setTimeout(()=>w.remove(),780);
+};
+})();
