@@ -153,3 +153,55 @@ aim=function(a,b,ally,col,node){
  }
  return s;
 };
+
+// 軌跡v4：画像素材（斬撃スプライト＋着弾バースト）。黒背景をscreen合成で抜く
+const FX_HUE={'#9fd4ff':0,'#ff6a2a':165,'#3fd6ff':-12,'#4fd46a':85,'#b46bff':55,'#ffd76a':140};
+const FX_HUE_IMP={'#9fd4ff':165,'#ff6a2a':0,'#3fd6ff':150,'#4fd46a':75,'#b46bff':230,'#ffd76a':0};
+['art/fx_slash.webp','art/fx_impact.webp'].forEach(src=>{let im=new Image();im.src=src});
+aim=function(a,b,ally,col,node){
+ col=col||(ally?'#ffd76a':'#ff8f74');
+ let wrap=document.createElement('div');
+ let dx=b.x-a.x,dy=b.y-a.y,len=Math.hypot(dx,dy)||1;
+ let ang=Math.atan2(dy,dx)*180/Math.PI;
+ let size=Math.max(190,Math.min(430,len*1.25));
+ let hue=FX_HUE[col]||0;
+ wrap.style.cssText='position:fixed;left:'+((a.x+b.x)/2)+'px;top:'+((a.y+b.y)/2)+'px;width:'+size+'px;height:'+size
+  +'px;translate:-50% -50%;pointer-events:none;z-index:55;mix-blend-mode:screen';
+ wrap.innerHTML='<img src="art/fx_slash.webp" alt="" style="width:100%;height:100%;filter:hue-rotate('+hue+'deg) saturate(1.25)">';
+ fxLayer().appendChild(wrap);
+ if(!calm())wrap.animate([
+  {transform:'rotate('+(ang+38)+'deg) scale(.55)',opacity:0},
+  {transform:'rotate('+(ang+6)+'deg) scale(1.05)',opacity:1,offset:.45},
+  {transform:'rotate('+(ang-16)+'deg) scale(1.18)',opacity:0}
+ ],{duration:520,easing:'cubic-bezier(.2,.8,.3,1)',fill:'forwards'});
+ setTimeout(()=>wrap.remove(),560);
+ // 残像
+ if(node&&!calm()){
+  let r=node.getBoundingClientRect(),n=0,timer=setInterval(()=>{
+   n++;let cs=getComputedStyle(node);
+   if(n>16||cs.transform==='none'&&n>4){clearInterval(timer);return}
+   let g=node.cloneNode(true);g.removeAttribute('id');
+   g.style.cssText='position:fixed;left:'+r.left+'px;top:'+r.top+'px;width:'+r.width+'px;height:'+r.height
+    +'px;margin:0;pointer-events:none;z-index:45;opacity:.38;filter:brightness(1.7) saturate(.4) drop-shadow(0 0 12px '+col+');transform:'+cs.transform;
+   document.body.appendChild(g);
+   g.animate([{opacity:.38},{opacity:0}],{duration:300,easing:'ease-out'}).finished.then(()=>g.remove());
+  },34);
+ }
+ // aimの戻り値は remove() できるもの
+ return wrap;
+};
+impactFx=function(pt,col){
+ if(calm())return;
+ let hue=FX_HUE_IMP[col]||0;
+ let w=document.createElement('div');
+ w.style.cssText='position:fixed;left:'+pt.x+'px;top:'+pt.y+'px;width:300px;height:300px;translate:-50% -50%;'
+  +'pointer-events:none;z-index:60;mix-blend-mode:screen';
+ w.innerHTML='<img src="art/fx_impact.webp" alt="" style="width:100%;height:100%;filter:hue-rotate('+hue+'deg) saturate(1.2)">';
+ fxLayer().appendChild(w);
+ w.animate([
+  {transform:'scale(.35) rotate(0deg)',opacity:1},
+  {transform:'scale(1.05) rotate(14deg)',opacity:1,offset:.35},
+  {transform:'scale(1.35) rotate(24deg)',opacity:0}
+ ],{duration:560,easing:'cubic-bezier(.2,.8,.3,1)',fill:'forwards'});
+ setTimeout(()=>w.remove(),600);
+};
