@@ -153,7 +153,7 @@ async function awakenUI(f){if(!(f.ready&&!f.evolved&&f.mp>=2)||(f===p&&busy))ret
  render();if(played){let h=f.units.find(u=>u.id===f.id),el=h&&document.getElementById('u'+h.uid);if(el)await el.animate([{filter:'brightness(2.6)',scale:1.12},{filter:'brightness(1)',scale:1}],{duration:520,easing:'ease-out'}).finished}else await pause(calm()?0:1300);busy=f===c;render()}
 const pause=ms=>new Promise(r=>setTimeout(r,ms));
 // ---- 攻撃演出：狙う → 当たる → 減る（反撃も同じ順） ----
-const fxKind={2:'bolt',1:'water',5:'leaf',6:'rock'};
+const fxKind={2:'spark',1:'water',5:'leaf',6:'rock'};
 const calm=()=>matchMedia('(prefers-reduced-motion: reduce)').matches;
 function fxLayer(){let l=document.getElementById('fx');if(!l){l=document.createElement('div');l.id='fx';document.body.appendChild(l)}return l}
 function box(el){let im=el.querySelector('img'),r=(im||el).getBoundingClientRect();if(!im||!im.naturalWidth||getComputedStyle(im).objectFit!=='contain')return r;
@@ -200,13 +200,13 @@ async function strike(f,u,d,v){let node=document.getElementById('u'+u.uid),tgt=d
  sfx('attack');
  // 加速して突っ込む
  await node.animate([{transform:back},{transform:hit}],{duration:150,easing:'cubic-bezier(.7,0,1,.55)',fill:'forwards'}).finished;line.remove();impactFx(b,elemColor(u));
- if(v){let dmg=f.hitInfo?f.hitInfo.v:was.v-v.hp;sfx('hit');burst(fxKind[u.id]||'bolt',to.x,to.y);await hitstop(80);
+ if(v){let dmg=f.hitInfo?f.hitInfo.v:was.v-v.hp;sfx('hit');burst(fxKind[u.id]||'spark',to.x,to.y);await hitstop(80);
   shake(dmg);struck(tgt);pop(dmg?'−'+dmg:'影分身',to.x,body(tgt,.2).y,dmg,dmg?'':'guard');drain(tgt,v);
-  if(f.overflowHit){let oe=document.getElementById('u'+f.overflowHit.uid),og=d.units.concat([]).find(z=>z.uid===f.overflowHit.uid)||{hp:0,max:1,id:d.id,atk:0};if(oe){let orr=body(oe,.45);await pause(120);burst('bolt',orr.x,orr.y);struck(oe);pop('−'+f.overflowHit.n,orr.x,body(oe,.2).y,f.overflowHit.n);drain(oe,heroOf(d)||og);if(!heroOf(d))oe.classList.add('ko')}}
+  if(f.overflowHit){let oe=document.getElementById('u'+f.overflowHit.uid),og=d.units.concat([]).find(z=>z.uid===f.overflowHit.uid)||{hp:0,max:1,id:d.id,atk:0};if(oe){let orr=body(oe,.45);await pause(120);burst('spark',orr.x,orr.y);struck(oe);pop('−'+f.overflowHit.n,orr.x,body(oe,.2).y,f.overflowHit.n);drain(oe,heroOf(d)||og);if(!heroOf(d))oe.classList.add('ko')}}
   await pause(280);let cd0=f.hitInfo?f.hitInfo.u:was.u-u.hp;if(cd0>0){let cd=cd0,me=body(node,.5);sfx('hit');burst(fxKind[v.id]||'rock',me.x+dx,me.y+dy);shake(cd*.6);struck(node);pop('−'+cd,me.x+dx,body(node,.2).y+dy,cd*.8,'counter');drain(node,u)}}
- else if(lost>0){sfx('hit');hitCards.forEach(crack);burst(fxKind[u.id]||'bolt',b.x,b.y);await hitstop(90);shake(2+lost);
+ else if(lost>0){sfx('hit');hitCards.forEach(crack);burst(fxKind[u.id]||'spark',b.x,b.y);await hitstop(90);shake(2+lost);
   await pause(230);sfx('shrine');hitCards.forEach(c=>breakCard(c,d===c_()));let cn=tgt.querySelector('.cnt b');if(cn)cn.textContent=d.shrines.length;pop('神殿 −'+lost,b.x,b.y+(d===p?-58:58),0,'shrine')}
- else if(ending){sfx('hit');burst(fxKind[u.id]||'bolt',b.x,b.y);await hitstop(100);shake(6);pop('決着！',b.x,b.y,4,'shrine')}
+ else if(ending){sfx('hit');burst(fxKind[u.id]||'spark',b.x,b.y);await hitstop(100);shake(6);pop('決着！',b.x,b.y,4,'shrine')}
  else{sfx('hit');burst('guard',b.x,b.y);await hitstop(70);shake(1);pop('守護',b.x,b.y-6,2,'guard')}
  await pause(170);if(subLog.length){node.animate([{transform:hit},{transform:'none'}],{duration:260,fill:'forwards'});await subFx()}
  await node.animate([{transform:hit},{transform:'none'}],{duration:260,easing:'cubic-bezier(.2,.8,.3,1)',fill:'forwards'}).finished;
@@ -360,8 +360,8 @@ function play(f,i,t){let k=f.hand[i];if(!legal(f,k))return false;let s=SP[k];if(
 // 演出：効果の前後で体力を比べ、減った・増えた分を出す
 function snap(){let m={};for(const f of [p,c])for(const u of f.units)m[u.uid]=u.hp;return m}
 async function diffFx(before){if(calm()){subLog=[];return}for(const f of [p,c])for(const u of f.units){let b=before[u.uid];if(b==null||b===u.hp)continue;let el=document.getElementById('u'+u.uid);if(!el)continue;let r=body(el,.45),n=u.hp-b;if(subLog.some(e=>e.uid===u.uid))continue;
-  if(n<0){sfx('hit');burst('bolt',r.x,r.y);struck(el);pop('−'+(-n),r.x,body(el,.2).y,-n)}else pop('+'+n,r.x,body(el,.2).y,1,'heal');drain(el,u)}
- for(const id in before){if(![...p.units,...c.units].some(u=>u.uid==+id)){let el=document.getElementById('u'+id);if(el){let r=body(el,.45);burst('bolt',r.x,r.y);pop('退場',r.x,body(el,.2).y,1);el.classList.add('ko')}}}
+  if(n<0){sfx('hit');burst('spark',r.x,r.y);struck(el);pop('−'+(-n),r.x,body(el,.2).y,-n)}else pop('+'+n,r.x,body(el,.2).y,1,'heal');drain(el,u)}
+ for(const id in before){if(![...p.units,...c.units].some(u=>u.uid==+id)){let el=document.getElementById('u'+id);if(el){let r=body(el,.45);burst('spark',r.x,r.y);pop('退場',r.x,body(el,.2).y,1);el.classList.add('ko')}}}
  await pause(420);await subFx()}
 function startSpell(i){let k=p.hand[i];if(!legal(p,k))return;let s=SP[k];if(!s||!s.tgt){doPlay(p,i);return}
  skillMode={spell:k,i,name:spellName(k),cost:costOf(k),side:s.tgt.startsWith('foe')?'foe':'ally',prompt:{foe:'対象の敵をタップ',foeMate:'対象の敵のしもべをタップ',ally:'対象の味方をタップ',allyMate:'対象の味方のしもべをタップ'}[s.tgt]};attacker=-1;sel=-1;render()}
@@ -747,7 +747,7 @@ async function runSkill(f,k,P){let d=foeOf(f);f.mp-=k.cost;f.skillUsed=true;skil
   latest=k.name+'！ 神力の最大値+'+k.n+'（'+f.max+'）'+(up>0?'　'+names[h.id]+'の体力を'+up+'回復':'');sfx('summon');await skillFx(el(h),'leaf','神力 +'+k.n,'heal');if(up>0&&!calm()){let r=body(el(h),.3);pop('+'+up,r.x,r.y,1,'heal');drain(el(h),h);await pause(300)}}
  else if(k.kind==='sac'){let m=P.mate,t=P.t,e1=el(m),e2=el(t);let n1=hurt(m,k.n),w1=zeroWhy;zeroWhy='';let n2=hurt(t,k.n),w2=zeroWhy;zeroWhy='';
   latest=k.name+'！ '+names[m.id]+'に'+n1+'、'+names[t.id]+'に'+n2+'ダメージ';
-  if(!calm()){sfx('hit');for(const [e,n,u,w] of [[e1,n1,m,w1],[e2,n2,t,w2]])if(e){let r=body(e,.45);burst('bolt',r.x,r.y);struck(e);pop(n?'−'+n:(w||'招雷'),r.x,body(e,.2).y,Math.max(1,n),n?'':'guard');drain(e,u);if(u.hp<=0&&!(u.hero&&ownerOf(u)&&ownerOf(u).shrines.length))e.classList.add('ko')}await pause(560)}
+  if(!calm()){sfx('hit');for(const [e,n,u,w] of [[e1,n1,m,w1],[e2,n2,t,w2]])if(e){let r=body(e,.45);burst('spark',r.x,r.y);struck(e);pop(n?'−'+n:(w||'招雷'),r.x,body(e,.2).y,Math.max(1,n),n?'':'guard');drain(e,u);if(u.hp<=0&&!(u.hero&&ownerOf(u)&&ownerOf(u).shrines.length))e.classList.add('ko')}await pause(560)}
   settle(f,d);await subFx()}
  else if(k.kind==='doom'){let t=P.t,e=el(t);t.ward=false;t.hp=0;let back=graveBest(f);
   if(!calm()&&e){sfx('hit');let r=body(e,.45);burst('water',r.x,r.y);struck(e);pop('破壊',r.x,body(e,.2).y,3);e.classList.add('ko');await pause(560)}
@@ -1252,7 +1252,7 @@ function asuraDanger(f){let d=foeOf(f),h=heroOf(f);if(!h||f.shrines.length)retur
 // ==== 2026-11-29 炎鎖解放アスラ（R）：進化したターン、相手のしもべすべてに3ダメージ／そのターンは攻撃の反撃ダメージを受けない ====
 async function asuraChain(f){let h=heroOf(f),d=foeOf(f);if(!h||f.route!=='asura'||f.stage!==1||ending)return;h.noCounter=f.turns;
  let L=mates(d).filter(u=>u.hp>0),was=busy;busy=true;let n=0;
- for(const u of L){let k=hurt(u,3);zeroWhy='';n++;if(!calm()){let e=document.getElementById('u'+u.uid);if(e){let r=body(e,.45);burst('bolt',r.x,r.y);struck(e);pop(k?'−'+k:'0',r.x,body(e,.2).y,Math.max(1,k))}}}
+ for(const u of L){let k=hurt(u,3);zeroWhy='';n++;if(!calm()){let e=document.getElementById('u'+u.uid);if(e){let r=body(e,.45);burst('spark',r.x,r.y);struck(e);pop(k?'−'+k:'0',r.x,body(e,.2).y,Math.max(1,k))}}}
  latest='炎鎖！ 相手のしもべすべてに3ダメージ（このターン、アスラは反撃ダメージを受けない）';let S=window.__S;if(S){S.chain=(S.chain||0)+1;S.chainHit=(S.chainHit||0)+n}
  if(!calm()&&n){sfx('hit');await pause(520)}settle(d);busy=was;render()}
 {const rs=resolveStrike;resolveStrike=function(f,u,d,v){let keep=null;if(u&&u.hero&&f&&f.route==='asura'&&f.stage===1&&u.noCounter===f.turns&&v)keep=u.hp;

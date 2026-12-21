@@ -92,6 +92,7 @@ function pickFoe(f,n,heroOK=true){let d=foeOf(f),L=d.units.filter(u=>u.hp>0&&(he
  let kill=L.filter(u=>!u.hero&&u.hp<=n-(dmgCut(u)||0)-(u.shield||0)).sort((a,b)=>atkOf(b)-atkOf(a));if(kill.length)return kill[0];
  let m=L.filter(u=>!u.hero).sort((a,b)=>atkOf(b)*2-b.hp-(atkOf(a)*2-a.hp));if(m.length)return m[0];return L[0]}
 function bolt(f,t,n,src){if(!t)return 0;n+=boltAmp(f);let was=t.hp>0,x=hurt(t,n);cnt('bolt'+f.id,x);latest+='　'+src+'：'+names[t.id]+'に'+x;
+ try{if(/雷|神鷲|百腕/.test(src)&&typeof burst==='function'&&!calm()){let e=document.getElementById('u'+t.uid);if(e){let r=body(e,.45);burst('bolt',r.x,r.y);struck(e)}}}catch(e){}
  if(was&&t.hp<=0&&!t.hero&&P2(f).killDraw){drawN(f,1);cnt('zdraw')}return x}
 function revive(f,k,hp){if(!space(f))return null;let u=mk(f,sumId(k));u.hp=hp||u.max;u.bornTurn=f.turns;u.side=f.id;f.units.push(u);let i=(f.grave||[]).lastIndexOf(k);if(i>=0)f.grave.splice(i,1);return u}
 const graveA=f=>(f.grave||[]).filter(k=>isSum(k)&&!(EXP_CARDS[k]&&EXP_CARDS[k].token));
