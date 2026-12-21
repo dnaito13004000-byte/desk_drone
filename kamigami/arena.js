@@ -1350,12 +1350,12 @@ const ASURA_STILLS=['story/asura/big1.webp','story/asura/big2.webp'];
 // 設定画面（ホームの歯車）
 // ==== 2026-12-02 管理者モード：ストーリー全章を開放（端末ごとの設定。セーブには入れない） ====
 function isAdmin(){try{return localStorage.getItem('kamigami-admin')==='1'}catch(e){return false}}
-function setAdmin(v){try{v?localStorage.setItem('kamigami-admin','1'):localStorage.removeItem('kamigami-admin')}catch(e){}}
+function setAdmin(v){try{persist();v?localStorage.setItem('kamigami-admin','1'):localStorage.removeItem('kamigami-admin')}catch(e){}location.reload()}
 function settingsOpen(){document.querySelectorAll('.settings-modal').forEach(x=>x.remove());let o=document.createElement('div');o.className='settings-modal';o.setAttribute('role','dialog');o.setAttribute('aria-label','設定');
  const draw=()=>{let on=isLite();o.innerHTML='<div class="st-in"><p class="st-ttl">設定</p>'
   +'<div class="st-row"><div class="st-txt"><b>軽量化モード</b><small>発熱・電池の消費を抑えます。音（BGM・効果音）、召喚エフェクト動画、光や粒子などの常時アニメーションを止めます。ゲームの内容は変わりません。</small></div>'
   +'<button class="st-toggle'+(on?' on':'')+'" role="switch" aria-checked="'+on+'" aria-label="軽量化モード"><i></i></button></div>'
-  +'<div class="st-row"><div class="st-txt"><b>管理者モード</b><small>ストーリーの全話を開放します（前の話をクリアしていなくても遊べます）。クリア記録などのセーブ内容は変わりません。</small></div>'
+  +'<div class="st-row"><div class="st-txt"><b>管理者モード</b><small>全カード所持・パック無制限・ストーリー全話開放の確認用です。セーブはプレイヤー用と分かれているので、切り替えてもプレイヤーの記録は消えません（切り替え時に再読み込みします）。</small></div>'
   +'<button class="st-toggle st-admin'+(isAdmin()?' on':'')+'" role="switch" aria-checked="'+isAdmin()+'" aria-label="管理者モード"><i></i></button></div>'
   +(isAdmin()?'<div class="st-row st-sub"><div class="st-txt"><b>パラくんモード</b><small>バトルの始めはOST、自分の主神が覚醒できるようになったら「十代のテーマ」に切り替わります。召喚・呪文などでボイスも流します（管理者モードの中の設定）。</small></div>'
   +'<button class="st-toggle st-para'+(isPara()?' on':'')+'" role="switch" aria-checked="'+isPara()+'" aria-label="パラくんモード"><i></i></button></div>'

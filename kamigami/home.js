@@ -1,5 +1,5 @@
 // 新規セーブか（スタート特典の判定に使う。既存セーブには配らない）
-const NEW_SAVE=(()=>{try{return localStorage.getItem('kamigami-v1')===null}catch(e){return false}})();
+const NEW_SAVE=!!window.__freshSave&&!(typeof isAdmin==='function'&&isAdmin());
 if(NEW_SAVE)save.starterPending=true;
 // ==== ホーム・パック開封・図鑑（第1弾「雷鳴の社」）====
 // index.html の最後で読み込み、旧 home / pack / reveal / take / album / card を置き換える。
@@ -7,7 +7,7 @@ if(NEW_SAVE)save.starterPending=true;
 
 // 第1弾「雷鳴の社」：天象デッキ（ライガの対戦デッキ）を構成する6枚
 // ---- 資源と報酬：パックチケット・神の欠片・通算勝利数（セーブに追加。既存の所持カード・図鑑はそのまま） ----
-const UNLIMITED_PACKS=true;    // true にすると開封し放題のテスト用に戻る
+const UNLIMITED_PACKS=(typeof isAdmin==='function'&&isAdmin());    // 管理者モードだけ開封し放題
 // パックのレア度の出やすさ（%）。合計100。以前は N52・U30・R14・SR4
 // パックの中身：1パック5枚＝主神1枚（確定）＋しもべ・呪文4枚。4枚の枠はレアリティの出やすさ（%）で選び、その中からカードを選ぶ。
 // レアリティはカードごとに固定（godcards.js の CARD_TABLE）。SRの段階は無い。
@@ -24,7 +24,7 @@ function rollPack(){let pool=[...SET_ALL.allies,...SET_ALL.spells],out=[[pickOne
  for(let i=out.length-1;i>0;i--){let j=Math.floor(Math.random()*(i+1));[out[i],out[j]]=[out[j],out[i]]}return out}
 const REWARD={win:{tickets:1,wins:1},lose:{shards:1},firstTickets:3};
 // 実験版：全カードを2枚ずつ（主神は1枚）持った状態から始める。足りない分だけ足す（セーブの形は同じ）
-const EXPERIMENT_ALL_CARDS=true;
+const EXPERIMENT_ALL_CARDS=(typeof isAdmin==='function'&&isAdmin());    // 管理者モードだけ全カード所持
 if(EXPERIMENT_ALL_CARDS){let add=0;for(const id of SET_ALL.cards){let need=SET_ALL.heroes.includes(id)?1:2,have=SET_ALL.heroes.includes(id)?(ownForm(id,'N')?1:0):save.cards.filter(x=>x[0]===id).length;for(;have<need;have++){save.cards.push([id,SET_ALL.heroes.includes(id)?'N':cardRarity(id)]);add++}}if(add)persist()}
 if(typeof save.tickets!=='number'){save.tickets=REWARD.firstTickets;persist()}   // 初回起動・チケット未保存のデータは3枚から
 if(typeof save.shards!=='number')save.shards=0;

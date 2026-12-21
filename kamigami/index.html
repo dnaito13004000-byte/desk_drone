@@ -8,8 +8,23 @@ const types=['烈火','天象','天象','奔流','奔流','大地','大地','奔
 const titles=['炎神','雨神','雷神','風神','氷神','森神','岩神','潮神','陽神','月神','影神','星神'];
 const ranks=['N','U','R','SR'], app=document.querySelector('#app'), tag=document.querySelector('#tag');
 let save={packs:1,cards:[],pending:[]},warning='';
-try{Object.assign(save,JSON.parse(localStorage.getItem('kamigami-v1'))||{})}catch{}
-function persist(){try{localStorage.setItem('kamigami-v1',JSON.stringify(save))}catch{warning='この環境では記録は今回のプレイ中のみ保持されます。'}}
+// 管理者モードとプレイヤーはセーブを分ける（管理者=全解放の確認用、プレイヤー=最初から集める）
+const SAVE_KEY=(()=>{try{return localStorage.getItem('kamigami-admin')==='1'?'kamigami-v1-admin':'kamigami-v1'}catch(e){return 'kamigami-v1'}})();
+try{
+ let raw=localStorage.getItem(SAVE_KEY);
+ if(!raw&&SAVE_KEY==='kamigami-v1'){
+  // 旧セーブが実験版（全カード所持）なら管理者側へ移し、プレイヤーは新規から
+  let old=JSON.parse(localStorage.getItem('kamigami-v1')||'null');
+  if(old&&old.cards&&old.cards.length>=50&&!localStorage.getItem('kamigami-v1-admin')){
+   localStorage.setItem('kamigami-v1-admin',JSON.stringify(old));
+   localStorage.removeItem('kamigami-v1');old=null;
+  }
+  raw=old?JSON.stringify(old):null;
+ }
+ if(!raw&&SAVE_KEY==='kamigami-v1-admin')raw=localStorage.getItem('kamigami-v1');
+ if(raw)Object.assign(save,JSON.parse(raw)||{});else window.__freshSave=true;
+}catch{}
+function persist(){try{localStorage.setItem(SAVE_KEY,JSON.stringify(save))}catch{warning='この環境では記録は今回のプレイ中のみ保持されます。'}}
 function btn(label,action,off=false,cls=''){return '<button class="'+cls+'" onclick="'+action+'" '+(off?'disabled':'')+'>'+label+'</button>'}
 function home(){tag.textContent='主人公選択';app.innerHTML='<h1>神々の一手</h1><p>神を選び、三つの神殿を巡る決闘へ。</p><div class="roster">'+[2,5].map(i=>'<button class="portrait" onclick="start('+i+')"><img src="'+portraits[i]+'"><div><small>'+types[i]+' ／ '+(i===2?'雷から覚醒':'種から開花')+'</small><strong>'+titles[i]+' '+names[i]+'</strong>この神で挑む →</div></button>').join('')+'</div><div class="actions">'+btn('パック開封 · '+(save.pending.length?'開封中':save.packs), 'pack()',!save.packs&&!save.pending.length)+btn('神々の図鑑 · '+save.cards.length+'枚','album()')+'</div><small>'+warning+'</small>'}
 const moves={rain:['雨乞い',1,'1枚引く。シールドを持つ味方がいれば、もう1枚引く。'],bolt:['招雷',1,'味方1体が次に受けるダメージを0にする。'],seed:['種まき',1,'神力を2回復する。'],sun:['雲払い',1,'相手のカード1体のシールドを取り除く。'],guard:['守護',1,'味方1体は、次に受けるダメージが0になる。'],draw:['神託',1,'山札からカードを2枚引く。']};
@@ -20,5 +35,5 @@ function album(){tag.textContent='コレクション';let unique=[...new Set(sav
 function pack(){tag.textContent='神々のパック';if(save.pending.length){reveal();return}if(!save.packs){home();return}app.innerHTML='<div class="center"><h2>神々のパック</h2><p>封を横になぞるか、タップして開封</p><button class="pack" id="wrapper">神々の一手</button>'+btn('ホームへ','home()')+'</div>';let b=document.querySelector('#wrapper'),x;function tear(){if(b.disabled)return;b.disabled=true;b.classList.add('tear');navigator.vibrate?.(25);save.packs--;save.pending=Array.from({length:5},()=>{let t=Math.random();return [Math.floor(Math.random()*12),ranks[t<.52?0:t<.82?1:t<.96?2:3]]});persist();setTimeout(reveal,320)}b.onpointerdown=e=>{x=e.clientX;b.setPointerCapture(e.pointerId)};b.onpointermove=e=>{if(x!=null&&Math.abs(e.clientX-x)>45)tear()};b.onclick=tear}
 function reveal(){let x=save.pending[0];if(!x){home();return}app.innerHTML='<div class="center"><small>開封 '+(6-save.pending.length)+' / 5</small>'+card(x)+btn(save.pending.length===1?'図鑑にしまう':'次のカードへ','take()',false,'gold')+'</div>';let el=app.querySelector('.collect'),y;el.onpointerdown=e=>{y=e.clientY;el.setPointerCapture(e.pointerId)};el.onpointermove=e=>{if(y!=null){el.style.transform='perspective(600px) rotateY('+Math.max(-15,Math.min(15,e.movementX*2))+'deg)';if(y-e.clientY>55){y=null;take()}}};el.onpointerup=()=>{y=null;el.style.transform=''}}
 function take(){if(!save.pending.length)return;save.cards.push(save.pending.shift());persist();if(save.pending.length)reveal();else album()}
-</script><script src="pack2.js?v=20261221g"></script><script src="home.js?v=20261221g"></script><script src="deck.js?v=20261221g"></script><script src="story.js?v=20261221g"></script><script src="tutorial.js?v=20261221g"></script><script src="episode.js?v=20261221g"></script><script src="pack10.js?v=20261221g"></script><script src="autoread.js?v=20261221g"></script><script src="guide.js?v=20261221g"></script><script src="tapview.js?v=20261221g"></script><script src="dockside.js?v=20261221g"></script><script src="landv3.js?v=20261221g"></script><script src="secret.js?v=20261221a"></script><script>
+</script><script src="pack2.js?v=20261221g"></script><script src="home.js?v=20261221g"></script><script src="deck.js?v=20261221g"></script><script src="story.js?v=20261221g"></script><script src="tutorial.js?v=20261221g"></script><script src="episode.js?v=20261221g"></script><script src="pack10.js?v=20261221g"></script><script src="autoread.js?v=20261221g"></script><script src="guide.js?v=20261221g"></script><script src="tapview.js?v=20261221g"></script><script src="dockside.js?v=20261221g"></script><script src="landv3.js?v=20261221g"></script><script src="secret.js?v=20261221a"></script><script src="tower.js?v=20261221a"></script><script>
 </script></html>
