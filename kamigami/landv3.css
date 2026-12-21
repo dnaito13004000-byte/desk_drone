@@ -2,7 +2,7 @@
    スマホを横にしたとき：左＝両者の情報とターン、中央＝傾いたテーブルの盤、右＝選んだカードの詳細と「このターンできること」、下＝手札。
    画面は 844×390 を基準に作り、端末の大きさに合わせて拡大縮小する（.lv3 は横向きのときだけ付く）。ルール・数値・セーブは変えない。 */
 .arena.duel.v2.lv3{position:fixed!important;left:var(--lvx,0px)!important;top:var(--lvy,0px)!important;width:844px!important;height:390px!important;max-width:none!important;min-height:0!important;
- margin:0!important;padding:0!important;display:block!important;transform:scale(var(--lvk,1))!important;transform-origin:0 0!important;overflow:visible!important;
+ margin:0!important;padding:0!important;display:block!important;transform:none!important;zoom:var(--lvk,1);overflow:visible!important;
  border-radius:12px;--hw:64px!important;--fhw:64px!important;
  background:radial-gradient(90% 120% at 50% 45%,#0b2a30 0%,#061a1e 60%,#030f12 100%)!important;--L:152px}
 .arena.duel.v2.lv3>.zone,.arena.duel.v2.lv3>.near,.arena.duel.v2.lv3>.opp,.arena.duel.v2.lv3 .zone.mine>.v2info{display:contents!important}
@@ -171,3 +171,9 @@ body:not(.lv3on) .lv-canbtn{display:none!important}
 .arena.duel.v2.lv3 .zone.foe>.shrinerow,.arena.duel.v2.lv3 .zone.mine>.shrinerow{top:168px!important;height:30px!important}
 .arena.duel.v2.lv3 .zone.foe>.gods{top:50px!important;height:116px!important}
 .arena.duel.v2.lv3 .opp>.ohand{top:-10px!important;transform:translateX(-50%) scale(.66)!important}
+/* iPhoneで横にするとタッチが効かない対策：拡大縮小は zoom で行い、立体（3D）の傾きは使わない（台形は2Dの切り抜き） */
+.arena.duel.v2.lv3:before{transform:none!important;clip-path:polygon(3% 0,97% 0,100% 100%,0 100%);border-radius:0!important;border:0!important;
+ box-shadow:none!important;outline:none}
+.arena.duel.v2.lv3:after{display:block!important;content:""!important;position:absolute!important;left:112px;top:34px;width:722px;height:296px;z-index:0;pointer-events:none;
+ clip-path:polygon(3% 0,97% 0,100% 100%,0 100%,0 calc(100% - 2px),2px calc(100% - 2px),calc(100% - 2px) calc(100% - 2px),calc(97% - 1.5px) 2px,calc(3% + 1.5px) 2px,2px calc(100% - 2px),0 calc(100% - 2px));
+ background:#8a6d36;opacity:1!important;animation:none!important;transform:none!important;grid-area:auto!important}

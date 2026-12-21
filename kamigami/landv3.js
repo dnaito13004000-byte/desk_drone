@@ -5,8 +5,8 @@ let lvFocus=null,lvPeeking=false,lvCanOpen=false; // {k:'u',uid} か {k:'h',i}
 function lvFit(ar){let vv=window.visualViewport,W=vv?vv.width:innerWidth,H=vv?vv.height:innerHeight;
  let pr=document.getElementById('lv-sa');if(!pr){pr=document.createElement('div');pr.id='lv-sa';pr.style.cssText='position:fixed;left:0;top:0;width:0;height:0;visibility:hidden;pointer-events:none;padding-left:env(safe-area-inset-left);padding-right:env(safe-area-inset-right)';document.body.appendChild(pr)}
  let cs=getComputedStyle(pr),sl=parseFloat(cs.paddingLeft)||0,sr=parseFloat(cs.paddingRight)||0;
- let aw=W-sl-sr,k=Math.min(aw/844,H/390);ar.style.setProperty('--lvk',k.toFixed(4));
- ar.style.setProperty('--lvx',Math.round(sl+(aw-844*k)/2)+'px');ar.style.setProperty('--lvy',Math.round((H-390*k)/2)+'px')}
+ let aw=W-sl-sr,k=Math.min(aw/844,H/390);window.__lvK=k;window.__lvX=sl+(aw-844*k)/2;window.__lvY=(H-390*k)/2;ar.style.setProperty('--lvk',k.toFixed(4));
+ ar.style.setProperty('--lvx',((sl+(aw-844*k)/2)/k).toFixed(1)+'px');ar.style.setProperty('--lvy',(((H-390*k)/2)/k).toFixed(1)+'px')}
 function lvEsc(s){return String(s).replace(/[&<>"]/g,m=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[m]))}
 function lvPanel(f,foe){let h=heroOf(f),st=(()=>{try{return routeStage(f)}catch(e){return f.stage||0}})();
  let name=h?stageOf(h.id,st).name:'',img=h?document.querySelector('#u'+h.uid+' img'):null,src=img?img.getAttribute('src'):'';
@@ -67,7 +67,7 @@ document.addEventListener('click',e=>{try{if(!document.body.classList.contains('
  const ar=()=>document.querySelector('.arena.duel.v2.lv3');
  const cards=()=>{let a=ar();return a?[...a.querySelectorAll('.handrail>.spell')]:[]};
  const peekEl=()=>{let a=ar();if(!a)return null;let e=a.querySelector(':scope>.lv-peek');if(!e){e=document.createElement('div');e.className='lv-peek';a.appendChild(e)}return e};
- const toDesign=(x,y)=>{let a=ar(),r=a.getBoundingClientRect(),k=r.width/844;return [(x-r.left)/k,(y-r.top)/k]};
+ const toDesign=(x,y)=>{let k=window.__lvK||1;return [(x-(window.__lvX||0))/k,(y-(window.__lvY||0))/k]};
  function show(i){if(!st)return;if(st.i===i)return;st.i=i;let cs=cards();cs.forEach((b,j)=>b.classList.toggle('lv-on',j===i));lvPeeking=true;document.body.classList.add('lv-peeking');
   let k=p.hand[i],e=peekEl();if(k==null||!e){if(e)e.classList.remove('on');return}
   e.innerHTML=ucard(/^g\d+$/.test(k)?+k.slice(1):k);let c=st.cx[i];e.style.left=Math.max(200,Math.min(560,c))+'px';e.style.top='330px';e.classList.add('on');
@@ -75,9 +75,15 @@ document.addEventListener('click',e=>{try{if(!document.body.classList.contains('
  function nearest(x){let best=-1,bd=1e9;st.cx.forEach((c,j)=>{let d=Math.abs(c-x);if(d<bd){bd=d;best=j}});return best}
  function end(){if(!st)return;cards().forEach(b=>b.classList.remove('lv-on'));lvPeeking=false;document.body.classList.remove('lv-peeking');let e=ar()&&ar().querySelector(':scope>.lv-peek');if(e)e.classList.remove('on');let s=st;st=null;return s}
  document.addEventListener('pointerdown',ev=>{try{if(!document.body.classList.contains('lv3on'))return;let rail=ev.target.closest('.arena.duel.v2.lv3 .handrail');if(!rail)return;
-  let cs=cards();if(!cs.length)return;st={x0:ev.clientX,y0:ev.clientY,slid:false,i:-1,cx:cs.map(b=>{let r=b.getBoundingClientRect();return toDesign(r.left+r.width/2,0)[0]})};
+  let cs=cards();if(!cs.length)return;st={x0:ev.clientX,y0:ev.clientY,slid:false,i:-1,cx:cs.map(b=>{let w=parseFloat(getComputedStyle(b).width)||53;return 263+(parseFloat(b.style.left)||0)+w/2})};
   show(nearest(toDesign(ev.clientX,0)[0]))}catch(e){}},true);
  document.addEventListener('pointermove',ev=>{try{if(!st)return;if(Math.abs(ev.clientX-st.x0)+Math.abs(ev.clientY-st.y0)>10)st.slid=true;show(nearest(toDesign(ev.clientX,0)[0]))}catch(e){}},true);
  document.addEventListener('pointerup',ev=>{try{let s=end();if(s&&s.slid){const stop=e=>{e.stopPropagation();e.preventDefault()};document.addEventListener('click',stop,{capture:true,once:true});setTimeout(()=>document.removeEventListener('click',stop,true),400)}}catch(e){}},true);
  document.addEventListener('pointercancel',()=>{try{end()}catch(e){}},true);
 }
+
+// 調査用：URLに ?dbg を付けると、タッチした場所と、その下にある部品の名前を画面に出す
+if(/[?&]dbg/.test(location.search)){let box=document.createElement('div');box.style.cssText='position:fixed;left:4px;bottom:4px;z-index:9999;max-width:70vw;padding:4px 8px;background:#000c;color:#0f0;font:11px/1.3 monospace;pointer-events:none;white-space:pre-wrap';
+ addEventListener('load',()=>document.body.appendChild(box));
+ for(const t of ['touchstart','pointerdown','click'])document.addEventListener(t,e=>{let x=e.touches?e.touches[0].clientX:e.clientX,y=e.touches?e.touches[0].clientY:e.clientY,el=document.elementFromPoint(x,y);
+  box.textContent=t+' '+Math.round(x)+','+Math.round(y)+'\n target: '+(e.target&&e.target.className||e.target.tagName)+'\n under: '+(el?(el.tagName+'.'+el.className):'none')+'\n lv3:'+document.body.classList.contains('lv3on')+' k='+(window.__lvK||0).toFixed(2)+' busy='+(typeof busy!=='undefined'?busy:'?')+'\n'+box.textContent.split('\n').slice(0,8).join('\n')},true)}
