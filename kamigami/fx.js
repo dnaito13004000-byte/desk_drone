@@ -223,3 +223,19 @@ impactFx=function(pt,col){
  setTimeout(()=>w.remove(),660);
  return bs.call(this,'spark',x,y);
 }}
+
+// その他の図形エフェクトも画像素材に差し替え
+const FX_BURST_IMG={guard:'art/fx_guard.webp?v=1',leaf:'art/fx_heal.webp?v=1',
+ rock:'art/fx_rock.webp?v=1',water:'art/fx_atk_water.webp?v=1',fox:'art/fx_fox.webp?v=1'};
+{const bs2=burst;burst=function(kind,x,y){
+ let src=FX_BURST_IMG[kind];
+ if(!src||calm())return bs2.apply(this,arguments);
+ let w=document.createElement('div');
+ w.style.cssText='position:fixed;left:'+x+'px;top:'+y+'px;width:220px;height:220px;translate:-50% -50%;pointer-events:none;z-index:62';
+ w.innerHTML='<img src="'+src+'" alt="" style="width:100%;height:100%;object-fit:contain">';
+ fxLayer().appendChild(w);
+ w.animate([{opacity:0,transform:'scale(.55)'},{opacity:1,transform:'scale(1.02)',offset:.3},
+  {opacity:1,offset:.65},{opacity:0,transform:'scale(1.12)'}],
+  {duration:780,easing:'ease-out',fill:'forwards'});
+ setTimeout(()=>w.remove(),820);
+}}
