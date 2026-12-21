@@ -3,7 +3,7 @@
    画面は 844×390 を基準に作り、端末の大きさに合わせて拡大縮小する（.lv3 は横向きのときだけ付く）。ルール・数値・セーブは変えない。 */
 .arena.duel.v2.lv3{position:fixed!important;left:var(--lvx,0px)!important;top:var(--lvy,0px)!important;width:844px!important;height:390px!important;max-width:none!important;min-height:0!important;
  margin:0!important;padding:0!important;display:block!important;transform:scale(var(--lvk,1))!important;transform-origin:0 0!important;overflow:visible!important;
- perspective:1000px;perspective-origin:403px 0px;border-radius:12px;--hw:64px!important;--fhw:64px!important;
+ border-radius:12px;--hw:64px!important;--fhw:64px!important;
  background:radial-gradient(90% 120% at 50% 45%,#0b2a30 0%,#061a1e 60%,#030f12 100%)!important;--L:152px}
 .arena.duel.v2.lv3>.zone,.arena.duel.v2.lv3>.near,.arena.duel.v2.lv3>.opp,.arena.duel.v2.lv3 .zone.mine>.v2info{display:contents!important}
 .arena.duel.v2.lv3>.mid,.arena.duel.v2.lv3 .opp>.who,.arena.duel.v2.lv3 .opp>.stat,.arena.duel.v2.lv3 .opp>.manazone,.arena.duel.v2.lv3 .gods>.v2turn,.arena.duel.v2.lv3 .atkbtn{display:none!important}
@@ -13,11 +13,11 @@
  background:linear-gradient(90deg,transparent 0 14%,#ffffff08 14% 14.2%,transparent 14.2% 85.8%,#ffffff08 85.8% 86%,transparent 86%),
   linear-gradient(transparent calc(50% - .5px),#c9a65a99 calc(50% - .5px) calc(50% + .5px),transparent calc(50% + .5px)),linear-gradient(#18393f,#10292e);
  border:2px solid #8a6d36;box-shadow:inset 0 0 0 1px #3d6e74,inset 0 0 40px #0009,0 24px 34px #000c;
- transform:rotateX(var(--lvt,26deg));transform-origin:227px 138px;opacity:1!important;animation:none!important;grid-area:auto!important}
+ transform:perspective(1000px) rotateX(var(--lvt,26deg));transform-origin:227px 138px;opacity:1!important;animation:none!important;grid-area:auto!important}
 .arena.duel.v2.lv3 .zone>.gods,.arena.duel.v2.lv3 .zone>.shrinerow{position:absolute!important;left:240px!important;width:326px!important;right:auto!important;margin:0!important;z-index:2;
- transform:rotateX(var(--lvt,26deg));transform-origin:163px calc(174px - var(--y))}
-.arena.duel.v2.lv3 .zone.foe>.shrinerow{--y:38px;top:38px!important;height:26px!important}
-.arena.duel.v2.lv3 .zone.foe>.gods{--y:84px;top:84px!important;height:88px!important}
+ transform:scale(var(--s,1));transform-origin:163px 50%}
+.arena.duel.v2.lv3 .zone.foe>.shrinerow{--s:.86;--y:38px;top:38px!important;height:26px!important}
+.arena.duel.v2.lv3 .zone.foe>.gods{--s:.92;--y:84px;top:84px!important;height:88px!important}
 .arena.duel.v2.lv3 .zone.mine>.gods{--y:186px;top:186px!important;height:90px!important}
 .arena.duel.v2.lv3 .zone.mine>.shrinerow{--y:282px;top:282px!important;height:26px!important}
 .arena.duel.v2.lv3 .zone>.gods{--hw:64px;--fhw:64px;padding:0!important;grid-template-rows:1fr!important;align-items:center!important}
@@ -28,7 +28,7 @@
 .arena.duel.v2.lv3 .gods>.piles>*{pointer-events:auto}
 .arena.duel.v2.lv3 .gods>.piles .pile-grave{left:-56px!important;right:auto!important;top:30px!important}
 .arena.duel.v2.lv3 .gods>.piles .pile-deck{right:-56px!important;left:auto!important;top:30px!important}
-.arena.duel.v2.lv3 .v2info>.pile-grave,.arena.duel.v2.lv3 .v2info>.pile-deck{position:absolute!important;top:212px!important;z-index:2;transform:rotateX(var(--lvt,26deg));transform-origin:50% -30px}
+.arena.duel.v2.lv3 .v2info>.pile-grave,.arena.duel.v2.lv3 .v2info>.pile-deck{position:absolute!important;top:212px!important;z-index:2}
 .arena.duel.v2.lv3 .v2info>.pile-grave{left:192px!important}
 .arena.duel.v2.lv3 .v2info>.pile-deck{left:590px!important}
 /* 選んだカードの効果の一行（v2i-mid）は右の詳細パネルに出すので隠す */
@@ -109,3 +109,10 @@ body:not(.lv3on) .lv-pan,body:not(.lv3on) .lv-det,body:not(.lv3on) .lv-can,body:
 .lv-pan .lhp span{font-size:10px;font-weight:700;color:#9fb7b8}
 .lv-pan .lhp b{font:800 22px/1 "Shippori Mincho B1",serif}.lv-pan .lhp b small{font-size:11px;color:#9fb7b8;margin-left:1px}
 .lv-pan.me{top:190px!important}.lv-turn{top:136px!important}
+/* 手札：触れているカードを大きく見せる（指をすべらせると切り替わる） */
+.arena.duel.v2.lv3>.near>.handrail{touch-action:none}
+.arena.duel.v2.lv3>.near>.handrail>.spell.lv-on{translate:0 -14px;filter:brightness(1.15)}
+.lv-peek{position:absolute;z-index:20;width:150px;pointer-events:none;transform:translate(-50%,-100%);border-radius:10px;box-shadow:0 0 0 2px #e2c27a,0 16px 30px #000d;opacity:0;transition:opacity .12s}
+.lv-peek.on{opacity:1}
+.lv-peek>*{width:100%!important;max-width:none!important}
+.lv-peek .gc{--w:150px;width:150px!important}

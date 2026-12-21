@@ -59,3 +59,23 @@ document.addEventListener('click',e=>{try{if(!document.body.classList.contains('
  if(u&&/^u\d+$/.test(u.id))lvFocus={k:'u',uid:+u.id.slice(1)};
  else if(s)lvFocus={k:'h',i:[...s.parentElement.querySelectorAll(':scope>.spell')].indexOf(s)};else return;
  let ar=document.querySelector('.arena.duel.v2.lv3');if(ar){let d=ar.querySelector(':scope>.lv-det');if(d){let h=lvDetail();d.innerHTML=h;d.__h=h}}}catch(err){}},true);
+
+// 手札を触ると大きく表示。指をすべらせると、指の下のカードに切り替わる。すべらせたあと離したときはカードを使う画面は開かない
+{let st=null;
+ const ar=()=>document.querySelector('.arena.duel.v2.lv3');
+ const cards=()=>{let a=ar();return a?[...a.querySelectorAll('.handrail>.spell')]:[]};
+ const peekEl=()=>{let a=ar();if(!a)return null;let e=a.querySelector(':scope>.lv-peek');if(!e){e=document.createElement('div');e.className='lv-peek';a.appendChild(e)}return e};
+ const toDesign=(x,y)=>{let a=ar(),r=a.getBoundingClientRect(),k=r.width/844;return [(x-r.left)/k,(y-r.top)/k]};
+ function show(i){if(!st)return;if(st.i===i)return;st.i=i;let cs=cards();cs.forEach((b,j)=>b.classList.toggle('lv-on',j===i));
+  let k=p.hand[i],e=peekEl();if(k==null||!e){if(e)e.classList.remove('on');return}
+  e.innerHTML=ucard(/^g\d+$/.test(k)?+k.slice(1):k);let c=st.cx[i];e.style.left=Math.max(90,Math.min(560,c))+'px';e.style.top='312px';e.classList.add('on');
+  lvFocus={k:'h',i};let d=ar().querySelector(':scope>.lv-det');if(d){let h=lvDetail();d.innerHTML=h;d.__h=h}}
+ function nearest(x){let best=-1,bd=1e9;st.cx.forEach((c,j)=>{let d=Math.abs(c-x);if(d<bd){bd=d;best=j}});return best}
+ function end(){if(!st)return;cards().forEach(b=>b.classList.remove('lv-on'));let e=ar()&&ar().querySelector(':scope>.lv-peek');if(e)e.classList.remove('on');let s=st;st=null;return s}
+ document.addEventListener('pointerdown',ev=>{try{if(!document.body.classList.contains('lv3on'))return;let rail=ev.target.closest('.arena.duel.v2.lv3 .handrail');if(!rail)return;
+  let cs=cards();if(!cs.length)return;st={x0:ev.clientX,y0:ev.clientY,slid:false,i:-1,cx:cs.map(b=>{let r=b.getBoundingClientRect();return toDesign(r.left+r.width/2,0)[0]})};
+  show(nearest(toDesign(ev.clientX,0)[0]))}catch(e){}},true);
+ document.addEventListener('pointermove',ev=>{try{if(!st)return;if(Math.abs(ev.clientX-st.x0)+Math.abs(ev.clientY-st.y0)>10)st.slid=true;show(nearest(toDesign(ev.clientX,0)[0]))}catch(e){}},true);
+ document.addEventListener('pointerup',ev=>{try{let s=end();if(s&&s.slid){const stop=e=>{e.stopPropagation();e.preventDefault()};document.addEventListener('click',stop,{capture:true,once:true});setTimeout(()=>document.removeEventListener('click',stop,true),400)}}catch(e){}},true);
+ document.addEventListener('pointercancel',()=>{try{end()}catch(e){}},true);
+}
