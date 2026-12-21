@@ -139,7 +139,7 @@ window.starterDeckPick=function(i){
 };
 
 // すでに始めてしまったプレイヤーにも、カードが少ないうちはスタートデッキを配る
-if(!admin()&&!save.starterDeckDone&&save.cards.length<25)save.starterPending=true;
+if(!admin()&&!save.starterDeckDone)save.starterPending=true;
 
 // ==== 第2弾パックの解放：条件は伏せる。満たしたら知らせる ====
 function pack2Unlocked(){
