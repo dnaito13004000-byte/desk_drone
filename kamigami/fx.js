@@ -157,7 +157,7 @@ aim=function(a,b,ally,col,node){
 // 軌跡v4：画像素材（斬撃スプライト＋着弾バースト）。黒背景をscreen合成で抜く
 const FX_HUE={'#9fd4ff':0,'#ff6a2a':165,'#3fd6ff':-12,'#4fd46a':85,'#b46bff':55,'#ffd76a':140};
 const FX_HUE_IMP={'#9fd4ff':165,'#ff6a2a':0,'#3fd6ff':150,'#4fd46a':75,'#b46bff':230,'#ffd76a':0};
-['art/fx_slash.webp','art/fx_impact.webp'].forEach(src=>{let im=new Image();im.src=src});
+['art/fx_slash.webp?v=2','art/fx_impact.webp?v=2'].forEach(src=>{let im=new Image();im.src=src});
 aim=function(a,b,ally,col,node){
  col=col||(ally?'#ffd76a':'#ff8f74');
  let wrap=document.createElement('div');
@@ -167,7 +167,7 @@ aim=function(a,b,ally,col,node){
  let hue=FX_HUE[col]||0;
  wrap.style.cssText='position:fixed;left:'+((a.x+b.x)/2)+'px;top:'+((a.y+b.y)/2)+'px;width:'+size+'px;height:'+size
   +'px;translate:-50% -50%;pointer-events:none;z-index:55';
- wrap.innerHTML='<img src="art/fx_slash.webp" alt="" style="width:100%;height:100%;filter:hue-rotate('+hue+'deg) saturate(1.25)">';
+ wrap.innerHTML='<img src="art/fx_slash.webp?v=2" alt="" style="width:100%;height:100%;filter:hue-rotate('+hue+'deg) saturate(1.25)">';
  fxLayer().appendChild(wrap);
  if(!calm())wrap.animate([
   {transform:'rotate('+(ang+38)+'deg) scale(.55)',opacity:0},
@@ -196,7 +196,7 @@ impactFx=function(pt,col){
  let w=document.createElement('div');
  w.style.cssText='position:fixed;left:'+pt.x+'px;top:'+pt.y+'px;width:300px;height:300px;translate:-50% -50%;'
   +'pointer-events:none;z-index:60';
- w.innerHTML='<img src="art/fx_impact.webp" alt="" style="width:100%;height:100%;filter:hue-rotate('+hue+'deg) saturate(1.2)">';
+ w.innerHTML='<img src="art/fx_impact.webp?v=2" alt="" style="width:100%;height:100%;filter:hue-rotate('+hue+'deg) saturate(1.2)">';
  fxLayer().appendChild(w);
  w.animate([
   {transform:'scale(.35) rotate(0deg)',opacity:1},
