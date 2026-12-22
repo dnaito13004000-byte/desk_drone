@@ -624,7 +624,7 @@ function preloadBattleArt(){try{let keys=new Set();for(const f of [p,c])if(f){[.
  let html=[...keys].map(k=>{try{return ucard(isSum(k)?(typeof sumId(k)==='number'?sumId(k):sumId(k)):k,{})}catch(e){return ''}}).join('');
  for(const f of [p,c])if(f)for(const st of [0,1,2])try{html+=gcard(f.id,st)}catch(e){}
  let srcs=new Set([...html.matchAll(/src="([^"]+)"/g)].map(m=>m[1]));srcs.add('cards/card_back.webp');
- for(const src of srcs){if(_preImgs.has(src))continue;let im=new Image();im.decoding='async';im.src=src;_preImgs.set(src,im);if(im.decode)im.decode().catch(()=>{})}}catch(e){}}
+ for(const src of srcs){if(_preImgs.has(src))continue;let im=new Image();im.decoding='async';im.src=src;_preImgs.set(src,im)}}catch(e){}} // ここでは読むだけ。全部を展開すると1枚約2MB×40枚以上のメモリを使うので、展開は画面に出す直前（warmSrcs）に行う
 {const s4=start;start=function(){let r=s4.apply(this,arguments);preloadBattleArt();return r}}
 // 描き直しても、読み込み済みのカード絵（<img>）はそのまま使い回す → 黒くなったり点滅したりしない
 {const rImg=render;render=function(){let old=new Map(),ar=document.querySelector('.arena.duel');

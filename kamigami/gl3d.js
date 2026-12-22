@@ -220,7 +220,9 @@ async function awaken3d(id){let [n,c1,c2]=AW[id];await load();if(!T)return;rende
  return au.apply(this,arguments)}}
 {const st=start;start=function(){let r=st.apply(this,arguments);try{if(can())[p,c].forEach(q=>{if(q&&AW[q.id])['f','b'].forEach(k=>{new Image().src='art/aw-'+AW[q.id][0]+'-'+k+'.webp'})})}catch(e){}return r}}
 // 画面を移ったら、残った3Dを片づける
-{const h=home;home=function(){stop();document.querySelectorAll('.g3-shrine,.g3-awk').forEach(x=>x.remove());return h.apply(this,arguments)}}
+// ホームに戻ったら、3Dで使った絵をメモリから下ろす（次に使うとき読み直す）
+function free(){for(const k in TX){try{TX[k].dispose()}catch(e){}if(/\.(webp|png|jpg)/.test(k))delete TX[k]}}
+{const h=home;home=function(){stop();free();document.querySelectorAll('.g3-shrine,.g3-awk').forEach(x=>x.remove());return h.apply(this,arguments)}}
 G3.awaken=awaken3d;
 window.toggle3d=function(){G3.set(!on3d());render()};
 {const sp=soundPanel;soundPanel=function(){return sp.apply(this,arguments).replace(/(<button[^>]*soundOpen=false)/,(isLite()?'':'<button class="btn3d" onclick="toggle3d()">3D演出：'+(on3d()?'ON（タップでOFF）':'OFF（タップでON）')+'</button>')+'$1')}}
