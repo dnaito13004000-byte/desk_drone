@@ -1,8 +1,9 @@
 // ==== 対戦入口：主神選び→デッキ選びへ（プレイヤーモード）====
 // 所持している主神のデッキだけ使える。未所持はロック表示。
 // デッキが20枚に足りない分は基本カードの貸し出しで補う（集めるほど自分のカードに置き換わる）。
-(function(){
+// ファイル後半（スタートデッキ・第2弾の解放）でも使うので、外側に置く
 const admin=()=>typeof isAdmin==='function'&&isAdmin();
+(function(){
 const ownGod=id=>save.cards.some(x=>x[0]===id);
 
 // ---- 標準デッキの不足分を基本カードで補って必ず20枚にする ----
@@ -122,7 +123,7 @@ window.starterDeckPick=function(i){
   if(!ownForm(i,'N'))save.cards.push([i,'N']);
   if(!ownForm(i,'SR'))save.cards.push([i,'SR']);
   deck.forEach(k=>save.cards.push([k,cardRarity(k)]));
-  save.deck={hero:i,cards:[...deck]};save.starterDeckDone=true;
+  if(!(typeof deckValid==='function'&&deckValid(save.deck)))save.deck={hero:i,cards:[...deck]};save.starterDeckDone=true;
   delete save.starterPending;persist();
   let r=deck.filter(k=>cardRarity(k)==='R').length;
   app.innerHTML='<div class="scene revealscreen"><div class="sc-bg dim"></div><div class="sc-frame"></div>'
@@ -169,3 +170,5 @@ new MutationObserver(()=>{
  document.querySelectorAll('.pk-tabs button').forEach((b,i)=>{if(i>0)b.remove()});
  try{if(localStorage.getItem('kamigami-packno')==='2')localStorage.setItem('kamigami-packno','1')}catch(e){}
 }).observe(document.body,{childList:true,subtree:true});
+// 最初の画面は home.js の時点で描かれている。受け取り前なら、新しいスタートデッキの画面に描き直す
+if(save.starterPending&&!admin()&&typeof home==='function')home();
