@@ -167,4 +167,10 @@ canvas.g3{display:block}
 @media (orientation:landscape) and (max-height:520px){.tw3 .tw-list{margin-left:50%;margin-right:4%}.hall-info{grid-template-columns:52px auto 52px 200px;justify-content:center;padding:26px 14px 10px}#hlB{grid-column:auto;margin:0}.hall-info b{font-size:22px}}
 /* 横画面：覚醒の絵の左右を闇になじませる／音の設定は画面内に収めてスクロール */
 @media (orientation:landscape){.g3-awk-gl::before{content:'';position:absolute;inset:0;z-index:1;pointer-events:none;background:linear-gradient(90deg,#05040f calc(50% - 57vh),#05040f00 calc(50% - 36vh),#05040f00 calc(50% + 36vh),#05040f calc(50% + 57vh))}}
-@media (orientation:landscape) and (max-height:600px){.soundpanel{position:fixed!important;top:8px!important;bottom:auto!important;max-height:calc(100vh - 16px);max-height:calc(100dvh - 16px);overflow-y:auto;box-sizing:border-box}}
+
+/* 先読みの進み具合 */
+.ld{display:block;width:180px;height:3px;border-radius:3px;background:#ffffff1f;overflow:hidden}.ld i{display:block;height:100%;background:#e8c060;transform:scaleX(0);transform-origin:left;transition:transform .2s}
+.prep{position:fixed;inset:0;z-index:9000;display:grid;place-content:center;justify-items:center;gap:14px;background:#0d0a26;color:#f0d798;opacity:1;transition:opacity .25s}.prep>*{animation:plIn .2s .25s both}.prep b{font:700 18px/1.4 "Shippori Mincho B1","Yu Mincho",serif;letter-spacing:.08em}.prep.out{opacity:0;pointer-events:none}
+/* 横画面は廃止：縦にしてもらう案内 */
+.turnup{display:none}
+@media (orientation:landscape) and (max-height:600px) and (min-width:480px) and (pointer:coarse){.turnup{position:fixed;inset:0;z-index:99999;display:grid;place-content:center;justify-items:center;gap:10px;background:#0d0a26;color:#f0d798;text-align:center}.turnup i{width:34px;height:60px;border:2px solid #e8c060;border-radius:7px;margin-bottom:8px}.turnup b{font:700 20px/1.4 "Shippori Mincho B1","Yu Mincho",serif}.turnup small{font-size:13px;color:#cdbf9b}}

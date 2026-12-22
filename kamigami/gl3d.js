@@ -85,7 +85,9 @@ function shrineView(rect){let S=520,cx=clamp(rect.left+rect.width/2,92,innerWidt
 {const bk=breakCard;breakCard=function(card){if(sh&&card&&sh.card===card){card.style.visibility='hidden';if(sh.c)sh.burst=sh.c.t||0;return}return bk.apply(this,arguments)}}
 // 破片が見えるまで、次の画面（破殿解放など）を少しだけ待つ
 {const sr=shrineReveal;shrineReveal=async function(){if(sh)await Promise.race([sh.p,new Promise(r=>setTimeout(r,1500))]);return sr.apply(this,arguments)}}
-{const st=start;start=function(){let r=st.apply(this,arguments);if(can())setTimeout(()=>load().then(()=>{try{if(T&&!cur&&document.querySelector('.arena.duel')){renderer();warm()}}catch(e){bad=true}}),2600);return r}}
+{const st=start;start=function(){let r=st.apply(this,arguments);if(window.__noIntro)G3.prep(true);return r}}
+// 先読み（preload.js から）：部品を読み、draw なら試し描きまで済ませる
+G3.prep=draw=>can()?load().then(()=>{try{if(draw&&T&&!cur&&document.querySelector('.arena.duel')){renderer();warm()}}catch(e){bad=true}}):0;
 let warmed=false;function warm(){if(warmed)return;warmed=true;let s=new T.Scene(),c=new T.PerspectiveCamera(32,1,.1,60);c.position.z=8;lights(s);s.add(new T.PointLight(0xffb84a,1,7),glow(0xffffff,1),temple().grp,points(2,0xffffff,.1,()=>({x:0,y:0,z:0})));R.setSize(8,8);R.compile(s,c);R.render(s,c)}
 
 // ==================== 2. パック開封 ====================

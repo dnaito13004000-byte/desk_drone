@@ -7,7 +7,7 @@ start=function(id){_startBattle(id);
  // 盤面のカード絵が解凍し終わるまで、盤面を見せない（最大1.5秒）。そのあと開幕演出へ
  let A=document.querySelector('.arena.duel');if(!A||window.__noIntro||window.__autoP||typeof warmDom!=='function'){playIntro();return}
  A.classList.add('warming');let t0=performance.now();
- warmDom(document.getElementById('app'),1500).then(()=>{let a=document.querySelector('.arena.duel');if(a)a.classList.remove('warming');playIntro()})};
+ Promise.all([warmDom(document.getElementById('app'),1500),window.battlePrep?battlePrep():0]).then(()=>{let a=document.querySelector('.arena.duel');if(a)a.classList.remove('warming');playIntro()})};
 
 function playIntro(){
  if(introRun)introRun.finish();
