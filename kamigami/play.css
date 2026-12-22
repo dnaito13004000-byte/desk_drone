@@ -9,8 +9,14 @@
 .arena.duel .ends .end.endglow{animation:endGlow 1.5s ease-in-out infinite!important}
 @keyframes endGlow{0%,100%{box-shadow:0 0 0 2px #ffe08a99}50%{box-shadow:0 0 0 3px #ffe08a,0 0 20px 4px #ffd76aaa}}
 /* 共通 */
-.scene.pl{display:block;min-height:100dvh;padding:0 0 max(28px,env(safe-area-inset-bottom))}
+.scene.pl{display:block;height:100svh;overflow-x:hidden;overflow-y:auto;-webkit-overflow-scrolling:touch;overscroll-behavior-y:contain;touch-action:pan-y;padding:0 0 max(28px,env(safe-area-inset-bottom))}
 .pl>*{position:relative}.pl>.sc-bg{position:fixed}
+.pl>.sc-head{position:sticky;top:0;z-index:40;padding-bottom:8px;background:linear-gradient(#070b14 82%,#070b1400)}
+.pl button,.pl img{touch-action:pan-y;-webkit-user-select:none;user-select:none;-webkit-touch-callout:none}
+/* はみ出す画面は、どこも指でスライドできるように */
+.resultscreen .rs-in{max-height:100svh;overflow-x:hidden;overflow-y:auto;-webkit-overflow-scrolling:touch;overscroll-behavior-y:contain;padding-top:max(14px,env(safe-area-inset-top));padding-bottom:max(18px,env(safe-area-inset-bottom))}
+.resultscreen .rs-in>*{flex:none}
+.scene.epvs .ev-in{height:100svh;min-height:0;overflow-x:hidden;overflow-y:auto;align-content:safe center;-webkit-overflow-scrolling:touch}
 .pl-lead{margin:12px 18px;text-align:center;color:#ece2c8;font-size:14px;line-height:1.6}.pl-lead small{color:#cdbf9b}
 .pl-h{max-width:560px;margin:16px auto 8px;padding:0 16px;font:700 14px "Shippori Mincho B1","Yu Mincho",serif;color:#f0d798;letter-spacing:.08em}
 .pl button{margin:0}.pl svg{width:16px;height:16px}
@@ -95,3 +101,5 @@ body.pz .autobtn,body.pz .surr,body.pz .arena.duel>.opp .ohand{display:none!impo
 .h4-chip.sh{cursor:pointer}
 @media (orientation:landscape) and (max-height:520px){.vs-art{inset:0 0 0 45%}.vs-txt{right:50%;bottom:24%}.dsl-grid,.sh-grid{grid-template-columns:repeat(6,1fr);max-width:900px}.rvl-list,.pz-list{grid-template-columns:1fr 1fr;max-width:900px}.pz-bar{right:auto;border-right:1px solid #d9b45a;border-radius:0 0 10px 0}}
 @media (prefers-reduced-motion:reduce){.endglow,.rvl-vs *,.rvl-say,.rec-rank b{animation:none!important}}
+/* パック開封・開封結果：横向きなどで下がはみ出すときもスライドできる */
+@media (orientation:landscape) and (max-height:520px){.scene.packscreen,.scene.revealscreen,.scene.home4{overflow-x:hidden;overflow-y:auto;-webkit-overflow-scrolling:touch;overscroll-behavior-y:contain}}

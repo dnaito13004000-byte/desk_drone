@@ -6,13 +6,13 @@ let shopType=null;const TYPES=['烈火','奔流','天象','大地','神秘'];
 const typeOf=k=>(CARD_TABLE[k]&&CARD_TABLE[k].type)||(gods[k]&&GOD_CARDS[k]&&GOD_CARDS[k].type)||'';
 const p2=k=>/^(zs|ps|an|od|lk)-/.test(k),p2ok=()=>{try{return pack2Unlocked()}catch(e){return true}};
 function tint(k){for(let id of HERO_IDS)if(monoOK(id,k)&&!HERO_IDS.every(h=>monoOK(h,k)))return GOD_CARDS[id].type;return ''}
-window.shardShop=function(t){tag.textContent='';if(t)shopType=t;if(!shopType)shopType=TYPES[0];let y=document.querySelector('.sh-grid')?scrollY:0;
+window.shardShop=function(t){tag.textContent='';if(t)shopType=t;if(!shopType)shopType=TYPES[0];let y=document.querySelector('.sh-grid')?app.querySelector('.scene').scrollTop:0;
  let L=[...SET_ALL.allies,...SET_ALL.spells].filter(k=>battleReady(k)&&(!p2(k)||p2ok())&&tint(k)===shopType&&own(k)<2).sort((a,b)=>own(a)-own(b)||PRICE[cardRarity(a)]-PRICE[cardRarity(b)]);
  let S=save.shards||0;
  app.innerHTML='<div class="scene pl"><div class="sc-bg dim"></div><header class="sc-head"><button class="btn-back" onclick="home()">‹ ホーム</button><b>欠片の交換所</b><span class="sh-have">'+SHARD+'<b>'+S+'</b></span></header>'
  +'<button class="sh-tk" '+(S<TK?'aria-disabled="true"':'')+' onclick="shardBuy(\'ticket\')">'+TICKET+'<span><b>パックチケット 1枚</b><small>何が出るかはお楽しみ</small></span><em>'+SHARD+TK+'</em></button>'
  +'<div class="sh-tabs" role="tablist">'+TYPES.map(x=>'<button role="tab" aria-selected="'+(x===shopType)+'" class="'+(x===shopType?'on':'')+'" onclick="shardShop(\''+x+'\')">'+x+'</button>').join('')+'</div>'
- +(L.length?'<div class="sh-grid">'+L.map(k=>{let c=PRICE[cardRarity(k)];return '<button class="sh-card'+(S<c?' poor':'')+'" onclick="shardBuy(\''+k+'\')">'+card([k,cardRarity(k)])+'<span class="sh-pr">'+SHARD+c+'</span>'+(own(k)?'<i>所持1</i>':'')+'</button>'}).join('')+'</div>':'<p class="pl-lead">この属性のカードは、もう2枚ずつそろっています</p>')+'</div>';fitCards(app);if(y)scrollTo(0,y)};
+ +(L.length?'<div class="sh-grid">'+L.map(k=>{let c=PRICE[cardRarity(k)];return '<button class="sh-card'+(S<c?' poor':'')+'" onclick="shardBuy(\''+k+'\')">'+card([k,cardRarity(k)])+'<span class="sh-pr">'+SHARD+c+'</span>'+(own(k)?'<i>所持1</i>':'')+'</button>'}).join('')+'</div>':'<p class="pl-lead">この属性のカードは、もう2枚ずつそろっています</p>')+'</div>';fitCards(app);if(y)app.querySelector('.scene').scrollTop=y};
 window.shardBuy=function(k){let tk=k==='ticket',real=tk?k:(SET_ALL.cards.find(x=>String(x)===String(k))),c=tk?TK:PRICE[cardRarity(real)],S=save.shards||0,ok=S>=c;
  let o=document.createElement('div');o.className='handzoom confirm';o.setAttribute('role','dialog');
  o.innerHTML='<div class="hz-in">'+(tk?'':'<div class="hz-card">'+card([real,cardRarity(real)])+'</div>')+'<div class="hz-text"><h3>'+(tk?'パックチケット 1枚':cardName(real))+'</h3><p class="hz-eff">'+(tk?'':cardText(real)+'<br>')+(ok?'神の欠片'+c+'個と交換しますか？（残り '+S+' → '+(S-c)+'）':'あと'+(c-S)+'個たりません。対戦・ライバル・詰め神で集められます。')+'</p></div><div class="hz-acts">'+(ok?'<button class="hz-btn gold" data-a="ok">交換する</button>':'')+'<button class="hz-btn ghost" data-a="no">'+(ok?'やめる':'とじる')+'</button></div></div>';
