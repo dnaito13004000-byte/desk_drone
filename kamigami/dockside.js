@@ -3,11 +3,13 @@
 function dockSide(){
  let ar=document.querySelector('.arena.duel.v2');if(!ar)return;
  let fs=ar.querySelector('.zone.foe>.shrinerow'),ms=ar.querySelector('.zone.mine>.shrinerow');if(!fs||!ms)return;
- let a=ar.getBoundingClientRect(),t=fs.getBoundingClientRect().top-a.top,b=ms.getBoundingClientRect().bottom-a.top;
- ar.style.setProperty('--sbT',Math.round(t)+'px');ar.style.setProperty('--sbH',Math.max(92,Math.round(b-t))+'px');
- // 神力：自分の情報列（墓地｜効果｜デッキ）の高さに合わせて置く（dock からの相対位置）
+ // 測るのを先にまとめ、書くのは変わったものだけ（測る→書く→測る を繰り返すと、そのたびに全体の計算が走って重い）
  let vi=ar.querySelector('.zone.mine>.v2info'),mz=ar.querySelector('.near>.dock>.manazone');
- if(vi&&mz){let vr=vi.getBoundingClientRect();ar.style.setProperty('--mzT',Math.round(vr.top-a.top-t+(vr.height-mz.offsetHeight)/2)+'px');ar.style.setProperty('--mzW',(mz.offsetWidth+8)+'px')}
+ let a=ar.getBoundingClientRect(),t=fs.getBoundingClientRect().top-a.top,b=ms.getBoundingClientRect().bottom-a.top,vr=vi&&mz&&vi.getBoundingClientRect(),mh=vr?mz.offsetHeight:0,mw=vr?mz.offsetWidth:0;
+ const set=(k,v)=>{if(ar.style.getPropertyValue(k)!==v)ar.style.setProperty(k,v)};
+ set('--sbT',Math.round(t)+'px');set('--sbH',Math.max(92,Math.round(b-t))+'px');
+ // 神力：自分の情報列（墓地｜効果｜デッキ）の高さに合わせて置く（dock からの相対位置）
+ if(vr){set('--mzT',Math.round(vr.top-a.top-t+(vr.height-mh)/2)+'px');set('--mzW',(mw+8)+'px')}
 }
 function dsToast(el,txt){document.querySelectorAll('.ds-toast').forEach(x=>x.remove());let r=el.getBoundingClientRect(),t=document.createElement('div');t.className='ds-toast';t.textContent=txt;
  t.style.left=Math.min(innerWidth-70,Math.max(70,r.left+r.width/2))+'px';t.style.top=Math.max(40,r.top-6)+'px';document.body.appendChild(t);setTimeout(()=>t.remove(),1500)}

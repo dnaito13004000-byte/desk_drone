@@ -13,6 +13,8 @@ window.tgtUnits=function(){
  return L.filter(u=>u.hp>0)};
 let foe=null;   // 相手が狙っているとき：{me:攻撃する神のuid, to:狙われたもの（uid か 'shrine'）}
 const elOf=x=>x==='shrine'?document.getElementById('shrine'+p.id):document.getElementById('u'+x);
+// display:contents の部品かどうか。毎回調べると重いので、部品の種類ごとに1回だけ調べて覚える
+const CT=new Map(),isCont=(x,lv)=>{let k=x.classList[0]+'|'+(x.parentElement&&x.parentElement.classList[0])+lv;let v=CT.get(k);if(v===undefined)CT.set(k,v=getComputedStyle(x).display==='contents');return v};
 function apply(){let a=document.querySelector('.arena.duel');if(!a)return;
  let L=window.__NOR?[]:tgtUnits(),els=L.map(u=>document.getElementById('u'+u.uid)).filter(Boolean),atk=!L.length&&!window.__NOR&&window.atkFocus?atkFocus():null,fo=!L.length&&!atk&&foe?[foe.me,foe.to].filter(x=>x!=null).map(elOf).filter(Boolean):[],on=els.length>0||!!atk||fo.length>0,veil=a.querySelector(':scope>.focus-veil');
  a.classList.toggle('focusing',on);a.classList.toggle('focus-atk',!!atk);a.classList.toggle('focus-foe',fo.length>0);a.querySelectorAll('.foe-me,.foe-to').forEach(x=>x.classList.remove('foe-me','foe-to'));a.querySelectorAll('.atk-to').forEach(x=>x.classList.remove('atk-to'));a.querySelectorAll('.fdim').forEach(x=>x.classList.remove('fdim'));
@@ -23,7 +25,8 @@ function apply(){let a=document.querySelector('.arena.duel');if(!a)return;
  a.querySelectorAll('.unit.target').forEach(x=>{if(!els.includes(x))x.classList.remove('target')});
  let keep=atk?[...els,atk.me,...[...a.querySelectorAll('.dock button')].filter(b=>/^(やめる|くわしく)$/.test(b.textContent.trim()))].filter(Boolean):els;
  // 対象を含まない部品をまるごと暗くする（対象の親には掛けない）
- (function walk(n){for(const x of n.children){if(x===veil||keep.includes(x))continue;if(keep.some(k=>x.contains(k))||getComputedStyle(x).display==='contents')walk(x);else x.classList.add('fdim')}})(a)}
+ const lv=document.body.classList.contains('lv3on');
+ (function walk(n){for(const x of n.children){if(x===veil||keep.includes(x))continue;if(keep.some(k=>x.contains(k))||isCont(x,lv))walk(x);else x.classList.add('fdim')}})(a)}
 {const rd=render;render=function(){let r=rd.apply(this,arguments);try{if(!window.__fsBusy)apply()}catch(e){console.error(e)}return r}}
 // 主神の技でも、呪文と同じ案内（何を選ぶか・やめる）を出す
 {const rd=render;render=function(){try{let m=skillMode;if(m&&!m.spell&&!m.prompt&&turn===p)m.prompt=m.kind==='sac'?(m.sacUid?'ダメージを与える相手をタップ':'生贄にする味方のしもべをタップ'):m.kind==='doom'||m.p2==='anu'?'破壊する敵のしもべをタップ':m.side==='ally'?'対象の味方をタップ':'対象の敵をタップ'}catch(e){}return rd.apply(this,arguments)}}

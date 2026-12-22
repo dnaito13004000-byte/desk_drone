@@ -107,7 +107,7 @@ body.pz .autobtn,body.pz .surr,body.pz .arena.duel>.opp .ohand{display:none!impo
 .arena.duel.focusing .fdim:not(#_){filter:grayscale(1) brightness(.34)!important;animation:none!important}
 .arena.duel.focusing .fdim *{animation:none!important}
 .arena.duel.focusing .fdim::before,.arena.duel.focusing .fdim .side-tag{box-shadow:none!important}
-.focus-veil{position:absolute;inset:0;z-index:0;pointer-events:none;-webkit-backdrop-filter:grayscale(1) brightness(.4);backdrop-filter:grayscale(1) brightness(.4);animation:plIn .2s both}
+.focus-veil{position:absolute;inset:0;z-index:0;pointer-events:none;background:#0b0e13c9}
 .arena.duel.focusing .tgt-frame{filter:none!important;opacity:1!important}
 .arena.duel.focusing::before,.arena.duel.focusing::after{filter:grayscale(1) brightness(.45)}
 /* 「対象」と「タップ」の札が重なって縦に伸びていたのを、下の「タップ」1つにまとめる */
@@ -147,10 +147,10 @@ body:has(>.tut-box) .fx-stack{display:none}
 /* 3D演出 */
 canvas.g3{display:block}
 .g3-shrine{position:fixed;z-index:75;pointer-events:none}
-.tpack.g3on .p3d-tilt{opacity:0}.tpack.g3on{filter:drop-shadow(0 24px 26px #000a);animation:pkIn .7s cubic-bezier(.2,.8,.3,1) both!important}.tpack.g3on.torn{animation:none!important;filter:none}.tpack.g3on.torn .pk-body:after{display:none}
+.tpack.g3on .p3d-tilt{opacity:0}.tpack.g3on{filter:none!important;animation:pkIn .7s cubic-bezier(.2,.8,.3,1) both!important}.tpack.g3on.torn{animation:none!important;filter:none}.tpack.g3on.torn .pk-body:after{display:none}
 .rv-stage>.flipper{position:relative;z-index:1}
 .g3-awk{position:fixed;inset:0;z-index:9400;background:#05040f;overflow:hidden;cursor:pointer;animation:plIn .18s both}.g3-awk.out{opacity:0;transition:opacity .25s}
-.g3-awk-gl{position:absolute;inset:0;-webkit-mask:linear-gradient(#0000 6%,#000 25%,#000 74%,#0000 92%);mask:linear-gradient(#0000 6%,#000 25%,#000 74%,#0000 92%)}.g3-awk-f{position:absolute;inset:0;background:#fff;opacity:0;pointer-events:none}
+.g3-awk-gl{position:absolute;inset:0}.g3-awk-gl::after{content:'';position:absolute;inset:0;pointer-events:none;background:linear-gradient(#05040f 6%,#05040f00 25%,#05040f00 74%,#05040f 92%)}.g3-awk-f{position:absolute;inset:0;background:#fff;opacity:0;pointer-events:none}
 .g3-awk-t{position:absolute;left:0;right:0;bottom:11%;text-align:center;color:#fff;opacity:0;transform:translateY(12px)}.g3-awk.on .g3-awk-t{opacity:1;transform:none;transition:opacity .5s .25s,transform .5s .25s}
 .g3-awk-t small{display:block;font:700 15px/1.4 "Shippori Mincho B1","Yu Mincho",serif;letter-spacing:.6em;text-indent:.6em;color:#ffe08a}.g3-awk-t b{font:800 clamp(28px,8.6vw,46px)/1.25 "Shippori Mincho B1","Yu Mincho",serif;text-shadow:0 0 18px #000,0 2px 6px #000}
 /* 神像の間 */
@@ -165,3 +165,6 @@ canvas.g3{display:block}
 .pl.tw3>.sc-bg{display:none}.scene.tw3{background:linear-gradient(#060617,#1b1547 60%,#3a2766)}.pl.tw3>.tw-gl{position:fixed;inset:0;z-index:0;pointer-events:none}.tw3 .tw-list{max-width:none;margin-left:37%;padding:0 12px 0 0}.tw3 .tw-f{background:#120f33d9;padding-right:10px}.tw3 .tw-f.now{background:#3a2b0cee}.tw3 .tw-f.done{background:#1d1a14d9}
 .tw3 .tw-f b{gap:6px;font-size:15px}.tw3 .tw-f b i{width:28px;font-size:20px}.tw3 .tw-f small{margin-left:34px;font-size:11px}.tw3 .tw-f>span:last-child{font-size:12px}.tw3>.sc-head{background:linear-gradient(#060617ee 70%,#06061700)}
 @media (orientation:landscape) and (max-height:520px){.tw3 .tw-list{margin-left:50%;margin-right:4%}.hall-info{grid-template-columns:52px auto 52px 200px;justify-content:center;padding:26px 14px 10px}#hlB{grid-column:auto;margin:0}.hall-info b{font-size:22px}}
+/* 横画面：覚醒の絵の左右を闇になじませる／音の設定は画面内に収めてスクロール */
+@media (orientation:landscape){.g3-awk-gl::before{content:'';position:absolute;inset:0;z-index:1;pointer-events:none;background:linear-gradient(90deg,#05040f calc(50% - 57vh),#05040f00 calc(50% - 36vh),#05040f00 calc(50% + 36vh),#05040f calc(50% + 57vh))}}
+@media (orientation:landscape) and (max-height:600px){.soundpanel{position:fixed!important;top:8px!important;bottom:auto!important;max-height:calc(100vh - 16px);max-height:calc(100dvh - 16px);overflow-y:auto;box-sizing:border-box}}

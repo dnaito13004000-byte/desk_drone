@@ -554,7 +554,9 @@ function showGrave(w){let f=w==='p'?p:c,g=f.grave||[];document.querySelectorAll(
  o.innerHTML='<div class="lp-in"><h3>'+(f===p?'自分':'相手')+'の墓地（'+g.length+'枚）</h3>'+(g.length?'<div class="gv-list">'+[...g].reverse().map(k=>'<div class="gv-card">'+ucard(k,{})+'</div>').join('')+'</div>':'<p>まだ墓地にカードはありません</p>')+'<button class="hz-btn gold">閉じる</button></div>';
  o.onclick=e=>{if(e.target===o||e.target.closest('button'))o.remove()};document.body.appendChild(o)}
 function fanHand(){let rail=document.querySelector('.arena.duel .handrail');if(!rail)return;let bs=[...rail.querySelectorAll(':scope > .spell')],n=bs.length;rail.classList.add('fan');
- let W=rail.clientWidth||innerWidth,hv=Math.max(80,Math.min(innerHeight*.15,140)),w=Math.max(50,Math.min(innerWidth*.2,96,hv*591/887)),h=w*887/591;rail.style.setProperty('--hw',w+'px');rail.style.height=(h+20)+'px';
+ // 幅は画面の大きさが変わったときだけ測る（描き直しのたびに測ると重い）
+ let vw=typeof VP!=='undefined'?VP.w:innerWidth,vh=typeof VP!=='undefined'?VP.h:innerHeight,fk=vw+'x'+vh+document.body.classList.contains('lv3on')+!!rail.closest('.lv3'),W=fanHand.k===fk&&fanHand.W||rail.clientWidth||vw;fanHand.k=fk;fanHand.W=W;
+ let hv=Math.max(80,Math.min(vh*.15,140)),w=Math.max(50,Math.min(vw*.2,96,hv*591/887)),h=w*887/591;if(rail.style.height!==(h+20)+'px'){rail.style.setProperty('--hw',w+'px');rail.style.height=(h+20)+'px'}
  let step=n>1?Math.min(w*.8,(W-w-10)/(n-1)):0,ang=n>1?Math.min(5,26/(n-1)):0;
  bs.forEach((b,i)=>{let d=i-(n-1)/2;b.style.left=(W/2+d*step-w/2)+'px';b.style.setProperty('--rot',(d*ang)+'deg');b.style.setProperty('--dy',(Math.min(14,d*d*1.4))+'px');b.style.zIndex=b.classList.contains('selected')?60:10+i})}
 addEventListener('resize',()=>{try{fanHand()}catch(e){}});
@@ -1276,7 +1278,7 @@ setInterval(()=>{if(!window.__autoBattle)return;if(ending||window.__tutorial||!d
 {const rr=render;render=function(){let r=rr.apply(this,arguments);try{let m=document.querySelector('.arena.duel .mid');if(m&&!window.__tutorial&&!m.querySelector('.autobtn')){let b=document.createElement('button');b.className='autobtn'+(window.__autoBattle?' on':'');b.textContent=window.__autoBattle?'オート中':'オート';b.setAttribute('aria-pressed',window.__autoBattle);b.onclick=e=>{e.stopPropagation();toggleAuto()};let h=m.querySelector('.logbtn,.midhelp');m.insertBefore(b,h||null);m.classList.add('hasauto')}}catch(e){}return r}}
 
 // ==== 2026-11-29 バトルの音楽は「遊城十代のテーマ」1曲だけ（最終決戦でも切り替えない）====
-bgmFinal=function(){};BGM_FILES.final=BGM_FILES.battle;
+bgmFinal=function(){};BGM_FILES.final=BGM_FILES.battle;bgmPreloadFinal=function(){return null}; // 最終決戦BGMは使わないので先読みもしない（同じ曲の二重読み込みと約46MBのメモリを節約）
 
 // ==== 2026-11-29 日月修羅神アスラの顕現：覚醒の瞬間に召喚エフェクト動画（約4.7秒・スキップ不可）====
 // 0秒＝鎖の千切れる音（神殿が割れる音を流用）／2秒＝重低音＋炎（覚醒の音＋打撃音を重ねて仮当て）。終わったら盤面のアスラが一瞬光る
@@ -1296,7 +1298,7 @@ function playAsuraVideo(){return new Promise(res=>{let v=asuraVideoEl(),o=docume
   try{let h=heroOf(f),e=h&&document.getElementById('u'+h.uid);if(e){e.classList.remove('asura-flash');void e.offsetWidth;e.classList.add('asura-flash');setTimeout(()=>e.classList.remove('asura-flash'),900)}}catch(e){}
   return r}
  return au.apply(this,arguments)}}
-{const s0=start;start=function(){let r=s0.apply(this,arguments);try{if([p,c].some(s=>s&&s.id===0))asuraVideoEl()}catch(e){}return r}}
+
 // ---- SR覚醒の召喚エフェクト動画（ライガ・コダマ・カグラ・ハヤテ・オボロ）。スキップなし。アスラは別実装（上）で、ここでは扱わない ----
 const SR_VIDEO={2:'video/raiga_summon.mp4',5:'video/kodama_summon.mp4',0:'video/kagura_summon.mp4',3:'video/hayate_summon.mp4',10:'video/oboro_summon.mp4'};
 // 0秒の神ごとの効果音（専用音が来るまでの仮）：雷鳴→attack／地鳴り→shrine／爆炎→hit／水の渦→summon／不穏な低音→flip
@@ -1317,7 +1319,8 @@ function playSrVideo(id){return new Promise(res=>{let v=srVideoEl(id),o=document
   try{let h=heroOf(f),e=h&&document.getElementById('u'+h.uid);if(e){e.classList.remove('asura-flash');void e.offsetWidth;e.classList.add('asura-flash');setTimeout(()=>e.classList.remove('asura-flash'),900)}}catch(e){}
   return r}
  return au.apply(this,arguments)}}
-{const s0=start;start=function(){let r=s0.apply(this,arguments);try{[p,c].forEach(s=>{if(s&&SR_VIDEO[s.id])srVideoEl(s.id)})}catch(e){}return r}}
+// 覚醒動画（2〜3MB）は対戦開始時ではなく、その主神が進化した時点で先読みする
+{const rd=render;render=function(){let r=rd.apply(this,arguments);try{if(!window.__NOR&&!(typeof isLite==='function'&&isLite())&&!calm()&&typeof p!=='undefined'&&p&&!ending)[p,c].forEach(s=>{if(s&&s.stage>0){if(SR_VIDEO[s.id]&&!srVids[s.id])srVideoEl(s.id);if(s.id===0&&!asuraVid)asuraVideoEl()}})}catch(e){}return r}}
 // 2026-11-29：しもべが残っている間に主神へ向かった攻撃（AIの最終決戦判定など）は、しもべへ向け直す。狙えるしもべがいなければ攻撃しない
 {const sk=strike;strike=async function(f,u,d,v){
  if(u&&v&&v.hero&&heroLocked(f,u,d)){let L=mates(d).filter(x=>!(x.dodge&&!u.hero));

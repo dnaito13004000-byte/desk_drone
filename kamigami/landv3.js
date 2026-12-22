@@ -1,6 +1,8 @@
 // ==== 2026-12-21 横画面のバトル画面（lv3）====
 // 横向きのときだけ .lv3 を付け、左右のパネルを足す。見た目だけで、ルール・数値・セーブは変えない。
-function lvOn(){return innerWidth>innerHeight&&innerHeight<=600}
+// 画面の大きさは変わったときだけ測り直す（描き直しのたびに測ると重い）
+const VP={w:innerWidth,h:innerHeight};{const f=()=>{VP.w=innerWidth;VP.h=innerHeight;VP.n=(VP.n||0)+1};addEventListener('resize',f,true);addEventListener('orientationchange',f,true);if(window.visualViewport)visualViewport.addEventListener('resize',f)}
+function lvOn(){return VP.w>VP.h&&VP.h<=600}
 let lvFocus=null,lvPeeking=false,lvCanOpen=false; // {k:'u',uid} か {k:'h',i}
 function lvFit(ar){let vv=window.visualViewport,W=vv?vv.width:innerWidth,H=vv?vv.height:innerHeight;
  let pr=document.getElementById('lv-sa');if(!pr){pr=document.createElement('div');pr.id='lv-sa';pr.style.cssText='position:fixed;left:0;top:0;width:0;height:0;visibility:hidden;pointer-events:none;padding-left:env(safe-area-inset-left);padding-right:env(safe-area-inset-right)';document.body.appendChild(pr)}
