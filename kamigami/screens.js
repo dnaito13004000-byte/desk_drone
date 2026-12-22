@@ -42,21 +42,18 @@ window.deckSelect=function(){tag.textContent='';let F=window.__towerFloor,rk=win
 window.towerPick=function(i){window.__rivalNext=null;window.__towerFloor=i;deckSelect()};
 
 // ---- ホーム：入口を6つに並べ、欠片から交換所へ ----
-const IC={fr:'<svg class="ic" viewBox="0 0 32 28" aria-hidden="true"><path d="M6 6h11v16H6zM19 7l7 2-4 14-4-1" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linejoin="round"/></svg>',rv:'<svg class="ic" viewBox="0 0 32 28" aria-hidden="true"><path d="M5 4l15 15M27 4L12 19M9 15l7 7M23 15l-7 7M7 21l-3 3M25 21l3 3" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round"/></svg>',
- pz:'<svg class="ic" viewBox="0 0 32 28" aria-hidden="true"><path d="M16 3l10 11-10 11L6 14z" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linejoin="round"/><path d="M12 14l3 3 5-6" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"/></svg>',
- tw:'<svg class="ic" viewBox="0 0 32 28" aria-hidden="true"><path d="M5 9c7 0 9-3 11-6 2 3 4 6 11 6M8 9v5M24 9v5M4 17c8 0 24 0 24 0M9 17v8M23 17v8M14 25v-5h4v5" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"/></svg>'};
-{const hm=home;home=function(){window.__towerFloor=null;document.querySelectorAll('.pmenu').forEach(x=>x.remove());return hm.apply(this,arguments)}}
+let pmPre=null; // 対戦メニューの絵は、ホームが出たあとに裏で読んでおく
+{const hm=home;home=function(){window.__towerFloor=null;document.querySelectorAll('.pmenu').forEach(x=>x.remove());let r=hm.apply(this,arguments);if(!pmPre&&document.querySelector('.home4')){pmPre=[];setTimeout(()=>['hd/p2','hd/p11','rv-takeru','rv-saku','opening_door'].forEach(n=>{let i=new Image();i.src='art/'+n+'.webp';pmPre.push(i)}),900)}return r}}
 // 「対戦する」を押すと下から出る、遊び方の選択（ホームのボタンを減らすため、対戦の入口はここに集める）
 window.playMenu=function(){document.querySelectorAll('.pmenu').forEach(x=>x.remove());
  let t=save.tower||0,pz=Object.keys(save.puzzle||{}).length,rv=Object.values(save.rival||{}).reduce((a,x)=>a+x.lv,0),o=document.createElement('div');
  o.className='pmenu';o.setAttribute('role','dialog');o.setAttribute('aria-label','対戦のえらび方');
- let row=(k,ic,n,d,v)=>'<button data-k="'+k+'">'+ic+'<span><b>'+n+'</b><small>'+d+'</small></span>'+(v?'<em>'+v+'</em>':'')+'</button>';
- o.innerHTML='<div class="pm-in"><header><b>対戦する</b><small>通算 '+(save.wins||0)+'勝</small></header>'
-  +row('free',IC.fr,'自由対戦','デッキを選んですぐ対戦')
-  +row('rival',IC.rv,'ライバル','物語の仲間に挑む',rv+' / 15')
-  +row('tower',IC.tw,'試練の塔','1階ずつ登る',t+' / 10')
-  +row('puzzle',IC.pz,'詰め神','1ターンで勝つパズル',pz+' / '+PZ_LIST.length)
-  +'<button class="pm-x" data-k="x">閉じる</button></div>';
- o.onclick=e=>{let b=e.target.closest('button');if(!b&&e.target!==o)return;o.remove();let k=b&&b.dataset.k;if(k==='free')chooseGod();else if(k==='rival')rivalMenu();else if(k==='tower')towerMenu();else if(k==='puzzle')puzzleMenu()};
+ let row=(k,n,d,v,m)=>'<button class="pm-b k-'+k+'" data-k="'+k+'"><i class="pm-art">'+(k==='rival'?'<i></i><i></i>':'')+'</i><span><b>'+n+'</b><small>'+d+'</small>'+(m?'<em><u style="transform:scaleX('+Math.min(1,v/m)+')"></u></em><strong>'+(v>=m?'制覇':v+'<s>/'+m+'</s>')+'</strong>':'')+'</span></button>';
+ o.innerHTML='<header><button class="pm-back" data-k="x">‹ ホーム</button><b>対戦</b><small>通算 '+(save.wins||0)+'勝</small></header><div class="pm-list">'
+  +row('free','自由対戦','デッキを選んですぐ対戦')
+  +row('rival','ライバル','物語の仲間に挑む',rv,15)
+  +row('tower','試練の塔',t>=10?'最上階まで登りきった':'次は '+(t+1)+'階',t,10)
+  +row('puzzle','詰め神','1ターンで勝つパズル',pz,PZ_LIST.length)+'</div>';
+ o.onclick=e=>{let b=e.target.closest('button');if(!b)return;o.remove();let k=b&&b.dataset.k;if(k==='free')chooseGod();else if(k==='rival')rivalMenu();else if(k==='tower')towerMenu();else if(k==='puzzle')puzzleMenu()};
  document.body.appendChild(o)};
 })();
