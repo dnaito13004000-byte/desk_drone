@@ -313,3 +313,38 @@ const FX_BURST_IMG={guard:'art/fx_guard.webp?v=1',leaf:'art/fx_heal.webp?v=1',
   return r;
  };
 })();
+
+// 対象選択：選べる対象に枠をつける
+(function(){
+ const style=document.createElement('style');
+ style.textContent=`
+ @keyframes tgtPulse{0%,100%{box-shadow:0 0 0 3px #ffd76a,0 0 18px 4px #ffd76a99}
+  50%{box-shadow:0 0 0 4px #fff2b0,0 0 26px 8px #ffd76acc}}
+ .tgt-frame{outline:3px solid #ffd76a!important;outline-offset:2px;border-radius:12px;
+  animation:tgtPulse 1s ease-in-out infinite;position:relative;z-index:5}
+ .tgt-frame::after{content:'対象';position:absolute;top:-22px;left:50%;translate:-50% 0;
+  background:#ffd76a;color:#3a2400;font:800 11px sans-serif;padding:2px 10px;border-radius:999px;
+  white-space:nowrap;z-index:6;pointer-events:none}
+ @media (prefers-reduced-motion:reduce){.tgt-frame{animation:none}}
+ `;
+ document.head.appendChild(style);
+ function targets(){
+  if(typeof p==='undefined'||!p||!c||busy||ending)return [];
+  if(skillMode){
+   if(skillMode.spell&&SP[skillMode.spell])return spTargets(p,skillMode.spell);
+   let side=skillMode.side==='ally'?p:c;
+   return side.units.filter(u=>u.hp>0);
+  }
+  return [];
+ }
+ function apply(){
+  let list=targets(),uids=new Set(list.map(u=>u.uid));
+  document.querySelectorAll('.tgt-frame').forEach(el=>{
+   if(!uids.has(+el.id.slice(1)))el.classList.remove('tgt-frame')});
+  list.forEach(u=>{
+   let el=document.getElementById('u'+u.uid);
+   if(el&&!el.classList.contains('tgt-frame'))el.classList.add('tgt-frame')});
+ }
+ const rr=render;render=function(){let r=rr.apply(this,arguments);try{apply()}catch(e){}return r};
+ setInterval(()=>{try{apply()}catch(e){}},400);
+})();
