@@ -118,3 +118,9 @@ body:has(.arena.duel.focusing) .tgt-bar small{grid-column:1}body:has(.arena.duel
 body:has(.arena.duel.focusing) .tgt-bar button{grid-column:2;grid-row:1/span 2;margin:0;min-height:42px;font-size:14px;white-space:nowrap}
 .arena.duel.focusing .v2act{visibility:hidden}
 @media (orientation:landscape) and (max-height:520px){body:has(.arena.duel.focusing) .tgt-bar{bottom:4px;padding:4px 8px 4px 16px;width:360px}body:has(.arena.duel.focusing) .tgt-bar b{font-size:14px;line-height:1.35}body:has(.arena.duel.focusing) .tgt-bar small{line-height:1.2}body:has(.arena.duel.focusing) .tgt-bar button{min-height:36px}}
+.arena.duel.focus-atk .v2act{visibility:visible}
+.arena.duel.focus-atk .atk-to:not(#_){filter:none!important;opacity:1!important}
+.arena.duel.focus-atk .shrine.atk-to{border-radius:10px;box-shadow:0 0 0 3px #ffd76a,0 0 18px 4px #ffd76a99}
+.arena.duel.focus-atk .unit.fdim::after,.arena.duel.focus-atk .unit .side-tag{display:none!important}
+.arena.duel.focus-atk .unit.atk-to{outline:3px solid #ffd76a;outline-offset:2px;border-radius:12px;box-shadow:0 0 22px 6px #ffd76a99}
+.arena.duel.focus-atk .shrine.atk-to .fsee{top:calc(100% + 16px)}

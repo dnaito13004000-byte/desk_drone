@@ -17,6 +17,10 @@ window.foresee=function(uid,vid){
 // 攻撃できる相手か（arena.js の target() と同じ条件）
 function okTarget(u,v){if(!v)return c.shrines.length>0&&firstHit(u)&&!(typeof mates==='function'&&mates(c).length&&!canHitShrine(u));if(v.hp<=0)return false;if(v.hero&&heroLocked(p,u,c))return false;if(v.hero&&!firstHit(u))return false;return !(v.dodge&&!u.hero)}
 function canHitShrine(){return false}
+// 攻撃する味方を選んでいるとき：選べる相手の要素と、攻撃する味方の要素（focus.js が暗転に使う）
+window.atkFocus=function(){if(ending||typeof p==='undefined'||!p||turn!==p||busy||attacker<0||skillMode||window.__autoBattle)return null;
+ let u=p.units.find(x=>x.uid===attacker);if(!u||u.used||u.hp<=0||sickOf(p,u))return null;
+ let T=[...c.units,null].filter(v=>okTarget(u,v)).map(v=>document.getElementById(v?'u'+v.uid:'shrine'+c.id)).filter(Boolean);return T.length?{T,me:document.getElementById('u'+u.uid)}:null};
 function tag(el,cls,main,sub){let b=document.createElement('span');b.className='fsee f-'+cls;b.setAttribute('aria-hidden','true');b.innerHTML='<b>'+main+'</b>'+(sub?'<small>'+sub+'</small>':'');el.appendChild(b)}
 function draw(){
  document.querySelectorAll('.fsee').forEach(x=>x.remove());
