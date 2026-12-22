@@ -349,3 +349,26 @@ const FX_BURST_IMG={guard:'art/fx_guard.webp?v=1',leaf:'art/fx_heal.webp?v=1',
  const rr=render;render=function(){let r=rr.apply(this,arguments);try{apply()}catch(e){}return r};
  setInterval(()=>{try{apply()}catch(e){}},400);
 })();
+
+// 進化・覚醒：神々しい光の柱（画像素材）。図形の光バーストは消す
+(function(){
+ const style=document.createElement('style');
+ style.textContent='.lightburst{display:none!important}';
+ document.head.appendChild(style);
+ const au=ascendUI;
+ ascendUI=async function(f){
+  let h0=heroOf(f),el0=h0&&document.getElementById('u'+h0.uid);
+  let r=el0?body(el0,.5):null;
+  if(r&&!calm()){
+   let w=document.createElement('div');
+   w.style.cssText='position:fixed;left:'+r.x+'px;top:'+(r.y+90)+'px;width:330px;height:560px;translate:-50% -100%;pointer-events:none;z-index:68';
+   w.innerHTML='<img src="art/fx_evolve.webp?v=1" alt="" style="width:100%;height:100%;object-fit:contain;object-position:bottom">';
+   fxLayer().appendChild(w);
+   w.animate([{opacity:0,transform:'scaleY(.55)'},{opacity:1,transform:'scaleY(1)',offset:.22},
+    {opacity:1,offset:.7},{opacity:0,transform:'scaleY(1.03)'}],
+    {duration:1900,easing:'ease-out',fill:'forwards'});
+   setTimeout(()=>w.remove(),1950);
+  }
+  return au.apply(this,arguments);
+ };
+})();
