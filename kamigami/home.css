@@ -6,8 +6,8 @@ body:has(.scene){background:#05080f;overflow:hidden}
 .scene{--gold:#e8c060;--gold2:#fff1b8;--navy:#141a3c;--ink:#f6eedc;position:relative;height:100svh;max-width:520px;margin:0 auto;overflow:hidden;isolation:isolate;color:var(--ink);font-family:"Shippori Mincho B1",serif}
 .sc-bg{position:absolute;inset:0;z-index:-3;background:linear-gradient(180deg,#05081488,#0a1020cc 70%,#04060ef2),url(art/shrine.webp) 22% 30%/auto 115% no-repeat,#0a1020}
 .sc-bg.dim{filter:blur(2px) brightness(.55);transform:scale(1.04)}
-.sc-rain{position:absolute;inset:0;z-index:2;pointer-events:none;background:repeating-linear-gradient(104deg,transparent 0 37px,#cfe2ff30 38px,transparent 39px 74px);mask-image:linear-gradient(180deg,#000a,#0006);animation:scRain .5s linear infinite}
-@keyframes scRain{to{background-position:-74px 0}}
+
+
 .sc-frame{position:absolute;inset:6px;z-index:3;pointer-events:none;border:1.5px solid #e8c06099;border-radius:6px;box-shadow:inset 0 0 0 3px #00000055,inset 0 0 0 4px #e8c06033}
 .sc-frame:before,.sc-frame:after{content:'';position:absolute;width:26px;height:26px;border:2px solid var(--gold)}
 .sc-frame:before{top:-3px;left:-3px;border-right:0;border-bottom:0}.sc-frame:after{bottom:-3px;right:-3px;border-left:0;border-top:0}
@@ -178,7 +178,6 @@ body:has(.scene){background:#05080f;overflow:hidden}
 .home2 .sc-bg{background:#140f2a}
 .home-art{position:absolute;z-index:-2;left:0;right:0;top:0;width:100%;height:calc(100% - 92px);object-fit:cover;object-position:50% 30%;animation:heroIn 1s ease-out both}
 .home-shade{position:absolute;inset:0;z-index:-1;pointer-events:none;background:linear-gradient(180deg,#0a0618cc 0,#0a061800 22%,#0a061800 52%,#0a0618b0 78%,#0a0618 100%)}
-.home2 .sc-rain{opacity:.35}
 .home2 .logo{top:max(18px,env(safe-area-inset-top));left:16px}
 .home2 .logo b{font-size:clamp(40px,11.5vw,56px)}
 .res-chips{position:absolute;z-index:4;top:max(18px,env(safe-area-inset-top));right:12px;display:grid;gap:8px}
@@ -339,3 +338,4 @@ body:has(.scene){background:#05080f;overflow:hidden}
 .tpack.dragging{animation-play-state:paused}
 .tpack .crimp.top{transition:transform .25s ease-out}
 .tpack.dragging .crimp.top{transition:none}
+.packscreen .pk-note{box-sizing:border-box;width:100%;padding-inline:22px}

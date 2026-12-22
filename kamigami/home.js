@@ -45,7 +45,7 @@ const IC_PACK='<svg class="ic" viewBox="0 0 32 28" aria-hidden="true"><path d="M
 function wallet(){return '<div class="wallet"><span class="w-tk">'+TICKET+'<small>チケット</small><b>'+packLabel()+'</b></span><span class="w-sh">'+SHARD+'<small>神の欠片</small><b>'+save.shards+'</b></span><span class="w-wn">'+CROWN+'<small>通算勝利</small><b>'+save.wins+'</b></span></div>'}
 // 対戦終了画面：勝敗ともらった報酬
 function resultScreen(){if(window.__storyBattle&&typeof storyResult==='function'){storyResult();return}if(window.__tutorial){tutorialResult();return}tag.textContent='';let r=lastReward||{won:ending==='勝利'},won=ending==='勝利';
- app.innerHTML='<div class="scene resultscreen '+(won?'win':'lose')+'"><div class="sc-bg dim"></div><div class="sc-rain"></div><div class="sc-frame"></div>'
+ app.innerHTML='<div class="scene resultscreen '+(won?'win':'lose')+'"><div class="sc-bg dim"></div><div class="sc-frame"></div>'
  +'<div class="rs-in"><p class="rs-sub">'+titles[p.id]+' '+names[p.id]+' × '+titles[c.id]+' '+names[c.id]+'</p><h2 class="rs-title">'+(won?'勝利':'敗北')+'</h2><p class="rs-why">'+(won?'相手の主神を倒しました。':r.surrender?'降参しました。':'主神を倒されました。')+'</p>'
  +'<div class="rs-reward"><p>報酬</p>'+(won?'<span class="rw">'+TICKET+'パックチケット ×'+(r.tickets||0)+'</span><span class="rw">'+CROWN+'通算勝利 +'+(r.wins||0)+'</span>':(r.surrender?'<small>降参のため報酬はありません</small>':'<span class="rw">'+SHARD+'神の欠片 ×'+(r.shards||0)+'</span><small>神の欠片の使い道は近日追加予定です</small>'))+'</div>'
  +wallet()
@@ -110,7 +110,7 @@ function packArt(){return '<svg class="pk-art" viewBox="0 0 300 440" aria-hidden
  +'<path transform="translate(238 0)" d="M0-14c6 6 10 12 0 24-10-12-6-18 0-24zM-12-4c6 0 10 6 12 14-8 0-12-6-12-14zM12-4c-6 0-10 6-12 14 8 0 12-6 12-14z"/></g></svg>'}
 function pack(){tag.textContent='';zoom=null;if(save.pending.length){revealStep();return}
  let n=packsLeft();
- app.innerHTML='<div class="scene packscreen"><div class="sc-bg dim"></div><div class="sc-rain"></div><div class="sc-frame"></div>'
+ app.innerHTML='<div class="scene packscreen"><div class="sc-bg dim"></div><div class="sc-frame"></div>'
  +'<header class="sc-head"><button class="btn-back" onclick="home()">‹ ホーム</button><b>第1弾　雷鳴の社</b><span class="pk-count">'+TICKET+'チケット <em id="tkn">'+packLabel()+'</em></span></header>'
  +'<div class="pk-stage"><button class="tpack'+(n?'':' empty')+'" id="wrapper" aria-label="雷鳴の社のパック。上のギザギザを横になぞるか、タップして開封" '+(n?'':'disabled')+'>'
  +'<span class="p3d-tilt"><span class="crimp top"><img src="art/pack3d-top.webp" alt="" draggable="false"><i class="cut"></i></span><span class="pk-body"><img src="art/pack3d-body.webp" alt="" draggable="false"><span class="p3d-holo"></span><span class="p3d-glare"></span></span></span></button></div>'
