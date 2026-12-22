@@ -239,3 +239,77 @@ const FX_BURST_IMG={guard:'art/fx_guard.webp?v=1',leaf:'art/fx_heal.webp?v=1',
   {duration:780,easing:'ease-out',fill:'forwards'});
  setTimeout(()=>w.remove(),820);
 }}
+
+// 呪文エフェクト：何が起きたかを見せる（名前バナー＋対象に効果表示）
+(function(){
+ const IMG={shield:'art/fx_guard.webp?v=1',heal:'art/fx_heal.webp?v=1',dmg:'art/fx_impact.webp?v=2',
+  up:'art/fx_heal.webp?v=1',down:'art/fx_fox.webp?v=1',bolt:'art/fx_bolt.webp?v=1'};
+ function banner(text,ally){
+  let w=document.createElement('div');
+  w.style.cssText='position:fixed;left:50%;top:16%;translate:-50% -50%;z-index:70;pointer-events:none;'
+   +'padding:10px 26px;border-radius:999px;border:1.5px solid #e8c878;background:#0b1416e8;color:#ffe9a8;'
+   +'font:800 20px sans-serif;letter-spacing:.08em;box-shadow:0 8px 26px #000c;white-space:nowrap';
+  w.textContent=(ally?'':'相手：')+text;
+  document.body.appendChild(w);
+  w.animate([{opacity:0,transform:'scale(.8)'},{opacity:1,transform:'scale(1)',offset:.25},
+   {opacity:1,offset:.75},{opacity:0,transform:'scale(1.04)'}],{duration:1300,easing:'ease-out',fill:'forwards'});
+  setTimeout(()=>w.remove(),1350);
+ }
+ function fxImg(src,x,y,size){
+  let w=document.createElement('div');
+  w.style.cssText='position:fixed;left:'+x+'px;top:'+y+'px;width:'+size+'px;height:'+size+'px;translate:-50% -50%;pointer-events:none;z-index:66';
+  w.innerHTML='<img src="'+src+'" alt="" style="width:100%;height:100%;object-fit:contain">';
+  fxLayer().appendChild(w);
+  w.animate([{opacity:0,transform:'scale(.55)'},{opacity:1,transform:'scale(1.02)',offset:.3},
+   {opacity:1,offset:.65},{opacity:0,transform:'scale(1.12)'}],{duration:850,easing:'ease-out',fill:'forwards'});
+  setTimeout(()=>w.remove(),900);
+ }
+ function snapState(){
+  let m={};
+  for(const f of [p,c])for(const u of f.units)m[u.uid]={hp:u.hp,atk:atkOf(u),ward:!!u.ward,
+   bar:u.barrierN||0,shield:u.shield||0,weak:u.weak||0,bind:!!u.bindNext,dodge:!!u.dodge,
+   haste:!!u.haste,pierce:!!u.pierce,extra:u.extraAtt||0,used:!!u.used};
+  return {m,ph:p.hand.length,ch:c.hand.length,pmp:p.mp,cmp:c.mp,pg:p.gauge,cg:c.gauge};
+ }
+ const dp=doPlay;
+ doPlay=async function(f,i,t){
+  let k=f.hand[i];
+  if(!k||isSum(k)||calm())return dp.apply(this,arguments);
+  let before=snapState();
+  let r=await dp.apply(this,arguments);
+  if(!r)return r;
+  banner(cardLabel(k),f===p);
+  let after=snapState();
+  for(const side of [p,c])for(const u of side.units){
+   let b=before.m[u.uid],a=after.m[u.uid];if(!b||!a)continue;
+   let el=document.getElementById('u'+u.uid);if(!el)continue;
+   let pt=body(el,.45),top=body(el,.15);
+   if(a.bar>b.bar||a.shield>b.shield||(!b.ward&&a.ward)){
+    fxImg(IMG.shield,pt.x,pt.y,200);
+    pop(a.ward&&!b.ward?'守護！':'シールド+'+Math.max(a.bar-b.bar,a.shield-b.shield),top.x,top.y,1,'guard');
+   }else if(a.hp<b.hp){fxImg(IMG.dmg,pt.x,pt.y,210)}
+   else if(a.hp>b.hp){fxImg(IMG.heal,pt.x,pt.y,200);pop('回復+'+(a.hp-b.hp),top.x,top.y,1,'heal')}
+   else if(a.atk>b.atk){fxImg(IMG.up,pt.x,pt.y,190);pop('攻撃力+'+(a.atk-b.atk),top.x,top.y,1,'heal')}
+   else if(a.atk<b.atk||a.weak>b.weak){fxImg(IMG.down,pt.x,pt.y,190);pop('攻撃力−'+Math.max(b.atk-a.atk,a.weak-b.weak),top.x,top.y,1,'guard')}
+   else if(!b.bind&&a.bind){fxImg('art/fx_atk_water.webp?v=1',pt.x,pt.y,200);pop('攻撃できない',top.x,top.y,1,'guard')}
+   else if(!b.dodge&&a.dodge){fxImg(IMG.down,pt.x,pt.y,190);pop('狙われない',top.x,top.y,1,'guard')}
+   else if(!b.haste&&a.haste){pop('すぐ攻撃できる',top.x,top.y,1,'heal')}
+   else if(!b.pierce&&a.pierce){pop('神殿を無視',top.x,top.y,1,'heal')}
+   else if(a.extra>b.extra||(b.used&&!a.used)){pop('もう1回攻撃',top.x,top.y,1,'heal')}
+  }
+  // 消えたユニット（手札に戻る・倒れる）
+  for(const uid in before.m){
+   if(after.m[uid])continue;
+   let el=document.getElementById('u'+uid);
+   if(el){let pt=body(el,.45);fxImg('art/fx_atk_water.webp?v=1',pt.x,pt.y,200)}
+  }
+  // 手札・神力・ゲージ
+  let me=f===p;
+  if((me?after.ph:after.ch)>(me?before.ph:before.ch)-1&&k!=='draw'){}
+  if(k==='draw'||k==='earth-4'||k==='water-5'||k==='mystic-8')banner2('カードを引いた');
+  if(k==='seed')banner2('神力が増えた');
+  if(k==='mirror')banner2('進化ゲージ+1');
+  function banner2(txt){setTimeout(()=>banner(txt,me),650)}
+  return r;
+ };
+})();
