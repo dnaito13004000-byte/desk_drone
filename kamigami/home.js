@@ -200,7 +200,8 @@ function fitHomeArt(){let box=document.getElementById('h4visual'),img=document.g
  img.style.cssText='left:'+x+'px;top:'+y+'px;width:'+w+'px;height:'+w+'px'}
 window.addEventListener('resize',()=>requestAnimationFrame(fitHomeArt));
 {const h0=home;home=function(){let r=h0.apply(this,arguments);let img=document.getElementById('h4art');if(img){if(img.complete)fitHomeArt();else img.addEventListener('load',fitHomeArt,{once:true});requestAnimationFrame(fitHomeArt)}return r}}
-home();
+// 最初のホームは、全部のファイルを読み終えてから index.html の最後で1回だけ描く（途中で描くと、あとから足すボタンが出ない）
+app.innerHTML='<div class="boot"><b>神々の一手</b><small>読み込み中…</small></div>';
 
 // ---- 遊び方・用語集（ホームの「遊び方」ボタンから） ----
 function howto(){tag.textContent='';

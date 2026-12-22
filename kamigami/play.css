@@ -142,3 +142,5 @@ body:has(>.tut-box) .fx-stack{display:none}
 .dy-m{padding:12px 14px!important}.dy-bar{display:block;height:6px;margin-top:8px;border-radius:3px;background:#2c2856;overflow:hidden}.dy-bar i{display:block;height:100%;background:#ffd76a}
 .dy-pz .pz-s svg{vertical-align:-3px}.dy-toast{white-space:normal;text-align:center;bottom:auto;top:18%;width:max-content}
 .dy-home{top:auto;bottom:3px;left:12px;display:flex;align-items:center;gap:9px;min-height:34px;padding:0 14px 0 10px}.dy-home b,.dy-home.all b{font-size:15px}.dy-home small{font-size:13px}
+/* 起動中 */
+.boot{position:fixed;inset:0;display:grid;place-content:center;justify-items:center;gap:14px;background:#0d0a26;color:#f0d798}.boot b{font:800 34px/1.2 "Shippori Mincho B1","Yu Mincho",serif;letter-spacing:.08em}.boot small{font-size:13px;color:#cdbf9b}

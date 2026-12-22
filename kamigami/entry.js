@@ -170,5 +170,3 @@ new MutationObserver(()=>{
  document.querySelectorAll('.pk-tabs button').forEach((b,i)=>{if(i>0)b.remove()});
  try{if(localStorage.getItem('kamigami-packno')==='2')localStorage.setItem('kamigami-packno','1')}catch(e){}
 }).observe(document.body,{childList:true,subtree:true});
-// 最初の画面は home.js の時点で描かれている。受け取り前なら、新しいスタートデッキの画面に描き直す
-if(save.starterPending&&!admin()&&typeof home==='function')home();
