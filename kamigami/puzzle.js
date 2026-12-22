@@ -1,22 +1,23 @@
 // ==== 詰め神：「このターンで勝て」のパズル ====
 // 対戦と同じルール・同じカードで、決まった盤面から1ターンで勝つ。引くカードも固定なので運は絡まない。
 // 問題はすべて、ゲーム本体の処理で全手順を探索して「解がある」ことを確かめてから載せている。
+// 2026-12-23：全問をルール点検ずみのものに作り直し（しもべは2体まで・主神と同じ色か色なしの札だけ・同じ札は2枚まで）。点検と出題は tools/puzzle-solver.js
 // 記録は save.puzzle（{問題番号:1}）に足すだけ。報酬は初回クリアのみ。
 (function(){
 // 盤面の書き方：me＝主神, st＝形態(0幼神/1解放/2神), hp＝体力, mp＝神力, u＝しもべ[id,体力(省略=最大),シールド], h＝手札, d＝山札（右端から引く）, g＝墓地
 const PZ=window.PZ_LIST=[
- {"key":"p01","lv":1,"title":"大地の値打ち","hint":"置いたカードも、神力の「供給量」になる。","first":"「種まき」を神力に置く","me":{"id":5,"st":0,"mp":2,"mx":2,"u":[["earth-7"]],"h":["earth-3","seed"],"d":["earth-2","earth-3","earth-3"],"g":[]},"foe":{"id":24,"st":0,"sh":1,"hp":5,"u":[]}},
- {"key":"p02","lv":1,"title":"弔いの鐘","hint":"鐘が鳴る条件は、このターンの攻撃の回数。","first":"「鎖を断つ大狼」で「嵐呼の雷獣」を攻撃する","me":{"id":0,"st":0,"mp":4,"mx":4,"u":[["lk-4"],["fire-1"]],"h":["fire-5","lk-s2"],"d":["lk-4","lk-s3","fire-8"],"g":[]},"foe":{"id":10,"st":2,"sh":2,"hp":3,"u":[["sky-6"]]}},
- {"key":"p03","lv":1,"title":"雷の通り道","hint":"しもべを倒したとき、槍はもう一度光る。","first":"「神槍ケラウノス」を「瀬渡りのカワセミ神」に使う","me":{"id":2,"st":1,"mp":5,"mx":5,"u":[["sky-1"]],"h":["zs-s3","zs-s1"],"d":["zs-3","sky-3","draw"],"g":[]},"foe":{"id":10,"st":2,"sh":0,"hp":9,"u":[["water-2"]]}},
- {"key":"p04","lv":1,"title":"波がさらう","hint":"神力がひとつ足りない。手札にいらない1枚はないか。","first":"「水面抜き」を神力に置く","me":{"id":3,"st":1,"mp":2,"mx":2,"u":[["water-1"]],"h":["water-4","ps-s3","ps-s1"],"d":["water-2","water-8","ps-s3"],"g":[]},"foe":{"id":21,"st":0,"sh":1,"hp":4,"u":[["lk-4"]]}},
- {"key":"p05","lv":2,"title":"槍の先にあるもの","hint":"小さな盾持ちほど、槍を投げる値打ちがある。","first":"「雲を駆ける天馬」を神力に置く","me":{"id":2,"st":0,"mp":2,"mx":2,"u":[["sky-6"],["sky-1"]],"h":["zs-s3","zs-3","zs-3","zs-s1"],"d":["sky-1","sky-4","sky-4"],"g":[]},"foe":{"id":23,"st":0,"sh":1,"hp":9,"u":[["lk-1",0,2]]}},
- {"key":"p06","lv":2,"title":"潮の満ち引き","hint":"倒せない相手は、場にいなければいい。","first":"「潮騒の祈り」を神力に置く","me":{"id":3,"st":0,"mp":3,"mx":3,"u":[["water-6"]],"h":["ps-s1","water-8","ps-s2"],"d":["water-6","water-5","ps-s1"],"g":[]},"foe":{"id":24,"st":2,"sh":1,"hp":5,"u":[["water-6"]]}},
- {"key":"p07","lv":2,"title":"二本の柱","hint":"全員に届くダメージを重ねると、攻撃1回ずつで片づく。","first":"「天柱落とし」を1枚、神力に置く","me":{"id":2,"st":1,"mp":2,"mx":2,"u":[["zs-1"],[8]],"h":["sky-5","sky-6","sky-5","sky-4"],"d":["sky-1","sun","sky-4"],"g":[]},"foe":{"id":24,"st":1,"sh":0,"hp":4,"u":[["water-2",0,2],["water-1"]]}},
- {"key":"p08","lv":2,"title":"角王に、すべてを","hint":"足し算を2つ重ねられるのは、誰か。","first":"「岩盤返し」を「古根の角王」に使う","me":{"id":5,"st":1,"mp":2,"mx":2,"u":[["earth-1"],["earth-2"],["earth-7"]],"h":["earth-3","od-4"],"d":["od-4","earth-5","earth-3"],"g":[]},"foe":{"id":0,"st":0,"sh":2,"hp":3,"u":[["ps-3",0,1]]}},
- {"key":"p09","lv":2,"title":"幻も数のうち","hint":"業火は味方も焼く。働き終えた味方なら惜しくない。","first":"「火走りのイタチ神」で「爆炎の剣神」を攻撃する","me":{"id":0,"st":0,"mp":6,"mx":6,"u":[["fire-1"],["fire-7"]],"h":["lk-1","lk-s3"],"d":["fire-2","fire-4","draw"],"g":[]},"foe":{"id":5,"st":0,"sh":0,"hp":6,"u":[["fire-6"],["od-4"]]}},
- {"key":"p10","lv":3,"title":"夢のあとしまつ","hint":"「倒れたとき」の力を、自分の手で呼び起こす。","first":"「逆夢の獏神」を召喚する","me":{"id":10,"st":0,"mp":4,"mx":4,"u":[[11]],"h":["mystic-2","mystic-3"],"d":["an-1","mystic-3","draw"],"g":["an-3","mystic-3"]},"foe":{"id":21,"st":0,"sh":1,"hp":7,"u":[[11]]}},
- {"key":"p11","lv":3,"title":"火走りは最後に","hint":"主神への最後の1点は、いま手札にいる。","first":"「火挟み」を相手の主神に使う","me":{"id":0,"st":1,"mp":3,"mx":3,"u":[["lk-1"],["fire-7"]],"h":["fire-3","fire-1"],"d":["lk-1","fire-5","draw"],"g":[]},"foe":{"id":10,"st":0,"sh":1,"hp":7,"u":[["sky-6"]]}},
- {"key":"p12","lv":3,"title":"獅子の順番","hint":"獅子は2回攻撃できる。では、大狼は？","first":"「鎖を断つ大狼」で「火走りのイタチ神」を攻撃する","me":{"id":0,"st":2,"mp":3,"mx":3,"u":[["fire-7"],["lk-4"]],"h":["fire-3","fire-4"],"d":["fire-1","draw","fire-4"],"g":[]},"foe":{"id":5,"st":2,"sh":2,"hp":9,"u":[["fire-1"],["lk-4"]]}}];
+ {"key":"p01","lv":1,"title":"大地の値打ち","hint":"置いたカードも、神力の「供給量」になる。","first":"「種まき」を神力に置く","me":{"id":5,"st":0,"mp":2,"mx":2,"u":[["earth-7"]],"h":["earth-3","seed"],"d":["earth-2","od-s3","earth-3"],"g":[]},"foe":{"id":0,"st":0,"sh":1,"hp":5,"u":[]}},
+ {"key":"p02","lv":1,"title":"弔いの鐘","hint":"鐘が鳴る条件は、このターンの攻撃の回数。","first":"「神託」を使う","me":{"id":24,"st":0,"mp":5,"mx":5,"u":[["lk-1"]],"h":["fire-3","draw","lk-1"],"d":["lk-3","fire-5","fire-5"],"g":[]},"foe":{"id":21,"st":2,"sh":1,"u":[],"hp":8}},
+ {"key":"p03","lv":1,"title":"雷の通り道","hint":"しもべを倒したとき、槍はもう一度光る。","first":"「神槍ケラウノス」を「瀬渡りのカワセミ神」に使う","me":{"id":2,"st":1,"mp":4,"mx":4,"u":[["sky-1"]],"h":["zs-s3","zs-s1"],"d":["zs-3","sky-3","draw"],"g":[]},"foe":{"id":3,"st":2,"sh":0,"hp":9,"u":[["water-2"]]}},
+ {"key":"p04","lv":1,"title":"波がさらう","hint":"神力がひとつ足りない。手札にいらない1枚はないか。","first":"「水面抜き」を神力に置く","me":{"id":3,"st":1,"mp":2,"mx":2,"u":[["water-1"]],"h":["water-4","ps-s3","ps-s1"],"d":["water-2","water-8","ps-s3"],"g":[]},"foe":{"id":24,"st":2,"sh":0,"hp":7,"u":[["fire-7"]]}},
+ {"key":"p06","lv":1,"title":"潮の満ち引き","hint":"倒せない相手は、場にいなければいい。","first":"「潮騒の祈り」を神力に置く","me":{"id":3,"st":0,"mp":3,"mx":3,"u":[["water-6"]],"h":["ps-s1","water-8","ps-s2"],"d":["water-6","water-5","ps-s1"],"g":[]},"foe":{"id":3,"st":2,"sh":1,"hp":6,"u":[["water-6"]]}},
+ {"key":"p05","lv":2,"title":"槍の先にあるもの","hint":"槍で倒しきれる相手を、見きわめる。","first":"「雲を駆ける天馬」を神力に置く","me":{"id":2,"st":0,"mp":2,"mx":2,"u":[["sky-6"],["sky-1"]],"h":["zs-s3","zs-3","zs-3","zs-s1"],"d":["sky-1","sky-4","sky-4"],"g":[]},"foe":{"id":23,"st":0,"sh":0,"hp":10,"u":[["earth-7"]]}},
+ {"key":"p07","lv":2,"title":"二度の業火","hint":"1回で焼ききれない相手も、2回なら。味方の攻撃が終わってから。","first":"「嘘つきの舌」を神力に置く","me":{"id":0,"st":2,"mp":5,"mx":5,"u":[["fire-1"]],"h":["lk-s3","lk-s2","lk-s3"],"d":["fire-1","lk-3","fire-4"],"g":[]},"foe":{"id":5,"st":0,"sh":2,"u":[["earth-7"],["earth-1"]],"hp":7}},
+ {"key":"p08","lv":2,"title":"角王に、すべてを","hint":"足し算を2つ重ねられるのは、誰か。","first":"「岩盤返し」を「古根の角王」に使う","me":{"id":5,"st":1,"mp":2,"mx":2,"u":[["earth-2"],["earth-7"]],"h":["earth-3","od-4"],"d":["od-4","earth-5","earth-3"],"g":[]},"foe":{"id":3,"st":0,"sh":1,"hp":3,"u":[["ps-3"]]}},
+ {"key":"p09","lv":2,"title":"幻も数のうち","hint":"業火は味方も焼く。働き終えた味方なら惜しくない。","first":"「火走りのイタチ神」で「爆炎の剣神」を攻撃する","me":{"id":0,"st":0,"mp":6,"mx":6,"u":[["fire-1"],["fire-7"]],"h":["lk-1","lk-s3"],"d":["fire-2","fire-4","lk-3"],"g":[]},"foe":{"id":24,"st":0,"sh":0,"hp":6,"u":[["fire-6"],["lk-2"]]}},
+ {"key":"p10","lv":2,"title":"夢のあとしまつ","hint":"「倒れたとき」の力を、自分の手で呼び起こす。","first":"「逆夢の獏神」を召喚する","me":{"id":10,"st":0,"mp":4,"mx":4,"u":[[11]],"h":["mystic-2","mystic-3"],"d":["an-1","an-3","draw"],"g":["an-3","mystic-3"]},"foe":{"id":10,"st":0,"sh":0,"hp":7,"u":[[11]]}},
+ {"key":"p11","lv":3,"title":"火走りは最後に","hint":"主神への最後の1点は、いま手札にいる。","first":"主神で「嵐呼の雷獣」を攻撃する","me":{"id":0,"st":1,"mp":3,"mx":3,"u":[["lk-1"],["fire-7"]],"h":["fire-3","fire-1"],"d":["lk-1","fire-8","draw"],"g":[]},"foe":{"id":2,"st":1,"sh":0,"hp":10,"u":[["sky-6"]]}},
+ {"key":"p12","lv":3,"title":"イタチの二の太刀","hint":"攻撃を終えた味方を、もう一度動かす。最後の一撃は、手札から。","first":"主神で神殿を割る","me":{"id":0,"st":0,"mp":5,"mx":5,"u":[["fire-1"],["fire-6"]],"h":["fire-4","fire-1"],"d":["lk-s3","fire-3","lk-4"],"g":[]},"foe":{"id":22,"st":2,"sh":2,"u":[["an-1"]],"hp":8}}];
 window.pzBuild=function(q){
  let ni=window.__noIntro,eb=window.__epBattle;window.__noIntro=true;window.__epBattle='pz';window.__towerFloor=null;window.__rival=null;window.__myDeckNext=false;
  if(typeof attackMode!=='undefined')attackMode=false;
@@ -25,7 +26,7 @@ window.pzBuild=function(q){
  const side=(f,d,mine)=>{
   f.stage=d.st||0;f.turns=5;f.gauge=d.ga||0;f.shrineBroken=!!d.sb;f.charged=!mine;f.skillUsed=false;f.spells=0;f.souls=d.so||0;
   f.max=d.mx||d.mp||5;f.mp=d.mp==null?5:d.mp;f.hand=[...(d.h||[])];f.deck=[...(d.d||[])];f.grave=[...(d.g||[])];
-  f.shrines=mine?['draw']:Array.from({length:d.sh||0},()=>'earth-4');f.finalShown=true;f.shrineSh&&(f.shrineSh=[]);
+  f.shrines=mine?['draw']:Array.from({length:d.sh||0},()=>'draw');f.finalShown=true;f.shrineSh&&(f.shrineSh=[]);
   let h=mk(f,f.id);h.bornTurn=1;if(d.hp){h.hp=d.hp}
   f.units=[h,...(d.u||[]).map(x=>{let u=mk(f,x[0]);u.bornTurn=1;u.side=f.id;if(x[1])u.hp=x[1];if(x[2])u.shield=x[2];return u})]};
  side(p,q.me,true);side(c,q.foe,false);
