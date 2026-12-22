@@ -1,11 +1,8 @@
 /* 攻撃の先読み・ライバル対戦・詰め神・戦いの記録・交換所・デッキ選択・試練の塔 */
 /* 先読み */
-.fsee{position:absolute;left:50%;top:26%;transform:translate(-50%,-50%);z-index:30;display:grid;justify-items:center;gap:1px;padding:4px 9px 5px;border-radius:9px;pointer-events:none;white-space:nowrap;background:#0b1020ee;border:2px solid #cfd6e6;color:#fff;box-shadow:0 2px 10px #000a}
-.fsee b{font:800 17px/1.1 "Shippori Mincho B1","Yu Mincho",serif}
-.fsee small{font:700 11px/1.2 system-ui,sans-serif;color:#ffc9bd}
-.fsee.f-kill{background:#7a1420f2;border-color:#ffb08f}.fsee.f-shr{background:#5a4210f2;border-color:#ffe08a}
-.fsee.f-win{background:#ffd76a;border-color:#fff;color:#2a1800}.fsee.f-win b{font-size:20px}.fsee.f-zero{border-color:#7a8296;color:#c3cad8}
-.shrine .fsee{top:50%}
+.fsee{position:absolute;left:50%;bottom:34px;transform:translateX(-50%);z-index:30;padding:4px 11px 5px;border-radius:999px;pointer-events:none;white-space:nowrap;background:#ffd76a;color:#2a1800;font:800 13px/1.2 system-ui,sans-serif;box-shadow:0 2px 8px #000a}
+.atk-bar{position:fixed;left:50%;bottom:calc(env(safe-area-inset-bottom,0px) + 46px);transform:translateX(-50%);z-index:65;width:max-content;max-width:88vw;padding:9px 24px 11px;border:2px solid #ffd76a;border-radius:16px;background:#1a1405f0;text-align:center;pointer-events:none;box-shadow:0 8px 24px #000b;animation:plIn .16s both}
+.atk-bar small{display:block;color:#e8c46a;font-size:13px;font-weight:700}.atk-bar b{color:#fff6df;font-size:20px;letter-spacing:.04em}.atk-bar i{margin:0 8px;font-style:normal;font-size:14px;color:#e8c46a}
 .arena.duel .ends .end.endglow{animation:endGlow 1.5s ease-in-out infinite!important}
 @keyframes endGlow{0%,100%{box-shadow:0 0 0 2px #ffe08a99}50%{box-shadow:0 0 0 3px #ffe08a,0 0 20px 4px #ffd76aaa}}
 /* 共通 */
@@ -123,7 +120,8 @@ body:has(.arena.duel.focusing) .tgt-bar button{grid-column:2;grid-row:1/span 2;m
 .arena.duel.focus-atk .shrine.atk-to{border-radius:10px;box-shadow:0 0 0 3px #ffd76a,0 0 18px 4px #ffd76a99}
 .arena.duel.focus-atk .unit.fdim::after,.arena.duel.focus-atk .unit .side-tag{display:none!important}
 .arena.duel.focus-atk .unit.atk-to{outline:3px solid #ffd76a;outline-offset:2px;border-radius:12px;box-shadow:0 0 22px 6px #ffd76a99}
-.arena.duel.focus-atk .shrine.atk-to .fsee{top:calc(100% + 16px)}
+.arena.duel.focus-atk .shrine.atk-to{overflow:visible!important;transform:scale(1.22);transform-origin:50% 50%;z-index:20}
+.arena.duel.focus-atk .shrine.atk-to .fsee{bottom:auto;left:calc(100% + 8px);top:50%;transform:translateY(-50%);font-size:11px}
 /* 相手の番：狙う側と狙われた側だけ色を残す */
 .arena.duel.focus-foe .foe-to:not(#_),.arena.duel.focus-foe .foe-me:not(#_){filter:none;opacity:1!important}
 .arena.duel.focus-foe .foe-me{outline:3px solid #ff8f74;outline-offset:2px;border-radius:12px;box-shadow:0 0 20px 5px #ff6a4a88}
