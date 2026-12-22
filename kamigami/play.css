@@ -137,11 +137,8 @@ body:has(>.tut-box) .fx-stack{display:none}
 .home4>.h4-visual{grid-column:1;grid-row:1/-1;height:100%}.home4>.h4-head{grid-column:2;grid-row:1}.home4>.h4-main{grid-column:2;grid-row:2;align-self:center;padding:4px 16px}.home4>.h4-nav{grid-column:2;grid-row:3}
 .home4 .h4-duel{height:54px}.home4 .h4-subs button{height:46px}}
 /* きょうの挑戦 */
-.dy-home{position:absolute;z-index:3;left:10px;top:10px;margin:0;padding:6px 16px 7px 12px;text-align:left;border:1px solid #ffd76a;border-left-width:5px;border-radius:4px 10px 10px 4px;background:#1a1440ee;color:#fff3d6;box-shadow:0 4px 14px #0009}
-.dy-home small{display:block;font:700 12px/1.3 "Shippori Mincho B1","Yu Mincho",serif;color:#ffe08a}.dy-home b{font:800 17px/1.2 system-ui,sans-serif}.dy-home.all{border-color:#8a7a4a}.dy-home.all b{font-size:14px;color:#cdbf9b}
 .dy-m{padding:12px 14px!important}.dy-bar{display:block;height:6px;margin-top:8px;border-radius:3px;background:#2c2856;overflow:hidden}.dy-bar i{display:block;height:100%;background:#ffd76a}
 .dy-pz .pz-s svg{vertical-align:-3px}.dy-toast{white-space:normal;text-align:center;bottom:auto;top:18%;width:max-content}
-.dy-home{top:auto;bottom:3px;left:12px;display:flex;align-items:center;gap:9px;min-height:34px;padding:0 14px 0 10px}.dy-home b,.dy-home.all b{font-size:15px}.dy-home small{font-size:13px}
 /* 起動中 */
 .boot{position:fixed;inset:0;display:grid;place-content:center;justify-items:center;gap:14px;background:#0d0a26;color:#f0d798}.boot b{font:800 34px/1.2 "Shippori Mincho B1","Yu Mincho",serif;letter-spacing:.08em}.boot small{font-size:13px;color:#cdbf9b}
 /* 3D演出 */
@@ -174,3 +171,20 @@ canvas.g3{display:block}
 /* 横画面は廃止：縦にしてもらう案内 */
 .turnup{display:none}
 @media (orientation:landscape) and (max-height:600px) and (min-width:480px) and (pointer:coarse){.turnup{position:fixed;inset:0;z-index:99999;display:grid;place-content:center;justify-items:center;gap:10px;background:#0d0a26;color:#f0d798;text-align:center}.turnup i{width:34px;height:60px;border:2px solid #e8c060;border-radius:7px;margin-bottom:8px}.turnup b{font:700 20px/1.4 "Shippori Mincho B1","Yu Mincho",serif}.turnup small{font-size:13px;color:#cdbf9b}}
+
+/* ホーム：ボタンを減らして絵を広く（2026-12-22） */
+.home4 .h4-head{justify-content:flex-start;gap:6px;padding:max(4px,env(safe-area-inset-top)) 12px 4px;background:var(--h4ink);border:0}.home4 .h4-head::after{display:none}
+.h4-pill{display:flex;align-items:center;gap:7px;height:44px;margin:0;padding:0 10px 0 4px;border:0;background:none;color:#fff;cursor:pointer}.h4-pill svg{width:20px;height:20px;color:var(--h4gold)}.h4-pill.sh svg{color:#b9a2ff}.h4-pill b{font:800 17px/1 system-ui,sans-serif}
+.home4 .h4-gear{width:44px;height:44px;margin:0 -8px 0 auto;border:0;background:none}.home4 .h4-gear .ic{width:23px;height:23px}
+.home4 .h4-main{padding:4px 16px 12px}
+.h4-two{display:grid;grid-template-columns:1fr 1fr;gap:8px;margin-top:10px}
+.h4-two button{display:flex;align-items:center;justify-content:center;gap:8px;height:48px;margin:0;padding:0 8px;border:1px solid #d9b45a66;border-radius:8px;background:#1b1750;color:var(--h4cream);cursor:pointer}
+.h4-two .ic{width:20px;height:18px;color:var(--h4gold)}.h4-two span{font:700 14px/1.1 "Shippori Mincho B1","Yu Mincho",serif;letter-spacing:.04em;white-space:nowrap}.h4-two b{font:800 14px/1 system-ui,sans-serif;color:#ffe08a}.h4-two .all b{color:#cdbf9b}
+.home4 .h4-nav{grid-template-columns:repeat(4,1fr)}
+.pmenu{position:fixed;inset:0;z-index:400;display:flex;align-items:flex-end;justify-content:center;background:#05040fb8;animation:plIn .18s both}
+.pm-in{width:100%;max-width:520px;box-sizing:border-box;max-height:92dvh;overflow-y:auto;padding:16px 16px max(12px,env(safe-area-inset-bottom));border-top:1px solid #d9b45a88;border-radius:18px 18px 0 0;background:#15113f;color:#f4ead2}
+.pm-in header{display:flex;align-items:baseline;justify-content:space-between;margin:0;padding:0 4px 8px;background:none;border:0}.pm-in header b{font:800 20px/1.2 "Shippori Mincho B1","Yu Mincho",serif;color:#f1d98f}.pm-in header small{font-size:13px;color:#cdbf9b}
+.pm-in button{display:flex;align-items:center;gap:14px;width:100%;min-height:62px;margin:0;padding:8px 4px;border:0;border-top:1px solid #d9b45a33;border-radius:0;background:none;color:inherit;text-align:left;cursor:pointer}.pm-in button .ic{flex:none;width:28px;height:25px;color:#d9b45a}.pm-in button span{flex:1;min-width:0}
+.pm-in button b{display:block;font:700 17px/1.3 "Shippori Mincho B1","Yu Mincho",serif}.pm-in button small{display:block;margin-top:2px;font-size:12px;color:#cdbf9b}.pm-in button em{font:700 14px/1 system-ui,sans-serif;font-style:normal;color:#f1d98f}.pm-in button:active{background:#ffffff0d}
+.pm-in .pm-x{justify-content:center;min-height:48px;font-size:14px;color:#cdbf9b}
+.st-how{width:100%;min-height:46px;margin:0 0 10px;border:1px solid #d9b45a88;border-radius:8px;background:#1b1750;color:#f4ead2;font:700 14px/1.2 inherit;cursor:pointer}

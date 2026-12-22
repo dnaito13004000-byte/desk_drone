@@ -64,5 +64,5 @@ window.dailyMenu=function(){window.__puzzle=null;document.body.classList.remove(
  +'<h3 class="pl-h">今日のお題（'+doneN()+' / 3）</h3><div class="pz-list">'+today().map(k=>{let v=Math.min(M[k].n,d.p[k]||0),ok=d.c[k];return '<div class="pz-item dy-m'+(ok?' done':'')+'"><span class="pz-t"><b>'+M[k].t+'</b><span class="dy-bar"><i style="width:'+100*v/M[k].n+'%"></i></span></span><span class="pz-s">'+(ok?'達成':v+' / '+M[k].n)+'</span></div>'}).join('')
  +'</div><p class="pl-lead"><small>お題は達成するとすぐに 神の欠片 +'+EACH+'。3つ全部でパックチケット +'+ALL+'<br>毎日0時に新しくなります</small></p></div>';fitCards(app)};
 // ホーム：絵の左上に入口
-{const hm=home;home=function(){let r=hm.apply(this,arguments);try{let v=document.querySelector('.h4-visual');if(v&&DZ.length){let n=doneN()+(D().pz?1:0);v.insertAdjacentHTML('beforeend','<button class="dy-home'+(n>=4?' all':'')+'" onclick="dailyMenu()"><small>きょうの挑戦</small><b>'+(n>=4?'全部達成':n+' / 4')+'</b></button>')}}catch(e){console.error(e)}return r}}
+{const hm=home;home=function(){let r=hm.apply(this,arguments);try{let v=document.querySelector('.h4-two');if(v&&DZ.length){let n=doneN()+(D().pz?1:0);v.insertAdjacentHTML('beforeend','<button class="dy-h'+(n>=4?' all':'')+'" onclick="dailyMenu()"><span>きょうの挑戦</span><b>'+(n>=4?'達成':n+'/4')+'</b></button>')}}catch(e){console.error(e)}return r}}
 })();

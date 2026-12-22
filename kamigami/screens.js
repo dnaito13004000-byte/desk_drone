@@ -42,11 +42,21 @@ window.deckSelect=function(){tag.textContent='';let F=window.__towerFloor,rk=win
 window.towerPick=function(i){window.__rivalNext=null;window.__towerFloor=i;deckSelect()};
 
 // ---- ホーム：入口を6つに並べ、欠片から交換所へ ----
-const IC={rv:'<svg class="ic" viewBox="0 0 32 28" aria-hidden="true"><path d="M5 4l15 15M27 4L12 19M9 15l7 7M23 15l-7 7M7 21l-3 3M25 21l3 3" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round"/></svg>',
+const IC={fr:'<svg class="ic" viewBox="0 0 32 28" aria-hidden="true"><path d="M6 6h11v16H6zM19 7l7 2-4 14-4-1" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linejoin="round"/></svg>',rv:'<svg class="ic" viewBox="0 0 32 28" aria-hidden="true"><path d="M5 4l15 15M27 4L12 19M9 15l7 7M23 15l-7 7M7 21l-3 3M25 21l3 3" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round"/></svg>',
  pz:'<svg class="ic" viewBox="0 0 32 28" aria-hidden="true"><path d="M16 3l10 11-10 11L6 14z" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linejoin="round"/><path d="M12 14l3 3 5-6" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"/></svg>',
  tw:'<svg class="ic" viewBox="0 0 32 28" aria-hidden="true"><path d="M5 9c7 0 9-3 11-6 2 3 4 6 11 6M8 9v5M24 9v5M4 17c8 0 24 0 24 0M9 17v8M23 17v8M14 25v-5h4v5" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"/></svg>'};
-{const hm=home;home=function(){window.__towerFloor=null;let r=hm.apply(this,arguments);try{let s=document.querySelector('.h4-subs');if(!s)return r;s.querySelector('.h4-tower')?.remove();let t=save.tower||0,pz=Object.keys(save.puzzle||{}).length,rv=Object.values(save.rival||{}).reduce((a,x)=>a+x.lv,0);
- s.insertAdjacentHTML('afterbegin','<button class="pm" onclick="rivalMenu()">'+IC.rv+'<span>ライバル<small>'+rv+'/15</small></span></button><button class="pm" onclick="puzzleMenu()">'+IC.pz+'<span>詰め神<small>'+pz+'/'+PZ_LIST.length+'</small></span></button><button class="pm h4-tower" onclick="towerMenu()">'+IC.tw+'<span>試練の塔<small>'+t+'/10</small></span></button>');
- let ch=document.querySelector('.h4-chip.sh');if(ch){ch.setAttribute('role','button');ch.tabIndex=0;ch.setAttribute('aria-label','神の欠片 '+save.shards+'　交換所へ');ch.onclick=()=>shardShop();ch.onkeydown=e=>{if(e.key==='Enter')shardShop()}}
- if(typeof fitHomeArt==='function')fitHomeArt()}catch(e){console.error(e)}return r}}
+{const hm=home;home=function(){window.__towerFloor=null;document.querySelectorAll('.pmenu').forEach(x=>x.remove());return hm.apply(this,arguments)}}
+// 「対戦する」を押すと下から出る、遊び方の選択（ホームのボタンを減らすため、対戦の入口はここに集める）
+window.playMenu=function(){document.querySelectorAll('.pmenu').forEach(x=>x.remove());
+ let t=save.tower||0,pz=Object.keys(save.puzzle||{}).length,rv=Object.values(save.rival||{}).reduce((a,x)=>a+x.lv,0),o=document.createElement('div');
+ o.className='pmenu';o.setAttribute('role','dialog');o.setAttribute('aria-label','対戦のえらび方');
+ let row=(k,ic,n,d,v)=>'<button data-k="'+k+'">'+ic+'<span><b>'+n+'</b><small>'+d+'</small></span>'+(v?'<em>'+v+'</em>':'')+'</button>';
+ o.innerHTML='<div class="pm-in"><header><b>対戦する</b><small>通算 '+(save.wins||0)+'勝</small></header>'
+  +row('free',IC.fr,'自由対戦','デッキを選んですぐ対戦')
+  +row('rival',IC.rv,'ライバル','物語の仲間に挑む',rv+' / 15')
+  +row('tower',IC.tw,'試練の塔','1階ずつ登る',t+' / 10')
+  +row('puzzle',IC.pz,'詰め神','1ターンで勝つパズル',pz+' / '+PZ_LIST.length)
+  +'<button class="pm-x" data-k="x">閉じる</button></div>';
+ o.onclick=e=>{let b=e.target.closest('button');if(!b&&e.target!==o)return;o.remove();let k=b&&b.dataset.k;if(k==='free')chooseGod();else if(k==='rival')rivalMenu();else if(k==='tower')towerMenu();else if(k==='puzzle')puzzleMenu()};
+ document.body.appendChild(o)};
 })();

@@ -69,20 +69,20 @@ function card(x,cls=''){let id=x[0],hero=GOD_CARDS[id]&&SET_ALL.heroes.includes(
 // ---- ホーム ----
 function home(){if(save.starterPending){starter();return}tag.textContent='';chooseOpen=false;zoom=null;
  app.innerHTML='<div class="scene home home4">'
- // 1. ヘッダー：鳥居＋雷鳴の社／チケット・神の欠片（所持数はセーブから）
- +'<header class="h4-head"><div class="h4-brand">'+TORII+'<i></i><span>雷鳴の社</span><button class="h4-gear" onclick="settingsOpen()" aria-label="設定">'+IC_GEAR+'</button></div>'
- +'<div class="h4-chips"><span class="h4-chip">'+TICKET+'<small>チケット</small><b>'+packLabel()+'</b></span><span class="h4-chip sh">'+SHARD+'<small>神の欠片</small><b>'+save.shards+'</b></span></div></header>'
+ // 1. ヘッダー：チケット・神の欠片・設定だけの細い1段
+ +'<header class="h4-head"><button class="h4-pill" onclick="pack()" aria-label="チケット '+packLabel()+'枚　パック開封へ">'+TICKET+'<b>'+packLabel()+'</b></button><button class="h4-pill sh" onclick="shardShop()" aria-label="神の欠片 '+save.shards+'個　交換所へ">'+SHARD+'<b>'+save.shards+'</b></button>'
+ +'<button class="h4-gear" onclick="settingsOpen()" aria-label="設定・遊び方">'+IC_GEAR+'</button></header>'
  // 2. メインビジュアル（5人の集合絵。ロゴは絵に含まれている）
- +'<div class="h4-visual" id="h4visual"><img class="h4-art" id="h4art" src="art/home-hero-sq.webp" alt="神々の一手　5人の神子"><p class="h4-wins">通算勝利 <b>'+save.wins+'</b></p></div>'
+ +'<div class="h4-visual" id="h4visual"><img class="h4-art" id="h4art" src="art/home-hero-sq.webp" alt="神々の一手　5人の神子"></div>'
  // 3. メイン操作
  +'<div class="h4-main">'
- +'<button class="h4-duel" onclick="chooseGod()"><b>対戦する</b><svg class="chev" viewBox="0 0 24 24" aria-hidden="true"><path d="M9 5l7 7-7 7" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"/></svg></button>'
- +'<div class="h4-subs"><button onclick="storyMenu()">'+IC_BOOK+'<span>ストーリー</span></button><button onclick="deckEdit()">'+IC_CARDS+'<span>デッキ編成</span></button><button onclick="howto()">'+IC_HELP+'<span>遊び方</span></button></div>'
+ +'<button class="h4-duel" onclick="playMenu()"><b>対戦する</b><svg class="chev" viewBox="0 0 24 24" aria-hidden="true"><path d="M9 5l7 7-7 7" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"/></svg></button>'
+ +'<div class="h4-two"><button onclick="storyMenu()">'+IC_BOOK+'<span>ストーリー</span></button></div>'
  +(warning?'<small class="warn">'+warning+'</small>':'')+'</div>'
  // 4. 下部ナビ（選択中＝金色の下線。パック開封のバッジは今までと同じ条件）
  +'<nav class="h4-nav" aria-label="メニュー"><button class="on" aria-current="page" onclick="home()">'+TORII+'<span>ホーム</span></button>'
- +'<button onclick="pack()">'+IC_PACK+'<span>パック開封</span>'+(save.pending.length?'<em>開封中</em>':packsLeft()?'<em>'+packLabel()+'</em>':'')+'</button>'
- +'<button onclick="album()">'+IC_BOOK+'<span>図鑑</span></button></nav>'
+ +'<button onclick="pack()">'+IC_PACK+'<span>パック</span>'+(save.pending.length?'<em>開封中</em>':packsLeft()?'<em>'+packLabel()+'</em>':'')+'</button>'
+ +'<button onclick="deckEdit()">'+IC_CARDS+'<span>デッキ</span></button><button onclick="album()">'+IC_BOOK+'<span>図鑑</span></button></nav>'
 +'<div class="choose" id="choose" hidden><div class="ch-in"><h2>使う主神を選ぶ</h2>'+(typeof deckValid==='function'&&deckValid(save.deck)?'<button class="ch-my" onclick="window.__myDeckNext=true;start('+save.deck.hero+')"><b>マイデッキで対戦</b><small>'+GOD_CARDS[save.deck.hero].type+' '+GOD_CARDS[save.deck.hero].name+'・'+save.deck.cards.length+'枚</small></button><p class="ch-or">または、標準デッキで</p>':'')+'<div class="ch-list five">'
  +HERO_IDS.map(i=>[i,GOD_CARDS[i].type,stageOf(i,0).name+'（攻'+stageOf(i,0).atk+' / 体'+stageOf(i,0).hp+'）']).map(([i,t,h])=>'<button class="ch-god" onclick="start('+i+')">'+gcard(i,0,null,'mini')+'<span><small>'+t+'</small><em>'+({2:'雷撃で敵を撃つ',5:'芽吹きで味方を癒す',0:'火の拳で押し切る',3:'すぐ攻めに出られる',10:'冥火で敵を弱める'})[i]+'</em></span></button>').join('')
  +'</div><button class="btn-navy" onclick="chooseGod(false)">もどる</button></div></div></div>'}
