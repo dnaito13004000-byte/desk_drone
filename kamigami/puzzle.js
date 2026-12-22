@@ -40,25 +40,27 @@ window.puzzleMenu=function(){pzShown=false;pzOff();tag.textContent='';let D=done
  +PZ.map((q,i)=>{let o=open(i),d=D[q.key];return '<button class="pz-item'+(d?' done':'')+(o?'':' lock')+'" '+(o?'onclick="puzzleStart('+i+')"':'aria-disabled="true"')+'><span class="pz-art">'+gcard(q.me.id,q.me.st||0,null,'',true)+'</span><span class="pz-t"><small>第'+(i+1)+'問　<i class="lv">'+'◆'.repeat(q.lv)+'<s>'+'◆'.repeat(3-q.lv)+'</s></i></small><b>'+q.title+'</b></span><span class="pz-s">'+(d?'詰み':o?'挑戦 ›':'まだ')+'</span></button>'}).join('')+'</div></div>';fitCards(app)};
 function pzOff(){window.__puzzle=null;document.body.classList.remove('pz');document.querySelectorAll('.pz-bar,.pz-pop').forEach(x=>x.remove())}
 let hintN=0,pzShown=false;   // pzShown：クリア画面を出したあとの描き直しで、通常の結果画面に戻さない
-window.puzzleStart=function(i){let q=PZ[i];document.querySelectorAll('.pz-pop').forEach(x=>x.remove());window.__autoBattle=false;window.__puzzle=q.key;document.body.classList.add('pz');pzBuild(q);pzBar(i);render()};
-function pzBar(i){document.querySelectorAll('.pz-bar').forEach(x=>x.remove());hintN=0;let q=PZ[i],b=document.createElement('div');b.className='pz-bar';
- b.innerHTML='<div><small>詰め神 第'+(i+1)+'問</small><b>'+q.title+'</b></div><button data-a="hint">ヒント</button><button data-a="re">最初から</button><button data-a="quit">やめる</button>';
- b.onclick=e=>{let a=e.target.closest('button');if(!a||busy&&a.dataset.a!=='quit'&&a.dataset.a!=='hint')return;a=a.dataset.a;if(a==='re')puzzleStart(i);else if(a==='quit'){if(busy)return;puzzleMenu()}else pop2(i,'ヒント',hintN++?'最初の一手は「'+q.first+'」':q.hint,[['ok',hintN<2?'考えてみる':'わかった']])};
+const Q=i=>i==='d'?window.dailyPz():PZ[i];   // 'd'＝今日の詰め神（daily.js）
+window.puzzleStart=function(i){let q=Q(i);document.querySelectorAll('.pz-pop').forEach(x=>x.remove());window.__autoBattle=false;window.__puzzle=q.key;document.body.classList.add('pz');pzBuild(q);pzBar(i);render()};
+function pzBar(i){document.querySelectorAll('.pz-bar').forEach(x=>x.remove());hintN=0;let q=Q(i),b=document.createElement('div');b.className='pz-bar';
+ b.innerHTML='<div><small>'+(i==='d'?'今日の詰め神':'詰め神 第'+(i+1)+'問')+'</small><b>'+q.title+'</b></div><button data-a="hint">ヒント</button><button data-a="re">最初から</button><button data-a="quit">やめる</button>';
+ b.onclick=e=>{let a=e.target.closest('button');if(!a||busy&&a.dataset.a!=='quit'&&a.dataset.a!=='hint')return;a=a.dataset.a;if(a==='re')puzzleStart(i);else if(a==='quit'){if(busy)return;i==='d'?dailyMenu():puzzleMenu()}else pop2(i,'ヒント',hintN++?'最初の一手は「'+q.first+'」':q.hint,[['ok',hintN<2?'考えてみる':'わかった']])};
  document.body.appendChild(b)}
 function pop2(i,h,t,acts){document.querySelectorAll('.pz-pop').forEach(x=>x.remove());let o=document.createElement('div');o.className='handzoom confirm pz-pop';o.setAttribute('role','dialog');
  o.innerHTML='<div class="hz-in"><div class="hz-text"><h3>'+h+'</h3><p class="hz-eff">'+t+'</p></div><div class="hz-acts">'+acts.map((a,j)=>'<button class="hz-btn '+(j?'ghost':'gold')+'" data-a="'+a[0]+'">'+a[1]+'</button>').join('')+'</div></div>';
- o.onclick=e=>{let b=e.target.closest('button');if(!b)return;o.remove();let a=b.dataset.a;if(a==='re')puzzleStart(i);else if(a==='menu')puzzleMenu();else if(a==='next')puzzleStart(i+1)};document.body.appendChild(o)}
+ o.onclick=e=>{let b=e.target.closest('button');if(!b)return;o.remove();let a=b.dataset.a;if(a==='re')puzzleStart(i);else if(a==='menu')i==='d'?dailyMenu():puzzleMenu();else if(a==='next')puzzleStart(i+1)};document.body.appendChild(o)}
 // 詰め神では、割れた神殿の札は出てこない（運と手札が変わらないように）
 {const sr=shrineReveal;shrineReveal=async function(){if(window.__puzzle){if(p)p.broken=null;if(c)c.broken=null;if(!ending)render();return}return sr.apply(this,arguments)}}
-const cur=()=>PZ.findIndex(q=>q.key===window.__puzzle);
+const cur=()=>/^day/.test(window.__puzzle||'')?'d':PZ.findIndex(q=>q.key===window.__puzzle);
 // ターンを終える＝詰めきれなかった
-function fail(){let i=cur(),h=heroOf(c);pop2(i,'詰めきれなかった','相手の'+(c.shrines.length?'神殿は残り'+c.shrines.length+'枚':'主神は残り体力'+Math.max(0,h?h.hp:0))+'。順番を変えると、道が開くかもしれません。',[['re','もう一度'],['menu','問題を選ぶ']])}
+function fail(){let i=cur(),h=heroOf(c);pop2(i,'詰めきれなかった','相手の'+(c.shrines.length?'神殿は残り'+c.shrines.length+'枚':'主神は残り体力'+Math.max(0,h?h.hp:0))+'。順番を変えると、道が開くかもしれません。',[['re','もう一度'],['menu',i==='d'?'今日はここまで':'問題を選ぶ']])}
 {const en=enemyTurn;enemyTurn=async function(){if(window.__puzzle){if(turn===p&&!busy&&!ending)fail();return}return en.apply(this,arguments)}}
 {const eu=endTurnUI;endTurnUI=function(){if(window.__puzzle){if(turn===p&&!busy&&!ending)fail();return}return eu.apply(this,arguments)}}
 {const gr=grantReward;grantReward=function(won){if(window.__puzzle)return {won,story:true};return gr.apply(this,arguments)}}
-{const rs=resultScreen;resultScreen=function(){if(pzShown)return;if(!window.__puzzle)return rs.apply(this,arguments);let i=cur(),q=PZ[i],won=ending==='勝利';
+{const rs=resultScreen;resultScreen=function(){if(pzShown)return;if(!window.__puzzle)return rs.apply(this,arguments);let i=cur(),q=Q(i),won=ending==='勝利';
  if(!won){pzOff();puzzleStart(i);fail();return}
- save.puzzle=save.puzzle||{};let first=!save.puzzle[q.key];if(first){save.puzzle[q.key]=1;save.shards=(save.shards||0)+3;persist()}
+ if(i==='d'){pzOff();pzShown=true;dailyPzDone(q);return}
+ save.puzzle=save.puzzle||{};if(window.dailyHit)dailyHit('puzzle');let first=!save.puzzle[q.key];if(first){save.puzzle[q.key]=1;save.shards=(save.shards||0)+3;persist()}
  pzOff();pzShown=true;tag.textContent='';let nx=PZ[i+1]&&open(i+1),all=PZ.every(x=>done()[x.key]);try{sfx('awaken')}catch(e){}
  app.innerHTML='<div class="scene resultscreen win"><div class="sc-bg dim"></div><div class="sc-frame"></div><div class="rs-in"><p class="rs-sub">詰め神 第'+(i+1)+'問「'+q.title+'」</p><h2 class="rs-title">詰み</h2><p class="rs-why">'+(all?'全問制覇！ 見事な一手でした。':'見事な一手です。')+'</p>'
  +(first?'<div class="rs-reward"><p>初回クリア</p><span class="rw">'+SHARD+'神の欠片 +3</span></div>':'')

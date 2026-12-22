@@ -13,7 +13,10 @@ const RV=window.RIVALS={
   l:{start:['今宵の月は、君に微笑むかな。','さあ、影の中へどうぞ。'],broken:['おや…月が欠けたね。','構わないよ。闇は深いほどいい。'],hit:['ひとつ、いただいたよ。','影が、そこまで伸びていたのさ。'],evolve:['魔紋がほどける…美しいだろう？'],awaken:['夜明けは、もう来ない。'],my:['眩しいね。影が濃くなる。'],low:['ふふ…追い詰められるのも悪くない。'],kill:['おやすみ。'],win:['いい夢だったかい？ また夜に会おう。'],lose:['参ったな。君の光には、勝てなかった。']}},
  yuma:{name:'悠真',id:2,art:'art/rv-yuma.webp',c:'#ffd76a',sub:'もう一人の自分',style:'シールドで守りを固め、雷神で押し切る',
   l:{start:['ライガ、行くぞ！ 相手は…俺！？','手の内は全部知ってる。お互いにな！'],broken:['くっ…！ まだまだ！','さすが俺。そこを突くよな！'],hit:['よし、通った！','この一手で崩す！'],evolve:['ライガ、力を貸してくれ！'],awaken:['これが、俺たちの一手だ！'],my:['来たな…！ 負けられない！'],low:['ここからが、俺たちの本番だ！'],kill:['ごめん、通らせてもらう！'],win:['勝った！ でも、もう一回やったら分からないな。'],lose:['負けた…！ くそっ、最高に楽しかった！']}}};
-const ORDER=['aoi','takeru','nagare','saku','yuma'],BONUS=[3,5,8],LV=['','本気','覚醒'];
+const 
+// 相手別の強化（自動対戦 各100戦で測って決めた。朔は弱すぎ、流は強すぎたので個別に調整）：st＝はじめの形態, ga＝進化ゲージ, mp＝神力の上乗せ
+ UP={nagare:[{},{ga:2},{ga:3}],saku:[{},{mp:1},{st:1,mp:1}],any:[{},{ga:2},{st:1}]},upOf=(k,lv)=>(UP[k]||UP.any)[lv],
+ ORDER=['aoi','takeru','nagare','saku','yuma'],BONUS=[3,5,8],LV=['','本気','覚醒'];
 const rec=k=>(save.rival&&save.rival[k])||{w:0,l:0,lv:0},locked=k=>k==='yuma'&&!ORDER.slice(0,4).every(x=>rec(x).lv>0);
 window.rivalMenu=function(){tag.textContent='';window.__rivalNext=null;window.__towerFloor=null;
  app.innerHTML='<div class="scene pl"><div class="sc-bg dim"></div><header class="sc-head"><button class="btn-back" onclick="home()">‹ ホーム</button><b>ライバル対戦</b><span></span></header>'
@@ -34,8 +37,8 @@ function vs(k,go){let r=RV[k],s=rec(k),done=false;
  if(!k||!RV[k]){window.__rivalKey=null;snapS=null;return st.apply(this,arguments)}
  let mine=window.__myDeckNext,lv=Math.min(2,rec(k).lv),run=()=>{
   window.__myDeckNext=mine;window.__towerFloor=null;window.__rivalKey=k;window.__rivalLv=lv;snapS=null;
-  window.__storyFoe={id:RV[k].id,stage:lv===2?1:0,shrines:SHRINES,deck:standardDeck(RV[k].id)};
-  st.call(window,id);if(lv===1){c.gauge=2;render()}};
+  window.__storyFoe={id:RV[k].id,stage:upOf(k,lv).st||0,shrines:SHRINES,deck:standardDeck(RV[k].id)};
+  st.call(window,id);let U=upOf(k,lv);if(U.ga)c.gauge=U.ga;if(U.mp)c.max+=U.mp;if(U.ga||U.mp)render()};
  vs(k,run)}}
 // ---- セリフ ----
 let snapS=null,lastSay=0,sayT=null;

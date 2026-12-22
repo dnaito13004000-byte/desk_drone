@@ -44,7 +44,7 @@ function tutorialStart(){if(typeof start!=='function')return;TUT_STEPS.forEach(x
  p.turns=2;round=2;p.max=p.mp=4;p.charged=false;p.hand=['draw','g6','bolt'];p.gauge=2;c.shrines=['seed','seed'];c.hand=['seed'];
  let g=mk(c,6);g.hp=2;g.bornTurn=-5;c.units.push(g);c.turns=1;render();
  TUT={i:0,el:null,ring:null,timer:null,allow:null};tutGuardOn();tutDraw();TUT.timer=setInterval(tutTick,150)}
-function tutDraw(){if(TUT)TUT.t=0;let s=TUT_STEPS[TUT.i];if(s.enter&&!s._done){s._done=1;try{s.enter()}catch(e){}}if(!TUT.el){TUT.el=document.createElement('div');TUT.el.className='tut-box';document.body.appendChild(TUT.el);TUT.ring=document.createElement('div');TUT.ring.className='tut-ring';document.body.appendChild(TUT.ring)}
+function tutDraw(){if(TUT){TUT.t=0;TUT.askHtml=null}let s=TUT_STEPS[TUT.i];if(s.enter&&!s._done){s._done=1;try{s.enter()}catch(e){}}if(!TUT.el){TUT.el=document.createElement('div');TUT.el.className='tut-box';document.body.appendChild(TUT.el);TUT.ring=document.createElement('div');TUT.ring.className='tut-ring';document.body.appendChild(TUT.ring)}
   TUT.el.innerHTML='<img src="story/portraits/zeus-icon.webp" alt="" onerror="this.remove()"><div class="tut-txt"><b>ゼウス</b><p>'+s.say+'</p><div class="tut-acts"><small>'+(TUT.i+1)+' / '+TUT_STEPS.length+'</small>'
  +(s.wait?(s.noNext?'':'<em>光っている所を押してね</em>')+(s.auto?'<button class="tut-help" onclick="tutAuto()" hidden>うまくいかない？ 代わりにやる</button>':''):'<button class="tut-next" onclick="tutNext()">'+(s.last?'はじめる':'次へ')+'</button>')+'<button class="tut-skip" onclick="if(this.dataset.ok){tutEnd(true)}else{this.dataset.ok=1;this.textContent=\'もう一度押すとスキップ\'}">スキップ</button></div></div>';tutRing()}
 function tutRing(){if(!TUT)return;let s=TUT_STEPS[TUT.i],sel=s.hl&&s.hl(),el=sel&&[...document.querySelectorAll(sel)].find(e=>e.getClientRects().length);
@@ -52,7 +52,11 @@ function tutRing(){if(!TUT)return;let s=TUT_STEPS[TUT.i],sel=s.hl&&s.hl(),el=sel
  let r=el.getBoundingClientRect();TUT.ring.classList.toggle('below',r.top<90);TUT.ring.classList.toggle('info',!s.wait);Object.assign(TUT.ring.style,{display:'block',left:(r.left-6)+'px',top:(r.top-6)+'px',width:(r.width+12)+'px',height:(r.height+12)+'px'});
  // 説明の箱が光らせた場所に重ならないよう、上か下に寄せる
  let mid=(r.top+r.bottom)/2;tutPos(s,mid)}
-function tutTick(){if(!TUT)return;if(ending){tutEnd(false);return}let s=TUT_STEPS[TUT.i];tutRing();TUT.t=(TUT.t||0)+1;if(TUT.t>45){let hb=TUT.el.querySelector('.tut-help');if(hb)hb.hidden=false}if(s.wait&&s.wait())tutNext()}
+// 手順の途中で「選ぶ画面」が出ているあいだは、案内をそれに合わせる（前の手順の文のままだと戸惑うため）
+function tutAskSay(s){let q=TUT.el&&TUT.el.querySelector('.tut-txt p');if(!q)return;let ask=document.querySelector('.handzoom.ask'),on=!!ask&&!(TUT.allow&&ask.contains(TUT.allow));
+ if(on&&TUT.askHtml==null){TUT.askHtml=q.innerHTML;q.innerHTML='<b>効果</b>の相手を選ぼう。どれを選んでも大丈夫だよ';let t=TUT.el.querySelector('.tut-acts em');if(t)t.style.visibility='hidden'}
+ else if(!on&&TUT.askHtml!=null){q.innerHTML=TUT.askHtml;TUT.askHtml=null;let t=TUT.el.querySelector('.tut-acts em');if(t)t.style.visibility=''}}
+function tutTick(){if(!TUT)return;if(ending){tutEnd(false);return}let s=TUT_STEPS[TUT.i];tutRing();tutAskSay(s);TUT.t=(TUT.t||0)+1;if(TUT.t>45){let hb=TUT.el.querySelector('.tut-help');if(hb)hb.hidden=false}if(s.wait&&s.wait())tutNext()}
 function tutNext(){if(!TUT)return;let s=TUT_STEPS[TUT.i];if(s.last){tutEnd(false);return}TUT.i++;
  // 先回りして済んでいる操作は飛ばす
  while(TUT_STEPS[TUT.i]&&TUT_STEPS[TUT.i].wait&&!TUT_STEPS[TUT.i].noNext&&TUT_STEPS[TUT.i].wait())TUT.i++;tutDraw()}

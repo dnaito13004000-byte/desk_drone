@@ -5,13 +5,15 @@
 const S=()=>{save.__s=save.__s||{};let s=save.__s;
  s.streak=s.streak||0;s.lose=s.lose||0;s.dry=s.dry||0;s.mile=s.mile||{};return s};
 let queue=[];
-function toast(html,ms){
+function toast(html,ms,slim){
  let d=document.createElement('div');
  d.innerHTML=html;
  d.style.cssText='position:fixed;left:50%;top:16%;transform:translateX(-50%);z-index:9999;'
   +'background:linear-gradient(160deg,rgba(40,30,8,.94),rgba(16,12,4,.94));color:#ffe9a8;'
   +'border:1px solid #e8c060;border-radius:14px;padding:14px 22px;text-align:center;'
   +'font-weight:700;box-shadow:0 8px 32px rgba(0,0,0,.55);pointer-events:none;max-width:86vw';
+ // 細い帯：盤面のカードに重ならないよう、いちばん上に短く出す
+ if(slim)d.style.cssText+=';top:max(5px,env(safe-area-inset-top));padding:7px 18px;font-size:14px;line-height:1.4;border-radius:999px;white-space:nowrap';
  document.body.appendChild(d);
  d.animate([{opacity:0,transform:'translateX(-50%) translateY(-14px) scale(.94)'},
             {opacity:1,transform:'translateX(-50%) scale(1)'}],{duration:380,easing:'cubic-bezier(.2,.8,.3,1.2)'});
@@ -100,7 +102,7 @@ function checkMile(){
    p.max++;p.mp++;c.max++;
    latest='神の気まぐれ！ 両者とも神力が1多い状態で始まる。';
    render();
-   toast('✦ 神の気まぐれ ✦<br><small>両者とも神力+1で対戦開始</small>',3000);
+   toast('✦ 神の気まぐれ　両者とも神力+1',2400,true);
   }
  }catch(e){}
  return r}}
