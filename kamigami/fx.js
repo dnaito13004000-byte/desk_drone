@@ -329,6 +329,7 @@ const FX_BURST_IMG={guard:'art/fx_guard.webp?v=1',leaf:'art/fx_heal.webp?v=1',
  `;
  document.head.appendChild(style);
  function targets(){
+  if(window.tgtUnits)return tgtUnits();   // focus.js：技ごとの本当の対象だけに枠を付ける
   if(typeof p==='undefined'||!p||!c||busy||ending)return [];
   if(skillMode){
    if(skillMode.spell&&SP[skillMode.spell])return spTargets(p,skillMode.spell);

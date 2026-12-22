@@ -103,3 +103,18 @@ body.pz .autobtn,body.pz .surr,body.pz .arena.duel>.opp .ohand{display:none!impo
 @media (prefers-reduced-motion:reduce){.endglow,.rvl-vs *,.rvl-say,.rec-rank b{animation:none!important}}
 /* パック開封・開封結果：横向きなどで下がはみ出すときもスライドできる */
 @media (orientation:landscape) and (max-height:520px){.scene.packscreen,.scene.revealscreen,.scene.home4{overflow-x:hidden;overflow-y:auto;-webkit-overflow-scrolling:touch;overscroll-behavior-y:contain}}
+/* 対象選択：対象以外は白黒で暗く */
+.arena.duel.focusing .fdim:not(#_){filter:grayscale(1) brightness(.34)!important;animation:none!important}
+.arena.duel.focusing .fdim *{animation:none!important}
+.arena.duel.focusing .fdim::before,.arena.duel.focusing .fdim .side-tag{box-shadow:none!important}
+.focus-veil{position:absolute;inset:0;z-index:0;pointer-events:none;-webkit-backdrop-filter:grayscale(1) brightness(.4);backdrop-filter:grayscale(1) brightness(.4);animation:plIn .2s both}
+.arena.duel.focusing .tgt-frame{filter:none!important;opacity:1!important}
+.arena.duel.focusing::before,.arena.duel.focusing::after{filter:grayscale(1) brightness(.45)}
+/* 「対象」と「タップ」の札が重なって縦に伸びていたのを、下の「タップ」1つにまとめる */
+.arena.duel .unit.tgt-frame:not(#_)::after{content:'タップ';top:auto;bottom:-10px;left:50%;height:auto;width:auto;translate:none;transform:translateX(-50%);padding:1px 10px;font-size:11px;line-height:1.5}
+/* 案内は、対象を隠さないよう手札の上に細く置く */
+body:has(.arena.duel.focusing) .tgt-bar{bottom:calc(env(safe-area-inset-bottom,0px) + 34px);grid-template-columns:1fr auto;justify-items:start;align-items:center;column-gap:12px;row-gap:0;padding:10px 12px 10px 18px;text-align:left}
+body:has(.arena.duel.focusing) .tgt-bar small{grid-column:1}body:has(.arena.duel.focusing) .tgt-bar b{grid-column:1;font-size:16px;letter-spacing:0}
+body:has(.arena.duel.focusing) .tgt-bar button{grid-column:2;grid-row:1/span 2;margin:0;min-height:42px;font-size:14px;white-space:nowrap}
+.arena.duel.focusing .v2act{visibility:hidden}
+@media (orientation:landscape) and (max-height:520px){body:has(.arena.duel.focusing) .tgt-bar{bottom:4px;padding:4px 8px 4px 16px;width:360px}body:has(.arena.duel.focusing) .tgt-bar b{font-size:14px;line-height:1.35}body:has(.arena.duel.focusing) .tgt-bar small{line-height:1.2}body:has(.arena.duel.focusing) .tgt-bar button{min-height:36px}}
