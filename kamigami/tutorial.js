@@ -12,12 +12,12 @@ const TUT_STEPS=[
  {hl:()=>'#u'+myHero().uid,say:'これが相棒の<b>主神・幼神ライガ</b>だよ。主神は手札から出すんじゃなくて、<b>試合のはじめから場の後方に召喚されてる</b>んだ。相手の主神（コダマ）も同じなんだ。'},
  {hl:()=>'#shrine'+c.id,say:'場の中央に並ぶのが相手の<b>神殿</b>（伏せたカード）。本番は3枚だけど、練習だから2枚にしてあるよ。神殿が残っている間は、相手の主神を攻撃できないんだ。'},
  {hl:()=>'.manazone.mine',say:'カードを使うには<b>神力</b>がいるよ。いまは4。毎ターン、最大まで回復するんだ。'},
- {hl:()=>playTarget('draw',null,'.handzoom [data-a=charge]'),say:'神力の最大は、手札を<b>神力に置く</b>と増えるよ（1ターンに1枚）。光っている「神託」をタップして、「<b>神力に置く</b>」を押してみて！',wait:()=>p.max>=5,
+ {hl:()=>playTarget('draw',null,'.handzoom [data-a=charge]'),say:'神力の最大は、手札を<b>神力に置く</b>と増えるよ（1ターンに1枚）。光っている「神託」に<b>指を置いて上へ引き出し</b>、「<b>神力に置く</b>」を押してみて！',wait:()=>p.max>=5,
   auto:async()=>{closeHandZoom();let i=p.hand.indexOf('draw');if(i>=0)await chargeUI(p,i);else{p.max++;p.mp++}render()}},
- {hl:()=>playTarget('g6'),say:'神力が5になったね！　次はしもべを呼ぼう。手札の<b>岩神ガンザ</b>（コスト3）をタップして「<b>召喚する</b>」！',wait:()=>!!myGanza(),
+ {hl:()=>playTarget('g6'),say:'神力が5になったね！　次はしもべを呼ぼう。手札の<b>岩神ガンザ</b>（コスト3）を<b>上へ引き出して</b>「<b>召喚する</b>」！',wait:()=>!!myGanza(),
   auto:async()=>{closeHandZoom();let i=p.hand.indexOf('g6');if(i>=0)await doPlay(p,i)}},
  {hl:()=>'#u'+myGanza().uid,say:'出したばかりのしもべは<b>召喚酔い</b>。このターンは攻撃できなくて、次の自分のターンから戦えるよ。'},
- {hl:()=>playTarget('bolt',()=>unitSel(p,6)),say:'相手のしもべガンザは、次の相手の番に攻撃してくるかもしれない。<br>「<b>招雷</b>」は、味方1体が<b>次に受けるダメージを0</b>にする守りの呪文なんだ。招雷を使って、自分の<b>ガンザ</b>をタップして守ろう！',wait:()=>{let g=myGanza();return !!g&&!!g.ward},
+ {hl:()=>playTarget('bolt',()=>unitSel(p,6)),say:'相手のしもべガンザは、次の相手の番に攻撃してくるかもしれない。<br>「<b>招雷</b>」は、味方1体が<b>次に受けるダメージを0</b>にする守りの呪文なんだ。招雷を<b>上へ引き出して</b>使い、自分の<b>ガンザ</b>をタップして守ろう！',wait:()=>{let g=myGanza();return !!g&&!!g.ward},
   auto:async()=>{closeHandZoom();skillMode=null;let i=p.hand.indexOf('bolt'),g=myGanza();if(i>=0&&g)await castSpell(p,i,g);else if(g){g.ward=true;render()}}},
  {hl:()=>attackTargetFor(myHero),say:'次は攻撃だよ。光っている所を順に：<b>ライガ</b> →「<b>攻撃する</b>」→ 相手の<b>神殿</b>。',wait:()=>c.shrines.length<2&&!busy&&!document.querySelector('.handzoom'),
   auto:()=>autoAttack(myHero())},
@@ -46,7 +46,7 @@ function tutorialStart(){if(typeof start!=='function')return;TUT_STEPS.forEach(x
  TUT={i:0,el:null,ring:null,timer:null,allow:null};tutGuardOn();tutDraw();TUT.timer=setInterval(tutTick,150)}
 function tutDraw(){if(TUT){TUT.t=0;TUT.askHtml=null}let s=TUT_STEPS[TUT.i];if(s.enter&&!s._done){s._done=1;try{s.enter()}catch(e){}}if(!TUT.el){TUT.el=document.createElement('div');TUT.el.className='tut-box';document.body.appendChild(TUT.el);TUT.ring=document.createElement('div');TUT.ring.className='tut-ring';document.body.appendChild(TUT.ring)}
   TUT.el.innerHTML='<img src="story/portraits/zeus-icon.webp" alt="" onerror="this.remove()"><div class="tut-txt"><b>ゼウス</b><p>'+s.say+'</p><div class="tut-acts"><small>'+(TUT.i+1)+' / '+TUT_STEPS.length+'</small>'
- +(s.wait?(s.noNext?'':'<em>光っている所を押してね</em>')+(s.auto?'<button class="tut-help" onclick="tutAuto()" hidden>うまくいかない？ 代わりにやる</button>':''):'<button class="tut-next" onclick="tutNext()">'+(s.last?'はじめる':'次へ')+'</button>')+'<button class="tut-skip" onclick="if(this.dataset.ok){tutEnd(true)}else{this.dataset.ok=1;this.textContent=\'もう一度押すとスキップ\'}">スキップ</button></div></div>';tutRing()}
+ +(s.wait?(s.noNext?'':'<em>光っている所を操作してね</em>')+(s.auto?'<button class="tut-help" onclick="tutAuto()" hidden>うまくいかない？ 代わりにやる</button>':''):'<button class="tut-next" onclick="tutNext()">'+(s.last?'はじめる':'次へ')+'</button>')+'<button class="tut-skip" onclick="if(this.dataset.ok){tutEnd(true)}else{this.dataset.ok=1;this.textContent=\'もう一度押すとスキップ\'}">スキップ</button></div></div>';tutRing()}
 function tutRing(){if(!TUT)return;let s=TUT_STEPS[TUT.i],sel=s.hl&&s.hl(),el=sel&&[...document.querySelectorAll(sel)].find(e=>e.getClientRects().length);
  document.querySelectorAll('.tut-glow').forEach(e=>{if(e!==el)e.classList.remove('tut-glow')});TUT.allow=s.wait?el:null;if(el&&s.wait)el.classList.add('tut-glow');if(!el||!el.getClientRects().length){TUT.ring.style.display='none';tutPos(s,null);return}
  let r=el.getBoundingClientRect();TUT.ring.classList.toggle('below',r.top<90);TUT.ring.classList.toggle('info',!s.wait);Object.assign(TUT.ring.style,{display:'block',left:(r.left-6)+'px',top:(r.top-6)+'px',width:(r.width+12)+'px',height:(r.height+12)+'px'});

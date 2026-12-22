@@ -185,7 +185,7 @@ html,body{touch-action:manipulation}
 .ep-row[aria-disabled=true]{cursor:default}
 /* 手札：カード自身が持ち上がる */
 .arena.duel.v2 .handrail.fan>.spell{translate:var(--px,0px) 0;transition:transform .24s cubic-bezier(.2,.8,.25,1),translate .24s cubic-bezier(.2,.8,.25,1),filter .2s;-webkit-user-select:none;user-select:none;-webkit-touch-callout:none;-webkit-user-drag:none}
-.arena.duel.v2 .handrail.fan>.spell.hl-on{transform:translate(var(--hx,0px),var(--hy,0px)) rotate(0deg) scale(var(--hk,2))!important;transform-origin:50% 100%!important;translate:none;z-index:90!important;filter:drop-shadow(0 6px 8px #000b)}
+.arena.duel.v2 .handrail.fan>.spell.hl-on{transform:translate(calc(var(--hx,0px) + var(--gx,0px)),calc(var(--hy,0px) + var(--gy,0px))) rotate(0deg) scale(var(--hk,2))!important;transform-origin:50% 100%!important;translate:none;z-index:90!important;filter:drop-shadow(0 6px 8px #000b)}
 .arena.duel.v2 .handrail.fan>.spell{transform-origin:50% 100%}
 .arena.duel.v2>.near:has(.handrail.hl){z-index:80}
 .arena.duel.v2 .handrail.hl{z-index:80!important;overflow:visible!important}
@@ -196,4 +196,9 @@ html,body{touch-action:manipulation}
 .arena.duel.v2 .handrail.fan>.spell.hl-on .gc::before{opacity:0!important}
 .arena.duel.v2 .handrail.fan>.spell.hl-on .gc>.veil{opacity:0!important}
 .arena.duel.v2 .handrail.fan>.spell .uc-badge{transition:scale .24s}.arena.duel.v2 .handrail.fan>.spell.hl-on .uc-badge{scale:.62;transform-origin:0 0}
-body.lv3on .hl-tip{display:none}
+/* 上へ引き出している間：指にぴったりついてくる。選択できる位置まで来たら金色に光る */
+.arena.duel.v2 .handrail.fan>.spell.hl-drag{transition:filter .15s}
+.arena.duel.v2 .handrail.fan>.spell.hl-arm{filter:drop-shadow(0 0 4px #ffe08a) drop-shadow(0 0 10px #ffc94d)}
+.hl-tip em{font-style:normal;font-weight:700;font-size:12px;line-height:1.5;color:#ffe08a}
+.hl-tip.armed{border-color:#ffd76a;background:#3a2b0cf5}.hl-tip.armed em{font-size:14px;color:#fff3c4}
+body.lv3on .hl-tip{padding:3px 14px}body.lv3on .hl-tip>:not(em){display:none}

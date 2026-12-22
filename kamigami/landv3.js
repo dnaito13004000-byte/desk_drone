@@ -63,8 +63,10 @@ document.addEventListener('click',e=>{try{if(!document.body.classList.contains('
  let ar=document.querySelector('.arena.duel.v2.lv3');if(ar){let d=ar.querySelector(':scope>.lv-det');if(d){let h=lvDetail();d.innerHTML=h;d.__h=h}}}catch(err){}},true);
 
 // 手札を触ると、そのカード自身がまっすぐ起きて大きく持ち上がる。指をすべらせると、前のカードは戻り、次のカードが持ち上がる。
-// 指を離したら、持ち上がっているカードを選ぶ（縦画面・横画面とも）。マウスは乗せるだけで持ち上がる。
+// 指を離すだけなら手札に戻る（何も起きない）。カードを上へ引き出して離すと、「使う／神力に置く」の選択に入る（縦画面・横画面とも）。
+// マウスは乗せるだけで持ち上がり、つかんで上へ引き出すと選択。
 {let st=null;
+ const LOCK=26,ARM=()=>L()?56:78;   // 上へ LOCK px 動かすと、そのカードをつかむ。ARM px 引き出すと選択できる
  const L=()=>document.body.classList.contains('lv3on');
  const ar=()=>document.querySelector('.arena.duel.v2');
  const cards=()=>{let a=ar();return a?[...a.querySelectorAll('.handrail>.spell')]:[]};
@@ -73,8 +75,15 @@ document.addEventListener('click',e=>{try{if(!document.body.classList.contains('
  function tip(i){let a=ar(),k=p.hand[i];if(!a||k==null)return;let t=a.querySelector(':scope>.near .hl-tip'),rail=a.querySelector('.handrail');if(!rail)return;
   if(!t){t=document.createElement('div');t.className='hl-tip';t.setAttribute('aria-hidden','true');rail.appendChild(t)}
   let why='',ok=false;try{if(turn!==p)why='相手の番';else{why=whyNot(p,k);ok=!why}}catch(e){}
-  t.innerHTML='<small>'+(isSum(k)?'しもべ':'呪文')+'・コスト'+costOf(k)+'</small><b>'+cardLabel(k)+'</b><span class="'+(ok?'y':'n')+'">'+(ok?(isSum(k)?'召喚できる':'使える'):why)+'</span>';
-  t.style.left=st.at+'px';t.style.bottom=st.tb+'px';t.classList.remove('on');void t.offsetWidth;t.classList.add('on')}
+  t.innerHTML='<small>'+(isSum(k)?'しもべ':'呪文')+'・コスト'+costOf(k)+'</small><b>'+cardLabel(k)+'</b><span class="'+(ok?'y':'n')+'">'+(ok?(isSum(k)?'召喚できる':'使える'):why)+'</span><em>↑ 上へ引き出して選ぶ</em>';t.classList.toggle('armed',!!st.armed);if(st.armed)t.querySelector('em').textContent='指を離すと選択へ';
+  t.style.left=st.at+'px';t.style.bottom=tb()+'px';t.classList.remove('on');void t.offsetWidth;t.classList.add('on')}
+ // つかんでいる間は、カードと札が指についてくる
+ function drag(dx,dy){let b=cards()[st.i];if(!b)return;let k=L()?(window.__lvK||1):1;st.dx=dx/k;st.dy=Math.min(0,dy/k);
+  b.classList.add('hl-drag');b.style.setProperty('--gx',st.dx+'px');b.style.setProperty('--gy',st.dy+'px');
+  let arm=-dy>=ARM(),t=ar().querySelector('.hl-tip');if(arm!==st.armed){st.armed=arm;b.classList.toggle('hl-arm',arm);if(t){t.classList.toggle('armed',arm);let e=t.querySelector('em');if(e)e.textContent=arm?'指を離すと選択へ':'↑ 上へ引き出して選ぶ'}}
+  if(t){t.style.left=(st.at+st.dx)+'px';t.style.bottom=tb()+'px'}}
+ const tb=()=>{let v=st.tb-(st.dy||0);let r=ar().querySelector('.handrail').getBoundingClientRect();return Math.min(v,L()?352:r.bottom-104)};
+ function drop(){cards().forEach(b=>{b.classList.remove('hl-drag','hl-arm');b.style.setProperty('--gx','0px');b.style.setProperty('--gy','0px')});if(st){st.lock=false;st.armed=false;st.dx=st.dy=0}}
  function paint(){let cs=cards(),rail=ar()&&ar().querySelector('.handrail');if(!rail||!st)return;rail.classList.add('hl');
   cs.forEach((b,j)=>{let on=j===st.i,d=j-st.i;b.classList.toggle('hl-on',on);
    if(!on){b.style.setProperty('--px',(st.i<0?0:Math.sign(d)*Math.max(0,16-4*Math.abs(d)))+'px');return}
@@ -85,23 +94,28 @@ document.addEventListener('click',e=>{try{if(!document.body.classList.contains('
  function show(i){if(!st||st.i===i||p.hand[i]==null)return;st.i=i;paint();tip(i);
   if(L()){lvPeeking=true;document.body.classList.add('lv-peeking');lvFocus={k:'h',i};let d=ar().querySelector(':scope>.lv-det');if(d){let h=lvDetail();d.innerHTML=h;d.__h=h}}}
  function nearest(x){let best=-1,bd=1e9;st.cx.forEach((c,j)=>{let d=Math.abs(c-x);if(d<bd){bd=d;best=j}});return best}
- function end(){if(!st)return;let s=st;st=null;cards().forEach(b=>{b.classList.remove('hl-on');b.style.setProperty('--px','0px')});lvPeeking=false;document.body.classList.remove('lv-peeking');
+ function end(){if(!st)return;let s={...st};drop();st=null;cards().forEach(b=>{b.classList.remove('hl-on');b.style.setProperty('--px','0px')});lvPeeking=false;document.body.classList.remove('lv-peeking');
   document.querySelectorAll('.hl-tip').forEach(t=>t.classList.remove('on'));let r=ar()&&ar().querySelector('.handrail');if(r)r.classList.remove('hl');return s}
  function begin2(ev,rail,hover){let cs=cards();if(!cs.length)return;let rt=rail.getBoundingClientRect(),off=L()?263:rt.left;
-  st={hover,i:-1,n:cs.length,rl:rt.left,cx:cs.map(b=>off+(parseFloat(b.style.left)||0)+b.offsetWidth/2)};show(nearest(toX(ev.clientX)))}
+  st={hover,x0:ev.clientX,y0:ev.clientY,lock:false,armed:false,i:-1,n:cs.length,rl:rt.left,cx:cs.map(b=>off+(parseFloat(b.style.left)||0)+b.offsetWidth/2)};show(nearest(toX(ev.clientX)))}
  const railOf=ev=>{let r=ev.target.closest&&ev.target.closest('.arena.duel.v2 .handrail');return r&&!document.querySelector('.tapview,.handzoom')?r:null};
  document.addEventListener('pointerdown',ev=>{try{let rail=railOf(ev);if(!rail)return;if(st)end();begin2(ev,rail,false)}catch(e){}},true);
  document.addEventListener('pointermove',ev=>{try{
   if(ev.pointerType==='mouse'&&!ev.buttons){let rail=railOf(ev);if(!rail){if(st&&st.hover)end();return}if(!st)begin2(ev,rail,true)}
-  if(st)show(nearest(toX(ev.clientX)))}catch(e){}},true);
+  if(!st)return;if(st.hover){show(nearest(toX(ev.clientX)));return}
+  let dy=ev.clientY-st.y0;
+  if(!st.lock&&-dy>LOCK&&st.i>=0){st.lock=true;st.lx=ev.clientX}
+  else if(st.lock&&-dy<LOCK*.5){drop();paint();tip(st.i)}
+  if(st.lock)drag(ev.clientX-st.lx,dy);else{if(dy>0)st.y0=ev.clientY;show(nearest(toX(ev.clientX)))}}catch(e){}},true);
  document.addEventListener('pointerup',ev=>{try{let s=end();if(!s||s.i<0||s.hover)return;let b=cards()[s.i];if(!b)return;
-  const stop=e=>{if(e.__lvOwn)return;e.stopPropagation();e.preventDefault()};document.addEventListener('click',stop,true);setTimeout(()=>document.removeEventListener('click',stop,true),450);
+  const stop=e=>{if(e.__lvOwn||!s.armed&&!(e.target.closest&&e.target.closest('.handrail')))return;e.stopPropagation();e.preventDefault()};document.addEventListener('click',stop,true);setTimeout(()=>document.removeEventListener('click',stop,true),450);
+  if(!s.armed)return;   // 引き出していなければ、手札に戻るだけ
   let e=new MouseEvent('click',{bubbles:true,cancelable:true});e.__lvOwn=true;b.dispatchEvent(e)}catch(e){}},true);
  document.addEventListener('pointercancel',()=>{try{end()}catch(e){}},true);
  // カードの標準ドラッグが始まると指の動きが途切れるので止める
  document.addEventListener('dragstart',ev=>{if(ev.target.closest&&ev.target.closest('.arena.duel.v2 .handrail'))ev.preventDefault()},true);
  // 触っている間に盤面が描き直されても、持ち上げたままにする
- {const rd=render;render=function(){let r=rd.apply(this,arguments);try{if(st){if(cards().length!==st.n)end();else if(st.i>=0){paint();tip(st.i)}}}catch(e){}return r}}
+ {const rd=render;render=function(){let r=rd.apply(this,arguments);try{if(st){if(cards().length!==st.n)end();else if(st.i>=0){paint();tip(st.i);if(st.lock){let a=st.armed;st.armed=null;let k=L()?(window.__lvK||1):1;drag(st.dx*k,st.dy*k)}}}}catch(e){}return r}}
 }
 // 調査用：URLに ?dbg を付けると、タッチした場所と、その下にある部品の名前を画面に出す
 if(/[?&]dbg/.test(location.search)){let box=document.createElement('div');box.style.cssText='position:fixed;left:4px;bottom:4px;z-index:9999;max-width:70vw;padding:4px 8px;background:#000c;color:#0f0;font:11px/1.3 monospace;pointer-events:none;white-space:pre-wrap';
