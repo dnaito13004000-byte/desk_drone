@@ -62,34 +62,46 @@ document.addEventListener('click',e=>{try{if(!document.body.classList.contains('
  else if(s)lvFocus={k:'h',i:[...s.parentElement.querySelectorAll(':scope>.spell')].indexOf(s)};else return;
  let ar=document.querySelector('.arena.duel.v2.lv3');if(ar){let d=ar.querySelector(':scope>.lv-det');if(d){let h=lvDetail();d.innerHTML=h;d.__h=h}}}catch(err){}},true);
 
-// 手札を触ると大きく表示。指をすべらせると、指の下のカードに切り替わる（縦画面・横画面とも）。すべらせたあと離したときはカードを使う画面は開かない
+// 手札を触ると、そのカード自身がまっすぐ起きて大きく持ち上がる。指をすべらせると、前のカードは戻り、次のカードが持ち上がる。
+// 指を離したら、持ち上がっているカードを選ぶ（縦画面・横画面とも）。マウスは乗せるだけで持ち上がる。
 {let st=null;
  const L=()=>document.body.classList.contains('lv3on');
  const ar=()=>document.querySelector('.arena.duel.v2');
  const cards=()=>{let a=ar();return a?[...a.querySelectorAll('.handrail>.spell')]:[]};
- const peekEl=()=>{if(L()){let a=ar();if(!a)return null;let e=a.querySelector(':scope>.lv-peek');if(!e){e=document.createElement('div');e.className='lv-peek';a.appendChild(e)}return e}
-  let e=document.querySelector('body>.pv-peek');if(!e){e=document.createElement('div');e.className='pv-peek';e.setAttribute('aria-hidden','true');document.body.appendChild(e)}return e};
  const toX=x=>L()?(x-(window.__lvX||0))/(window.__lvK||1):x;
- function show(i){if(!st||st.i===i)return;st.i=i;let cs=cards();cs.forEach((b,j)=>b.classList.toggle('lv-on',j===i));
-  let k=p.hand[i],e=peekEl();if(k==null||!e){if(e)e.classList.remove('on');return}
-  e.innerHTML=ucard(/^g\d+$/.test(k)?+k.slice(1):k);
-  if(L()){lvPeeking=true;document.body.classList.add('lv-peeking');e.style.left=Math.max(200,Math.min(560,st.cx[i]))+'px';e.style.top='330px';
-   lvFocus={k:'h',i};let d=ar().querySelector(':scope>.lv-det');if(d){let h=lvDetail();d.innerHTML=h;d.__h=h}}
-  else{let w=Math.min(230,innerWidth*.52);e.style.width=w+'px';e.style.left=Math.max(w/2+8,Math.min(innerWidth-w/2-8,st.cx[i]))+'px';e.style.top=(st.top-10)+'px'}
-  e.classList.add('on')}
+ // カードの上に出す小さな札：種類・名前・いまできること
+ function tip(i){let a=ar(),k=p.hand[i];if(!a||k==null)return;let t=a.querySelector(':scope>.near .hl-tip'),rail=a.querySelector('.handrail');if(!rail)return;
+  if(!t){t=document.createElement('div');t.className='hl-tip';t.setAttribute('aria-hidden','true');rail.appendChild(t)}
+  let why='',ok=false;try{if(turn!==p)why='相手の番';else{why=whyNot(p,k);ok=!why}}catch(e){}
+  t.innerHTML='<small>'+(isSum(k)?'しもべ':'呪文')+'・コスト'+costOf(k)+'</small><b>'+cardLabel(k)+'</b><span class="'+(ok?'y':'n')+'">'+(ok?(isSum(k)?'召喚できる':'使える'):why)+'</span>';
+  t.style.left=st.at+'px';t.style.bottom=st.tb+'px';t.classList.remove('on');void t.offsetWidth;t.classList.add('on')}
+ function paint(){let cs=cards(),rail=ar()&&ar().querySelector('.handrail');if(!rail||!st)return;rail.classList.add('hl');
+  cs.forEach((b,j)=>{let on=j===st.i,d=j-st.i;b.classList.toggle('hl-on',on);
+   if(!on){b.style.setProperty('--px',(st.i<0?0:Math.sign(d)*Math.max(0,16-4*Math.abs(d)))+'px');return}
+   let w=b.offsetWidth,h=b.offsetHeight,W=L()?150:Math.min(188,innerWidth*.47),k=W/w,x=(parseFloat(b.style.left)||0)+w/2,
+    lo=L()?W/2-60:W/2+8-st.rl,hi=L()?299:innerWidth-W/2-8-st.rl,cx=Math.max(lo,Math.min(hi,x)),up=L()?Math.max(h*.2,rail.offsetTop+rail.offsetHeight-(parseFloat(getComputedStyle(b).bottom)||0)-(b.closest('.arena').clientHeight-6)):h*.42;
+   b.style.setProperty('--px','0px');b.style.setProperty('--hx',(cx-x)+'px');b.style.setProperty('--hy',(-up)+'px');b.style.setProperty('--hk',k);
+   st.at=cx;st.tb=(parseFloat(getComputedStyle(b).bottom)||0)+up+h*k+8})}
+ function show(i){if(!st||st.i===i||p.hand[i]==null)return;st.i=i;paint();tip(i);
+  if(L()){lvPeeking=true;document.body.classList.add('lv-peeking');lvFocus={k:'h',i};let d=ar().querySelector(':scope>.lv-det');if(d){let h=lvDetail();d.innerHTML=h;d.__h=h}}}
  function nearest(x){let best=-1,bd=1e9;st.cx.forEach((c,j)=>{let d=Math.abs(c-x);if(d<bd){bd=d;best=j}});return best}
- function end(){if(!st)return;cards().forEach(b=>b.classList.remove('lv-on'));lvPeeking=false;document.body.classList.remove('lv-peeking');
-  document.querySelectorAll('.lv-peek,.pv-peek').forEach(e=>e.classList.remove('on'));let s=st;st=null;return s}
- document.addEventListener('pointerdown',ev=>{try{let rail=ev.target.closest('.arena.duel.v2 .handrail');if(!rail||document.querySelector('.tapview'))return;
-  let cs=cards();if(!cs.length)return;let rt=rail.getBoundingClientRect();
-  st={x0:ev.clientX,y0:ev.clientY,slid:false,i:-1,top:rt.top,cx:cs.map(b=>{if(L()){let w=parseFloat(getComputedStyle(b).width)||53;return 263+(parseFloat(b.style.left)||0)+w/2}let r=b.getBoundingClientRect();return r.left+r.width/2})};
-  show(nearest(toX(ev.clientX)))}catch(e){}},true);
- document.addEventListener('pointermove',ev=>{try{if(!st)return;if(Math.abs(ev.clientX-st.x0)+Math.abs(ev.clientY-st.y0)>10)st.slid=true;show(nearest(toX(ev.clientX)))}catch(e){}},true);
- // 指を離したら、そのとき大きく出ていたカードを選ぶ（タップでも、すべらせてからでも1回で決まる）
- document.addEventListener('pointerup',ev=>{try{let s=end();if(!s||s.i<0)return;let b=cards()[s.i];if(!b)return;
+ function end(){if(!st)return;let s=st;st=null;cards().forEach(b=>{b.classList.remove('hl-on');b.style.setProperty('--px','0px')});lvPeeking=false;document.body.classList.remove('lv-peeking');
+  document.querySelectorAll('.hl-tip').forEach(t=>t.classList.remove('on'));let r=ar()&&ar().querySelector('.handrail');if(r)r.classList.remove('hl');return s}
+ function begin2(ev,rail,hover){let cs=cards();if(!cs.length)return;let rt=rail.getBoundingClientRect(),off=L()?263:rt.left;
+  st={hover,i:-1,n:cs.length,rl:rt.left,cx:cs.map(b=>off+(parseFloat(b.style.left)||0)+b.offsetWidth/2)};show(nearest(toX(ev.clientX)))}
+ const railOf=ev=>{let r=ev.target.closest&&ev.target.closest('.arena.duel.v2 .handrail');return r&&!document.querySelector('.tapview,.handzoom')?r:null};
+ document.addEventListener('pointerdown',ev=>{try{let rail=railOf(ev);if(!rail)return;if(st)end();begin2(ev,rail,false)}catch(e){}},true);
+ document.addEventListener('pointermove',ev=>{try{
+  if(ev.pointerType==='mouse'&&!ev.buttons){let rail=railOf(ev);if(!rail){if(st&&st.hover)end();return}if(!st)begin2(ev,rail,true)}
+  if(st)show(nearest(toX(ev.clientX)))}catch(e){}},true);
+ document.addEventListener('pointerup',ev=>{try{let s=end();if(!s||s.i<0||s.hover)return;let b=cards()[s.i];if(!b)return;
   const stop=e=>{if(e.__lvOwn)return;e.stopPropagation();e.preventDefault()};document.addEventListener('click',stop,true);setTimeout(()=>document.removeEventListener('click',stop,true),450);
   let e=new MouseEvent('click',{bubbles:true,cancelable:true});e.__lvOwn=true;b.dispatchEvent(e)}catch(e){}},true);
  document.addEventListener('pointercancel',()=>{try{end()}catch(e){}},true);
+ // カードの標準ドラッグが始まると指の動きが途切れるので止める
+ document.addEventListener('dragstart',ev=>{if(ev.target.closest&&ev.target.closest('.arena.duel.v2 .handrail'))ev.preventDefault()},true);
+ // 触っている間に盤面が描き直されても、持ち上げたままにする
+ {const rd=render;render=function(){let r=rd.apply(this,arguments);try{if(st){if(cards().length!==st.n)end();else if(st.i>=0){paint();tip(st.i)}}}catch(e){}return r}}
 }
 // 調査用：URLに ?dbg を付けると、タッチした場所と、その下にある部品の名前を画面に出す
 if(/[?&]dbg/.test(location.search)){let box=document.createElement('div');box.style.cssText='position:fixed;left:4px;bottom:4px;z-index:9999;max-width:70vw;padding:4px 8px;background:#000c;color:#0f0;font:11px/1.3 monospace;pointer-events:none;white-space:pre-wrap';
