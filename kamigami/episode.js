@@ -190,7 +190,20 @@ const EP13={key:'ep13',thumb:'story/thumb/ep13.webp',no:'第13話',title:'異国
   hints:{final:'相手の神殿はもうないよ。異国のゼウスを倒せば勝ち！'}},
  finale:['story/ep13/big3.webp'],
  outro:['story/ep13/out.webp#24,0,977,488','story/ep13/out.webp#24,502,977,498','story/ep13/out.webp#24,1014,977,490','story/ep13/out.webp#24,1518,977,499','story/ep13/out.webp#24,2030,977,503','story/ep13/out.webp#24,2546,977,515','story/ep13/out.webp#24,3074,977,502','story/ep13/out.webp#24,3589,977,507']};
-const EPISODES=[EP1,EP2,EP3,EP4,EP5,EP6,EP7,EP8,EP9,EP10,EP11,EP12,EP13];
+// 第14話：葵の決意。葵との再戦。葵は「守るために攻める」成長を見せ、コダマは必ず進化・覚醒して万象樹神になり、その瞬間に大ゴマ。供給が暴れる前に決めよう
+const EP14={key:'ep14',thumb:'story/thumb/ep14.webp',no:'第14話',title:'葵の決意',
+ intro:['story/ep14/in.webp#88,4,848,482','story/ep14/in.webp#88,499,848,482','story/ep14/in.webp#88,995,848,482','story/ep14/in.webp#88,1491,848,482','story/ep14/in.webp#88,1987,848,481','story/ep14/in.webp#88,2482,848,483','story/ep14/in.webp#88,2978,848,456','story/ep14/in.webp#88,3448,848,645'],
+ battle:{type:'story',hero:2,foe:{id:5,stage:0,shrines:2},rival:'榊原葵',note:'葵とコダマ（大地）との再戦。守るために攻める葵の供給が暴れる前に、速く決めよう！',
+  setup(){p.gauge=1},           // 勝てるように：ライガの進化ゲージは1から（相手の神殿は2枚）
+  spareHero:()=>p.stage<2,       // ライガが天穿雷神になるまでは、相手は主神を直接ねらわない
+  keepShrine:()=>p.stage<2?1:0,  // 同じく天穿雷神になるまでは、最後の神殿1枚は割らない
+  forceFoeAscend:{evolveTurn:2,awakenTurn:4},   // コダマは2回目の番で進化、4回目の番で覚醒して万象樹神に（足りない神力・ゲージは補う）
+  srSplash:{foe:['story/ep14/big1.webp','story/ep14/big2.webp']},
+  traitModal:'葵ちゃん、今日は<b>攻めて</b>くるよ！<br>コダマの<b>供給</b>が暴れると神力が止まらなくなる。<br><b>長期戦は不利</b>、速く決めよう！',
+  hints:{final:'相手の神殿はもうないよ。コダマを倒せば勝ち！'}},
+ finale:['story/ep14/big3.webp'],
+ outro:['story/ep14/out.webp#40,4,944,495','story/ep14/out.webp#40,515,944,496','story/ep14/out.webp#40,1027,944,496','story/ep14/out.webp#40,1538,944,495','story/ep14/out.webp#40,2048,944,499','story/ep14/out.webp#40,2563,944,496','story/ep14/out.webp#40,3075,944,498','story/ep14/out.webp#40,3589,944,502']};
+const EPISODES=[EP1,EP2,EP3,EP4,EP5,EP6,EP7,EP8,EP9,EP10,EP11,EP12,EP13,EP14];
 const epByKey=k=>EPISODES.find(e=>e.key===k);
 function epSave(){let s=storySave();if(!s.ep)s.ep={};return s.ep}
 function epUnlocked(ep){let i=EPISODES.indexOf(ep);return i<=0||!!epSave()[EPISODES[i-1].key]}
