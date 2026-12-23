@@ -1,6 +1,6 @@
 // 『神々の一手』専用の保存係。kamigami/ の中だけに効く。
 // ・index.html：いつも最新を取りに行く（3秒つながらなければ保存した版）
-// ・?v= つきのファイル：版が変わらない限り取り直さない
+// ・?v= つきのファイル：保存した版をすぐ出す（?v= の書き換え忘れに備え、10分以上たっていれば裏で新しくする）
 // ・絵など：保存した版をすぐ出し、10分以上たっていれば裏で新しくする
 // ・音と動画、よそのサイトのものには触らない
 const C='kamigami-1',AGE=6e5;
@@ -18,5 +18,5 @@ self.addEventListener('fetch',e=>{let q=e.request,u=new URL(q.url);
  e.respondWith((async()=>{let c=await caches.open(C),old=await c.match(q);
   let get=()=>fetch(q).then(r=>{e.waitUntil(save(q,r.clone()));return r});
   if(!old)return get();
-  if(!u.searchParams.has('v')&&Date.now()-Date.parse(old.headers.get('date')||0)>AGE)e.waitUntil(get().catch(()=>{}));
+  if(Date.now()-Date.parse(old.headers.get('date')||0)>AGE)e.waitUntil(get().catch(()=>{}));
   return old})())});

@@ -75,7 +75,7 @@ setInterval(()=>{let o=document.querySelector('.tapview');if(o&&(ending||!docume
   for(const x of b.units){let o=before.get(x.u);if(!o){if(x.u!==self.__enterUnit)out.push((isTok(x.u)?'幻影':nm(x.u))+'が場に出た');continue}
    if(x.hp<o.hp)out.push(nm(x.u)+'に'+(o.hp-x.hp)+'ダメージ');else if(x.hp>o.hp)out.push(nm(x.u)+'を'+(x.hp-o.hp)+'回復');
    if(x.atk!==o.atk)out.push(nm(x.u)+'の攻撃力'+(x.atk>o.atk?'+':'')+(x.atk-o.atk));
-   if(x.bind&&!o.bind)out.push(nm(x.u)+'は次のターン攻撃できない');
+   if(x.bind&&!o.bind)out.push(nm(x.u)+'を足止め');
    if(x.cut>o.cut)out.push(nm(x.u)+'にシールド')}
   for(const o of a.units)if(!b.units.some(x=>x.u===o.u))out.push(nm(o.u)+(o.u.hp<=0?'を倒した':'を手札に戻した'));
   let dh=b.hand-a.hand;if(mine&&dh>0)out.push((b.grave<a.grave?'墓地から':'')+dh+'枚'+(b.grave<a.grave?'手札に戻した':'引いた'));

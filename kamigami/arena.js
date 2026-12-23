@@ -462,7 +462,7 @@ function walled(f,u,d){return heroLocked(f,u,d)}
 function unitStatus(f,u){let t=[],mine=f===p;if(u.hero&&f.stage===0)t.push('進化ゲージ '+f.gauge+'/'+ASCEND.evolve.gauge);
  if(sickOf(f,u)&&turn===f)t.push('召喚酔い（次の自分のターンから攻撃できる）');if(u.used&&turn===f)t.push('このターンは攻撃済み');
  if(u.ward)t.push('招雷：次に受けるダメージは0');if(u.shadow)t.push('影分身：次に受けるダメージは0');if(weakened(u))t.push('攻撃力−'+u.weak+'（弱っている）');
- if(u.dodge)t.push('空蝉：敵のしもべの攻撃対象にならない');if(t_pierce(f,u))t.push('すり抜け：しもべを無視して主神・神殿を攻撃できる');
+ if(u.dodge)t.push('空蝉：敵のしもべの攻撃対象にならない');if(t_pierce(f,u))t.push('すり抜け：神殿を無視して主神を攻撃できる（相手のしもべがいる間はできない）');
  if((u.tmpAtk||0)>0)t.push('このターン攻撃力+'+u.tmpAtk);if(u.setAtk!=null)t.push('このターン攻撃力は'+u.setAtk);if((u.extraAtt||0)>0)t.push('このターンもう1回攻撃できる');
  if(u.hero)t.push('命（神殿）残り'+f.shrines.length);return t}
 function unitZoom(f,u){if(document.querySelector('.handzoom.ask,.handzoom.breach'))return;document.querySelectorAll('.handzoom').forEach(x=>x.remove());let hero=u.hero&&GOD_CARDS[u.id],live={atk:atkOf(u),hp:u.hp,max:u.max,weak:u.weak};
@@ -744,7 +744,7 @@ async function skillFx(el,kind,label,cls,n){if(!el||calm())return;let r=body(el,
 async function runSkill(f,k,P){let d=foeOf(f);f.mp-=k.cost;f.skillUsed=true;skillMode=null;let wasBusy=busy;busy=true;render();
  const el=u=>u&&document.getElementById('u'+u.uid);
  if(k.kind==='barrier'){let t=P.t;addBarrier(t,'raiga',k.n);latest='結界！ '+names[t.id]+'は次の相手のターンまで、受けるダメージ−'+k.n;sfx('summon');await skillFx(el(t),'guard','結界 −'+k.n,'guard')}
- else if(k.kind==='bind'){let t=P.t;bindFoe(f,t);latest=k.name+'！ '+names[t.id]+'は次の相手のターンに攻撃できない';await skillFx(el(t),'water','水縛り','guard')}
+ else if(k.kind==='bind'){let t=P.t;bindFoe(f,t);latest=k.name+'！ '+names[t.id]+'を足止め（次の相手のターンは攻撃できない）';await skillFx(el(t),'water','水縛り','guard')}
  else if(k.kind==='grow'){let h=heroOf(f);f.max+=k.n;f.mp+=k.n;let b=h.hp;if(k.heal)h.hp=Math.min(h.max,h.hp+k.heal);let up=h.hp-b;if(up>0)healed(f);
   latest=k.name+'！ 神力の最大値+'+k.n+'（'+f.max+'）'+(up>0?'　'+names[h.id]+'の体力を'+up+'回復':'');sfx('summon');await skillFx(el(h),'leaf','神力 +'+k.n,'heal');if(up>0&&!calm()){let r=body(el(h),.3);pop('+'+up,r.x,r.y,1,'heal');drain(el(h),h);await pause(300)}}
  else if(k.kind==='sac'){let m=P.mate,t=P.t,e1=el(m),e2=el(t);let n1=hurt(m,k.n),w1=zeroWhy;zeroWhy='';let n2=hurt(t,k.n),w2=zeroWhy;zeroWhy='';
@@ -778,7 +778,7 @@ function aiSkillPlan(f,k,ph){let d=foeOf(f),foeAtk=d.units.some(u=>atkOf(u)>0);
 function threat(u){return atkOf(u)*2+u.hp+(cardCost(typeof u.id==='number'?u.id:u.id)||0)}
 let startNotes=[];
 {const ts=turnStart;turnStart=function(f){let r=ts.apply(this,arguments),x=heroFx(f),o=foeOf(f);if(!heroOf(f)||!o)return r;
- if(x.swirl){let t=mates(o).filter(u=>!u.bindNext).sort((a,b)=>atkOf(b)-atkOf(a))[0];if(t){bindFoe(f,t);startNotes.push({uid:t.uid,label:'渦巻',text:'渦巻：'+names[t.id]+'は次の相手のターンに攻撃できない'})}}
+ if(x.swirl){let t=mates(o).filter(u=>!u.bindNext).sort((a,b)=>atkOf(b)-atkOf(a))[0];if(t){bindFoe(f,t);startNotes.push({uid:t.uid,label:'渦巻',text:'渦巻：'+names[t.id]+'を足止め（次の相手のターンは攻撃できない）'})}}
  if(x.tide){let t=mates(o).sort((a,b)=>threat(b)-threat(a))[0];if(t){o.units=o.units.filter(u=>u!==t);o.hand.push(handKey(t.id));f.ctrl=(f.ctrl||0)+1;startNotes.push({side:o,label:'手札へ',text:'天潮：'+names[t.id]+'を'+(o===p?'あなた':'相手')+'の手札に戻した'})}}
  return r}}
 {const b2=begin;begin=function(f){if(f&&f.units)for(const u of f.units){u.barrierN=0;u.bar=null}if(f)f.shrineBar=0;let o=foeOf(f);if(o)for(const u of o.units)u.bound=false;
@@ -789,9 +789,9 @@ let startNotes=[];
 // 状態の表示：結界・水縛り（場のカードの帯と、詳細の状態欄）
 {const us=unitStatus;unitStatus=function(f,u){let t=us.apply(this,arguments),cut=dmgCut(u);
  if(u.barrierN)t.unshift('結界：受けるダメージ−'+u.barrierN+'（次の相手のターンまで）');if(heroFx(f).wall)t.unshift((heroFx(f).shrineWall?'天守':'雷壁')+'：受けるダメージ−'+heroFx(f).wall);
- if(u.bound)t.unshift('水縛り：このターンは攻撃できない');if(u.bindNext)t.unshift('水縛り：次のターンは攻撃できない');return t}}
+ if(u.bound)t.unshift('足止め：このターンは攻撃できない');if(u.bindNext)t.unshift('足止め：次のターンは攻撃できない');return t}}
 {const rr=render;render=function(){let r=rr.apply(this,arguments);try{for(const s of [p,c]){if(!s)continue;for(const u of s.units){let e=document.getElementById('u'+u.uid);if(!e)continue;
-  let tags=[];if(u.barrierN)tags.push('<em class="ribbon barrier">結界−'+u.barrierN+'</em>');if(u.bound||u.bindNext)tags.push('<em class="ribbon bind">水縛り</em>');if(tags.length&&!e.querySelector('.ribbon.barrier,.ribbon.bind'))e.insertAdjacentHTML('beforeend','<span class="ribbons2">'+tags.join('')+'</span>')}}
+  let tags=[];if(u.barrierN)tags.push('<em class="ribbon barrier">結界−'+u.barrierN+'</em>');if(u.bound||u.bindNext)tags.push('<em class="ribbon bind">足止め</em>');if(tags.length&&!e.querySelector('.ribbon.barrier,.ribbon.bind'))e.insertAdjacentHTML('beforeend','<span class="ribbons2">'+tags.join('')+'</span>')}}
   // 対象にできない主神は「対象」表示を外す（生贄の冥火の1体目・幽冥）
   if(skillMode&&!skillMode.spell&&(skillMode.kind==='doom'||(skillMode.kind==='sac'&&!skillMode.sacUid))){let side=skillMode.kind==='doom'?c:p,h=heroOf(side),e=h&&document.getElementById('u'+h.uid);if(e){e.classList.remove('target');let m=e.querySelector('.mark');if(m)m.innerHTML=''}}
  }catch(e){console.warn(e)}return r}}
@@ -836,15 +836,15 @@ maxAttacks=function(f,u){return (fxOf(f,u).attacks||1)+(u&&u.extraAtt||0)};
 t_pierce=function(f,u){return !!u&&((u.id==='water-2'&&(f.spells||0)>0)||u.id==='water-6'||(u.id==='water-1'&&(f.spells||0)>0)||!!u.pierce)};
 // 自分の神殿が割れたとき：不動の山神＝神力3回復
 shrineLost=function(side){for(const u of side.units)if(u.id==='earth-6'&&u.hp>0)gainMana(side,3,'不動の山神')};
-// 攻撃のあと：雨神シズク・飛沫神＝攻撃した敵は次の相手のターンに攻撃できない／石臼の荒神＝神力1回復（双炉・イタチは変更なし）
+// 攻撃のあと：雨神シズク・飛沫神＝攻撃した敵を足止め（次の相手のターンは攻撃できない）／石臼の荒神＝神力1回復（双炉・イタチは変更なし）
 afterStrike=function(f,u,d,v){f.atkCount=(f.atkCount||0)+1;if(v&&v.hero&&!u.hero)f.heroHit=true;
- if((u.id===1||u.id==='water-7')&&v&&v.hp>0&&d.units.includes(v)){bindFoe(f,v);latest+='　'+names[v.id]+'は次の相手のターンに攻撃できない'}
+ if((u.id===1||u.id==='water-7')&&v&&v.hp>0&&d.units.includes(v)){bindFoe(f,v);latest+='　'+names[v.id]+'を足止め（次の相手のターンは攻撃できない）'}
  if(u.id==='earth-1')gainMana(f,1,'石臼の荒神');
  if(u.att===2)for(const x of f.units)if(x.id==='fire-2'&&x.hp>0)dmgHero(d,1,'双炉の鍛冶神');
  if(u.id==='fire-1'&&u.hp>0){hurt(u,1);latest+='　火走りのイタチ神は自分に1ダメージ'}
  settle(d,f)};
 // 自分のターンの終了時：潮神ナギ（攻撃しなかったら、敵のしもべ1体を次の相手のターン攻撃不可に）
-turnEndFx=function(f){if(!f||ending)return;let o=foeOf(f);for(const u of f.units)if(u.id===7&&u.hp>0&&!(u.att>0)){let t=mates(o).filter(x=>!x.bindNext).sort((a,b)=>atkOf(b)-atkOf(a))[0];if(t){bindFoe(f,t);latest+='　潮神ナギ：'+names[t.id]+'は次の相手のターンに攻撃できない'}}};
+turnEndFx=function(f){if(!f||ending)return;let o=foeOf(f);for(const u of f.units)if(u.id===7&&u.hp>0&&!(u.att>0)){let t=mates(o).filter(x=>!x.bindNext).sort((a,b)=>atkOf(b)-atkOf(a))[0];if(t){bindFoe(f,t);latest+='　潮神ナギ：'+names[t.id]+'を足止め（次の相手のターンは攻撃できない）'}}};
 // 自分のターン開始時：空蝉の歩法で墓地に送ったしもべが戻る
 {const ts2=turnStart;turnStart=function(f){let r=ts2.apply(this,arguments);if(!f||ending)return r;
  if(f.utsusemi&&f.utsusemi.length){let L=f.utsusemi;f.utsusemi=[];for(const k of L){let u=revive(f,k);if(u)startNotes.push({uid:u.uid,label:'空蝉',text:'空蝉の歩法：'+names[u.id]+'が場に戻った'})}}
@@ -955,10 +955,10 @@ subaruBonus=function(u){let s=ownerOf(u);return s?Math.min(3,graveCount(s)):0};
 Object.assign(SP['mystic-5'],{can:f=>graveCount(f)>0,run:(f,t)=>{let n=hurt(t,Math.min(5,graveCount(f)));latest+='　'+names[t.id]+'に'+n+'ダメージ'},why:'墓地にカードがあるときだけ使える',
  ai:f=>{let n=Math.min(5,graveCount(f));return best(mates(foeOf(f)),u=>(u.hp<=n-dmgCut(u)?100:0)+threat(u))}});
 {const us3=unitStatus;unitStatus=function(f,u){let t=us3.apply(this,arguments);if(u.id===11)t=t.map(x=>/^墓地のしもべ\d+体：攻撃力/.test(x)?'墓地のカード'+graveCount(f)+'枚：攻撃力+'+subaruBonus(u):x);return t}}
-// 3. 氷神ユキネ（奔流／U／コスト3／攻2／体5）：登場したとき、敵のしもべ1体は次の相手のターンに攻撃できない
+// 3. 氷神ユキネ（奔流／U／コスト3／攻2／体5）：登場したとき、敵のしもべ1体を足止め（次の相手のターンは攻撃できない）
 gods[4]=[2,5];ALLY_COST[4]=3;
 {const oe2=onEnter;onEnter=function(f,u){let r=oe2.apply(this,arguments);if(u.id===4){let d=foeOf(f),L=mates(d).filter(x=>!x.bindNext);
-  const go=t=>{if(t){bindFoe(f,t);latest+='　氷神ユキネ：'+names[t.id]+'は次の相手のターンに攻撃できない'}};
+  const go=t=>{if(t){bindFoe(f,t);latest+='　氷神ユキネ：'+names[t.id]+'を足止め（次の相手のターンは攻撃できない）'}};
   if(!L.length)latest+='　氷神ユキネ：敵のしもべがいない';else if(autoSide(f)||L.length===1)go(best(L,x=>atkOf(x)));else runAsk(async()=>{let t=await askChoice('氷神ユキネ（登場時）','次の相手のターンに攻撃できなくする敵のしもべを選ぶ',L.map(unitOpt));go(t||best(L,x=>atkOf(x)))})}return r}}
 // 大地の神力回復は、供給量（最大値）まで（種まきと同じ。2026-11-28 確定）
 gainMana=function(f,n,src){if(n<=0||!f)return;let b=f.mp;f.mp=Math.min(f.max,f.mp+n);let up=f.mp-b;if(up>0){latest+='　'+src+'：神力を'+up+'回復';manaUpHook(f)}};

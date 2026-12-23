@@ -81,7 +81,7 @@ function layoutLines(el){let t=el.dataset.t;if(t==null){t=el.textContent;el.data
  for(const a of pts){tryCut([a.i],P[a.s]);
   for(const b of pts){if(b.i<=a.i+1)continue;tryCut([a.i,b.i],P[a.s]*P[b.s]*.98);
    for(const c of pts)if(c.i>b.i+1)tryCut([a.i,b.i,c.i],P[a.s]*P[b.s]*P[c.s]*.97)}}
- el.innerHTML=best.lines.map(l=>'<span class="ln">'+l.replace(/[&<>]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;'})[c])+'</span>').join('');
+ el.innerHTML=best.lines.map(l=>'<span class="ln">'+(window.kwFace||String)(l.replace(/[&<>]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;'})[c]))+'</span>').join('');
  el.style.lineHeight=LH;renderScaled(el,best.fs,1,box)}
 // 端末の最小文字サイズに負けないよう、文字は10px以上で描いて縮小表示する。最後に実際の表示範囲で確認して、はみ出す間は縮める
 const BASE_PX=10;

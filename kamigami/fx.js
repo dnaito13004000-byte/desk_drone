@@ -291,7 +291,7 @@ const FX_BURST_IMG={guard:'art/fx_guard.webp?v=1',leaf:'art/fx_heal.webp?v=1',
    else if(a.hp>b.hp){fxImg(IMG.heal,pt.x,pt.y,200);pop('回復+'+(a.hp-b.hp),top.x,top.y,1,'heal')}
    else if(a.atk>b.atk){fxImg(IMG.up,pt.x,pt.y,190);pop('攻撃力+'+(a.atk-b.atk),top.x,top.y,1,'heal')}
    else if(a.atk<b.atk||a.weak>b.weak){fxImg(IMG.down,pt.x,pt.y,190);pop('攻撃力−'+Math.max(b.atk-a.atk,a.weak-b.weak),top.x,top.y,1,'guard')}
-   else if(!b.bind&&a.bind){fxImg('art/fx_atk_water.webp?v=1',pt.x,pt.y,200);pop('攻撃できない',top.x,top.y,1,'guard')}
+   else if(!b.bind&&a.bind){fxImg('art/fx_atk_water.webp?v=1',pt.x,pt.y,200);pop('足止め',top.x,top.y,1,'guard')}
    else if(!b.dodge&&a.dodge){fxImg(IMG.down,pt.x,pt.y,190);pop('狙われない',top.x,top.y,1,'guard')}
    else if(!b.haste&&a.haste){pop('すぐ攻撃できる',top.x,top.y,1,'heal')}
    else if(!b.pierce&&a.pierce){pop('神殿を無視',top.x,top.y,1,'heal')}
