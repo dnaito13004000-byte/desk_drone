@@ -57,3 +57,51 @@ window.playMenu=function(){document.querySelectorAll('.pmenu').forEach(x=>x.remo
  o.onclick=e=>{let b=e.target.closest('button');if(!b)return;o.remove();let k=b&&b.dataset.k;if(k==='free')chooseGod();else if(k==='rival')rivalMenu();else if(k==='tower')towerMenu();else if(k==='puzzle')puzzleMenu()};
  document.body.appendChild(o)};
 })();
+
+// ==== 2026-12-25 設定画面：ホームと対戦中で同じ1枚。音・演出・その他にまとめる ====
+(function(){
+const ls=(k,v)=>{try{if(v===undefined)return localStorage.getItem(k);localStorage.setItem(k,v)}catch(e){return null}};
+// 音楽と効果音を別々に調節する。s.volume＝効果音とボイス、s.bgm＝音楽（まだ決めていなければ同じ値）
+{const lv=bgmLevel;bgmLevel=function(){let s=soundCfg();return s.muted?0:Math.max(0,Math.min(1,s.bgm==null?s.volume:s.bgm))}}
+let sheet=null,tap=0;
+const row=(ttl,sub,ctl)=>'<div class="ux-row"><p><b>'+ttl+'</b>'+(sub?'<small>'+sub+'</small>':'')+'</p>'+ctl+'</div>';
+const sw=(k,on,lb)=>'<button class="ux-sw'+(on?' on':'')+'" role="switch" aria-checked="'+on+'" aria-label="'+lb+'" data-k="'+k+'"><i></i></button>';
+const seg=(k,cur,L)=>'<div class="ux-seg" role="radiogroup">'+L.map(([v,t])=>'<button role="radio" aria-checked="'+(v===cur)+'" data-k="'+k+'" data-v="'+v+'">'+t+'</button>').join('')+'</div>';
+const range=(k,v,t)=>'<label class="ux-range"><b>'+t+'</b><input type="range" min="0" max="100" step="5" value="'+v+'" data-k="'+k+'" style="--v:'+v+'%"><output>'+v+'</output></label>';
+const nav=(k,t,sub)=>'<button class="ux-nav" data-k="'+k+'"><p><b>'+t+'</b>'+(sub?'<small>'+sub+'</small>':'')+'</p><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M9 5l7 7-7 7" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"/></svg></button>';
+function body(){let s=soundCfg(),lite=isLite(),v=Math.round(s.volume*100),b=Math.round((s.bgm==null?s.volume:s.bgm)*100),d3=ls('kamigami-3d')!=='0',can=window.G3&&G3.can&&G3.can(),duel=!!document.querySelector('.arena.duel'),h='';
+ h+='<section'+(lite?' class="off"':'')+'><h3>音</h3>'+range('bgm',b,'音楽')+range('se',v,'効果音')+row('消音','',sw('mute',!!s.muted,'消音'))+row('会場の環境音','対戦中の風や水の音',sw('amb',ls('kamigami-amb')!=='0','会場の環境音'))+(lite?'<p class="ux-note">軽量化モードの間は、音は鳴りません。</p>':'')+'</section>';
+ h+='<section><h3>演出</h3>'+row('軽量化モード','発熱と電池の減りを抑えます。音・動画・立体の演出を止めます',sw('lite',lite,'軽量化モード'))
+  +(lite?'':row('立体の演出','会場と攻撃を立体で見せます',sw('d3',d3,'立体の演出'))+(d3?'<div class="ux-row col"><p><b>演出の量</b></p>'+seg('amt',V3.full()?'full':'calm',[['calm','ひかえめ'],['full','たっぷり']])+'</div><div class="ux-row col"><p><b>攻撃のカメラ</b></p>'+seg('cam',V3.acam(),[['off','なし'],['ko','とどめだけ'],['all','いつも']])+'</div>':''))+'</section>';
+ h+='<section><h3>そのほか</h3>'+(duel?'':nav('how','遊び方・用語集'))+nav('credit','音源について')+'</section>';
+ if(isAdmin()||tap>=5)h+='<section><h3>開発用</h3>'+row('管理者モード','全カード所持・全話開放の確認用。記録はプレイヤー用と別です。切り替えると読み込み直します',sw('admin',isAdmin(),'管理者モード'))
+  +(isAdmin()?row('パラくんモード','',sw('para',isPara(),'パラくんモード'))+row('ハシモモード','',sw('hashimo',isHashimo(),'ハシモモード')):'')+'</section>';
+ return h+'<button class="ux-ver" data-k="ver">神々の一手　2026.12.25</button>'}
+const re=()=>{if(!sheet)return;let q=sheet.querySelector('.ux-body'),y=q.scrollTop;q.innerHTML=body();q.scrollTop=y};
+const draw=()=>{if(document.querySelector('.arena.duel')&&!ending)render()};
+function act(k,v){let s=soundCfg();
+ if(k==='mute'){s.muted=!s.muted;persist();bgmApply();if(!s.muted)sfx('hit',.6)}
+ else if(k==='amb')V3.amb.toggle&&document.querySelector('.arena.duel')?V3.amb.toggle():ls('kamigami-amb',ls('kamigami-amb')!=='0'?'0':'1');
+ else if(k==='lite'){setLite(!isLite());draw()}
+ else if(k==='d3'){G3.set(ls('kamigami-3d')==='0');draw()}
+ else if(k==='amt'){ls('kamigami-fxamt',v);draw()}else if(k==='cam'){ls('kamigami-atkcam',v);draw()}
+ else if(k==='how'){close();howto();return}
+ else if(k==='credit'){let c=sheet.querySelector('.ux-credit');if(c){c.remove();return}sheet.querySelector('[data-k=credit]').insertAdjacentHTML('afterend','<p class="ux-note ux-credit">効果音：Kenney、lentikula、CoMiGo、Wyzowl（いずれもCC0）</p>');return}
+ else if(k==='ver'){tap++;if(tap!==5)return}
+ else if(k==='admin'){setAdmin(!isAdmin());return}
+ else if(k==='para'){let n=!isPara();setPara(n);if(n)setHashimo(false)}else if(k==='hashimo'){let n=!isHashimo();setHashimo(n);if(n)setPara(false)}
+ re()}
+function close(){if(sheet){sheet.remove();sheet=null;document.removeEventListener('keydown',esc)}}
+function esc(e){if(e.key==='Escape')close()}
+window.settingsClose=close;
+settingsOpen=function(){close();let duel=!!document.querySelector('.arena.duel');sheet=document.createElement('div');sheet.className='ux ux-page settings2';sheet.setAttribute('role','dialog');sheet.setAttribute('aria-modal','true');sheet.setAttribute('aria-label','設定');
+ sheet.innerHTML='<header><button class="ux-back"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M15 5l-7 7 7 7" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"/></svg>'+(duel?'対戦へ':'ホーム')+'</button><b>設定</b><span></span></header><div class="ux-body">'+body()+'</div>';
+ sheet.querySelector('.ux-back').onclick=close;for(const t of ['pointerdown','pointerup','touchstart','touchend'])sheet.addEventListener(t,e=>e.stopPropagation(),{passive:true});
+ sheet.addEventListener('click',e=>{e.stopPropagation();let b=e.target.closest('button[data-k]');if(b)act(b.dataset.k,b.dataset.v)});
+ sheet.addEventListener('input',e=>{let i=e.target,k=i.dataset.k,s=soundCfg(),x=i.value/100;i.style.setProperty('--v',i.value+'%');i.nextElementSibling.textContent=i.value;if(s.bgm==null)s.bgm=s.volume;if(k==='bgm')s.bgm=x;else s.volume=x;bgmApply()});
+ sheet.addEventListener('change',e=>{if(!e.target.dataset.k)return;persist();if(e.target.dataset.k==='se')sfx('hit')});
+ document.addEventListener('keydown',esc);document.body.appendChild(sheet)};
+// 対戦中のメニューの「音量」も、同じ設定画面を開く
+soundPanel=function(){soundOpen=false;setTimeout(()=>{if(!sheet)settingsOpen()},0);return ''};
+{const h=home;home=function(){close();return h.apply(this,arguments)}}
+})();

@@ -69,7 +69,7 @@ window.towerPick=function(i){
  try{
   let box=document.querySelector('.rs-reward');
   if(box&&lastReward&&lastReward.towerMsg)
-   box.insertAdjacentHTML('beforeend','<span class="rw" style="color:#ffe9a8">✦ '+lastReward.towerMsg+'</span>');
+   box.insertAdjacentHTML('beforeend','<span class="rw" style="color:#ffe9a8">'+CROWN+lastReward.towerMsg+'</span>');
   let acts=document.querySelector('.res-actions');
   if(acts&&lastReward&&lastReward.towerMsg)
    acts.insertAdjacentHTML('beforeend','<button class="btn-navy" onclick="towerMenu()">試練の塔へ</button>');

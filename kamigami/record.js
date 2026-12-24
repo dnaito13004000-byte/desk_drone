@@ -15,16 +15,16 @@ const row=(u)=>{let x=R.u.get(u.uid);if(!x)R.u.set(u.uid,x={id:u.id,hero:!!u.her
  let k=f.hand[i],b=new Map(c.units.map(u=>[u,u.hp])),r=pl.apply(this,arguments);
  try{let n=0;b.forEach((h,u)=>{n+=Math.max(0,h-Math.max(0,u.hp))});if(r&&!isSum(k))R.spell+=n;if(ending==='勝利'&&!R.last)R.last='呪文「'+cardLabel(k)+'」'}catch(e){}return r}}
 function rank(){let t=p.turns||round,s=p.shrines.length*15+(t<=5?45:t<=7?30:t<=9?15:0);return s>=60?'S':s>=30?'A':'B'}
-window.recHTML=function(won){if(!R)return '';let L=[...R.u.values()].sort((a,b)=>(b.dmg+b.sh*4+b.kill)-(a.dmg+a.sh*4+a.kill)),m=L[0];if(m&&!(m.dmg+m.sh))m=null;
- let foeH=heroOf(c),br=L.reduce((a,x)=>a+x.sh,0);
- return '<div class="rec">'+(won?'<div class="rec-rank r'+rank()+'"><small>ランク</small><b>'+rank()+'</b></div>':'')
- +(m?'<div class="rec-mvp">'+(m.hero?gcard(m.id,p.stage,null,'',true):ucard(m.id,{}))+'<p><small>MVP</small><b>'+names[m.id]+'</b><span>'+[m.dmg?m.dmg+'ダメージ':'',m.sh?'神殿 '+m.sh+'枚':'',m.kill?m.kill+'体撃破':''].filter(Boolean).join('・')+'</span></p></div>':'')
- +'<ul><li><small>ターン</small><b>'+(p.turns||round)+'</b></li><li><small>'+(won?'残した神殿':'割った神殿')+'</small><b>'+(won?p.shrines.length:br)+'</b></li><li><small>最大の一撃</small><b>'+(R.best?R.best.n:0)+'</b></li></ul>'
- +(won?(R.last?'<p class="rec-last">決め手：'+R.last+'</p>':''):'<p class="rec-last">'+(c.shrines.length?'相手の神殿は残り'+c.shrines.length+'枚だった':'相手の主神は残り体力'+Math.max(0,foeH?foeH.hp:0)+'だった'+(foeH&&foeH.hp<=5?'。あと少し！':''))+'</p>')+'</div>'};
+// 結果画面の部品：ランクは見出しの横、あとは1段の帯で見せる
+window.recParts=function(won){if(!R)return null;let L=[...R.u.values()].sort((a,b)=>(b.dmg+b.sh*4+b.kill)-(a.dmg+a.sh*4+a.kill)),m=L[0];if(m&&!(m.dmg+m.sh))m=null;
+ let foeH=heroOf(c),br=L.reduce((a,x)=>a+x.sh,0),src=m&&((m.hero?gcard(m.id,typeof routeStage==='function'?routeStage(p):p.stage,null,''):ucard(m.id,{})).match(/src="([^"]+)"/)||[])[1];
+ return {rank:won?'<div class="rs-rank r'+rank()+'"><small>ランク</small><b>'+rank()+'</b></div>':'',
+  body:'<div class="rs-stats"><p><b>'+(p.turns||round)+'</b>ターン</p><p><b>'+(won?p.shrines.length:br)+'</b>'+(won?'残した神殿':'割った神殿')+'</p><p><b>'+(R.best?R.best.n:0)+'</b>最大の一撃</p></div>'
+  +(m?'<div class="rs-mvp"><span class="im"><img src="'+src+'" alt=""></span><p><small>MVP</small><b>'+names[m.id]+'</b></p><p class="did">'+[m.dmg?'<span>'+m.dmg+'ダメージ</span>':'',m.sh?'<span>神殿 '+m.sh+'枚</span>':'',m.kill?'<span>'+m.kill+'体撃破</span>':''].filter(Boolean).slice(0,2).join('')+'</p></div>':''),
+  last:won?(R.last?'決め手は '+R.last:''):(c.shrines.length?'相手の神殿は残り'+c.shrines.length+'枚。':'相手の主神は残り体力'+Math.max(0,foeH?foeH.hp:0)+'。'+(foeH&&foeH.hp<=5?'あと少しでした。':''))}};
 window.battleAgain=function(){let id=p.id;if(R&&R.mine)window.__myDeckNext=true;if(window.__rivalKey)window.__rivalNext=window.__rivalKey;start(id)};
 {const rs=resultScreen;resultScreen=function(){let r=rs.apply(this,arguments);
  try{let box=document.querySelector('.resultscreen .rs-reward');if(!box||document.querySelector('.rec')||!R||window.__storyBattle||window.__tutorial||window.__epBattle||!lastReward||lastReward.surrender)return r;
-  let won=ending==='勝利';document.querySelector('.resultscreen').classList.add('hasrec');box.insertAdjacentHTML('beforebegin',recHTML(won));
-  let tip=[...box.querySelectorAll('small')].find(x=>x.textContent.includes('近日追加'));if(tip)tip.innerHTML='神の欠片は<button class="linkb" onclick="shardShop()">交換所</button>で使えます';
+  let won=ending==='勝利';document.querySelector('.resultscreen').classList.add('hasrec');let q=recParts(won),hd=document.querySelector('.rs-head'),wy=document.querySelector('.rs-why');if(q){hd.insertAdjacentHTML('beforeend',q.rank);if(wy&&q.last)wy.textContent=q.last;box.insertAdjacentHTML('beforebegin','<div class="rec">'+q.body+'</div>')}
   document.querySelectorAll('.res-actions button').forEach(b=>{if(b.textContent==='もう一度戦う')b.setAttribute('onclick','battleAgain()')});fitCards(app)}catch(e){console.error(e)}return r}}
 })();

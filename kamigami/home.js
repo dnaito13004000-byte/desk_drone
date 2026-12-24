@@ -44,13 +44,18 @@ const IC_HELP='<svg class="ic" viewBox="0 0 32 28" aria-hidden="true"><circle cx
 const IC_PACK='<svg class="ic" viewBox="0 0 32 28" aria-hidden="true"><path d="M8 4.5l16-1.8 1.4 21-16 1.8z" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linejoin="round"/><path d="M8.6 8l16-1.8M10 21.8l16-1.8" fill="none" stroke="currentColor" stroke-width="1.4"/><circle cx="17" cy="14" r="3.6" fill="none" stroke="currentColor" stroke-width="1.6"/><path d="M17 10.4c1.6 1 1.6 2.6 0 3.6s-1.6 2.6 0 3.6" fill="none" stroke="currentColor" stroke-width="1.3"/></svg>';
 function wallet(){return '<div class="wallet"><span class="w-tk">'+TICKET+'<small>チケット</small><b>'+packLabel()+'</b></span><span class="w-sh">'+SHARD+'<small>神の欠片</small><b>'+save.shards+'</b></span><span class="w-wn">'+CROWN+'<small>通算勝利</small><b>'+save.wins+'</b></span></div>'}
 // 対戦終了画面：勝敗ともらった報酬
+const RS_COL={'天象':'#a98bff','大地':'#6fd07a','烈火':'#ff7a45','奔流':'#4cc0ff','神秘':'#cf74ff'};
 function resultScreen(){if(window.__storyBattle&&typeof storyResult==='function'){storyResult();return}if(window.__tutorial){tutorialResult();return}tag.textContent='';let r=lastReward||{won:ending==='勝利'},won=ending==='勝利';
- app.innerHTML='<div class="scene resultscreen '+(won?'win':'lose')+'"><div class="sc-bg dim"></div><div class="sc-frame"></div>'
- +'<div class="rs-in"><p class="rs-sub">'+titles[p.id]+' '+names[p.id]+' × '+titles[c.id]+' '+names[c.id]+'</p><h2 class="rs-title">'+(won?'勝利':'敗北')+'</h2><p class="rs-why">'+(won?'相手の主神を倒しました。':r.surrender?'降参しました。':'主神を倒されました。')+'</p>'
- +'<div class="rs-reward"><p>報酬</p>'+(won?'<span class="rw">'+TICKET+'パックチケット ×'+(r.tickets||0)+'</span><span class="rw">'+CROWN+'通算勝利 +'+(r.wins||0)+'</span>':(r.surrender?'<small>降参のため報酬はありません</small>':'<span class="rw">'+SHARD+'神の欠片 ×'+(r.shards||0)+'</span><small>神の欠片の使い道は近日追加予定です</small>'))+'</div>'
- +wallet()
- +'<div class="res-actions">'+(packsLeft()?'<button class="btn-gold-s" onclick="pack()">パックを開ける'+(UNLIMITED_PACKS?'':'（チケット'+save.tickets+'枚）')+'</button>':'')
- +'<button class="btn-navy" onclick="start('+p.id+')">もう一度戦う</button><button class="btn-navy" onclick="home()">ホーム</button></div></div></div>'}
+ // 自分の主神の、いまの姿の絵を大きく出す
+ let src=(gcard(p.id,typeof routeStage==='function'?routeStage(p):p.stage,null,'').match(/src="([^"]+)"/)||[])[1]||'',col=RS_COL[GOD_CARDS[p.id].type]||'#f1d98f',again=window.__rsSeen===p;window.__rsSeen=p;
+ let why=won?'':r.surrender?'降参しました。':'主神を倒されました。';
+ app.innerHTML='<div class="scene resultscreen ux '+(won?'win':'lose')+(again?' still':'')+'" style="--el:'+col+'">'
+ +'<div class="rs-hero" aria-hidden="true"><div class="rs-cut"><img src="'+src+'" alt=""><i></i></div></div>'
+ +'<div class="rs-in"><div class="rs-head"><p class="rs-sub">'+names[p.id]+'<i>対</i>'+names[c.id]+'</p><h2 class="rs-title">'+(won?'勝利':'敗北')+'</h2></div><p class="rs-why">'+why+'</p>'
+ +'<div class="rs-reward" aria-label="報酬">'+(won?'<span class="rw">'+TICKET+'<b>+'+(r.tickets||0)+'</b>パックチケット</span><span class="rw">'+CROWN+'<b>+'+(r.wins||0)+'</b>通算 '+save.wins+'勝</span>':(r.surrender?'<small>降参のため報酬はありません</small>':'<span class="rw">'+SHARD+'<b>+'+(r.shards||0)+'</b>神の欠片</span>'))+'</div>'
+ +'<div class="res-actions"><button class="ux-main" onclick="start('+p.id+')">もう一度戦う</button>'+(packsLeft()?'<button class="ux-sub" onclick="pack()"><b class="t">パック<span>を開ける</span></b>'+(UNLIMITED_PACKS?'':'<em>'+save.tickets+'</em>')+'</button>':'')
+ +'<button class="ux-sub" onclick="home()">ホーム</button></div></div></div>';
+ if(!again&&!r.surrender)setTimeout(()=>{if(window.__rsSeen===p&&document.querySelector('.resultscreen.ux'))sfx(won?'bless':'place',.6)},900)}
 function resetCollection(){if(!document.getElementById('rsok')){let b=document.getElementById('rsbtn');if(b){b.outerHTML='<span class="rs-ask">図鑑を空にしますか？ <button class="btn-navy" id="rsok" onclick="resetCollection()">空にする</button> <button class="btn-navy" onclick="album()">やめる</button></span>'}return}save.cards=[];save.pending=[];persist();album()}
 const SET1=SET_ALL;
 let chooseOpen=false,lastPack=[],zoom=null;

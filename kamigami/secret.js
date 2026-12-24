@@ -19,7 +19,7 @@ function toast(html,ms,slim){
             {opacity:1,transform:'translateX(-50%) scale(1)'}],{duration:380,easing:'cubic-bezier(.2,.8,.3,1.2)'});
  setTimeout(()=>{d.animate([{opacity:1},{opacity:0}],{duration:500}).finished.then(()=>d.remove())},ms||3400);
 }
-const bonusLine=t=>'<span class="rw" style="color:#ffe9a8">✦ '+t+'</span>';
+const bonusLine=t=>'<span class="rw" style="color:#ffe9a8">'+CROWN+t+'</span>';
 
 // ---- 対戦報酬：連勝・雪辱・今日の初勝利 ----
 {const gr=grantReward;grantReward=function(won){

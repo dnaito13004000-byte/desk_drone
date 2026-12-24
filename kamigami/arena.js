@@ -1497,7 +1497,7 @@ function v2Layout(){if(ending||typeof p==='undefined'||!p)return;let ar=document
  if(v2menu){let bk=document.createElement('div');bk.className='v2menuback';const close=e=>{e.preventDefault();e.stopPropagation();v2menu=false;render()};bk.addEventListener('click',close);bk.addEventListener('pointerdown',e=>e.stopPropagation());ar.appendChild(bk)}
  let menu=document.createElement('div');menu.className='v2menu';menu.hidden=!v2menu;menu.setAttribute('role','menu');
  const lab2={autobtn:auto?'オート対戦を止める':'オート対戦',logbtn:'対戦ログ',midhelp:'遊び方',surr:'降参する'};
- for(const sel2 of ['.autobtn','.logbtn','.midhelp','.sndbtn','.surr']){let b=ar.querySelector(sel2);if(!b)continue;let k=sel2.slice(1);if(lab2[k])b.textContent=lab2[k];else if(k==='sndbtn')b.insertAdjacentHTML('beforeend','<span>音量</span>');b.setAttribute('role','menuitem');menu.appendChild(b)}
+ for(const sel2 of ['.autobtn','.logbtn','.midhelp','.sndbtn','.surr']){let b=ar.querySelector(sel2);if(!b)continue;let k=sel2.slice(1);if(lab2[k])b.textContent=lab2[k];else if(k==='sndbtn')b.innerHTML='設定';b.setAttribute('role','menuitem');menu.appendChild(b)}
  menu.addEventListener('click',()=>{v2menu=false;setTimeout(()=>{if(!v2menu)document.querySelectorAll('.v2menu').forEach(x=>x.hidden=true);document.querySelectorAll('.v2menubtn').forEach(x=>{x.classList.remove('on');x.setAttribute('aria-expanded','false')})},0)},true);
  ar.appendChild(menu);
  v2Effects(ar);
