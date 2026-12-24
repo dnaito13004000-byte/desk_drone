@@ -244,7 +244,7 @@ function soldiers(f){return f.units.map(u=>{let ally=f===p,mine=turn===p&&!endin
  return '<button id="u'+u.uid+'" aria-label="'+(hero?stageOf(u.id,routeStage(f)).name:titles[u.id]+' '+names[u.id])+' 攻撃'+atkOf(u)+' 体力'+u.hp+(st==='picked'?' 選択中':st==='target'?' 対象にする':st==='used'?' 行動済み':'')+'" class="unit '+st+' herocard'+(arrived===u.uid?' summon':'')+(awake?' awake':'')+(fresh?' awaking':'')+(hero&&f.burst?' charged':'')+(u.ward?' warded':'')+'" onclick="'+(ally?'pick':'target')+'('+u.uid+')"><span class="mark m-'+st+'">'+(st==='target'?marks.target:'')+'</span>'+face+(u.ward?'<em class="ribbon ward">招雷</em>':'')+(ally&&mine&&sickOf(f,u)&&!u.used?'<em class="sickmark">召喚酔い</em>':'')+(u.hero?'<span class="lives'+(f.shrines.length?'':' none')+'" title="命＝神殿の残り" aria-label="命（神殿）残り'+f.shrines.length+'">'+(f.shrines.length?Array.from({length:f.shrines.length},()=>'<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M2 5c6 1.5 14 1.5 20 0v2.6c-1 .3-2 .5-3 .6V10h-2V8.4c-1.3.1-2.7.2-4 .2s-2.7-.1-4-.2V10H7V8.2c-1-.1-2-.3-3-.6zM4 10h16v2h-2.5v9h-2.2v-9H8.7v9H6.5v-9H4z" fill="currentColor"/></svg>').join(''):'命なし')+'</span>':'')+tagline+(fresh?'<i class="lightburst"></i>':'')+'</button>'}).join('')}
 function costOf(k){return isSum(k)?1:(moves[k]?moves[k][1]:1)}
 function heroActs(){if(turn!==p||busy||ending||!heroOf(p))return '';let o='',k=skillOf(p);
- if(k)o+=btn(p.skillUsed?k.name+'（使用済み）':k.name+' · 神力'+k.cost,'skillMode=skillOf(p);attacker=-1;render()',!canSkill(p));
+ if(k)o+=btn(p.skillUsed?k.name+'（使用済み）':k.name+' · '+(k.cost?'神力'+k.cost:'神力なし'),'skillMode=skillOf(p);attacker=-1;render()',!canSkill(p));
  if(p.stage===0)o+=btn('進化 · 神力'+ASCEND.evolve.cost+'（ゲージ'+p.gauge+'/'+ASCEND.evolve.gauge+'）','ascendUI(p)',!canEvolve(p),canEvolve(p)?'gold':'');
  else if(p.stage===1)o+=btn('覚醒 · 神力'+ASCEND.awaken.cost+(p.shrineBroken?'':'（神殿が割れたら）'),'ascendUI(p)',!canAwaken(p),canAwaken(p)?'gold':'');
  return o}
@@ -717,7 +717,7 @@ resolveStrike=function(f,u,d,v){let x=fxOf(f,u),wasWeak=v&&weakened(v)?Math.min(
 t_pierce=function(f,u){return !!u&&((u.id==='water-2'&&(f.spells||0)>0)||u.id==='water-6'||!!u.pierce)};
 
 // ---- 主神の技（1ターンに1回、神力を払う）----
-skillOf=function(f){let h=heroOf(f);if(!h||!GOD_CARDS[f.id])return null;let s=stageOf(f.id,routeStage(f)),x=s.fx,cost=s.cost||1;
+skillOf=function(f){let h=heroOf(f);if(!h||!GOD_CARDS[f.id])return null;let s=stageOf(f.id,routeStage(f)),x=s.fx,cost=s.cost==null?1:s.cost;
  if(x.barrier)return {kind:'barrier',name:'結界',n:x.barrier,cost,side:'ally'};
  if(x.bind)return {kind:'bind',name:s.skill,cost,side:'foe'};
  if(x.grow)return {kind:'grow',name:s.skill,n:x.grow,heal:x.selfHeal||0,cost,side:'self'};
@@ -982,9 +982,11 @@ shrineCutName=function(){return '軽減'};
 {const b4=begin;begin=function(f){let r=b4.apply(this,arguments);for(const s of [p,c])if(s)for(const u of s.units)u.barrierN=0;return r}}
 // 身代わりで神殿が割れたら、神殿の盾もずらす
 {const sb=substitute;substitute=function(side){let n=side&&side.shrines?side.shrines.length:0,r=sb.apply(this,arguments);if(side&&side.shrineSh&&side.shrines.length<n)side.shrineSh.splice(0,n-side.shrines.length);return r}}
+// 雷壁は神力2、天守（SRライガ）は神力なし（2026-12-24 内藤さん指定）
+function wallCost(f){return f.stage>=2?0:2}
 // 自分のターン開始時の付け直し：雷壁（味方全員−1）／天守（味方全員と神殿すべて−2）
 {const ts3=turnStart;turnStart=function(f){let r=ts3.apply(this,arguments);if(!f||ending)return r;let x=heroFx(f);
- if(x.wall&&f.units.some(u=>u.hp>0&&(u.shield||0)<x.wall)&&f.mp>=2){f.mp-=2;f.units.forEach(u=>{if(u.hp>0)addBarrier(u,'wall',x.wall)});startNotes.push({uid:(heroOf(f)||{}).uid,label:f.stage>=2?'天守':'雷壁',text:(f.stage>=2?'天守':'雷壁')+'：神力2を払って、味方全員にシールド（−'+x.wall+'）'});let S=window.__S;if(S){S.wallPay=(S.wallPay||0)+1}}return r}}
+ if(x.wall&&f.units.some(u=>u.hp>0&&(u.shield||0)<x.wall)&&f.mp>=wallCost(f)){let pay=wallCost(f);f.mp-=pay;f.units.forEach(u=>{if(u.hp>0)addBarrier(u,'wall',x.wall)});startNotes.push({uid:(heroOf(f)||{}).uid,label:f.stage>=2?'天守':'雷壁',text:(f.stage>=2?'天守':'雷壁')+'：'+(pay?'神力'+pay+'を払って、':'')+'味方全員にシールド（−'+x.wall+'）'});let S=window.__S;if(S){S.wallPay=(S.wallPay||0)+1}}return r}}
 {const ap=aiSkillPlan;aiSkillPlan=function(f,k,ph){let pl=ap.apply(this,arguments);if(pl&&k.kind==='barrier'&&pl.t&&(pl.t.shield||0)>=k.n){let L=f.units.filter(u=>u.hp>0&&(u.shield||0)<k.n).sort((a,b)=>(b.hero?1:0)-(a.hero?1:0)||threat(b)-threat(a));pl=L.length?{t:L[0]}:null}return pl}}
 // AIの攻撃：軽減は1回で消える前提。相手に盾があれば、攻撃力の低い味方から先に当てて盾を外し、強い味方で倒す
 {const prevAttack=aiAttack;aiAttack=async function(f){let d=foeOf(f);
@@ -1458,6 +1460,12 @@ function v2Layout(){if(ending||typeof p==='undefined'||!p)return;let ar=document
  // 進化できるようになった瞬間だけ一度光らせ、その後は静かな点灯
  if(okNow&&!v2fx.canPrev)v2fx.canFlash=Date.now();v2fx.canPrev=okNow;if(okNow&&Date.now()-v2fx.canFlash<1200)ev.classList.add('flash');
  dock.insertBefore(ev,ends||null);
+ // 神の効果ボタン：使えるときは技をそのまま始める。使えないときは押すと主神の詳細（条件）を表示
+ {let k=skillOf(p),ok=false;try{ok=!!(free&&k&&canSkill(p))}catch(e){}let sb=document.createElement('button'),act='v2Evo()';sb.className='v2god '+(ok?'can':'off');
+  if(ok&&k.kind!=='asura'){let m=/onclick="([^"]+)"/.exec(heroActs());if(m)act=m[1]}
+  else if(ok)act='pick(heroOf(p).uid)';   // アスラは2つの技から選ぶ
+  let sub=!k?'なし':p.skillUsed?'使用済み':(k.name&&k.name.length<=5?k.name+'・':'')+(k.cost?'神力'+k.cost:'神力なし');
+  sb.setAttribute('onclick',act);sb.innerHTML='<b>神の効果</b><small>'+sub+'</small>';sb.setAttribute('aria-label','神の効果（'+sub+'）'+(ok?'を使う':'の説明を見る'));dock.appendChild(sb)}
  // 選んだ自分の神の操作（下の操作エリア）
  let su=p.units.find(x=>x.uid===v2sel);
  if(su){let canA=!su.used&&su.hp>0&&!sickOf(p,su),hero=!!su.hero&&!!GOD_CARDS[su.id],nm=hero?stageOf(su.id,routeStage(p)).name:titles[su.id]+' '+names[su.id];

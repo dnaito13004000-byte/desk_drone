@@ -70,3 +70,16 @@
 /* 「最終決戦」「主神むき出し」の表記は出さない（神殿0の表示だけ） */
 .arena.duel.v2 .zone .shrinerow::after,.arena.duel.v2 .zone .shrinerow::before{display:none!important;content:none!important}
 .arena.duel.v2 .zone .shrine .keep{display:none!important}
+
+/* ==== 2026-12-24 右のボタンは3つ：上から ターン終了・進化／覚醒・神の効果 ==== */
+.arena.duel.v2{--sbh:36px;--sb0:calc(50% - 48px)}
+.arena.duel.v2>.near>.dock>.ends{top:var(--sb0)!important;height:var(--sbh)!important}
+.arena.duel.v2>.near>.dock>.ends>button.end{height:var(--sbh)!important}
+.arena.duel.v2>.near>.dock>.v2evo{top:calc(var(--sb0) + var(--sbh) + 6px)!important;height:var(--sbh)!important}
+.arena.duel.v2>.near>.dock>.v2god{position:absolute!important;right:6px;top:calc(var(--sb0) + (var(--sbh) + 6px)*2);width:var(--sbw);height:var(--sbh);margin:0;padding:0 4px;display:grid;place-content:center;justify-items:center;gap:2px;border-radius:12px;border:1.5px solid #3e4d50;background:#0d1c1fd9;color:#c9c2d8;overflow:hidden}
+.arena.duel.v2 .v2god b{font:700 15px/1 "Shippori Mincho B1","Yu Mincho",serif;letter-spacing:.06em;white-space:nowrap}
+.arena.duel.v2 .v2god small{font:600 10px/1 system-ui,"Hiragino Sans",sans-serif;white-space:nowrap;opacity:.9}
+.arena.duel.v2>.near>.dock>.v2god.can{border-color:#b9f0ff;background:linear-gradient(#2b6f9c,#173f6b);color:#fff;box-shadow:0 0 10px #7fd8ff88,0 3px 8px #0009}
+.arena.duel.v2>.near>.dock.acting>.v2god{display:none!important}
+.arena.duel.v2>.near>.dock>.detail,.arena.duel.v2>.near>.dock>.v2act{top:var(--sb0)!important}
+.arena.duel.v2>.near>.dock>.v2act .v2a.skill{font-size:12px;letter-spacing:-.02em;white-space:nowrap}

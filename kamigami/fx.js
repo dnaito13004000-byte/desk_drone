@@ -162,7 +162,8 @@ aim=function(a,b,ally,col,node){
  col=col||(ally?'#ffd76a':'#ff8f74');
  let wrap=document.createElement('div');
  let dx=b.x-a.x,dy=b.y-a.y,len=Math.hypot(dx,dy)||1;
- let ang=Math.atan2(dy,dx)*180/Math.PI;
+ // 絵ごとに「前」の向きが違うので、狙う方向へ向くように角度を足す（三日月＝右下がり、爪＝右上がり、木＝上向き）
+ let ang=Math.atan2(dy,dx)*180/Math.PI+({'#ff6a2a':45,'#4fd46a':90,'#3fd6ff':0,'#b46bff':0}[col]??-45);
  let size=Math.max(180,Math.min(350,len*1.05));
  let SLASH={'#ff6a2a':'art/fx_atk_fire.webp?v=1','#3fd6ff':'art/fx_atk_water.webp?v=1','#4fd46a':'art/fx_atk_nature.webp?v=1','#b46bff':'art/fx_atk_dark.webp?v=1'};
  let slashSrc=SLASH[col]||'art/fx_slash.webp?v=2';
@@ -179,15 +180,17 @@ aim=function(a,b,ally,col,node){
  setTimeout(()=>wrap.remove(),760);
  // 残像
  if(node&&!calm()){
-  let r=node.getBoundingClientRect(),n=0,timer=setInterval(()=>{
-   n++;let cs=getComputedStyle(node);
-   if(n>16||cs.transform==='none'&&n>4){clearInterval(timer);return}
-   let g=node.cloneNode(true);g.removeAttribute('id');
-   g.style.cssText='position:fixed;left:'+r.left+'px;top:'+r.top+'px;width:'+r.width+'px;height:'+r.height
-    +'px;margin:0;pointer-events:none;z-index:45;opacity:.38;filter:brightness(1.7) saturate(.4) drop-shadow(0 0 12px '+col+');transform:'+cs.transform;
-   document.body.appendChild(g);
+  // 突っ込んでいる間だけ、いま実際にいる場所に残す（元の位置からの前進が続いている間。引き・戻りでは出さない）
+  let r0=node.getBoundingClientRect(),n=0,far=0,made=0,timer=setInterval(()=>{
+   n++;if(n>45||made>5||!node.isConnected){clearInterval(timer);return}
+   let r=node.getBoundingClientRect(),d=((r.left+r.width/2-r0.left-r0.width/2)*dx+(r.top+r.height/2-r0.top-r0.height/2)*dy)/len;
+   if(d<8)return;if(d<far-2){clearInterval(timer);return}if(d-far<5)return;far=d;made++;
+   let g=node.cloneNode(true);g.removeAttribute('id');g.classList.remove('attacking');
+   for(const [k,v] of Object.entries({position:'fixed',left:r.left+'px',top:r.top+'px',right:'auto',bottom:'auto',width:r.width+'px',height:r.height+'px',margin:'0',transform:'none',translate:'none',animation:'none','pointer-events':'none','z-index':'45',filter:'brightness(1.7) saturate(.4) drop-shadow(0 0 12px '+col+')'}))g.style.setProperty(k,v,'important');
+   g.classList.add('atkghost');g.querySelectorAll('.gtag,.v2marks,.side-tag,.mark').forEach(x=>x.remove());
+   (node.parentNode||document.body).appendChild(g);   // 盤面の中に置く（外に出すとカードの形が変わり、上へずれて見える）
    g.animate([{opacity:.38},{opacity:0}],{duration:300,easing:'ease-out'}).finished.then(()=>g.remove());
-  },34);
+  },24);
  }
  // aimの戻り値は remove() できるもの
  return wrap;
