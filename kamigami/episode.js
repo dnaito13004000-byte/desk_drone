@@ -131,7 +131,7 @@ const EP8={key:'ep8',thumb:'story/thumb/ep8.webp',no:'第8話',title:'鍛冶場�
  battle:{type:'story',hero:2,foe:{id:0,stage:0},rival:'火渡猛',note:'鍛冶場の猛とカグラ（烈火）との一戦。力押しの格上相手に、どこまで食らいつけるか。',
   setup(){c.gauge=1;if(p.shrines.length>2)p.shrines.pop()},   // 難易度高め：カグラの進化ゲージは1から、こちらの神殿は2枚（相手は3枚）
   forceFoeAscend:{evolveTurn:2,awakenTurn:99},                 // カグラは2回目の番で必ず進化（炎拳解放カグラ）。覚醒はしない
-  bigOnFoeEvolve:{video:'story/ep8/big.mp4',sound:true,images:['story/ep8/big1.webp','story/ep8/big2.webp']},
+  bigOnFoeEvolve:{video:'story/ep8/big.mp4?v=2',sound:true,images:['story/ep8/big1.webp','story/ep8/big2.webp']},
   loseContinue:true},                                         // 負けても「続きを読む」で四コマへ進める（その場で再戦も選べる）
  finale:[],
  outro:['story/ep8/out.webp#62,55,884,546','story/ep8/out.webp#62,628,884,503','story/ep8/out.webp#62,1158,884,557','story/ep8/out.webp#62,1742,884,571','story/ep8/out.webp#114,2377,972,462','story/ep8/out.webp#114,2855,972,479','story/ep8/out.webp#114,3351,972,466','story/ep8/out.webp#110,3833,976,514']};
@@ -149,7 +149,7 @@ const EP10={key:'ep10',thumb:'story/ep10/sheet.webp#0,10168,1024,576,1024',thumb
   // ライガが一度攻撃したあと、ハヤテの最初の攻撃が決まった瞬間（ダメージの直前）にMUSE演出を1回だけ。
   // 動画が届いたら video に 'story/ep10/muse.mp4' のように書くだけで差し替わる（無いとき・読めないときは原画2枚を短く連続表示）
   // 決着の瞬間（勝ち・負けどちらでも）に流す動画：ライガSR 対 ハヤテSR（10秒・縦）。スキップ可
-  finishVideo:{video:'story/ep10/finish.mp4',skip:true},
+  finishVideo:{video:'story/ep10/finish.mp4?v=2',skip:true},
   museOnFoeAttack:{video:null,fade:600,images:['story/ep10/sheet.webp#0,6528,1024,1820,1024','story/ep10/sheet.webp#0,8348,1024,1820,1024'],hold:1600,skip:true}},
  finale:[],
  outroLose:['story/ep10/sheet.webp#0,3072,1024,384,1024','story/ep10/sheet.webp#0,3466,1024,327,1024','story/ep10/sheet.webp#0,3803,1024,364,1024','story/ep10/sheet.webp#0,4177,1024,431,1024','story/ep10/sheet.webp#0,4608,1024,451,1024','story/ep10/sheet.webp#0,5066,1024,360,1024','story/ep10/sheet.webp#0,5435,1024,392,1024','story/ep10/sheet.webp#0,5836,1024,308,1024'],
@@ -164,7 +164,7 @@ const EP11={key:'ep11',thumb:'story/thumb/ep11.webp',thumbHasTitle:true,no:'第1
   practice:true,practiceLabel:'地区交流戦 終了',
   noPack2:true,   // 第二弾「異国の神々」のカードは第14話から。この話の両デッキは既存の大地・奔流だけで組む
   // 決着の瞬間（勝ち・負けどちらでも）にMUSE動画（ハヤテの水流をコダマの根が分ける）→ 勝ち／負けの表示 → 感想戦。読めないときは原画2枚を続けて表示
-  finishVideo:{video:'story/ep11/muse.mp4',skip:true,fade:600,hold:1600,images:['story/ep11/muse1.webp','story/ep11/muse2.webp']}},
+  finishVideo:{video:'story/ep11/muse.mp4?v=2',skip:true,fade:600,hold:1600,images:['story/ep11/muse1.webp','story/ep11/muse2.webp']}},
  finale:[],
  outro:['story/ep11/out.webp#1,1,939,416','story/ep11/out.webp#0,420,941,413','story/ep11/out.webp#1,842,938,411','story/ep11/out.webp#1,1261,938,411','story/ep11/out.webp#0,3344,1080,1560@solo','story/ep11/out.webp#0,4904,934,428','story/ep11/out.webp#0,5332,760,820','story/ep11/out.webp#3,2118,934,384','story/ep11/out.webp#4,2868,933,473']};
 // 第12話：紫の転校生。影宮朔（オボロ）との一戦は、朔が先に神殿を1枚割った時点で終わる（悠真の読み負け）。終わった瞬間に大ゴマ（動画）→ 種明かし・約束
@@ -174,7 +174,7 @@ const EP12={key:'ep12',thumb:'story/thumb/ep12.webp',no:'第12話',title:'紫の
   setup(){c.gauge=1},                         // 難易度高め：オボロの進化ゲージは1から（神殿は通常どおり、手加減なし）
   forceFoeAscend:{evolveTurn:2,awakenTurn:99},  // オボロは2回目の番で必ず進化
   shrineLoseEnd:true,                          // 朔が自分の神殿を1枚割った時点でバトル終了（勝ち・負けで終わった場合も、そのまま大ゴマへ）
-  endBig:{video:'story/ep12/big.mp4',images:['story/ep12/big1.webp','story/ep12/big2.webp']}},
+  endBig:{video:'story/ep12/big.mp4?v=2',images:['story/ep12/big1.webp','story/ep12/big2.webp']}},
  finale:[],
  outro:['story/ep12/out.webp#44,23,1030,514','story/ep12/out.webp#44,567,1030,499','story/ep12/out.webp#44,1095,1030,633','story/ep12/out.webp#45,1757,1029,465','story/ep12/out.webp#44,2240,1029,559','story/ep12/out.webp#44,2822,1029,513','story/ep12/out.webp#44,3364,1029,533','story/ep12/out.webp#44,3920,1029,560']};
 // 第13話：異国の神々。大会予選で異国の使い手（異国の主神ゼウス、相棒ゼウスとは別人格）と対戦。相手は必ず進化し、その瞬間に大ゴマ。締めは朔が歪みの広がりに反応する
