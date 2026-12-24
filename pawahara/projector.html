@@ -13,134 +13,144 @@
 <link rel="modulepreload" href="js/common.js">
 <link rel="stylesheet" href="css/app.css">
 <style>
+:root { --u: min(1vh, .5625vw); }
 html, body { height: 100%; overflow: hidden; }
 body { background: var(--main); cursor: default; }
 body.hide-cursor { cursor: none; }
-.stage { position: fixed; inset: 0; display: grid; place-items: center; }
-.layer { position: absolute; inset: 0; display: grid; place-items: center; opacity: 0; transition: opacity 380ms var(--ease); }
-.layer.on { opacity: 1; }
-.layer img { width: 100%; height: 100%; object-fit: contain; display: block; }
+.stage { position: fixed; inset: 0; transition: bottom 420ms var(--ease); }
+body.voting .stage { bottom: calc(var(--u) * 12); }
+.layer { position: absolute; inset: 0; display: grid; place-items: center; opacity: 0; visibility: hidden; transition: opacity 380ms var(--ease), visibility 0s 380ms; overflow: hidden; }
+.layer.on { opacity: 1; visibility: visible; transition: opacity 380ms var(--ease); }
+#imgA > img, #imgB > img { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: contain; display: block; }
 
-/* 待機画面 */
-.idle { background: var(--bg); color: var(--main); }
-.idle .wrap { width: min(88vw, 160vh); display: grid; grid-template-columns: 1.35fr 1fr; gap: 6vh 6vw; align-items: center; }
-.idle h1 { font: 900 clamp(48px, 9.4vh, 128px)/1.08 var(--font-title); letter-spacing: .01em; }
-.idle .lead { font: 700 clamp(22px, 3.6vh, 46px)/1.5 var(--font-voice); color: var(--sub); margin-top: 3vh; }
-.idle .line { height: 1.1vh; min-height: 6px; width: 38%; background: var(--accent); border-radius: 99px; margin-top: 4vh; }
-.join { background: var(--card); border-radius: 32px; padding: 4vh; box-shadow: var(--shadow); display: grid; gap: 2.4vh; justify-items: center; text-align: center; }
-.join .qr { width: min(30vh, 26vw); aspect-ratio: 1; }
+/* 待機画面：全員が並ぶ黄色い舞台 */
+.idle { background: var(--accent); color: var(--main); display: block; }
+.idle .tt { position: absolute; left: calc(var(--u) * 7); top: calc(var(--u) * 6.5); }
+.idle h1 { font: 900 calc(var(--u) * 13.2)/1 var(--font-title); letter-spacing: -.03em; white-space: nowrap; }
+.idle .lead { font: 700 calc(var(--u) * 4.4)/1.4 var(--font-voice); margin-top: calc(var(--u) * 2.6); }
+.idle .row { --ch: calc(var(--u) * 68); position: absolute; left: calc(var(--u) * 4); bottom: calc(var(--u) * -2.5); display: flex; align-items: flex-end; }
+.idle .row .ch { margin-right: calc(var(--u) * -5.8); }
+.idle .row .ch:nth-child(even) { z-index: 1; }
+.join { position: absolute; right: calc(var(--u) * 6); bottom: calc(var(--u) * 6); width: calc(var(--u) * 46); background: #fff; border-radius: calc(var(--u) * 3); padding: calc(var(--u) * 3.4); display: grid; gap: calc(var(--u) * 1.8); justify-items: center; text-align: center; }
+.join .qr { width: calc(var(--u) * 37); aspect-ratio: 1; }
 .join .qr svg { width: 100%; height: 100%; display: block; }
-.join .cap { font: 700 clamp(16px, 2.3vh, 28px)/1.5 var(--font-voice); color: var(--text); }
-.join .url { font: 500 clamp(12px, 1.6vh, 20px)/1.4 var(--font-body); color: var(--muted); }
-.count { display: flex; align-items: baseline; gap: 1vh; color: var(--main); }
-.count b { font: 900 clamp(40px, 7vh, 96px)/1 var(--font-title); font-variant-numeric: tabular-nums; }
-.count span { font: 800 clamp(16px, 2.4vh, 30px)/1 var(--font-title); color: var(--sub); }
+.join .cap { font: 700 calc(var(--u) * 2.5)/1.4 var(--font-voice); color: var(--text); white-space: nowrap; }
+.count { position: absolute; right: calc(var(--u) * 6); top: calc(var(--u) * 6.5); width: calc(var(--u) * 46); display: flex; align-items: baseline; justify-content: center; gap: calc(var(--u) * 1.2); }
+.count b { font: 900 calc(var(--u) * 12)/1 var(--font-title); font-variant-numeric: tabular-nums; }
+.count b.bump { animation: bump 420ms var(--ease); }
+@keyframes bump { 40% { transform: scale(1.18); } }
+.count span { font: 800 calc(var(--u) * 3.2)/1 var(--font-title); }
 
-/* タイトル */
-.titlel { background: var(--bg); }
-.titlel .wrap { width: min(84vw, 150vh); }
-.titlel .kicker { font: 800 clamp(20px, 3.4vh, 44px)/1.3 var(--font-title); color: var(--sub); }
-.titlel h2 { font: 900 clamp(48px, 10vh, 132px)/1.15 var(--font-title); color: var(--main); margin-top: 2vh; }
-.titlel .line { height: 1.1vh; min-height: 6px; width: 30%; background: var(--accent); border-radius: 99px; margin-top: 5vh; }
-/* 振り返り */
-.summary { background: var(--bg); overflow: hidden; }
-.summary .wrap { width: min(92vw, 170vh); display: grid; gap: 3vh; }
-.summary h2 { font: 900 clamp(32px, 6vh, 80px)/1.1 var(--font-title); color: var(--main); }
-.summary .meta { font: 800 clamp(14px, 2.2vh, 28px)/1.3 var(--font-title); color: var(--sub); }
-.summary .grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(28vh, 1fr)); gap: 2vh; }
-.summary .it { background: #fff; border-radius: 2.4vh; padding: 2vh 2.4vh; display: grid; gap: 1.2vh; box-shadow: var(--shadow); font-size: clamp(12px, 1.9vh, 24px); }
-.summary .it.split { box-shadow: 0 0 0 .5vh var(--accent), var(--shadow); }
-.summary .it h3 { font: 800 1.15em/1.35 var(--font-title); color: var(--main); }
-.summary .it .flag { justify-self: start; font: 800 .8em/1 var(--font-title); background: var(--accent); color: var(--main); padding: .6vh 1.2vh; border-radius: 99px; }
-.summary .it .res-track { height: 1.2vh; }
-.summary .it .lp { font: 700 .85em/1.5 var(--font-voice); color: var(--text); border-left: .5vh solid var(--accent); padding-left: 1vh; }
-.summary .it .res-total { font: 700 .8em/1 var(--font-body); color: var(--muted); }
-.summary .crit { background: var(--main); color: #fff; border-radius: 2.4vh; padding: 2.6vh 3vh; display: grid; gap: 1.4vh; }
-.summary .crit h3 { font: 800 clamp(18px, 3vh, 40px)/1.3 var(--font-title); }
-.summary .crit ol { margin: 0; padding: 0; list-style: none; display: grid; grid-template-columns: repeat(3, minmax(0,1fr)); gap: 1.6vh; }
-.summary .crit li { background: rgba(255,255,255,.1); border-radius: 1.6vh; padding: 1.6vh 2vh; font: 700 clamp(14px, 2.3vh, 30px)/1.45 var(--font-voice); }
-.summary .crit li b { display: block; color: var(--accent); font: 900 1.2em/1 var(--font-title); margin-bottom: .8vh; }
-.summary .crit p { font: 500 clamp(12px, 1.8vh, 22px)/1.6 var(--font-body); color: rgba(255,255,255,.85); }
-/* 画像未登録の代替 */
-.textslide .miss { display: grid; gap: 3vh; }
-.textslide .miss h3 { font: 900 clamp(36px, 7vh, 96px)/1.2 var(--font-title); color: var(--main); }
-.textslide .miss ul { margin: 0; padding: 0; list-style: none; display: grid; gap: 2vh; }
-.textslide .miss li { background: #fff; border-radius: 2vh; padding: 2vh 3vh; font: 700 clamp(22px, 4.2vh, 56px)/1.4 var(--font-voice); color: var(--main); box-shadow: var(--shadow); }
-.textslide .miss .bar { height: 1vh; width: 30%; background: var(--accent); border-radius: 99px; }
-/* 投票結果 */
-.results { background: var(--bg); }
-.results .wrap { width: min(84vw, 150vh); }
-.results .kicker { font: 800 clamp(16px, 2.6vh, 32px)/1.3 var(--font-title); color: var(--sub); }
-.results h2 { font: 900 clamp(44px, 9vh, 120px)/1.1 var(--font-title); color: var(--main); margin: 1vh 0 6vh; }
-.results .bars { display: grid; gap: 5vh; font-size: clamp(26px, 5.6vh, 72px); }
-.results .res-track { height: 4.6vh; }
-.results .res-total { font: 800 clamp(16px, 2.6vh, 32px)/1 var(--font-title); color: var(--muted); }
+/* タイトル：登場人物の紹介 */
+.titlel { background: var(--main); display: block; }
+.titlel::before { content: ""; position: absolute; right: 0; top: 0; bottom: 0; width: 40%; background: var(--accent); }
+.titlel .tx { position: absolute; left: calc(var(--u) * 9); top: 0; bottom: 0; width: calc(60% - var(--u) * 26); display: grid; align-content: center; color: #fff; }
+.titlel .kicker { font: 800 calc(var(--u) * 4.2)/1.3 var(--font-title); color: var(--accent); }
+.titlel h2 { font: 900 calc(var(--u) * 11)/1.22 var(--font-title); margin-top: calc(var(--u) * 2); }
+.titlel .cast { --ch: calc(var(--u) * 118); position: absolute; right: calc(var(--u) * 3); top: calc(var(--u) * 11); display: flex; align-items: flex-start; }
+.titlel .cast .ch { margin-left: calc(var(--u) * -1); margin-top: calc((1 - var(--h)) * var(--ch)); }
+.titlel .cast figcaption { position: absolute; left: 50%; top: calc(var(--u) * 73 - (1 - var(--h)) * var(--ch)); transform: translateX(-50%); background: #fff; color: var(--main); font: 800 calc(var(--u) * 3.3)/1 var(--font-title); padding: calc(var(--u) * 1.5) calc(var(--u) * 2.6); border-radius: 99px; white-space: nowrap; }
+.layer.on .ch { animation: rise 620ms var(--ease) both; }
+.layer.on .ch:nth-child(2) { animation-delay: 70ms; } .layer.on .ch:nth-child(3) { animation-delay: 140ms; } .layer.on .ch:nth-child(4) { animation-delay: 210ms; }
+.layer.on .ch:nth-child(5) { animation-delay: 280ms; } .layer.on .ch:nth-child(6) { animation-delay: 350ms; } .layer.on .ch:nth-child(7) { animation-delay: 420ms; } .layer.on .ch:nth-child(8) { animation-delay: 490ms; }
 
-/* テキスト版の問題 */
+/* 投票結果：画面の左端から伸びる大きな帯 */
+.results { background: var(--bg); display: grid; place-items: stretch; align-content: center; gap: calc(var(--u) * 5); }
+.results .hd { padding: 0 calc(var(--u) * 9); }
+.results .kicker { font: 700 calc(var(--u) * 3.6)/1.4 var(--font-voice); color: var(--sub); margin-top: calc(var(--u) * 1.4); }
+.results h2 { font: 900 calc(var(--u) * 9)/1.1 var(--font-title); color: var(--main); }
+.results .bars { display: grid; gap: calc(var(--u) * 3.6); }
+.results .res-row { grid-template: "l l" auto "t n" auto / minmax(0,1fr) calc(var(--u) * 46); gap: calc(var(--u) * 1.4) 0; align-items: center; }
+.results .res-head { display: contents; }
+.results .res-label { grid-area: l; padding-left: calc(var(--u) * 9); font-size: calc(var(--u) * 5); }
+.results .res-num { grid-area: n; padding-left: calc(var(--u) * 3); font-size: calc(var(--u) * 13); letter-spacing: -.02em; }
+.results .res-num small { font-size: calc(var(--u) * 4); letter-spacing: 0; }
+.results .res-track { grid-area: t; height: calc(var(--u) * 16); border-radius: 0 calc(var(--u) * 3) calc(var(--u) * 3) 0; background: rgba(20,38,75,.05); }
+.results .res-fill { border-radius: 0 calc(var(--u) * 3) calc(var(--u) * 3) 0; }
+.results .res-total { padding-left: calc(var(--u) * 9); font: 800 calc(var(--u) * 3)/1 var(--font-title); color: var(--muted); }
+.results .bars[data-n="3"] .res-track { height: calc(var(--u) * 9); } .results .bars[data-n="3"] .res-num { font-size: calc(var(--u) * 9); }
+
+/* 振り返り：左に全問、右に判断基準 */
+.summary { background: var(--bg); display: grid; grid-template-columns: minmax(0, 1fr) calc(var(--u) * 54); grid-template-rows: 100%; place-items: stretch; }
+.summary .l { padding: calc(var(--u) * 6) calc(var(--u) * 5) calc(var(--u) * 3) calc(var(--u) * 7); display: grid; grid-template-rows: auto auto minmax(0, 1fr); }
+.summary h2 { font: 900 calc(var(--u) * 7)/1.1 var(--font-title); color: var(--main); }
+.summary .key { display: flex; gap: calc(var(--u) * 3); align-items: center; margin-top: calc(var(--u) * 1.8); font: 700 calc(var(--u) * 2.4)/1.2 var(--font-body); color: var(--sub); }
+.summary .key i { display: inline-block; width: 1em; height: 1em; border-radius: .25em; margin-right: .4em; vertical-align: -.1em; }
+.summary .rows { display: flex; flex-direction: column; margin-top: calc(var(--u) * 2); }
+.summary .it { flex: 1 1 0; max-height: calc(var(--u) * 21); display: grid; grid-template-columns: minmax(0, 1fr) calc(var(--u) * 42); gap: 0 calc(var(--u) * 3); align-content: center; align-items: center; border-top: 2px solid var(--line); font-size: calc(var(--u) * 2.5); }
+.summary .it h3 { font: 800 1.12em/1.35 var(--font-title); color: var(--main); }
+.summary .it h3 span:first-child { color: var(--sub); margin-right: .5em; }
+.summary .it .flag { display: inline-block; font: 800 .74em/1 var(--font-title); background: var(--accent); color: var(--main); padding: .4em .8em; border-radius: 99px; margin-bottom: .5em; white-space: nowrap; }
+.summary .it .lp { font: 700 .84em/1.4 var(--font-voice); color: var(--muted); margin-top: .15em; }
+.summary .crit { background: var(--main); color: #fff; padding: calc(var(--u) * 6) calc(var(--u) * 5); display: grid; align-content: space-between; }
+.summary .crit h3 { font: 800 calc(var(--u) * 3.8)/1.45 var(--font-title); }
+.summary .crit ol { margin: 0; padding: 0; list-style: none; display: grid; gap: calc(var(--u) * 3.6); }
+.summary .crit li { display: grid; grid-template-columns: calc(var(--u) * 9) minmax(0, 1fr); align-items: center; font: 700 calc(var(--u) * 3.7)/1.45 var(--font-voice); }
+.summary .crit li b { font: 900 calc(var(--u) * 10)/1 var(--font-title); color: var(--accent); }
+.summary .crit p { font: 500 calc(var(--u) * 2.4)/1.7 var(--font-body); }
+
+/* 画像未登録の代替・テキスト版 */
 .textslide { background: var(--bg); }
-.textslide .wrap { width: min(84vw, 150vh); }
-.textslide .step { display: inline-flex; gap: 1.4vh; align-items: center; font: 800 clamp(16px, 2.8vh, 34px)/1 var(--font-title); color: #fff; background: var(--main); padding: 1.4vh 2.6vh; border-radius: 999px; }
-.textslide p { font: 700 clamp(32px, 6.4vh, 84px)/1.5 var(--font-voice); color: var(--main); margin-top: 5vh; }
-.textslide .choices { display: flex; gap: 3vh; margin-top: 6vh; flex-wrap: wrap; }
-.textslide .choices span { font: 800 clamp(22px, 4vh, 52px)/1 var(--font-title); color: var(--main); padding: 2.4vh 5vh; border-radius: 999px; }
+#textWrap { width: 100%; height: 100%; display: grid; }
+.miss { display: grid; grid-template-columns: 42% minmax(0, 1fr); }
+.miss .h { background: var(--main); color: #fff; padding: 0 calc(var(--u) * 7); display: grid; align-content: center; }
+.miss .h h3 { font: 900 calc(var(--u) * 8)/1.35 var(--font-title); }
+.miss .h .bar { height: calc(var(--u) * 1.3); width: 55%; background: var(--accent); border-radius: 99px; margin-top: calc(var(--u) * 3.4); transform-origin: left; }
+.layer.on .miss .bar { animation: grow 800ms 300ms var(--ease) both; }
+@keyframes grow { from { transform: scaleX(0); } }
+.miss ol { margin: 0; padding: 0 calc(var(--u) * 7); list-style: none; display: grid; align-content: center; counter-reset: n; }
+.miss li { counter-increment: n; display: grid; grid-template-columns: calc(var(--u) * 11) minmax(0, 1fr); align-items: center; padding: calc(var(--u) * 3.2) 0; font: 700 calc(var(--u) * 5)/1.45 var(--font-voice); color: var(--main); }
+.miss li + li { border-top: 2px solid var(--line); }
+.miss li::before { content: counter(n); font: 900 calc(var(--u) * 9)/1 var(--font-title); color: var(--no-deep); }
+.plain { padding: 0 calc(var(--u) * 14); align-content: center; display: grid; }
+.plain .step { font: 800 calc(var(--u) * 3.4)/1 var(--font-title); color: var(--sub); }
+.plain p { font: 700 calc(var(--u) * 7)/1.5 var(--font-voice); color: var(--main); margin-top: calc(var(--u) * 4); }
+.plain .choices { display: flex; gap: calc(var(--u) * 3); margin-top: calc(var(--u) * 6); flex-wrap: wrap; }
+.plain .choices span { font: 800 calc(var(--u) * 4.4)/1 var(--font-title); color: var(--main); padding: calc(var(--u) * 2.6) calc(var(--u) * 5); border-radius: 99px; }
+.fallback { color: var(--main); background: var(--bg); width: 100%; height: 100%; display: grid; place-content: center; text-align: center; font: 700 calc(var(--u) * 3.4)/1.6 var(--font-voice); padding: calc(var(--u) * 8); }
 
-.fallback { background: var(--bg); color: var(--main); padding: 8vh; text-align: center; font: 700 clamp(20px, 3vh, 36px)/1.6 var(--font-voice); }
-
-/* 投票中の表示 */
-.chip { position: fixed; right: 2vh; bottom: 2vh; display: flex; align-items: center; gap: 1.6vh; padding: 1.4vh 2.6vh; border-radius: 999px; background: rgba(20,38,75,.88); color: #fff; font: 800 clamp(14px, 2.2vh, 28px)/1 var(--font-title); opacity: 0; transform: translateY(8px); transition: opacity 300ms var(--ease), transform 300ms var(--ease); pointer-events: none; }
-.chip.on { opacity: 1; transform: none; }
-.chip .dot { width: 1.4vh; height: 1.4vh; border-radius: 50%; background: var(--ok); box-shadow: 0 0 0 0 rgba(121,201,165,.6); animation: pulse 1.6s infinite; }
-.chip.closed .dot { background: var(--accent); animation: none; }
-@keyframes pulse { 70% { box-shadow: 0 0 0 1.4vh rgba(121,201,165,0); } 100% { box-shadow: 0 0 0 0 rgba(121,201,165,0); } }
+/* 投票中：画像にかぶせず、下に専用の帯を出す */
+.votebar { position: fixed; left: 0; right: 0; bottom: 0; height: calc(var(--u) * 12); background: var(--main); color: #fff; display: grid; grid-template-columns: auto minmax(0, 1fr) auto; align-items: center; gap: calc(var(--u) * 4); padding: 0 calc(var(--u) * 5); transform: translateY(101%); transition: transform 420ms var(--ease); }
+body.voting .votebar { transform: none; }
+.votebar .m { font: 800 calc(var(--u) * 4.2)/1 var(--font-title); }
+.votebar .tr { height: calc(var(--u) * 3); border-radius: 99px; background: rgba(255,255,255,.16); overflow: hidden; }
+.votebar .tr i { display: block; height: 100%; width: 0; border-radius: 99px; background: var(--accent); transition: width 500ms var(--ease); }
+.votebar .n { font: 800 calc(var(--u) * 3.4)/1 var(--font-title); white-space: nowrap; font-variant-numeric: tabular-nums; }
+.votebar .n b { font: 900 calc(var(--u) * 7)/1 var(--font-title); color: var(--accent); margin-right: .1em; }
 
 /* 正解発表の黄色ライン */
-.reveal { position: fixed; left: 0; bottom: 0; height: 1.2vh; min-height: 6px; width: 0; background: var(--accent); pointer-events: none; }
+.reveal { position: fixed; left: 0; bottom: 0; height: calc(var(--u) * 1.4); width: 100%; transform: scaleX(0); transform-origin: left; background: var(--accent); pointer-events: none; }
 .reveal.go { animation: sweep 900ms var(--ease) forwards; }
-@keyframes sweep { from { width: 0; } to { width: 100%; } }
-
+@keyframes sweep { to { transform: none; } }
+@media (prefers-reduced-motion: reduce) { .reveal.go { transform: none; } }
 .fs { position: fixed; top: 2vh; right: 2vh; opacity: 0; transition: opacity 300ms; }
-body.ui .fs { opacity: 1; }
-.offline { position: fixed; left: 2vh; top: 2vh; padding: 1vh 2vh; border-radius: 999px; background: #fff; color: var(--main); font: 700 14px/1 var(--font-body); display: none; align-items: center; gap: 8px; box-shadow: var(--shadow); }
+body.ui .fs, .fs:focus-visible { opacity: 1; }
+.offline { position: fixed; left: 2vh; top: 2vh; padding: 10px 16px; border-radius: 99px; background: #fff; color: var(--main); font: 700 14px/1 var(--font-body); display: none; align-items: center; gap: 8px; box-shadow: var(--shadow); }
 body.off .offline { display: flex; }
 </style>
 </head>
 <body>
 <main class="stage" id="stage" aria-live="polite">
   <section class="layer idle on" id="idle">
-    <div class="wrap">
-      <div>
-        <h1 class="kz">これって<br>パワハラ？</h1>
-        <p class="lead kz">あなたなら、どう判断しますか？</p>
-        <div class="line"></div>
-      </div>
-      <div class="join">
-        <div class="qr" id="qr" role="img" aria-label="参加用QRコード"></div>
-        <p class="cap kz">スマホのカメラで読み取って参加</p>
-        <div class="count"><b id="pc">0</b><span>人が参加中</span></div>
-        <p class="url" id="url"></p>
-      </div>
-    </div>
+    <div class="tt"><h1>これってパワハラ？</h1><p class="lead">あなたなら、どう判断しますか？</p></div>
+    <div class="row" id="everyone"></div>
+    <div class="count"><b id="pc">0</b><span>人が参加中</span></div>
+    <div class="join"><div class="qr" id="qr" role="img" aria-label="参加用QRコード"></div><p class="cap">スマホのカメラで読み取って参加</p></div>
   </section>
   <section class="layer" id="imgA"><img alt=""></section>
   <section class="layer" id="imgB"><img alt=""></section>
-  <section class="layer textslide" id="text"><div class="wrap" id="textWrap"></div></section>
-  <section class="layer titlel" id="title"><div class="wrap"><p class="kicker" id="tk"></p><h2 id="tt"></h2><div class="line"></div></div></section>
-  <section class="layer summary" id="summary"><div class="wrap" id="sumWrap"></div></section>
-  <section class="layer results" id="results">
-    <div class="wrap">
-      <p class="kicker" id="rk"></p>
-      <h2>みんなの回答</h2>
-      <div class="bars" id="bars"></div>
-    </div>
-  </section>
+  <section class="layer textslide" id="text"><div id="textWrap"></div></section>
+  <section class="layer titlel" id="title"><div class="tx"><p class="kicker" id="tk"></p><h2 class="kz" id="tt"></h2></div><div class="cast" id="cast"></div></section>
+  <section class="layer summary" id="summary"></section>
+  <section class="layer results" id="results"><div class="hd"><h2>みんなの回答</h2><p class="kicker kz" id="rk"></p></div><div class="bars" id="bars"></div></section>
 </main>
-<div class="chip" id="chip"><span class="dot"></span><span id="chipText"></span></div>
+<div class="votebar" id="votebar"><span class="m" id="vm"></span><div class="tr"><i id="vt"></i></div><span class="n" id="vn"></span></div>
 <div class="reveal" id="reveal"></div>
 <button class="btn fs" id="fs" type="button"></button>
 <div class="offline" id="offline"></div>
 
 <script type="module">
-import { fire, watchConnection, esc, renderResults, preload, imgUrl, qrSvg } from './js/common.js';
+import { fire, watchConnection, esc, renderResults, preload, imgUrl, qrSvg, figure, lineup, splitBar } from './js/common.js';
 import { icon } from './js/icons.js';
 
 const L = id => document.getElementById(id);
@@ -160,25 +170,27 @@ async function showImage(slide) {
   try { const u = await imgUrl(slide); img.onload = done; img.onerror = fail; if (img.src === u && img.complete) done(); else img.src = u; } catch (e) { fail(); }
 }
 
+L('everyone').innerHTML = lineup(['田中部長', '小林さん', '佐藤課長', '高橋さん', '鈴木さん', '山本師長', '山田さん', '渡辺さん']);
+
 function render(d) {
-  L('pc').textContent = d.participants || 0;
+  const n = String(d.participants || 0), pc = L('pc');
+  if (pc.textContent !== n) { pc.textContent = n; pc.classList.remove('bump'); void pc.offsetWidth; pc.classList.add('bump'); }
   if (d.joinUrl && qrFor !== d.joinUrl) { qrFor = d.joinUrl; qrSvg(d.joinUrl).then(s => { L('qr').innerHTML = s; }); }
-  L('url').textContent = d.joinUrl || '';
-  const chip = L('chip');
-  if (d.phase === 'summary') { chip.classList.remove('on'); lastImg = ''; want = ''; renderSummary(d); show('summary'); return; }
-  if (d.phase !== 'question') { show('idle'); chip.classList.remove('on'); lastImg = ''; want = ''; return; }
-  if (d.view === 'title') { chip.classList.remove('on'); lastImg = ''; want = ''; L('tk').textContent = `${d.q.category}　第${d.q.number}問`; L('tt').textContent = d.q.title; show('title'); return; }
+  const vote = on => document.body.classList.toggle('voting', on);
+  if (d.phase === 'summary') { vote(false); lastImg = ''; want = ''; renderSummary(d); show('summary'); return; }
+  if (d.phase !== 'question') { show('idle'); vote(false); lastImg = ''; want = ''; return; }
+  if (d.view === 'title') { vote(false); lastImg = ''; want = ''; L('tk').textContent = `${d.q.category}　第${d.q.number}問`; L('tt').textContent = d.q.title; if (L('cast').dataset.q !== d.q.id) { L('cast').dataset.q = d.q.id; L('cast').innerHTML = (d.q.characters || []).map(x => figure(x, true)).join(''); } show('title'); return; }
   const q = d.q, s = q.slides[d.slide];
   q.slides.forEach(x => { if (x.src && Math.abs(x.i - d.slide) <= 2) preload(x); });
   if (d.view === 'results') {
     want = '';
-    L('rk').textContent = `${q.category}　第${q.number}問　${q.title}`;
+    L('rk').textContent = q.question; L('bars').dataset.n = q.choices.length;
     renderResults(L('bars'), q, d.results, q.answer, q.id + ':results');
     show('results');
   } else if (s && s.missing) {
     lastImg = ''; want = '';
     const ph = s.placeholder || { heading: s.step, lines: [] };
-    L('textWrap').innerHTML = `<div class="miss"><h3 class="kz">${esc(ph.heading)}</h3><div class="bar"></div><ul>${ph.lines.map(x => `<li class="kz">${esc(x)}</li>`).join('')}</ul></div>`;
+    L('textWrap').innerHTML = `<div class="miss"><div class="h"><h3 class="kz">${esc(ph.heading)}</h3><div class="bar"></div></div><ol>${ph.lines.map(x => `<li><span class="kz">${esc(x)}</span></li>`).join('')}</ol></div>`;
     show('text');
   } else if (q.format === 'images' && s && s.src) {
     showImage(s);
@@ -188,13 +200,17 @@ function render(d) {
     if (s.role === 'question') body = `<p class="kz">${esc(q.question)}</p><div class="choices">${q.choices.map(c => `<span style="background:var(--${c.tone === 'blue' ? 'no' : 'yes'})">${esc(c.label)}</span>`).join('')}</div>`;
     else if (s.role === 'answer') { const a = q.choices.find(c => c.id === q.answer); body = `<p class="kz">${a ? esc(a.label.replace('と思う', '')) + 'と考えられます。<br>' : ''}${esc(q.explanation || s.text || '')}</p>`; }
     else body = `<p class="kz">${esc(s.text || '')}</p>`;
-    L('textWrap').innerHTML = `<span class="step">STEP ${d.slide + 1}　${esc(s.step || '')}</span>${body}`;
+    L('textWrap').innerHTML = `<div class="plain"><span class="step">${d.slide + 1}　${esc(s.step || '')}</span>${body}</div>`;
     show('text');
   }
   const voting = d.stage === 'voting', closed = d.stage === 'closed' && d.view !== 'results';
-  chip.classList.toggle('on', voting || closed);
-  chip.classList.toggle('closed', closed);
-  L('chipText').textContent = voting ? `スマホで回答してください　${d.answered} / ${d.participants}人` : '投票を締め切りました';
+  vote(voting || closed);
+  if (voting || closed) {
+    const all = Math.max(d.participants || 0, d.answered || 0);
+    L('vm').textContent = closed ? '投票を締め切りました' : 'スマホで回答してください';
+    L('vt').style.width = all ? Math.round(d.answered / all * 100) + '%' : '0';
+    L('vn').innerHTML = `<b>${+d.answered || 0}</b> / ${all}人が回答`;
+  }
   const rv = L('reveal');
   if (d.revealSeq !== lastReveal) {
     if (lastReveal !== -1 && s && s.role === 'answer') { rv.classList.remove('go'); void rv.offsetWidth; rv.classList.add('go'); }
@@ -204,15 +220,11 @@ function render(d) {
 }
 
 function renderSummary(d) {
-  const items = d.items || [];
-  const key = items.map(i => i.id + (i.answer || '')).join(',');
-  if (L('sumWrap').dataset.k !== key) {
-    L('sumWrap').dataset.k = key;
-    L('sumWrap').innerHTML = `<div><h2>今日の振り返り</h2><p class="meta">実施した問題 ${items.length}問</p></div>
-      <div class="grid">${items.map(it => `<div class="it ${d.mostSplit === it.id ? 'split' : ''}">${d.mostSplit === it.id ? '<span class="flag">最も意見が分かれた問題</span>' : ''}<h3>第${it.number}問　${esc(it.title)}</h3><div class="bars" data-s="${esc(it.id)}"></div>${it.learningPoint ? `<p class="lp kz">${esc(it.learningPoint)}</p>` : ''}</div>`).join('')}</div>
-      <div class="crit"><h3>職場のパワーハラスメントの3つの判断基準</h3><ol><li><b>①</b>優越的な関係を背景とした言動</li><li><b>②</b>業務上必要かつ相当な範囲を超えた言動</li><li><b>③</b>労働者の就業環境が害されること</li></ol><p>この3つの要素をすべて満たすものが、職場のパワーハラスメントにあたります。実際の判断は、個別の事情によって異なります。</p></div>`;
-  }
-  items.forEach(it => { const b = L('sumWrap').querySelector(`[data-s="${CSS.escape(it.id)}"]`); if (b) renderResults(b, it, it.results, it.answer, 'p' + it.id); });
+  const items = d.items || [], html = `<div class="l"><h2>今日の振り返り</h2>
+    <p class="key"><span>実施した問題 ${items.length}問</span><span><i style="background:var(--yes)"></i>あたると思う</span><span><i style="background:var(--no)"></i>あたらないと思う</span></p>
+    <div class="rows">${items.map(it => `<div class="it"><div><h3 class="kz"><span>${esc(it.category)}${it.number}</span>${esc(it.title)}</h3>${it.learningPoint && items.length < 9 ? `<p class="lp kz">${esc(it.learningPoint)}</p>` : ''}</div><div>${d.mostSplit === it.id && items.length > 1 ? '<span class="flag">最も意見が分かれた問題</span>' : ''}${splitBar(it, it.results, it.answer)}</div></div>`).join('')}</div></div>
+    <div class="crit"><h3 class="kz">職場のパワーハラスメント<br>3つの判断基準</h3><ol><li><b>1</b><span class="kz">優越的な関係を背景とした言動</span></li><li><b>2</b><span class="kz">業務上必要かつ相当な範囲を超えた言動</span></li><li><b>3</b><span class="kz">労働者の就業環境が害されること</span></li></ol><p>3つの要素をすべて満たすものが、職場のパワーハラスメントにあたります。実際の判断は、個別の事情によって異なります。</p></div>`;
+  if (L('summary').dataset.h !== html) { L('summary').dataset.h = html; L('summary').innerHTML = html; }
 }
 
 (async () => {

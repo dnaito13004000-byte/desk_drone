@@ -71,11 +71,23 @@ export async function imgUrl(slide, small) {
 }
 export function preload(slide, small) { if (slide && slide.src) imgUrl(slide, small).then(u => { const i = new Image(); i.src = u; }).catch(() => {}); }
 
+/* ---------- 登場人物 ---------- */
+// 名前 → 立ち絵。h は身長の比率
+export const CAST = {
+  '田中部長': ['kuroda', 1], '佐藤課長': ['akai', .98], '山田さん': ['aoki', 1], '鈴木さん': ['mori', .94],
+  '山本師長': ['shiraishi', .96], '高橋さん': ['takahashi', 1], '小林さん': ['koharu', .9], '渡辺さん': ['ono', .96]
+};
+export const figure = (name, tag) => { const c = CAST[name]; return c ? `<figure class="ch" style="--h:${c[1]}"><img src="images/chars/${c[0]}.webp" alt="${tag ? '' : esc(name)}">${tag ? `<figcaption>${esc(name)}</figcaption>` : ''}</figure>` : ''; };
+export const lineup = names => names.map(n => figure(n, false)).join('');
+
 /* ---------- 表示部品 ---------- */
+// 途中で票が増えても、最後は必ず最新の数字で止まる
 export function countUp(el, to, ms = 1200) {
+  el._to = to;
   if (reduced()) { el.textContent = to; return; }
+  if (el._run) return; el._run = true;
   const t0 = performance.now();
-  const step = t => { const p = Math.min(1, (t - t0) / ms), e = 1 - Math.pow(1 - p, 3); el.textContent = Math.round(to * e); if (p < 1) requestAnimationFrame(step); };
+  const step = t => { const p = Math.min(1, (t - t0) / ms), e = 1 - Math.pow(1 - p, 3); el.textContent = Math.round(el._to * e); if (p < 1) requestAnimationFrame(step); else el._run = false; };
   requestAnimationFrame(step);
 }
 export function renderResults(box, q, results, answer, key) {
@@ -95,8 +107,8 @@ export function renderResults(box, q, results, answer, key) {
     const n = r[c.id] || 0, p = pct(n);
     row.classList.toggle('correct', answer != null && answer === c.id);
     const fill = row.querySelector('.res-fill');
-    if (fresh) { fill.style.width = '0'; requestAnimationFrame(() => requestAnimationFrame(() => { fill.style.width = p + '%'; })); countUp(row.querySelector('.p'), p); countUp(row.querySelector('.n'), n); }
-    else { fill.style.width = p + '%'; row.querySelector('.p').textContent = p; row.querySelector('.n').textContent = n; }
+    if (fresh) { fill.style.width = '0'; fill.dataset.w = p; requestAnimationFrame(() => requestAnimationFrame(() => { fill.style.width = fill.dataset.w + '%'; })); countUp(row.querySelector('.p'), p); countUp(row.querySelector('.n'), n); }
+    else { fill.dataset.w = p; fill.style.width = p + '%'; [['.p', p], ['.n', n]].forEach(([k, v]) => { const x = row.querySelector(k); if (x._run) x._to = v; else x.textContent = v; }); }
   });
   box.querySelector('.res-total').textContent = total ? `回答 ${total}人` : 'まだ回答がありません';
 }
@@ -105,4 +117,11 @@ export async function qrSvg(text) {
   const { default: qrcode } = await import('./qrcode.mjs');
   const q = qrcode(0, 'M'); q.addData(text); q.make();
   return q.createSvgTag({ cellSize: 4, margin: 2, scalable: true }).replace(/fill="black"/g, 'fill="#14264B"').replace(/fill="white"/g, 'fill="#FFFFFF"');
+}
+
+// 2択（3択も可）を1本の帯で見せる。振り返り用
+export function splitBar(q, results, answer) {
+  const r = results || {}, total = Object.values(r).reduce((a, b) => a + b, 0);
+  if (!total) return '<div class="sbar none">回答なし</div>';
+  return `<div class="sbar">${q.choices.map(c => { const n = r[c.id] || 0, p = Math.round(n / total * 100); return n ? `<span class="${esc(c.tone || 'yellow')}" style="flex-grow:${n}" title="${esc(c.label)} ${n}人"><b>${p}%</b>${answer === c.id ? '<i>正解</i>' : ''}</span>` : ''; }).join('')}</div>`;
 }

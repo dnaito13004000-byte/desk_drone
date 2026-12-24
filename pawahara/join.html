@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
-<meta name="theme-color" content="#FAF8F3">
+<meta name="theme-color" content="#FFD34E">
 <title>これってパワハラ？</title>
 <link rel="preconnect" href="https://www.gstatic.com" crossorigin>
 <link rel="preconnect" href="https://qseet-17422-default-rtdb.asia-southeast1.firebasedatabase.app">
@@ -20,14 +20,28 @@ header { display: flex; align-items: center; justify-content: space-between; gap
 .conn { display: inline-flex; align-items: center; gap: 6px; font: 500 13px/1 var(--font-body); color: var(--muted); }
 .conn i { width: 8px; height: 8px; border-radius: 50%; background: var(--ok); }
 .conn.off i { background: #E8A33D; }
-main { flex: 1; display: flex; flex-direction: column; padding: 0 var(--s3) var(--s4); }
+main { flex: 1; display: flex; flex-direction: column; padding: 0 var(--s3) var(--s3); }
 .view { flex: 1; display: flex; flex-direction: column; gap: var(--s3); }
 
-/* 待機 */
-.hero { margin: auto 0; text-align: center; display: grid; gap: var(--s2); justify-items: center; }
-.hero h1 { font: 900 clamp(40px, 12vw, 56px)/1.12 var(--font-title); color: var(--main); }
-.hero .line { width: 72px; height: 6px; border-radius: 99px; background: var(--accent); }
-.hero p { font: 700 20px/1.6 var(--font-voice); color: var(--sub); }
+/* 待機・タイトル：キャラクターの舞台 */
+body { transition: background 320ms var(--ease); }
+body[data-s=idle] { background: var(--accent); }
+body[data-s=title] { background: var(--main); }
+body[data-s=idle] .conn { color: var(--main); }
+body[data-s=idle] .conn i { background: #1F7A54; }
+body[data-s=title] :is(.brand, .conn) { color: #fff; }
+.scene { flex: 1; display: grid; grid-template-rows: auto minmax(0, 1fr); margin: 0 calc(var(--s3) * -1) calc(var(--s3) * -1 - env(safe-area-inset-bottom)); text-align: center; overflow: hidden; }
+.scene .tx { padding: clamp(12px, 5dvh, 48px) var(--s3) var(--s3); display: grid; gap: var(--s2); justify-items: center; }
+.scene h1 { font: 900 clamp(44px, 15vw, 68px)/1.1 var(--font-title); color: var(--main); letter-spacing: -.02em; }
+.scene p { font: 700 20px/1.6 var(--font-voice); color: var(--main); }
+.scene p.anon { font: 500 14px/1.6 var(--font-body); }
+.scene .cast { --ch: max(56dvh, 420px); display: flex; justify-content: center; align-items: flex-start; }
+.scene .cast .ch { margin: calc((1 - var(--h)) * var(--ch)) -12px 0; animation: rise 560ms var(--ease) both; }
+.scene .cast .ch:nth-child(even) { z-index: 1; animation-delay: 90ms; }
+.title .kick { font: 800 16px/1 var(--font-title); color: var(--accent); }
+.title h1 { font-size: clamp(32px, 9.4vw, 42px); line-height: 1.3; color: #fff; letter-spacing: 0; }
+.title .cast { background: var(--accent); --ch: max(82dvh, 600px); padding-top: 28px; }
+.title figcaption { position: absolute; left: 50%; top: calc(34dvh - (1 - var(--h)) * var(--ch)); transform: translateX(-50%); background: #fff; color: var(--main); font: 800 16px/1 var(--font-title); padding: 10px 14px; border-radius: 99px; white-space: nowrap; }
 .note { font: 500 13px/1.6 var(--font-body); color: var(--muted); text-align: center; }
 
 /* 問題見出し */
@@ -35,9 +49,16 @@ main { flex: 1; display: flex; flex-direction: column; padding: 0 var(--s3) var(
 .qhead b { background: var(--main); color: #fff; border-radius: 10px; padding: 6px 10px; font-weight: 800; }
 
 /* 画像 */
-.shot { position: relative; border-radius: 20px; overflow: hidden; background: #fff; box-shadow: var(--shadow); aspect-ratio: 16 / 9; border: 0; padding: 0; width: 100%; cursor: zoom-in; display: block; }
+.story { flex: 1; display: flex; flex-direction: column; gap: var(--s3); }
+.story .look { margin: auto 0; }
+.story:not(.res) .look { flex-direction: column; gap: 14px; font-size: 22px; }
+.story:not(.res) .look .ic { width: 52px; height: 52px; stroke-width: 1.5; }
+.dots { display: flex; gap: 6px; }
+.dots i { flex: 1; height: 6px; border-radius: 99px; background: rgba(20,38,75,.12); }
+.dots i.on { background: var(--main); }
+.shot { position: relative; overflow: hidden; background: var(--line); aspect-ratio: 16 / 9; border: 0; padding: 0; margin: 0 calc(var(--s3) * -1); width: calc(100% + var(--s3) * 2); cursor: zoom-in; display: block; }
 .shot img { width: 100%; height: 100%; object-fit: contain; display: block; }
-.tapzoom { display: flex; justify-content: center; align-items: center; gap: 6px; margin-top: calc(var(--s1) * -1); font: 500 13px/1.4 var(--font-body); color: var(--muted); }
+.tapzoom { display: flex; justify-content: center; align-items: center; gap: 6px; margin-top: calc(var(--s2) * -1); font: 500 13px/1.4 var(--font-body); color: var(--muted); }
 .shot .zoom { position: absolute; right: 10px; bottom: 10px; width: 36px; height: 36px; border-radius: 12px; display: grid; place-items: center; background: rgba(255,255,255,.92); color: var(--main); box-shadow: var(--shadow); }
 .shot .err { position: absolute; inset: 0; display: grid; place-items: center; padding: var(--s2); font: 700 14px/1.6 var(--font-voice); color: var(--main); text-align: center; background: var(--bg); }
 .look { display: flex; align-items: center; justify-content: center; gap: var(--s1); font: 700 18px/1.5 var(--font-voice); color: var(--main); text-align: center; }
@@ -45,11 +66,13 @@ main { flex: 1; display: flex; flex-direction: column; padding: 0 var(--s3) var(
 .textcard { background: var(--card); border-radius: var(--r-card); padding: var(--s3); box-shadow: var(--shadow); font: 700 20px/1.7 var(--font-voice); color: var(--main); }
 .textcard small { display: block; font: 800 13px/1 var(--font-title); color: var(--sub); margin-bottom: var(--s1); }
 
-/* 投票 */
-.ask { margin-top: var(--s2); font: 800 clamp(26px, 7.4vw, 32px)/1.45 var(--font-title); color: var(--main); }
-.choices { margin-top: auto; display: grid; gap: var(--s2); }
-.choices .btn { min-height: 76px; width: 100%; font: 800 22px/1.2 var(--font-title); border-radius: 24px; }
-.choices .btn.sending { opacity: .6; }
+/* 投票：残りの画面をまるごとボタンにする */
+.ask { font: 800 clamp(26px, 7.6vw, 34px)/1.45 var(--font-title); color: var(--main); padding: var(--s1) 0; }
+.choices { flex: 1; display: grid; grid-auto-rows: minmax(96px, 1fr); gap: var(--s2); }
+.choices .btn { width: 100%; font: 900 clamp(26px, 7.4vw, 32px)/1.2 var(--font-title); border-radius: 24px; transition: transform 160ms var(--ease), box-shadow 160ms var(--ease), opacity 200ms; }
+.choices .btn.yes { box-shadow: 0 6px 0 var(--yes-deep); } .choices .btn.no { box-shadow: 0 6px 0 var(--no-deep); }
+.choices .btn:active, .choices .btn.sending { transform: translateY(5px); box-shadow: 0 1px 0 rgba(20,38,75,.2); }
+.choices:has(.sending) .btn:not(.sending) { opacity: .35; }
 
 /* 回答後 */
 .done { margin: auto 0; text-align: center; display: grid; gap: var(--s2); justify-items: center; }
@@ -62,20 +85,32 @@ main { flex: 1; display: flex; flex-direction: column; padding: 0 var(--s3) var(
 .done h2 { font: 800 26px/1.4 var(--font-title); color: var(--main); }
 .done p { font: 700 17px/1.6 var(--font-voice); color: var(--sub); }
 
+.wait { width: min(300px, 80vw); display: grid; gap: 10px; margin-top: var(--s2); }
+.wait .tr { height: 12px; border-radius: 99px; background: rgba(20,38,75,.08); overflow: hidden; }
+.wait .tr i { display: block; height: 100%; width: 0; border-radius: 99px; background: var(--ok); transition: width 500ms var(--ease); }
+.wait b { font: 900 22px/1 var(--font-title); color: var(--main); font-variant-numeric: tabular-nums; }
 /* 結果 */
 .res-title { font: 800 26px/1.3 var(--font-title); color: var(--main); }
-.bars { display: grid; gap: var(--s3); font-size: 22px; background: var(--card); border-radius: var(--r-card); padding: var(--s3); box-shadow: var(--shadow); }
-.bars .res-track { height: 16px; }
-.bars .res-total { font: 500 13px/1 var(--font-body); color: var(--muted); }
-.bars .res-label { font-size: 17px; }
+.bars { display: grid; gap: var(--s3); font-size: 34px; }
+.bars .res-track { height: 36px; border-radius: 0 12px 12px 0; margin-left: calc(var(--s3) * -1); }
+.bars .res-fill { border-radius: 0 12px 12px 0; }
+.bars .res-label { font-size: 19px; }
+.bars .res-label::after { font-size: 13px !important; }
+.bars .res-total { font: 500 14px/1 var(--font-body); color: var(--muted); }
+.srow { padding: var(--s2) 0; border-top: 2px solid var(--line); display: grid; gap: 10px; }
+.srow h3 { font: 800 17px/1.45 var(--font-title); color: var(--main); }
+.srow h3 span { color: var(--sub); margin-right: 8px; }
+.key { display: flex; flex-wrap: wrap; gap: 4px 16px; font: 700 13px/1.4 var(--font-body); color: var(--sub); }
+.key i { display: inline-block; width: 12px; height: 12px; border-radius: 4px; margin-right: 6px; vertical-align: -1px; }
 
-.flag { justify-self: start; display: inline-block; font: 800 12px/1 var(--font-title); background: var(--accent); color: var(--main); padding: 6px 10px; border-radius: 99px; margin: 8px 0; }
-.lp { font: 700 14px/1.6 var(--font-voice); color: var(--text); border-left: 4px solid var(--accent); padding-left: 10px; margin-top: 10px; }
-.crit { background: var(--main); color: #fff; border-radius: var(--r-card); padding: var(--s3); display: grid; gap: 12px; }
-.crit h3 { font: 800 19px/1.3 var(--font-title); }
-.crit ol { margin: 0; padding: 0; list-style: none; display: grid; gap: 8px; font: 700 15px/1.5 var(--font-voice); }
-.crit li { background: rgba(255,255,255,.1); border-radius: 14px; padding: 10px 12px; }
-.crit p { font: 500 13px/1.6 var(--font-body); color: rgba(255,255,255,.85); }
+.flag { justify-self: start; display: inline-block; font: 800 12px/1 var(--font-title); background: var(--accent); color: var(--main); padding: 6px 10px; border-radius: 99px; }
+.lp { font: 700 15px/1.6 var(--font-voice); color: var(--muted); }
+.crit { background: var(--main); color: #fff; margin: 0 calc(var(--s3) * -1) calc(var(--s3) * -1 - env(safe-area-inset-bottom)); padding: var(--s4) var(--s3) calc(var(--s5) + env(safe-area-inset-bottom)); display: grid; gap: var(--s3); }
+.crit h3 { font: 800 22px/1.4 var(--font-title); }
+.crit ol { margin: 0; padding: 0; list-style: none; display: grid; gap: var(--s2); }
+.crit li { display: grid; grid-template-columns: 48px minmax(0, 1fr); align-items: center; font: 700 17px/1.5 var(--font-voice); }
+.crit li b { font: 900 44px/1 var(--font-title); color: var(--accent); }
+.crit p { font: 500 14px/1.7 var(--font-body); }
 /* 拡大表示 */
 .zoombox { position: fixed; inset: 0; z-index: 10; background: #0E182E; display: none; flex-direction: column; }
 .zoombox.on { display: flex; animation: fadeIn 250ms var(--ease); }
@@ -86,7 +121,7 @@ main { flex: 1; display: flex; flex-direction: column; padding: 0 var(--s3) var(
 .zoombox.big img { width: 240%; max-width: none; }
 </style>
 </head>
-<body>
+<body data-s="idle">
 <header><span class="brand">これってパワハラ？</span><span class="conn" id="conn"><i></i><span>接続中</span></span></header>
 <main><div class="view" id="view"></div></main>
 <div class="zoombox" id="zoom" role="dialog" aria-modal="true" aria-label="画像の拡大表示">
@@ -95,7 +130,7 @@ main { flex: 1; display: flex; flex-direction: column; padding: 0 var(--s3) var(
 </div>
 
 <script type="module">
-import { fire, esc, renderResults, preload, imgUrl } from './js/common.js';
+import { fire, esc, renderResults, preload, imgUrl, figure, lineup, splitBar } from './js/common.js';
 import { icon } from './js/icons.js';
 
 const V = document.getElementById('view');
@@ -111,29 +146,32 @@ const head = q => `<div class="qhead"><b>第${q.number}問</b><span class="kz">$
 function screen(d) {
   if (d && d.phase === 'summary') {
     const items = d.items || [];
-    return ['sum:' + items.map(i => i.id + (i.answer || '')).join(','), `<h2 class="res-title">今日の振り返り</h2><p class="note" style="text-align:left">実施した問題 ${items.length}問</p>${items.map(it => `<div class="bars"><div class="qhead"><b>第${it.number}問</b><span class="kz">${esc(it.title)}</span></div>${d.mostSplit === it.id ? '<span class="flag">最も意見が分かれた問題</span>' : ''}<div data-s="${esc(it.id)}" style="display:grid;gap:16px"></div>${it.learningPoint ? `<p class="lp">${esc(it.learningPoint)}</p>` : ''}</div>`).join('')}
-      <div class="crit"><h3>パワハラの3つの判断基準</h3><ol><li>① 優越的な関係を背景とした言動</li><li>② 業務上必要かつ相当な範囲を超えた言動</li><li>③ 労働者の就業環境が害されること</li></ol><p>3つの要素をすべて満たすものが、職場のパワーハラスメントにあたります。実際の判断は個別の事情によって異なります。</p></div>`];
+    return ['sum:' + JSON.stringify(items.map(i => [i.id, i.answer, i.results])), `<div><h2 class="res-title">今日の振り返り</h2><p class="key" style="margin-top:8px"><span>実施した問題 ${items.length}問</span><span><i style="background:var(--yes)"></i>あたると思う</span><span><i style="background:var(--no)"></i>あたらないと思う</span></p></div>
+      <div>${items.map(it => `<div class="srow">${d.mostSplit === it.id && items.length > 1 ? '<span class="flag">最も意見が分かれた問題</span>' : ''}<h3 class="kz"><span>${esc(it.category)}${it.number}</span>${esc(it.title)}</h3>${splitBar(it, it.results, it.answer)}${it.learningPoint ? `<p class="lp kz">${esc(it.learningPoint)}</p>` : ''}</div>`).join('')}</div>
+      <div class="crit"><h3>職場のパワーハラスメント<br>3つの判断基準</h3><ol><li><b>1</b><span class="kz">優越的な関係を背景とした言動</span></li><li><b>2</b><span class="kz">業務上必要かつ相当な範囲を超えた言動</span></li><li><b>3</b><span class="kz">労働者の就業環境が害されること</span></li></ol><p>3つの要素をすべて満たすものが、職場のパワーハラスメントにあたります。実際の判断は、個別の事情によって異なります。</p></div>`];
   }
-  if (d && d.phase === 'question' && d.view === 'title') return ['title:' + d.q.id, `<div class="hero fade-in"><p class="qhead" style="justify-content:center"><b>${esc(d.q.category)}　第${d.q.number}問</b></p><h1 class="kz" style="font-size:34px">${esc(d.q.title)}</h1><div class="line"></div><p>スクリーンをご覧ください</p></div>`];
-  if (!d || d.phase !== 'question') return ['idle', `<div class="hero fade-in"><h1 class="kz">これって<br>パワハラ？</h1><div class="line"></div><p>まもなく始まります</p></div><p class="note">回答は匿名です。名前や個人の回答は表示されません。</p>`];
+  if (d && d.phase === 'question' && d.view === 'title') return ['title:' + d.q.id, `<div class="scene title"><div class="tx"><span class="kick">${esc(d.q.category)}　第${d.q.number}問</span><h1 class="kz">${esc(d.q.title)}</h1></div><div class="cast">${(d.q.characters || []).map(x => figure(x, true)).join('')}</div></div>`];
+  if (!d || d.phase !== 'question') return ['idle', `<div class="scene"><div class="tx"><h1>これって<br>パワハラ？</h1><p>まもなく始まります</p><p class="anon kz">回答は匿名です。名前や個人の回答は表示されません。</p></div><div class="cast">${lineup(['佐藤課長', '田中部長', '小林さん', '高橋さん', '山田さん'])}</div></div>`];
   const q = d.q, s = q.slides[d.slide], me = !!voted[q.id];
   if (d.stage === 'voting' && !me) return ['vote:' + q.id, `${head(q)}<p class="ask kz">${esc(q.question)}</p><div class="choices">${q.choices.map(c => `<button class="btn ${c.tone === 'blue' ? 'no' : 'yes'}" type="button" data-vote="${esc(c.id)}">${esc(c.label)}</button>`).join('')}</div><p class="note">1回だけ回答できます。回答は匿名です。</p>`];
-  if ((d.stage === 'voting' || d.stage === 'closed') && me) return ['voted:' + q.id + d.stage, `<div class="done"><svg class="check" viewBox="0 0 112 112" aria-hidden="true"><circle cx="56" cy="56" r="56"/><path d="M34 58 50 73 79 41"/></svg><h2>回答を受け付けました</h2><p>${d.stage === 'voting' ? 'みんなの回答を待っています' : '集計中です。スクリーンをご覧ください'}</p></div>`];
+  if ((d.stage === 'voting' || d.stage === 'closed') && me) return ['voted:' + q.id + d.stage, `<div class="done"><svg class="check" viewBox="0 0 112 112" aria-hidden="true"><circle cx="56" cy="56" r="56"/><path d="M34 58 50 73 79 41"/></svg><h2>回答を受け付けました</h2><p>${d.stage === 'voting' ? 'みんなの回答を待っています' : '集計中です。スクリーンをご覧ください'}</p>${d.stage === 'voting' ? '<div class="wait"><div class="tr"><i id="wt"></i></div><b id="wn"></b></div>' : ''}</div>`];
   if (d.stage === 'closed') return ['closed:' + q.id, `<div class="done"><h2>投票は締め切られました</h2><p>スクリーンをご覧ください</p></div>`];
   const showRes = d.results && (d.view === 'results' || d.stage === 'answer' || d.stage === 'improve');
   return ['q:' + q.id + ':' + d.slide + ':' + d.view + ':' + d.stage,
-    `${head(q)}${d.view === 'results' ? '' : shot(s)}<p class="look">${icon('monitor')}スクリーンをご覧ください</p>${showRes ? `<h2 class="res-title">みんなの回答</h2><div class="bars" id="bars"></div>` : ''}`];
+    `${head(q)}<div class="story${showRes ? ' res' : ''}">${d.view === 'results' ? '' : shot(s) + `<div class="dots" aria-label="${q.slides.length}枚中${d.slide + 1}枚目">${q.slides.map((_, i) => `<i class="${i <= d.slide ? 'on' : ''}"></i>`).join('')}</div>`}${showRes ? `<h2 class="res-title">みんなの回答</h2><div class="bars" id="bars"></div>` : ''}<p class="look">${icon('monitor')}スクリーンをご覧ください</p></div>`];
 }
 
 function render() {
   const d = pub;
   const [key, html] = screen(d);
   if (key !== sig) {
+    document.body.dataset.s = key.split(':')[0]; document.querySelector('meta[name=theme-color]').content = { idle: '#FFD34E', title: '#14264B' }[key.split(':')[0]] || '#FAF8F3'; window.scrollTo(0, 0);
     sig = key; V.innerHTML = `<div class="view fade-in">${html}</div>`; sending = false;
     V.querySelectorAll('img[data-i]').forEach(img => { const s = d.q.slides[+img.dataset.i]; imgUrl(s, true).then(u => { img.src = u; }).catch(() => img.parentNode.insertAdjacentHTML('beforeend', '<span class="err">画像を読み込めませんでした。スクリーンをご覧ください</span>')); });
   }
   const b = document.getElementById('bars'); if (b && d.results) renderResults(b, d.q, d.results, d.q.answer, d.q.id);
-  if (d && d.phase === 'summary') (d.items || []).forEach(it => { const x = V.querySelector(`[data-s="${CSS.escape(it.id)}"]`); if (x) renderResults(x, it, it.results, it.answer, 'j' + it.id); });
+  const wt = document.getElementById('wt');
+  if (wt && d) { const all = Math.max(d.participants || 0, d.answered || 0, 1); wt.style.width = Math.round((d.answered || 0) / all * 100) + '%'; document.getElementById('wn').textContent = `${d.answered || 0} / ${all}人が回答`; }
   if (d && d.q && d.q.slides) d.q.slides.forEach(x => x.src && preload(x, true));
 }
 

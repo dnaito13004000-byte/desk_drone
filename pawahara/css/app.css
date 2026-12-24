@@ -81,3 +81,18 @@ h1, h2, h3, p { margin: 0; }
 @media (prefers-reduced-motion: reduce) {
   *, *::before, *::after { animation: none !important; transition: none !important; }
 }
+
+/* ===== 立ち絵 ===== */
+.ch { margin: 0; position: relative; flex: none; height: calc(var(--ch, 300px) * var(--h, 1)); }
+.ch img { height: 100%; width: auto; max-width: none; display: block; }
+@keyframes rise { from { transform: translateY(14%); opacity: 0; } to { transform: none; opacity: 1; } }
+
+/* ===== 1本の帯（振り返り） ===== */
+.sbar { display: flex; gap: 3px; height: 2.1em; border-radius: .6em; overflow: hidden; font: 800 1em/1 var(--font-title); color: var(--main); }
+.sbar span { flex: 0 1 0; min-width: 3.1em; display: flex; align-items: center; gap: .5em; padding: 0 .7em; white-space: nowrap; overflow: hidden; }
+.sbar span:last-child:not(:first-child) { justify-content: flex-end; }
+.sbar .pink { background: var(--yes); } .sbar .blue { background: var(--no); } .sbar .yellow { background: var(--accent); }
+.sbar b { font-weight: 900; font-variant-numeric: tabular-nums; }
+.sbar span:has(i) { min-width: 6.4em; }
+.sbar i { font: 800 .72em/1 var(--font-title); background: var(--main); color: #fff; padding: .35em .6em; border-radius: 99px; }
+.sbar.none { background: rgba(20,38,75,.06); align-items: center; justify-content: center; color: var(--muted); font-weight: 700; }

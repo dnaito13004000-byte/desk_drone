@@ -13,14 +13,16 @@
 <link rel="modulepreload" href="js/common.js">
 <link rel="stylesheet" href="css/app.css">
 <style>
-.top { position: sticky; top: 0; z-index: 5; display: flex; align-items: center; gap: var(--s2); padding: 10px var(--s3); background: rgba(250,248,243,.94); backdrop-filter: blur(6px); border-bottom: 1px solid var(--line); flex-wrap: wrap; }
-.brand { font: 900 20px/1 var(--font-title); color: var(--main); }
-.brand small { font: 700 13px/1 var(--font-body); color: var(--muted); margin-left: 8px; }
-.tabs { display: flex; gap: 4px; background: rgba(20,38,75,.06); padding: 4px; border-radius: 16px; margin-right: auto; }
-.tabs button { border: 0; background: transparent; font: 700 14px/1 var(--font-body); color: var(--sub); padding: 10px 16px; border-radius: 12px; cursor: pointer; min-height: 40px; }
-.tabs button.on { background: #fff; color: var(--main); box-shadow: 0 1px 3px rgba(20,38,75,.12); }
-.stat { display: inline-flex; align-items: center; gap: 8px; font: 700 14px/1 var(--font-body); color: var(--sub); }
-.stat b { font: 900 22px/1 var(--font-title); color: var(--main); font-variant-numeric: tabular-nums; }
+.top { position: sticky; top: 0; z-index: 5; display: flex; align-items: center; gap: var(--s2); padding: 10px var(--s3); background: var(--main); flex-wrap: wrap; }
+.brand { font: 900 20px/1 var(--font-title); color: #fff; }
+.brand small { font: 700 13px/1 var(--font-body); color: var(--accent); margin-left: 10px; }
+.tabs { display: flex; gap: 4px; margin-right: auto; }
+.tabs button { border: 0; background: transparent; font: 700 14px/1 var(--font-body); color: #fff; padding: 10px 18px; border-radius: 14px; cursor: pointer; min-height: 44px; transition: background 200ms; }
+.tabs button:hover { background: rgba(255,255,255,.1); }
+.tabs button:focus-visible { outline: 3px solid var(--accent); outline-offset: 2px; }
+.tabs button.on { background: var(--accent); color: var(--main); }
+.stat { display: inline-flex; align-items: center; gap: 8px; font: 700 14px/1 var(--font-body); color: #fff; }
+.stat b { font: 900 24px/1 var(--font-title); color: var(--accent); font-variant-numeric: tabular-nums; }
 .conn { width: 10px; height: 10px; border-radius: 50%; background: var(--ok); }
 .conn.off { background: #E8A33D; }
 .page { max-width: 1640px; margin: 0 auto; padding: var(--s3); }
@@ -31,23 +33,24 @@ h2.sec { font: 800 22px/1.3 var(--font-title); color: var(--main); margin: 0 0 v
 /* カテゴリ */
 .cats { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: var(--s3); margin-bottom: var(--s5); }
 @media (max-width: 900px) { .cats { grid-template-columns: minmax(0, 1fr); } }
-.cat { position: relative; text-align: left; border: 0; cursor: pointer; border-radius: 28px; padding: 0; overflow: hidden; background: #fff; box-shadow: var(--shadow); transition: transform 120ms var(--ease), box-shadow 200ms; display: grid; grid-template-rows: 190px auto; }
+.cat { position: relative; text-align: left; border: 0; cursor: pointer; border-radius: 28px; padding: 0; overflow: hidden; height: 196px; color: var(--main); transition: transform 160ms var(--ease), box-shadow 200ms; }
+.cat.company { background: var(--no); } .cat.hospital { background: #BCE4D2; } .cat.mix { background: var(--accent); }
 .cat:active { transform: scale(.98); }
-.cat.on { box-shadow: 0 0 0 4px var(--accent), var(--shadow); }
-.cat .art { display: flex; align-items: flex-end; justify-content: center; gap: 0; padding: 14px 16px 0; overflow: hidden; }
-.cat .art img { height: 176px; width: auto; margin: 0 -10px; filter: drop-shadow(0 6px 10px rgba(20,38,75,.12)); }
-.cat.company .art { background: linear-gradient(180deg, #EAF2FB 0%, #F6EFE4 100%); }
-.cat.hospital .art { background: linear-gradient(180deg, #E5F3EF 0%, #EEF0F8 100%); }
-.cat.mix .art { background: linear-gradient(180deg, #FFF5D6 0%, #F3ECF6 100%); }
-.cat .tx { padding: 18px 22px 20px; display: grid; gap: 4px; }
-.cat h3 { font: 900 26px/1.2 var(--font-title); color: var(--main); }
-.cat p { font: 500 14px/1.5 var(--font-body); color: var(--muted); }
-.cat .cnt { position: absolute; top: 14px; right: 14px; background: #fff; color: var(--main); font: 800 13px/1 var(--font-title); padding: 8px 12px; border-radius: 999px; box-shadow: var(--shadow); }
+.cat:focus-visible { outline: 3px solid var(--main); outline-offset: 4px; }
+.cat.on { box-shadow: 0 0 0 4px var(--bg), 0 0 0 8px var(--main); }
+.cat .art { --ch: 345px; position: absolute; right: 6px; top: 16px; display: flex; align-items: flex-start; }
+.cat .art .ch { margin: calc((1 - var(--h)) * var(--ch)) 0 0 -26px; transition: transform 300ms var(--ease); }
+.cat:hover .art .ch { transform: translateY(-6px); }
+.cat .tx { position: absolute; left: 24px; top: 24px; bottom: 22px; width: 46%; display: flex; flex-direction: column; }
+.cat h3 { font: 900 28px/1.2 var(--font-title); }
+.cat p { font: 700 13px/1.6 var(--font-body); margin-top: 6px; }
+.cat .cnt { margin-top: auto; font: 900 34px/1 var(--font-title); } .cat .cnt small { font: 800 15px/1 var(--font-title); margin-left: 2px; }
 
 /* 問題カード */
 .qhead { display: flex; align-items: baseline; justify-content: space-between; gap: var(--s2); flex-wrap: wrap; margin-bottom: var(--s2); }
 .cards { display: grid; grid-template-columns: repeat(auto-fill, minmax(300px, 1fr)); gap: var(--s3); }
-.card { background: #fff; border-radius: 24px; box-shadow: var(--shadow); overflow: hidden; display: grid; grid-template-rows: auto 1fr; }
+.card { background: #fff; border-radius: 24px; box-shadow: var(--shadow); overflow: hidden; display: grid; grid-template-rows: auto 1fr; transition: transform 240ms var(--ease); }
+.card:not(.skip):hover { transform: translateY(-4px); }
 .card.skip { opacity: .45; }
 .card .th { position: relative; aspect-ratio: 16 / 9; background: var(--main); }
 .card .th img { width: 100%; height: 100%; object-fit: cover; display: block; }
@@ -66,27 +69,43 @@ h2.sec { font: 800 22px/1.3 var(--font-title); color: var(--main); margin: 0 0 v
 .card .row .btn.primary { flex: 1; }
 .icon-btn { min-width: 44px; padding: 8px !important; }
 
-/* 進行 */
-.run { display: grid; grid-template-columns: minmax(0, 1.7fr) minmax(360px, 1fr); gap: var(--s3); align-items: start; }
-@media (max-width: 1100px) { .run { grid-template-columns: minmax(0, 1fr); } }
-.qline { display: flex; align-items: baseline; gap: var(--s2); flex-wrap: wrap; margin-bottom: var(--s2); }
+/* 進行：1画面に収め、メインボタンは常に見える */
+.run { display: grid; grid-template-columns: minmax(0, 1fr) minmax(380px, 440px); gap: var(--s4); align-items: start; }
+#left { width: min(100%, (100vh - 356px) * 1.7778); min-width: min(100%, 560px); margin: 0 auto; }
+.side { display: flex; flex-direction: column; gap: var(--s2); }
+.scroll { display: flex; flex-direction: column; gap: var(--s2); }
+.scroll > * { flex: none; }
+.scroll:has(.ask.hot) #askPanel { order: -1; }
+@media (min-width: 1101px) {
+  body:has(#v-run.on) { overflow: hidden; }
+  .side { height: calc(100vh - 64px - var(--s3) * 2); }
+  .scroll { flex: 1; min-height: 0; overflow-y: auto; margin: 0 -14px; padding: 4px 14px 24px; scrollbar-width: thin; }
+}
+@media (max-width: 1100px) { .run { grid-template-columns: minmax(0, 1fr); } #left { width: 100%; } .side { order: -1; } }
+.qline { display: flex; align-items: center; gap: 12px; flex-wrap: wrap; margin-bottom: 14px; }
 .qno { font: 800 15px/1 var(--font-title); color: #fff; background: var(--main); padding: 8px 12px; border-radius: 12px; }
-.qtitle { font: 800 clamp(22px, 2vw, 30px)/1.3 var(--font-title); color: var(--main); }
+.qtitle { font: 800 24px/1.3 var(--font-title); color: var(--main); }
 .qcat { font: 700 14px/1 var(--font-body); color: var(--muted); }
-.preview { position: relative; aspect-ratio: 16 / 9; border-radius: var(--r-card); overflow: hidden; background: var(--main); box-shadow: var(--shadow); }
+.preview { position: relative; aspect-ratio: 16 / 9; border-radius: 20px; container-type: inline-size; overflow: hidden; background: var(--line); box-shadow: var(--shadow); }
 .preview img { width: 100%; height: 100%; object-fit: contain; display: block; }
-.ph { position: absolute; inset: 0; background: var(--bg); padding: 6% 8%; display: grid; align-content: center; gap: 14px; color: var(--main); }
+.ph { position: absolute; inset: 0; background: var(--bg); display: grid; grid-template-columns: 42% minmax(0, 1fr); color: var(--main); }
 .ph .badge { justify-self: start; font: 800 13px/1 var(--font-title); background: #FDECEC; color: #A23C47; padding: 8px 12px; border-radius: 999px; }
-.ph h4 { font: 900 clamp(20px, 2.4vw, 36px)/1.3 var(--font-title); }
-.ph ul { margin: 0; padding-left: 1.2em; font: 700 clamp(14px, 1.5vw, 22px)/1.7 var(--font-voice); }
-.titlecard { position: absolute; inset: 0; background: var(--bg); display: grid; place-content: center; text-align: center; gap: 10px; color: var(--main); }
-.titlecard b { font: 800 18px/1 var(--font-title); color: var(--sub); }
-.titlecard h4 { font: 900 clamp(26px, 3vw, 48px)/1.2 var(--font-title); }
-.resv { position: absolute; inset: 0; background: var(--bg); padding: 6% 8%; display: grid; align-content: center; gap: 4%; }
-.resv h3 { font: 900 clamp(26px, 3vw, 46px)/1.1 var(--font-title); color: var(--main); }
-.resv .bars { display: grid; gap: 22px; font-size: clamp(18px, 2vw, 32px); }
-.resv .res-track { height: 18px; }
-.resv .res-total { font: 700 14px/1 var(--font-body); color: var(--muted); }
+.ph .h { background: var(--main); color: #fff; padding: 0 9%; display: grid; align-content: center; gap: 16px; }
+.ph h4 { margin: 0; font: 900 4.2cqw/1.35 var(--font-title); }
+.ph ul { margin: 0; padding: 0 8%; list-style: none; display: grid; align-content: center; gap: 1.6cqw; font: 700 2.7cqw/1.5 var(--font-voice); }
+.titlecard { position: absolute; inset: 0; background: linear-gradient(90deg, var(--main) 60%, var(--accent) 60%); }
+.titlecard .x { position: absolute; left: 5%; top: 0; bottom: 0; width: 45%; display: grid; align-content: center; gap: 1.4cqw; }
+.titlecard b { font: 800 2.4cqw/1 var(--font-title); color: var(--accent); }
+.titlecard h4 { margin: 0; font: 900 5.6cqw/1.25 var(--font-title); color: #fff; }
+.titlecard .cast { --ch: 66cqw; position: absolute; right: 2%; top: 11%; display: flex; }
+.titlecard .ch { margin-top: calc((1 - var(--h)) * var(--ch)); }
+.resv { position: absolute; inset: 0; background: var(--bg); display: grid; align-content: center; gap: 3cqw; }
+.resv h3 { font: 900 5cqw/1.1 var(--font-title); color: var(--main); padding-left: 5%; }
+.resv .bars { display: grid; gap: 2.2cqw; font-size: 3.4cqw; }
+.resv .res-head { padding: 0 5%; }
+.resv .res-track { height: 7cqw; border-radius: 0 14px 14px 0; margin-right: 5%; }
+.resv .res-fill { border-radius: 0 14px 14px 0; }
+.resv .res-total { padding-left: 5%; font: 700 14px/1 var(--font-body); color: var(--muted); }
 .nav { display: flex; align-items: center; gap: var(--s2); margin-top: var(--s2); }
 .nav .where { flex: 1; text-align: center; font: 700 15px/1.4 var(--font-body); color: var(--sub); }
 .thumbs { display: grid; grid-template-columns: repeat(6, minmax(0, 1fr)); gap: 12px; margin-top: var(--s2); }
@@ -95,30 +114,36 @@ h2.sec { font: 800 22px/1.3 var(--font-title); color: var(--main); margin: 0 0 v
 .thumb img { width: 100%; height: 100%; object-fit: contain; display: block; }
 .thumb .t { position: absolute; inset: 0; background: var(--bg); display: grid; place-items: center; font: 800 12px/1.3 var(--font-title); color: var(--main); padding: 6px; text-align: center; }
 .thumb .t.miss { background: #FDECEC; color: #A23C47; }
-.thumb.on { box-shadow: 0 0 0 4px var(--accent); }
+.thumb.on { box-shadow: 0 0 0 3px var(--bg), 0 0 0 7px var(--accent); }
+.thumb:focus-visible { outline: 3px solid var(--main); outline-offset: 2px; }
 .thumb .lk { position: absolute; inset: 0; display: grid; place-items: center; background: rgba(20,38,75,.55); color: #fff; }
 .thumb[disabled] { cursor: not-allowed; }
 .thumb .n { position: absolute; left: 6px; bottom: 6px; font: 800 11px/1 var(--font-title); background: rgba(255,255,255,.92); color: var(--main); padding: 4px 6px; border-radius: 6px; }
-.steps { display: grid; grid-template-columns: repeat(7, minmax(0, 1fr)); gap: 8px; margin: var(--s3) 0 0; padding: 0; }
-.steps li { list-style: none; display: grid; gap: 8px; font: 700 12px/1.3 var(--font-body); color: var(--muted); }
+.steps { display: grid; grid-template-columns: repeat(7, minmax(0, 1fr)); gap: 6px; margin: 0 0 14px; padding: 0; }
+.steps li { list-style: none; display: grid; gap: 6px; font: 700 13px/1.3 var(--font-body); color: var(--muted); }
 .steps li i { height: 6px; border-radius: 99px; background: var(--line); }
 .steps li.done i { background: var(--ok); } .steps li.now i { background: var(--accent); } .steps li.now { color: var(--main); }
-.side { display: grid; gap: var(--s3); }
-.panel { background: #fff; border-radius: var(--r-card); box-shadow: var(--shadow); padding: var(--s3); display: grid; gap: var(--s2); }
+.panel { background: #fff; border-radius: var(--r-card); box-shadow: var(--shadow); padding: 20px; display: grid; gap: 14px; }
+.go { display: grid; gap: 10px; }
+.go details summary { cursor: pointer; font: 700 14px/1 var(--font-body); color: var(--sub); padding: 10px; text-align: center; border-radius: 12px; list-style: none; }
+.go details summary:hover { background: rgba(20,38,75,.05); }
+.go details[open] summary { margin-bottom: 8px; }
 .panel h3 { font: 800 15px/1.3 var(--font-title); color: var(--sub); }
-.cta { width: 100%; min-height: 84px; font: 800 24px/1.2 var(--font-title); border-radius: 24px; }
+.cta { width: 100%; min-height: 104px; font: 900 28px/1.2 var(--font-title); border-radius: 24px; }
 .cta .ic { width: 28px; height: 28px; }
-.hint { font: 500 13px/1.6 var(--font-body); color: var(--muted); text-align: center; }
+.hint { font: 500 14px/1.6 var(--font-body); color: var(--muted); text-align: center; }
 .ops { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 8px; }
 .ops .btn { min-height: 48px; padding: 8px 10px; font-size: 13px; flex-direction: column; gap: 4px; border-radius: 16px; }
-.live { display: grid; gap: var(--s2); font-size: 16px; }
+.live { display: grid; gap: 14px; font-size: 20px; }
+.live .res-label { font-size: 16px; }
 .live .res-track { height: 12px; }
 .live .res-total { font: 700 13px/1 var(--font-body); color: var(--muted); }
-.ask { background: #FFF4CC; border-radius: 20px; padding: 18px 20px; display: grid; gap: 6px; }
-.ask b { font: 800 13px/1 var(--font-title); color: #8A6A00; display: flex; align-items: center; gap: 6px; }
+.ask { display: grid; gap: 8px; }
+#askPanel:has(.hot) { background: var(--accent); }
+.ask b { font: 800 13px/1 var(--font-title); color: var(--sub); display: flex; align-items: center; gap: 6px; }
 .ask p { font: 700 19px/1.6 var(--font-voice); color: var(--main); }
-.ask.hot { box-shadow: 0 0 0 3px var(--accent); }
-.guide { display: grid; gap: 14px; font: 500 14px/1.75 var(--font-body); }
+.ask.hot b { color: var(--main); } .ask.hot p { font-size: 22px; }
+.guide { display: grid; gap: 14px; font: 500 15px/1.75 var(--font-body); }
 .guide dt { font: 700 13px/1 var(--font-body); color: var(--sub); display: flex; align-items: center; gap: 6px; margin-bottom: 4px; }
 .guide dd { margin: 0; color: var(--text); }
 .guide ul { margin: 0; padding-left: 1.2em; }
@@ -139,7 +164,8 @@ h2.sec { font: 800 22px/1.3 var(--font-title); color: var(--main); margin: 0 0 v
 .sum .items { display: grid; grid-template-columns: repeat(auto-fill, minmax(340px, 1fr)); gap: var(--s3); }
 .sitem { background: #fff; border-radius: 24px; box-shadow: var(--shadow); padding: 20px 22px; display: grid; gap: 12px; }
 .sitem.split { box-shadow: 0 0 0 3px var(--accent), var(--shadow); }
-.sitem h4 { font: 800 18px/1.4 var(--font-title); color: var(--main); }
+.sitem .tag { justify-self: start; }
+.sitem h4 { margin: 0; font: 800 18px/1.4 var(--font-title); color: var(--main); }
 .sitem .bars { display: grid; gap: 12px; font-size: 15px; }
 .sitem .res-track { height: 10px; }
 .sitem .res-total { font: 500 12px/1 var(--font-body); color: var(--muted); }
@@ -191,14 +217,15 @@ h2.sec { font: 800 22px/1.3 var(--font-title); color: var(--main); margin: 0 0 v
     <div class="run">
       <div id="left"></div>
       <aside class="side">
-        <div class="panel">
+        <div class="go">
           <button class="btn primary cta" id="cta" type="button"></button>
           <p class="hint" id="hint"></p>
-          <div class="ops" id="ops"></div>
+          <details id="opsBox"><summary>ほかの操作を開く</summary><div class="ops" id="ops"></div></details>
         </div>
+        <div class="scroll">
+        <div class="panel" id="livePanel" hidden><h3>いまの票数（司会者だけに見えます）</h3><div class="live" id="live"></div></div>
         <div class="panel" id="askPanel" hidden><div class="ask" id="askBox"></div></div>
-        <div class="panel" id="livePanel" hidden><h3>集計（司会者のみ）</h3><div class="live" id="live"></div></div>
-        <div class="panel" id="guidePanel" hidden><h3>講師用トークガイド（司会者のみ）</h3><dl class="guide" id="guide"></dl></div>
+        <div class="panel" id="guidePanel" hidden><h3>講師用トークガイド（司会者だけに見えます）</h3><dl class="guide" id="guide"></dl></div>
         <div class="panel">
           <h3>画面</h3>
           <div class="links"><a class="btn" id="lp" target="_blank" rel="noopener"></a><button class="btn" type="button" id="lq"></button></div>
@@ -207,6 +234,7 @@ h2.sec { font: 800 22px/1.3 var(--font-title); color: var(--main); margin: 0 0 v
           <button class="btn quiet" type="button" id="resetAll"></button>
         </div>
         <div class="panel" id="dev" hidden><h3>開発用</h3><button class="btn" type="button" data-cmd="devVotes">テスト投票を10件入れる</button></div>
+        </div>
       </aside>
     </div>
   </section>
@@ -218,7 +246,7 @@ h2.sec { font: 800 22px/1.3 var(--font-title); color: var(--main); margin: 0 0 v
 <div class="dlg" id="pv" role="dialog" aria-modal="true"><div class="box wide" id="pvBox"></div></div>
 
 <script type="module">
-import { fire, watchConnection, decryptSecrets, imgUrl, renderResults, esc, pageUrl, qrSvg } from './js/common.js';
+import { fire, watchConnection, decryptSecrets, imgUrl, renderResults, esc, pageUrl, qrSvg, figure, splitBar } from './js/common.js';
 import { icon } from './js/icons.js';
 const E = id => document.getElementById(id);
 const clean = o => JSON.parse(JSON.stringify(o));
@@ -226,9 +254,9 @@ const clean = o => JSON.parse(JSON.stringify(o));
 const STAGES = ['story', 'voting', 'closed', 'results', 'discuss', 'answer', 'improve'];
 const STEP_LABELS = ['状況説明', '問題提示', '投票', '結果発表', '意見交換', '正解発表', '改善例'];
 const CATS = [
-  { id: 'company', label: '会社編', target: '一般企業・管理職・新入社員向け', chars: ['kuroda', 'akai', 'aoki', 'mori'] },
-  { id: 'hospital', label: '病院編', target: '看護師・看護師長・医療従事者向け', chars: ['shiraishi', 'takahashi', 'koharu', 'ono'] },
-  { id: 'mix', label: 'ミックス編', target: 'すべての問題から自由に選択', chars: ['kuroda', 'aoki', 'koharu', 'takahashi'] }
+  { id: 'company', label: '会社編', target: '一般企業・管理職・新入社員向け', chars: ['佐藤課長', '田中部長', '山田さん'] },
+  { id: 'hospital', label: '病院編', target: '看護師・看護師長・医療従事者向け', chars: ['小林さん', '山本師長', '高橋さん'] },
+  { id: 'mix', label: 'ミックス編', target: 'すべての問題から自由に選択', chars: ['山田さん', '高橋さん', '小林さん'] }
 ];
 
 let bank, Q, f, list = [];
@@ -310,7 +338,7 @@ function publicView() {
   return Object.assign(base, {
     phase: 'question', view: ctrl.view || 'slide', slide: ctrl.slide || 0, stage: STAGES[st], stageNo: st, revealSeq: ctrl.revealSeq || 0,
     q: {
-      id: q.id, number: q.number, category: catLabel(q.category), title: q.title, format: q.format,
+      id: q.id, number: q.number, category: catLabel(q.category), title: q.title, format: q.format, characters: q.characters || [],
       question: q.question, choices: q.choices, slideCount: q.slides.length,
       slides: q.slides.map((s, i) => slidePub(q, s, i)),
       answer: st >= 5 ? q.answer : undefined,
@@ -382,7 +410,7 @@ function renderSelect() {
     E('cats').dataset.cat = ctrl.cat;
     E('cats').innerHTML = CATS.map(c => {
       const n = c.id === 'mix' ? list.length : list.filter(id => Q.get(id).category === c.id).length;
-      return `<button class="cat ${c.id} ${ctrl.cat === c.id ? 'on' : ''}" type="button" data-cmd="cat" data-id="${c.id}"><div class="art">${c.chars.map(k => `<img src="images/chars/${k}.webp" alt="">`).join('')}</div><div class="tx"><h3>${c.label}</h3><p>${c.target}</p></div><span class="cnt">${n}問</span></button>`;
+      return `<button class="cat ${c.id} ${ctrl.cat === c.id ? 'on' : ''}" type="button" data-cmd="cat" data-id="${c.id}"><div class="art" aria-hidden="true">${c.chars.map(k => figure(k, false)).join('')}</div><div class="tx"><h3>${c.label}</h3><p class="kz">${c.target}</p><span class="cnt">${n}<small>問</small></span></div></button>`;
     }).join('');
   }
   E('qlistTitle').textContent = `今日の出題順（${catLabel(ctrl.cat)}）`;
@@ -442,17 +470,18 @@ function renderRun(pub) {
   if (pub.phase !== 'question') {
     const msg = pub.phase === 'summary' ? ['振り返りを表示中', 'スクリーンに今日の振り返りと、パワハラの3つの判断基準が出ています。'] : ['待機画面を表示中', 'スクリーンにはタイトルと参加用QRコードが出ています。「問題を選ぶ」から出題する問題を選んでください。'];
     E('left').innerHTML = `<div class="empty"><h2>${msg[0]}</h2><p>${msg[1]}</p></div>`; E('left').dataset.sig = '';
-    E('ops').innerHTML = ''; E('livePanel').hidden = true; E('guidePanel').hidden = true; E('askPanel').hidden = true;
+    E('opsBox').hidden = true; E('livePanel').hidden = true; E('guidePanel').hidden = true; E('askPanel').hidden = true;
     return;
   }
+  E('opsBox').hidden = false;
   const q = Q.get(ctrl.current), st = stageOf(q.id), cur = q.slides[ctrl.slide], view = ctrl.view;
   const un = i => unlocked(q, i);
   let pv;
-  if (view === 'title') pv = `<div class="titlecard"><b>${esc(catLabel(q.category))}　第${q.number}問</b><h4>${esc(q.title)}</h4></div>`;
+  if (view === 'title') pv = `<div class="titlecard"><div class="x"><b>${esc(catLabel(q.category))}　第${q.number}問</b><h4 class="kz">${esc(q.title)}</h4></div><div class="cast">${(q.characters || []).map(x => figure(x, false)).join('')}</div></div>`;
   else if (view === 'results') pv = `<div class="resv"><h3>みんなの回答</h3><div class="bars" id="pbars"></div></div>`;
-  else if (cur.missing) { const ph = cur.placeholder || { heading: cur.step, lines: [] }; pv = `<div class="ph"><span class="badge">画像未登録（文字で代替表示中）</span><h4>${esc(ph.heading)}</h4><ul>${ph.lines.map(l => `<li>${esc(l)}</li>`).join('')}</ul></div>`; }
+  else if (cur.missing) { const ph = cur.placeholder || { heading: cur.step, lines: [] }; pv = `<div class="ph"><div class="h"><span class="badge">画像未登録（文字で表示中）</span><h4 class="kz">${esc(ph.heading)}</h4></div><ul>${ph.lines.map(l => `<li>${esc(l)}</li>`).join('')}</ul></div>`; }
   else if (cur.src) pv = imgTag(q, ctrl.slide);
-  else pv = `<div class="ph"><h4>${esc(cur.step)}</h4><ul><li>${esc(cur.role === 'question' ? q.question : cur.role === 'answer' ? q.explanation : cur.text || '')}</li></ul></div>`;
+  else pv = `<div class="ph"><div class="h"><h4>${esc(cur.step)}</h4></div><ul><li>${esc(cur.role === 'question' ? q.question : cur.role === 'answer' ? q.explanation : cur.text || '')}</li></ul></div>`;
   const stepNow = view === 'title' ? -1 : st === 0 ? (ctrl.slide >= idxOf(q, 'question') ? 1 : 0) : st <= 2 ? 2 : st === 3 ? 3 : st === 4 ? 4 : st === 5 ? 5 : 6;
   const where = view === 'title' ? 'スクリーンに問題のタイトルを表示中' : view === 'results' ? 'スクリーンに「みんなの回答」を表示中' : `スクリーンに表示中　${ctrl.slide + 1} / ${q.slides.length}　${esc(cur.step || '')}${cur.missing ? '（画像未登録）' : ''}`;
   const sig = [q.id, ctrl.slide, view, st].join(':');
@@ -460,14 +489,14 @@ function renderRun(pub) {
     E('left').dataset.sig = sig;
     E('left').innerHTML = `
     <div class="qline"><span class="qno">第${q.number}問</span><h1 class="qtitle kz">${esc(q.title)}</h1><span class="qcat">${esc(catLabel(q.category))}</span></div>
+    <ol class="steps">${STEP_LABELS.map((n, i) => `<li class="${i < stepNow ? 'done' : i === stepNow ? 'now' : ''}"><i></i>${n}</li>`).join('')}</ol>
     <div class="preview">${pv}</div>
     <div class="nav">
       <button class="btn" type="button" data-cmd="prev" ${ctrl.slide === 0 && view === 'slide' ? 'disabled' : ''}>${icon('chevron-left')}前の画像へ</button>
       <span class="where">${where}</span>
       <button class="btn" type="button" data-cmd="next" ${view !== 'title' && (ctrl.slide + 1 >= q.slides.length || !un(ctrl.slide + 1)) ? 'disabled' : ''}>次の画像へ${icon('chevron-right')}</button>
     </div>
-    <div class="thumbs">${q.slides.map((s, i) => `<button class="thumb ${i === ctrl.slide && view === 'slide' ? 'on' : ''}" type="button" data-cmd="goto" data-slide="${i}" ${un(i) ? '' : 'disabled'} aria-label="${i + 1}枚目 ${esc(s.step)}">${imgTag(q, i)}${un(i) ? '' : `<span class="lk">${icon('lock')}</span>`}<span class="n">${String(i + 1).padStart(2, '0')}</span></button>`).join('')}</div>
-    <ol class="steps">${STEP_LABELS.map((n, i) => `<li class="${i < stepNow ? 'done' : i === stepNow ? 'now' : ''}"><i></i>${n}</li>`).join('')}</ol>`;
+    <div class="thumbs">${q.slides.map((s, i) => `<button class="thumb ${i === ctrl.slide && view === 'slide' ? 'on' : ''}" type="button" data-cmd="goto" data-slide="${i}" ${un(i) ? '' : 'disabled'} aria-label="${i + 1}枚目 ${esc(s.step)}">${imgTag(q, i)}${un(i) ? '' : `<span class="lk">${icon('lock')}</span>`}<span class="n">${String(i + 1).padStart(2, '0')}</span></button>`).join('')}</div>`;
     fillImgs(E('left'));
   }
   if (view === 'results') renderResults(E('pbars'), q, tally(q), st >= 5 ? q.answer : undefined, q.id + 'pv');
@@ -504,9 +533,8 @@ function renderSummary() {
   const html = `
     <div class="qhead"><h2 class="sec">今日の振り返り</h2><button class="btn ${ctrl.view === 'summary' ? '' : 'primary'}" type="button" data-cmd="summary">${icon('monitor')}${ctrl.view === 'summary' ? 'スクリーンに表示中' : 'スクリーンに振り返りを表示'}</button></div>
     <p class="sub">実施した問題：${d.items.length}問。個人の回答や正解率は表示しません。</p>
-    <div class="items">${d.items.map(it => `<div class="sitem ${d.mostSplit === it.id ? 'split' : ''}"><span class="tag ${d.mostSplit === it.id ? 'now' : ''}">${d.mostSplit === it.id ? '最も意見が分かれた問題' : esc(it.category)}</span><h4>第${it.number}問　${esc(it.title)}</h4><div class="bars" data-sum="${esc(it.id)}"></div>${it.learningPoint ? `<p class="lp">${esc(it.learningPoint)}</p>` : ''}</div>`).join('') || '<p class="sub">まだ結果を発表した問題がありません。</p>'}</div>`;
+    <div class="items">${d.items.map(it => `<div class="sitem ${d.mostSplit === it.id ? 'split' : ''}"><span class="tag ${d.mostSplit === it.id ? 'now' : ''}">${d.mostSplit === it.id ? '最も意見が分かれた問題' : esc(it.category)}</span><h4>第${it.number}問　${esc(it.title)}</h4>${splitBar(it, it.results, it.answer)}${it.learningPoint ? `<p class="lp">${esc(it.learningPoint)}</p>` : ''}</div>`).join('') || '<p class="sub">まだ結果を発表した問題がありません。</p>'}</div>`;
   if (E('sum').dataset.h !== html) { E('sum').dataset.h = html; E('sum').innerHTML = html; }
-  d.items.forEach(it => { const b = E('sum').querySelector(`[data-sum="${CSS.escape(it.id)}"]`); if (b) renderResults(b, it, it.results, it.answer, 'sum' + it.id); });
 }
 
 let qrDone = '';
