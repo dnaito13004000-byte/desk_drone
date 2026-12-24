@@ -21,7 +21,8 @@ def render(art,artbox,kind,rank,color,name,out):
     t=Image.new('L',(W,H));r=Image.new('L',(W,H))
     if kind==0:text(t,name,F+'/ShipporiMinchoB1-ExtraBold.ttf',(34,611,523,74),60,bold=1.2)
     else:text(t,name,F+'/ShipporiMinchoB1-ExtraBold.ttf',(34,612,523,72),52,bold=.8,sp=.02)
-    text(r,rank,F+'/Cinzel%5Bwght%5D.ttf',(28,28,52,52) if kind==0 else (24,24,52,52),{'SR':42 if kind==0 else 30}.get(rank,50 if kind==0 else 32),bold=2.2)
+    text(r,rank,F+'/Cinzel%5Bwght%5D.ttf',(CW-50-29,50-29,58,58),{'SR':44,'R':44}.get(rank,40),bold=2.4)
+    if kind==0:text(r,'神',F+'/ShipporiMinchoB1-ExtraBold.ttf',(50-29,50-29,58,58),50 if rank=='SR' else 44,bold=.8)
     p='/tmp/f/%d'%os.getpid()
     with open(p+'.in','wb') as f:f.write(struct.pack('6i',1,W,H,kind,RK[rank],COL[color]));f.write(cv.tobytes());f.write(t.tobytes());f.write(r.tobytes())
     subprocess.check_call([BIN,p+'.in',p+'.out']);d=open(p+'.out','rb').read();n=W*H*3

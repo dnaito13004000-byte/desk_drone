@@ -47,7 +47,7 @@ const tpl=(t,v)=>String(t).replace(/\{(\w+)\}/g,(m,k)=>v[k]!=null?v[k]:m);
 function stageOf(id,st){return GOD_CARDS[id].stages[st]}
 function stageText(id,st){let s=stageOf(id,st);return tpl(s.text,{...s.fx,cost:s.cost})}
 function ruleText(st){return tpl(STAGE_RULE[st],st===0?ASCEND.evolve:ASCEND.awaken)}
-const CARD_V='?v=c1'; // カード絵を焼き直したら上げる（tools/cardframe）
+const CARD_V='?v=c2'; // カード絵を焼き直したら上げる（tools/cardframe）
 function cardImg(id,st){return 'cards/'+GOD_CARDS[id].key+'/'+STAGE_FILES[st]+CARD_V}
 function pct(b){let [W,H]=CARD_LAYOUT.canvasPx;return 'left:'+(b[0]/W*100)+'%;top:'+(b[1]/H*100)+'%;width:'+(b[2]/W*100)+'%;height:'+(b[3]/H*100)+'%'}
 // 主神カード1枚。live＝対戦中の値（攻撃力・現在/最大体力）
@@ -57,7 +57,7 @@ function gcard(id,st,live,cls='',short=false){let s=stageOf(id,st),VL=VESSEL_LAY
  +statIcon('atk',atk,weak,null,VL&&VL.outer)
  +statIcon('hp',live?Math.max(0,live.hp):s.hp,false,live?live.max:null,VL&&VL.outer)
  +'<span class="gb eff" data-k="effect" style="'+pct(B.effect)+'"><i class="fit ml">'+(short?s.skill+(s.cost&&!s.fx.wall?'（神力'+s.cost+'）':''):stageText(id,st))+'</i></span>'
- +'<span class="gb evo" data-k="evolution" style="'+pct(B.evolution)+'"><i class="fit one" data-r=".9">'+ruleText(st)+'</i></span></span>'}
+ +'<span class="gb evo" data-k="evolution" style="'+pct(B.evolution)+'"><i class="fit one" data-r=".9">'+ruleText(st)+'</i></span>'+(st===2||st===4?'<i class="holo"></i>':'')+'</span>'}
 function placeBoxes(gc){let B=CARD_LAYOUT.safeTextBoundsPx;gc.querySelectorAll('.gb').forEach(b=>{if(B[b.dataset.k])b.setAttribute('style',pct(B[b.dataset.k]))})}
 // 文字を安全範囲に収める：箱の高さから始めて、はみ出す間は小さくする
 // ---- 効果文の改行：1〜3行のうち、枠をいちばん大きな文字で埋められる分け方を選ぶ ----
@@ -118,7 +118,7 @@ function closeGodDetail(){document.querySelectorAll('.gdetail').forEach(x=>x.rem
 // ==== 全カード共通の表示（主神・しもべ・奇跡）====
 // 主神は器つき画像＋重ね表示。しもべと奇跡は、主神カードと同じ配置（layout.json の帯・プレート）で枠をコードが描く。
 // 名前・数値・文はすべてここで描く（イラストの中に文字は入れない）。
-const FRAME_PX={art:[14,14,563,586],badge:[18,18,70,70],nameBand:[10,598,571,94],nameText:[48,612,495,66],panel:[8,692,575,187]};
+const FRAME_PX={art:[14,14,563,586],badge:[15,15,70,70],nameBand:[10,598,571,94],nameText:[48,612,495,66],panel:[8,692,575,187]};
 const RANK_STAGE={N:0,U:0,R:1,SR:2};   // パックの主神カードはレア度に合う形態の絵で出す
 // 高画質版（AIで拡大した dist/art/hd/）。無ければ元の画像
 function hdArt(k){let m=/^g(\d+)$/.exec(k);if(m)return +m[1]<12?'art/hd/p'+m[1]+'.webp':portraits[+m[1]];if(['rain','bolt','guard','draw'].includes(k))return 'art/hd/'+k+'.webp';if(SPELL_ART[k])return SPELL_ART[k];return art(k)}
@@ -289,18 +289,19 @@ function colorOf(k){if(EXP_CARDS[k])return EXP_CARDS[k].color;if(typeof k==='num
 function colorChip(k){let c=colorOf(k);return '<i class="colchip c-'+(COLORS.indexOf(c)+1)+'">'+(c||'色なし')+'</i>'}
 function cardCost(k){if(EXP_CARDS[k])return EXP_CARDS[k].cost;if(typeof k==='number')return (typeof ALLY_COST!=='undefined'&&ALLY_COST[k])||1;return moves[k]?moves[k][1]:1}
 // 拡張カードの表示：完成カード絵＋剣・ハートの器に数字（しもべ）＋効果帯に全文＋細帯にコスト
+const cardColorName=k=>{try{return colorOf(typeof k==='number'?'g'+k:k)||colorOf(k)||''}catch(e){return ''}},bandText=(c,ally)=>(c&&c!=='なし'&&c!=='色なし'?c:'色なし')+'の'+(ally?'しもべ':'呪文');
 function expCard(k,o={}){let e=EXP_CARDS[k],B=CARD_LAYOUT.safeTextBoundsPx,ally=e.kind==='ally';
  return '<span class="gc uc uc-exp '+(ally?'uc-ally':'uc-spell')+' r-'+e.r+' '+(o.cls||'')+'" data-k="'+k+'"><img src="cards/expansion/'+k+'.webp'+CARD_V+'" alt="'+e.name+'" draggable="false"'+(window.__lazyImg?' loading="lazy"':'')+'>'+rubyBand(e.name)
  +(ally?(o.live?statIcon('atk',o.live.atk,o.live.weak)+statIcon('hp',Math.max(0,o.live.hp),false,o.live.max):statIcon('atk',e.atk)+statIcon('hp',e.hp)):'')
- +'<span class="gb evo" data-k="evolution" style="'+pct(B.evolution)+'"><i class="fit one" data-r=".9">コスト'+e.cost+'</i></span>'
+ +'<span class="gb evo" data-k="evolution" style="'+pct(B.evolution)+'"><i class="fit one" data-r=".9">'+bandText(e.color,ally)+'</i></span>'
  +'<span class="gb eff" data-k="effect" style="'+pct(B.effect)+'"><i class="fit ml">'+e.text+'</i></span>'
- +(o.showCost?costBadge(o):'')+'</span>'}
+ +costBadge({cantPay:o.cantPay,cost:o.cost!=null?o.cost:e.cost})+'</span>'}
 function allyCard(id,o={}){let B=CARD_LAYOUT.safeTextBoundsPx,n=titles[id]+' '+names[id],g=allyStats(id)||[0,0],L=o.live;
  return '<span class="gc uc uc-exp uc-ally r-'+cardRarity(id)+' '+(o.cls||'')+'" data-k="'+id+'"><img src="cards/expansion/g'+id+'.webp'+CARD_V+'" alt="'+n+'" draggable="false"'+(window.__lazyImg?' loading="lazy"':'')+'>'+rubyBand(n)
  +(L?statIcon('atk',L.atk,L.weak)+statIcon('hp',Math.max(0,L.hp),false,L.max):statIcon('atk',g[0])+statIcon('hp',g[1]))
- +'<span class="gb evo" data-k="evolution" style="'+pct(B.evolution)+'"><i class="fit one" data-r=".9">コスト'+cardCost(id)+'</i></span>'
+ +'<span class="gb evo" data-k="evolution" style="'+pct(B.evolution)+'"><i class="fit one" data-r=".9">'+bandText(cardColorName(id),true)+'</i></span>'
  +'<span class="gb eff" data-k="effect" style="'+pct(B.effect)+'"><i class="fit ml">'+cardShort(id)+'</i></span>'
- +(o.showCost?costBadge(o):'')+'</span>'}
+ +costBadge({cantPay:o.cantPay,cost:o.cost!=null?o.cost:cardCost(id)})+'</span>'}
 function expInfo(k){closeGodDetail();let e=EXP_CARDS[k],ally=e.kind==='ally';
  let d=document.createElement('div');d.className='gdetail tdetail';d.setAttribute('role','dialog');d.setAttribute('aria-label',e.name+'の詳細');
  d.innerHTML='<div class="gd-in">'+expCard(k,{cls:'big'})+'<div class="gd-text"><p class="gd-rank">'+(ally?'しもべ':'呪文')+' ／ '+e.color+' ／ コスト'+e.cost+' ／ '+e.r+'</p>'+rubyP(e.name)+'<h3>'+e.name+'</h3>'
@@ -314,9 +315,9 @@ TERMS.push(['スレイヤー','バトルのあと、バトルした相手のし�
 const STARTER_ART={rain:'amagoi',sun:'kumobarai',bolt:'shourai',guard:'shugo',draw:'shintaku',seed:'tanemaki',mirror:'kakusei_kagami',scroll:'shini_keishou'};
 function starterCard(k,o={}){let B=CARD_LAYOUT.safeTextBoundsPx,t=CARD_TABLE[k]||{},cost=o.cost!=null?o.cost:(typeof costOf==='function'?costOf(k):1);
  return '<span class="gc uc uc-exp uc-spell r-'+(t.r||'N')+' '+(o.cls||'')+'" data-k="'+k+'"><img src="cards/starter/'+STARTER_ART[k]+'.webp'+CARD_V+'" alt="'+spellName(k)+'" draggable="false"'+(window.__lazyImg?' loading="lazy"':'')+'>'+rubyBand(spellName(k))
- +'<span class="gb evo" data-k="evolution" style="'+pct(B.evolution)+'"><i class="fit one" data-r=".9">コスト'+cost+'</i></span>'
+ +'<span class="gb evo" data-k="evolution" style="'+pct(B.evolution)+'"><i class="fit one" data-r=".9">'+bandText(cardColorName(k),false)+'</i></span>'
  +'<span class="gb eff" data-k="effect" style="'+pct(B.effect)+'"><i class="fit ml">'+(t.full||cardShort(k))+'</i></span>'
- +(o.showCost?costBadge(Object.assign({},o,{cost})):'')+'</span>'}
+ +costBadge({cantPay:o.cantPay,cost})+'</span>'}
 
 // ---- しもべの数値（表示用）：対戦用の gods に無いしもべ（まだ対戦デッキに入らない later 扱い）も、正本で確定した数値は図鑑・詳細に出す ----
 // 対戦用の gods には入れない（入れると対戦デッキ・AIの標準デッキに入り、バランス測定の前提が変わるため）

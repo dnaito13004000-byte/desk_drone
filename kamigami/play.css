@@ -225,3 +225,26 @@ canvas.g3{display:block}
 .gc .gleam{position:absolute;inset:0;z-index:12;pointer-events:none;opacity:0;transition:opacity .25s;border-radius:inherit;mix-blend-mode:soft-light;background:radial-gradient(circle at var(--gx,50%) var(--gy,50%),#fff 0,#ffffff8c 16%,#fff0 46%),linear-gradient(115deg,#fff0 calc(var(--gx,50%) - 16%),#ffffffa6 var(--gx,50%),#fff0 calc(var(--gx,50%) + 16%))}
 .gc .gstat,.gc .gstat.hp,.gc .gstat.atk{background:none!important;border:0!important;box-shadow:none!important}
 .p10screen .res-cell .gc::before{display:none!important}
+/* 2026-12-24 左上＝コスト、右上＝レア度（全カード共通。主神はコストがないので左上は「神」の章） */
+.gc>.uc-badge{display:grid;background:none;border:0;box-shadow:none;transform:none;border-radius:0;clip-path:polygon(50% 0,100% 50%,50% 100%,0 50%)}
+.gc>.uc-badge b{transform:none;text-shadow:0 0 3px #001,0 1px 2px #001,0 2px 5px #001;font-size:58cqh!important}
+.gc>.uc-badge.nopay{background:#3a3a3ad9;filter:none}
+.gc[data-st]>.uc-badge,.arena.duel .spell .gc>.uc-badge{clip-path:none;background:radial-gradient(circle at 40% 35%,#2f7fe0,#0a1f58 72%);border:2px solid #e8c060;border-radius:14%;box-shadow:0 2px 4px #000a;transform:rotate(45deg) scale(.82)}
+.gc[data-st]>.uc-badge b,.arena.duel .spell .gc>.uc-badge b{transform:rotate(-45deg)}
+.arena.duel .spell .gc>.uc-badge{transform:translate(30%,30%) rotate(45deg) scale(2)}
+.gc[data-st]>.uc-badge.nopay,.arena.duel .spell .gc>.uc-badge.nopay{background:radial-gradient(circle at 40% 35%,#6a6a6a,#2a2a2a 70%);border-color:#8a8a8a}
+.arena.duel.v2 .unit .gc:not([data-st])>.uc-badge{display:grid!important;transform:none!important}
+.gc[data-st]::before{display:none!important}
+.res-cell .new{right:auto;left:50%;transform:translateX(-50%)}
+.res-cell .gc::before{display:none!important}
+/* SR：虹の箔が流れ、星がまたたき、縁が光る（揺れや跳ねはなし）。動くのは大きく見ているときだけ */
+.gc .holo{position:absolute;inset:0;z-index:7;pointer-events:none;border-radius:3.6%/2.4%;box-shadow:0 0 5px #ffd76acc,0 0 12px #ff6ad580}
+.gc .holo::before,.gc .holo::after{content:none;position:absolute;left:2.6%;right:2.6%;top:1.8%;height:66%;pointer-events:none}
+:is(.gdetail,.tapview .tv-card,.al-zoom,.hz-card,.ar-card,.rv-stage) .gc .holo{box-shadow:0 0 0 1px #ffe9a8,0 0 16px #ffd76acc,0 0 34px #ff6ad599,0 0 56px #6ab8ff66}
+:is(.gdetail,.tapview .tv-card,.al-zoom,.hz-card,.ar-card,.rv-stage) .gc .holo::before{content:'';mix-blend-mode:color-dodge;opacity:.3;background:linear-gradient(115deg,#0000 18%,#ff3f8f66 30%,#ffc93f80 38%,#5dff9a66 45%,#4ab4ff80 52%,#b45dff66 60%,#0000 72%) 0 0/260% 100%;animation:holoFlow 5.5s linear infinite}
+:is(.gdetail,.tapview .tv-card,.al-zoom,.hz-card,.ar-card,.rv-stage) .gc .holo::after{content:'';mix-blend-mode:screen;background:
+ radial-gradient(circle,#fff 0,#ffe9a8aa 22%,#0000 60%) 12% 34%/7% 5% no-repeat,radial-gradient(circle,#fff 0,#ffc0ecaa 22%,#0000 60%) 88% 26%/6% 4.4% no-repeat,radial-gradient(circle,#fff 0,#bfe4ffaa 22%,#0000 60%) 93% 70%/8% 5.6% no-repeat,radial-gradient(circle,#fff 0,#ffe9a8aa 22%,#0000 60%) 8% 78%/6% 4.4% no-repeat,radial-gradient(circle,#fff 0,#e2c4ffaa 22%,#0000 60%) 36% 7%/5% 3.6% no-repeat,radial-gradient(circle,#fff 0,#ffe9a8aa 22%,#0000 60%) 66% 94%/6% 4.4% no-repeat;animation:holoStar 2.8s ease-in-out infinite alternate}
+@keyframes holoFlow{from{background-position:130% 0}to{background-position:-30% 0}}@keyframes holoStar{from{opacity:.15}to{opacity:1}}
+@media (prefers-reduced-motion:reduce){.gc .holo::before,.gc .holo::after{animation:none!important}}
+.arena.duel .gc.uc>.uc-badge b,.arena.duel .spell .gc>.uc-badge b{font-size:82cqh!important}.arena.duel.v2 .unit .gc>.uc-badge b{font-size:70cqh!important}
+.arena.duel .spell .gc>.uc-badge{border-width:1px}

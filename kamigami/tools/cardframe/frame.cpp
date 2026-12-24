@@ -15,7 +15,7 @@ static V operator+(V a,V b){return V(a.x+b.x,a.y+b.y,a.z+b.z);} static V operato
 static F dot(V a,V b){return a.x*b.x+a.y*b.y+a.z*b.z;} static V norm(V a){F l=sqrtf(dot(a,a))+1e-9f;return a*(1/l);}
 static F cl(F x,F a=0,F b=1){return x<a?a:x>b?b:x;} static F ss(F a,F b,F x){x=cl((x-a)/(b-a));return x*x*(3-2*x);} static V mix(V a,V b,F t){return a*(1-t)+b*t;} static F mixf(F a,F b,F t){return a+(b-a)*t;}
 const F CW=591,CH=887; int W,H; F S;
-enum{ART,METAL,METAL2,ENAMEL,SLAB,WELL,STEEL,RUBY,GEM,TEXT};
+enum{ART,METAL,METAL2,ENAMEL,SLAB,WELL,STEEL,RUBY,GEM,TEXT,SAPH};
 Img h; vector<unsigned char> mat; Img tone; // tone: 材質ごとの補助値
 static unsigned hs(int x,int y){unsigned n=x*374761393u+y*668265263u;n=(n^(n>>13))*1274126177u;return n^(n>>16);} static F rnd(int x,int y){return (hs(x,y)&0xffff)/65535.f;}
 static F noise(F x,F y){int i=floorf(x),j=floorf(y);F u=x-i,v=y-j;u=u*u*(3-2*u);v=v*v*(3-2*v);return mixf(mixf(rnd(i,j),rnd(i+1,j),u),mixf(rnd(i,j+1),rnd(i+1,j+1),u),v);}
@@ -96,19 +96,37 @@ int main(int c,char**a){FILE*f=fopen(a[1],"rb");Head q;if(!f||fread(&q,sizeof q,
    vector<P> v={G(92,1.5f,.8f),G(74,2,2.0f),G(54,2.5f,3.2f)};F cx=36,cy=17,R0=14.5f;int NN=46;for(int i=0;i<=NN;i++){F t=i/(F)NN,an=-1.5708f-t*1.35f*6.2832f,r=R0*powf(.17f,t);v.push_back(G(cx+r*cosf(an),cy+r*sinf(an),3.7f*(1-.5f*t)));}tube(v,7.5f,METAL,1.25f);
    if(R>=1||hero){vector<P> w={G(66,4,1.2f),G(62,12,2.2f)};for(int i=0;i<=30;i++){F t=i/30.f,an=-1.9f-t*1.1f*6.2832f+3.14f*0,r=7.5f*powf(.2f,t);w.push_back(G(60+r*cosf(an+1.2f),17+r*sinf(an+1.2f),2.3f*(1-.5f*t)));}tube(w,6.6f,METAL,1.2f);}}
   P b=X(12,12);ball(b.x,b.y,(R>=2||hero?8.2f:6.2f)*k,8,(R>=2||hero)?GEM:METAL,1.05f);if(R>=2||hero)each(b.x-14*k,b.y-14*k,b.x+14*k,b.y+14*k,[&](int i,F x,F y){F d=hypotf(x-b.x,y-b.y)/k;if(d>8.0f&&d<12){F u=(d-10)/2;put(i,8+sqrtf(max(0.f,1-u*u))*3.4f,METAL);}});};
- F ck=hero?1.0f:(R>=2?.86f:.7f);corner(AX1+4,AY0-4,-1,1,ck);corner(AX0-4,AY1+2,1,-1,ck*.92f);corner(AX1+4,AY1+2,-1,-1,ck*.92f);corner(AX0-4,CH-AX0+4,1,-1,.42f);corner(AX1+4,CH-AX0+4,-1,-1,.42f);
- // 6) レア度の章（左上）
- {F x0=hero?54:50,y0=x0;each(0,0,130,130,[&](int i,F x,F y){F d=hero?hypotf(x-x0,y-y0)-51:(fabsf(x-x0)+fabsf(y-y0)-52)*.7071f;if(d>0)return;d=-d;if(d<5.6f){F u=(d-2.8f)/2.8f;setp(i,11+sqrtf(max(0.f,1-u*u))*5.4f,METAL);if(hero){F an=atan2f(y-y0,x-x0)*24/3.14159f;h[i]+=1.1f*fabsf(sinf(an*1.5708f));}}
-    else if(d<7.6f)setp(i,10.4f,METAL2);else setp(i,10.2f+ss(0,20,d-7.6f)*2.4f,ENAMEL,d);});}
+ bool sr=R==3;F ck=sr?1.42f:hero?1.0f:(R>=2?.86f:.7f);corner(AX1+4,AY0-4,-1,1,sr?1.75f:R>=2?1.35f:1.15f);if(hero)corner(AX0-4,AY0-4,1,1,sr?1.5f:R>=2?1.15f:1.f);corner(AX0-4,AY1+2,1,-1,sr?1.25f:ck*.92f);corner(AX1+4,AY1+2,-1,-1,sr?1.25f:ck*.92f);corner(AX0-4,CH-AX0+4,1,-1,.42f);corner(AX1+4,CH-AX0+4,-1,-1,.42f);
+ // 5b) SRだけの盛り：頂の宝冠、左右の飾り、名前の板の翼、縁の色石
+ if(sr){auto jewel=[&](F x,F y,F r,F t){ball(x,y,r,9,GEM,1.05f,t);each(x-r-5,y-r-5,x+r+5,y+r+5,[&](int i,F X,F Y){F d=hypotf(X-x,Y-y)-r;if(d>-.4f&&d<4){F u=(d-1.8f)/2.2f;put(i,9+sqrtf(max(0.f,1-u*u))*3.6f,METAL);}});};
+  auto cut=[&](F x,F y,F rx,F ry,F t){each(x-rx-6,y-ry-6,x+rx+6,y+ry+6,[&](int i,F X,F Y){F u=fabsf(X-x)/rx,v=fabsf(Y-y)/ry,d=(u+v-1)*min(rx,ry)*.8f;if(d<0)put(i,10+min(5.f,-d*.75f)+(u<v*.5f?.5f:0),GEM,t);else if(d<4.2f){F q=(d-2.1f)/2.1f;put(i,9+sqrtf(max(0.f,1-q*q))*3.8f,METAL);}});};
+  // 羽根：根元から弧を描いて先細り
+  auto wing=[&](F x,F y,F dx,F dy,F len,int nf,F spread){for(int n=0;n<nf;n++){F q=n/(F)max(1,nf-1),L=len*(1-.17f*n),an=atan2f(dy,dx)+spread*(q);vector<P> v;for(int i=0;i<=18;i++){F t=i/18.f,b=an-spread*.55f*t*(1-.3f*q);v.push_back({x+cosf(b)*L*t,y+sinf(b)*L*t,(4.6f-1.0f*q)*sinf(3.1416f*(.16f+.84f*t))+.5f});}tube(v,8.2f+.5f*n,n&1?METAL2:METAL,1.2f);}};
+  F cx=CW/2;
+  wing(cx+12,24,1,-.06f,118,4,.62f);wing(cx-12,24,-1,-.06f,118,4,-.62f);cut(cx,34,17,27,.93f);jewel(cx-31,30,6.5f,.55f);jewel(cx+31,30,6.5f,.55f);
+  for(int k=-1;k<=1;k+=2){F x=k<0?13:CW-13;for(int v=-1;v<=1;v+=2){auto w=swirl(x-k*17,300+v*52,13,k<0?3.14f:0,(F)(v*k),1.2f,3.6f,{{x,300+v*14.f,2.4f},{x-k*2,300+v*30.f,3.6f}});tube(w,8.4f,METAL,1.25f);wing(x-k*2,300+v*10,-k*.5f,v,66,2,k*v*.5f);}cut(x-k*4,300,11,21,k<0?.60f:.60f);
+   F px=k<0?22:CW-22;cut(px,648,13,24,k<0?.93f:.93f);wing(px,620,-k*.35f,-1,58,3,-k*.6f);
+   for(F y:{140.f,205.f,395.f,470.f,700.f,742.f})if(y!=700.f||1)ball(k<0?9.f:CW-9.f,y,4.6f,8,GEM,1.f,fmodf(.05f+y*.0017f,1.f)+.001f);}
+  wing(cx+10,872,1,.0f,92,3,-.42f);wing(cx-10,872,-1,.0f,92,3,.42f);cut(cx,870,20,11,.60f);
+ }
+ // 6) 左上：コストの宝石（主神はコストがないので付けない）
+ if(hero){F x0=50,y0=50,r0=sr?48:43;if(R>=2)each(0,0,150,150,[&](int i,F x,F y){F d=hypotf(x-x0,y-y0),an=atan2f(y-y0,x-x0),n=sr?16:12,w=fabsf(fmodf(an/6.2832f*n+n*2,1.f)-.5f)*2;bool big=((int)floorf(an/6.2832f*n+n*2))&1;F lim=r0+(sr?(big?20:12):8)*(1-w);if(d<lim&&d>r0-3)put(i,8.5f+(1-w)*3.4f,big?METAL:METAL2);});
+  each(0,0,120,120,[&](int i,F x,F y){F d=r0-hypotf(x-x0,y-y0);if(d<0)return;if(d<5.6f){F u=(d-2.8f)/2.8f;setp(i,12+sqrtf(max(0.f,1-u*u))*5.4f,METAL);}else if(d<7.4f)setp(i,11.4f,METAL2);else setp(i,11.0f+ss(0,20,d-7.4f)*2.4f,ENAMEL,d);});}
+ if(!hero){F x0=50,y0=50;each(0,0,130,130,[&](int i,F x,F y){F d=(fabsf(x-x0)+fabsf(y-y0)-52)*.7071f;if(d>0)return;d=-d;if(d<5.6f){F u=(d-2.8f)/2.8f;setp(i,11+sqrtf(max(0.f,1-u*u))*5.4f,METAL);}
+   else if(d<7.0f)setp(i,10.4f,METAL2);else{F t=cl((d-7)/15);setp(i,10.f+sqrtf(max(0.f,1-(1-t)*(1-t)))*7,SAPH,d-7);}});}
+ // 6b) 右上：レア度の章（全カード同じ場所・同じ形。レア度が上がるほど大きく豪華に）
+ {F x0=CW-50,y0=50,r0=R==3?47:R==2?41:38;if(R>=2)each(x0-90,y0-90,CW,y0+90,[&](int i,F x,F y){F d=hypotf(x-x0,y-y0),an=atan2f(y-y0,x-x0),n=R==3?16:12,w=fabsf(fmodf(an/6.2832f*n+n*2,1.f)-.5f)*2;bool big=((int)floorf(an/6.2832f*n+n*2))&1;F lim=r0+(R==3?(big?22:13):8)*(1-w);if(d<lim&&d>r0-3)put(i,8.5f+(1-w)*3.4f,big?METAL:METAL2);});
+  each(x0-70,y0-70,CW,y0+70,[&](int i,F x,F y){F d=r0-hypotf(x-x0,y-y0);if(d<0)return;if(d<5.6f){F u=(d-2.8f)/2.8f;setp(i,12+sqrtf(max(0.f,1-u*u))*5.4f,METAL);if(R>=1){F an=atan2f(y-y0,x-x0)*24/3.14159f;h[i]+=1.1f*fabsf(sinf(an*1.5708f));}}
+    else if(d<7.4f)setp(i,11.4f,METAL2);else setp(i,11.0f+ss(0,20,d-7.4f)*2.4f,ENAMEL,d);});}
  // 7) 文字：板から盛り上げて角を落とす
- {Img m(N);for(int i=0;i<N;i++)m[i]=max(txt[i],rk[i])/255.f;Img d=dist(m);for(int i=0;i<N;i++)if(m[i]>.5f){F t=cl(d[i]/S/3.2f);h[i]=(rk[i]>127?12.2f:10.0f)+3.6f*(1-(1-t)*(1-t));mat[i]=TEXT;}
+ {Img m(N);for(int i=0;i<N;i++)m[i]=max(txt[i],rk[i])/255.f;Img d=dist(m);for(int i=0;i<N;i++)if(m[i]>.5f){F t=cl(d[i]/S/3.2f);h[i]=(rk[i]>127?13.2f:10.0f)+3.6f*(1-(1-t)*(1-t));mat[i]=TEXT;}
   // なめらかな縁のため、境目だけ高さをならす
  }
  Img hb=h;blur(hb,.32f);for(int i=0;i<N;i++)h[i]=hb[i];
  Img ao1=h,ao2=h;blur(ao1,2.2f);blur(ao2,8);
  // ---- 光を当てる ----
  V L=norm(V(-.48f,-.66f,.62f)),Vw(0,0,1),Hf=norm(L+Vw);
- V Mc[4]={V(.62f,.56f,.52f),V(1.08f,1.13f,1.2f),V(1.62f,1.13f,.42f),V(1.45f,1.25f,.95f)},M2[4]={V(.30f,.27f,.26f),V(.70f,.76f,.86f),V(1.28f,.80f,.25f),V(1.05f,.80f,.95f)};
+ V Mc[4]={V(.62f,.56f,.52f),V(1.08f,1.13f,1.2f),V(1.62f,1.13f,.42f),V(1.78f,1.14f,.36f)},M2[4]={V(.30f,.27f,.26f),V(.70f,.76f,.86f),V(1.28f,.80f,.25f),V(1.05f,.80f,.95f)};
  V EN[6]={V(.50f,.045f,.03f),V(.02f,.17f,.42f),V(.21f,.10f,.44f),V(.30f,.05f,.33f),V(.035f,.27f,.12f),V(.12f,.13f,.17f)},GM[6]={V(1,.16f,.05f),V(.08f,.6f,1),V(.62f,.35f,1),V(.9f,.2f,.85f),V(.15f,.9f,.4f),V(.85f,.88f,.95f)};
  V mc=Mc[R],m2=M2[R],en=EN[q.color],gm=GM[q.color];vector<unsigned char> out(N*3);F rough=R==0?.55f:R==1?.22f:.26f;
  #pragma omp parallel for
@@ -122,21 +140,24 @@ int main(int c,char**a){FILE*f=fopen(a[1],"rb");Head q;if(!f||fread(&q,sizeof q,
   V col;
   switch(m){
   case ART:{V c(art[i*3]/255.f,art[i*3+1]/255.f,art[i*3+2]/255.f);F k=mixf(.34f,1,sh)*cl(1-(ao2[i]-h[i])*.045f,.62f,1);col=c*k;
+    if(R==3){F d=-box(X,Y,acx,acy,ahx,ahy,10),g=expf(-max(d,0.f)/20)*.55f;F ph=.5f+.5f*cosf(X*.016f+Y*.012f),p2=.5f+.5f*cosf(X*.011f-Y*.017f+2);V rb=mix(V(1,.70f,.22f),mix(V(1,.28f,.72f),V(.30f,.55f,1),p2),ph);col=col+V(1-col.x,1-col.y,1-col.z)*(rb*1.05f)*g;
+     F cs=34;int ix=floorf(X/cs),iy=floorf(Y/cs);for(int jj=-1;jj<=1;jj++)for(int ii=-1;ii<=1;ii++){int a1=ix+ii,b1=iy+jj;F px=(a1+.2f+.6f*rnd(a1,b1))*cs,py=(b1+.2f+.6f*rnd(a1+77,b1))*cs,dd=-box(px,py,acx,acy,ahx,ahy,10);if(dd<2||rnd(a1,b1+99)<ss(6,74,dd)*1.0f+.12f)continue;F sz=5+11*powf(rnd(a1+5,b1+31),2),u=fabsf(X-px)/sz,v=fabsf(Y-py)/sz;if(u>1||v>1)continue;F st=powf(cl(1-u),2)*expf(-v*v*160)+powf(cl(1-v),2)*expf(-u*u*160)+.9f*expf(-(u*u+v*v)*70);col=col+(V(1,.96f,.85f)*.7f+hsv(rnd(a1+9,b1))*.35f)*cl(st);}}
     int q3=i*3;out[q3]=cl(col.x)*255+.5f;out[q3+1]=cl(col.y)*255+.5f;out[q3+2]=cl(col.z)*255+.5f;continue;}
   case METAL:case METAL2:case TEXT:{V b=m==METAL?mc:m==METAL2?m2:V(1.0f,.80f,.42f);F rg=m==METAL2?rough+.25f:rough;if(m==TEXT){rg=.2f;b=R==1?V(.95f,.95f,.93f):R==0?V(.93f,.80f,.58f):V(1,.82f,.42f);}
-    if(R==3&&m!=TEXT){F t=X*.0031f+Y*.0023f+n.x*.42f+n.y*.36f+.1f*noise(X*.02f,Y*.02f);V ir=hsv(t*1.25f)*1.0f+V(.30f,.28f,.32f);b=mix(b,b*ir*1.35f,m==METAL?.78f:.95f);}
+    if(R==3&&m!=TEXT){F t=X*.0031f+Y*.0023f+n.x*.42f+n.y*.36f+.1f*noise(X*.02f,Y*.02f);V ir=hsv(t*1.25f);ir=V(ir.x*ir.x,ir.y*ir.y*.85f,ir.z*ir.z)*1.45f+V(.16f,.12f,.20f);b=mix(b,m==METAL?b*ir*1.35f:ir*1.25f,m==METAL?.13f:.92f);}
     if(R==0&&m!=TEXT){F p=fbm(X*.06f,Y*.06f);b=mix(b,V(.46f,.30f,.17f),ss(.45f,.75f,p)*.55f);}
     V e=env(V(r.x+(X-295)*.0011f,r.y+(Y-440)*.00075f,r.z),rg);F band=.72f+.56f*powf(.5f+.5f*cosf((X*.8f+Y*.62f)*.0165f-1.1f),2.f);e=e*band;F fr=powf(1-cl(n.z),4)*.35f;col=b*(e*.86f+V(.10f,.10f,.11f)+V(1,.97f,.9f)*(ndl*.42f*sh))+V(1,.96f,.88f)*(powf(sp,R==0?26:70)*(R==0?.35f:1.15f)*sh*(m==METAL2?.3f:1))+V(1,1,1)*fr*.2f;
     if(m==TEXT)col=col*.82f+b*.34f;col=col*mixf(.55f,1,sh)*occ;break;}
   case ENAMEL:{ // 漆・七宝：下に青海波、上につやのある層
     F cs=13;F v=Y/(cs*.5f);int row=floorf(v);F best=9;for(int k=0;k<3;k++){int rr=row+k;F cx=(rr&1)?cs*.5f:0,cyy=rr*cs*.5f+cs*.5f;F dx=X-cx-roundf((X-cx)/cs)*cs,d=hypotf(dx,Y-cyy-cs*.1f);if(d<cs*.62f){best=d;break;}}
-    F wv=.5f+.5f*cosf(best*1.55f);F dep=ss(0,24,tone[i]);V b=en*(.75f+.55f*wv)*(1.25f-.45f*dep);if(R>=2)b=b+V(1,.72f,.3f)*(.05f*ss(.8f,1,wv));if(R==3){b=mix(b,hsv(X*.004f+Y*.006f+wv*.1f)*.30f+b*.5f,.45f);}
+    F wv=.5f+.5f*cosf(best*1.55f);F dep=ss(0,24,tone[i]);V b=en*(.75f+.55f*wv)*(1.25f-.45f*dep);if(R>=2)b=b+V(1,.72f,.3f)*(.05f*ss(.8f,1,wv));if(R==3&&X>CW-100&&Y<100){F t=atan2f(Y-50,X-(CW-50))/6.2832f+.12f*wv;V p=hsv(t+.1f);b=V(p.x*p.x,p.y*p.y*.8f,p.z*p.z)*.75f+V(.10f,.03f,.14f);}else if(R==3){b=mix(b,hsv(X*.004f+Y*.006f+wv*.1f)*.30f+b*.5f,.45f);}
     V n2=norm(V(-gx*1.0f,-gy*1.0f,1.3f));V rr=n2*(2*n2.z)+V(0,0,-1);F gl=ss(-3,3,628+(X-295)*.05f-Y)*.10f;col=b*(.42f+ndl*.9f*mixf(.5f,1,sh))+env(rr,.12f)*.045f+V(1,1,1)*(gl*.55f*ss(6,14,tone[i]))+V(1,1,1)*(powf(sp,90)*.5f*sh);col=col*mixf(.45f,1,sh)*occ;break;}
   case SLAB:{if(tone[i]<0){col=V(0,0,0);break;}F t=fbm(X*.035f,Y*.035f),g=fabsf(fbm(X*.02f+9,Y*.03f)-.5f);V b=mix(V(.055f,.055f,.075f),en*.32f+V(.03f,.03f,.04f),.35f+.5f*t);b=b+V(.6f,.5f,.35f)*(.10f*ss(.02f,.0f,g));gx+=(noise(X*.9f,Y*.9f)-.5f)*.5f;gy+=(noise(X*.9f+31,Y*.9f)-.5f)*.5f;V n2=norm(V(-gx,-gy,1.2f));F nd=cl(dot(n2,L)),s2=cl(dot(n2,Hf));col=b*(.45f+1.35f*nd*mixf(.35f,1,sh))+V(.8f,.85f,1)*(powf(s2,30)*.10f*sh);col=col*mixf(.55f,1,sh)*occ;break;}
   case WELL:{V b=mix(V(.035f,.038f,.055f),en*.10f,.5f);F in=1-ss(0,9,tone[i])*.0f;col=b*(.75f+.55f*ss(740,860,Y))*in;col=col*mixf(.35f,1,sh)*cl(occ,.3f,1);break;}
   case STEEL:{V b(.30f,.34f,.42f);F an=atan2f(Y-810,X-65);F br=.5f+.5f*cosf(an*4+.9f);V e=env(r,.38f);col=b*(e*.6f+V(1,1,1)*(.10f+.35f*ndl*sh)+V(1,1,1)*(br*.16f))+V(1,1,1)*(powf(sp,50)*.5f*sh);col=col*mixf(.5f,1,sh)*occ;break;}
   case RUBY:{F t=cl(tone[i]/20);V deep(.42f,.0f,.03f),hot(1,.10f,.13f);F tr=cl(.5f+.5f*dot(n,norm(V(.5f,.7f,.5f))));col=mix(deep,hot,tr*.55f+.25f*t)*(.65f+.45f*ndl)+V(1,.35f,.3f)*(powf(tr,6)*.35f);col=col+env(r,.10f)*.16f+V(1,1,1)*(powf(sp,140)*1.0f);col=col*mixf(.7f,1,sh)*cl(occ,.6f,1);break;}
-  case GEM:{F tr=cl(.5f+.5f*dot(n,norm(V(.5f,.7f,.4f))));col=gm*(.12f+.95f*powf(tr,2.2f))+env(r,.08f)*.22f+V(1,1,1)*(powf(sp,120)*1.3f);col=col*cl(occ,.6f,1);break;}
+  case SAPH:{F t=cl(tone[i]/22);V deep(.01f,.05f,.26f),hot(.10f,.42f,1.f);F tr=cl(.5f+.5f*dot(n,norm(V(.5f,.7f,.5f))));col=mix(deep,hot,tr*.50f+.10f*t)*(.6f+.4f*ndl)+V(.25f,.6f,1)*(powf(tr,6)*.30f);col=col+env(r,.10f)*.12f+V(1,1,1)*(powf(sp,140)*.9f);col=col*mixf(.7f,1,sh)*cl(occ,.6f,1);break;}
+  case GEM:{V gm2=tone[i]>0&&tone[i]<1?hsv(tone[i])*.95f+V(.05f,.05f,.05f):gm;F tr=cl(.5f+.5f*dot(n,norm(V(.5f,.7f,.4f))));col=gm2*(.16f+1.05f*powf(tr,2.0f))+env(r,.08f)*.22f+V(1,1,1)*(powf(sp,120)*1.3f);col=col*cl(occ,.6f,1);break;}
   }
   // 明るい所をなだらかに抑える
   auto tm=[](F v){v=max(v,0.f);v=v*(1+v*.10f)/(1+v*.42f);return powf(cl(v*1.12f),1/1.18f);};out[i*3]=tm(col.x)*255+.5f;out[i*3+1]=tm(col.y)*255+.5f;out[i*3+2]=tm(col.z)*255+.5f;}
