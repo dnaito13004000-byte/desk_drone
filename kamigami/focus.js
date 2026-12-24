@@ -34,9 +34,11 @@ function apply(){let a=document.querySelector('.arena.duel');if(!a)return;
 const quiet=()=>window.__NOR||window.__autoBattle||window.__autoP||calm()||!document.querySelector('.arena.duel');
 const wait=ms=>new Promise(r=>setTimeout(r,ms));
 async function show(me,to,ms){foe={me,to};try{apply();await wait(ms)}finally{foe=null;try{apply()}catch(e){}}}
+// 攻撃が当たり終わるまで暗転を保ち、戻り始めたら明ける。向け直しで狙いが変わったら、光らせる相手も変える
+window.focusOff=()=>{if(foe){foe=null;try{apply()}catch(e){}}};window.focusAim=(u,v)=>{if(foe){foe={me:u.uid,to:v?v.uid:'shrine'};try{apply()}catch(e){}}};
 {const sk=strike;strike=async function(f,u,d,v){if(f!==c||quiet())return sk.apply(this,arguments);
- foe={me:u.uid,to:v?v.uid:'shrine'};apply();await wait(260);
- try{let r=sk.apply(this,arguments);setTimeout(()=>{foe=null;try{apply()}catch(e){}},1700);return await r}finally{foe=null;try{apply()}catch(e){}}}}
+ foe={me:u.uid,to:v?(v.hero&&heroLocked(f,u,d)?null:v.uid):'shrine'};apply();await wait(260);
+ try{return await sk.apply(this,arguments)}finally{foe=null;try{apply()}catch(e){}}}}
 {const dp=doPlay;doPlay=async function(f,i,t){if(f===c&&t&&t.uid!=null&&!quiet()&&!(window.V3&&V3.canCut&&V3.canCut()))await show(null,t.uid,620);return dp.apply(this,arguments)}}
 {const rs=runSkill;runSkill=async function(f,k,P){let t=P&&P.t;if(f===c&&!window.__cutJust&&t&&t.uid!=null&&!quiet())await show((heroOf(c)||{}).uid,t.uid,620);return rs.apply(this,arguments)}}
 })();

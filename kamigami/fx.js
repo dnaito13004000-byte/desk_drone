@@ -188,7 +188,7 @@ aim=function(a,b,ally,col,node){
    let g=node.cloneNode(true);g.removeAttribute('id');g.classList.remove('attacking');
    let par=node.parentNode,b3=document.body.classList.contains('b3d'),q=b3?par.getBoundingClientRect():{left:0,top:0};   // 傾いた盤面では、入れ物の中の座標で置く
    for(const [k,v] of Object.entries({position:b3?'absolute':'fixed','grid-area':'auto',inset:'auto',left:(r.left-q.left)+'px',top:(r.top-q.top)+'px',right:'auto',bottom:'auto',width:r.width+'px',height:r.height+'px',margin:'0',transform:'none',translate:'none',animation:'none','pointer-events':'none','z-index':'45',filter:'brightness(1.7) saturate(.4) drop-shadow(0 0 12px '+col+')'}))g.style.setProperty(k,v,'important');
-   g.classList.add('atkghost');g.querySelectorAll('.gtag,.v2marks,.side-tag,.mark').forEach(x=>x.remove());
+   g.classList.add('atkghost');g.querySelectorAll('.gtag,.v2marks,.side-tag,.mark,.camaura,.whiteflash').forEach(x=>x.remove());
    (node.parentNode||document.body).appendChild(g);   // 盤面の中に置く（外に出すとカードの形が変わり、上へずれて見える）
    g.animate([{opacity:.38},{opacity:0}],{duration:300,easing:'ease-out'}).finished.then(()=>g.remove());
   },24);

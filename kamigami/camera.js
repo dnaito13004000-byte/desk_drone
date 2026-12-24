@@ -29,7 +29,9 @@ const drop=safe(el=>{let d=foe(el)?-1:1;el.animate([{transform:T(0,46*d,330,-26*
 let sN=0;
 function dark(el,op,ms){let q=mid(el),s=document.createElement('i');s.className='camshade';s.style.background='radial-gradient(circle at '+q.x+'px '+q.y+'px,#0000 '+q.h*.6+'px,#02060ae6 '+q.h*2+'px)';fxLayer().prepend(s);
  s.animate([{opacity:0},{opacity:op,offset:.2},{opacity:op,offset:.7},{opacity:0}],{duration:ms,easing:'ease-out',fill:'forwards'});setTimeout(()=>s.remove(),ms+40)}
-window.CAM={on,sync,
+window.CAM={on,sync,drop,
+ // 戻り始めたら、まとった光を消す
+ calmDown:safe(el=>el.querySelectorAll('.camaura').forEach(i=>i.animate([{opacity:1},{opacity:0}],{duration:420,fill:'forwards'}))),
  // 攻撃の通り道：浮いて身を引く → 前のめりに突っ込む → 高く戻って、下りる
  path(dx,dy){let n=Math.hypot(dx,dy)||1,rx=-dy/n,ry=dx/n;return {back:T(-dx*.16,-dy*.16-14,175,-rx*24,-ry*18),hit:T(dx,dy,60,rx*34,ry*26),mid:T(dx*.4,dy*.4-10,130,rx*7,ry*6),zero:ZERO}},
  spot:safe(el=>{if(on())dark(el,.6,1500)}),

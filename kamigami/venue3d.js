@@ -271,6 +271,8 @@ async function cutScene(plan){
   still(arena);let M=measure(arena),{bh,off,camF,spot}=M,fp=camF.position,{s,cam,card,lie,shade,basic}=W;
   host=document.createElement('div');host.className='v3-host v3-cut';let speed=1;host.addEventListener('pointerdown',e=>{e.preventDefault();e.stopPropagation();speed=3.2});for(const k of ['click','pointerup','touchend'])host.addEventListener(k,e=>{e.preventDefault();e.stopPropagation()});
   let add=o=>{s.add(o);own.push(o);return o};
+  // 札の絵が読み終わっていないと演出を飛ばしてしまうので、少しだけ待つ
+  await Promise.race([Promise.all([...arena.querySelectorAll('.zone .unit .gc img')].map(i=>i.complete&&i.naturalWidth?0:i.decode().catch(()=>0))),new Promise(r=>setTimeout(r,700))]);
   let U=new Map();for(const el of arena.querySelectorAll('.zone .unit[id]')){if(el.style.visibility==='hidden')continue;let q=spot(el),tx=unitTex(el);if(!tx)return false;own.push(tx);if(window.__g3test)(window.__spots=window.__spots||{})[el.id]=[el.getBoundingClientRect()].map(r=>[r.left+r.width/2,r.top+r.height/2,el.offsetWidth])[0];let o=card(q.w,q.h,tx,.35);U.set(el,{o,q,tx,el,foe:!!el.closest('.zone.foe')})}
   let shT=canvasTex('v3shrine',96,128,(g,w,h)=>{let l=g.createLinearGradient(0,0,0,h);l.addColorStop(0,'#24387e');l.addColorStop(1,'#101a48');g.fillStyle=l;g.fillRect(0,0,w,h);g.strokeStyle='#d8b05a';g.lineWidth=5;g.strokeRect(4,4,w-8,h-8);g.fillStyle='#e6c274';g.beginPath();g.moveTo(48,34);g.lineTo(74,52);g.lineTo(22,52);g.fill();for(let i=0;i<4;i++)g.fillRect(27+i*12,56,6,24);g.fillRect(22,82,52,6)});
   for(const el of arena.querySelectorAll('.zone .back')){let q=spot(el),o=card(q.w,q.h,shT,.2);lie(o,q.x,.02,q.z);shade(o,.5)}
@@ -289,12 +291,12 @@ async function cutScene(plan){
   let P=plan({T,U,card,add,ring,spr,halo,sparks,text,pose,rest,shards:(tx,w,h)=>{let r=shards(tx,w,h);r.L.forEach(q=>{q.o.visible=false;add(q.o)});own.push(r.m);return r},spot});if(!P)return false;
   let cp=new T.Vector3(),cl=new T.Vector3(),home={p:[fp.x,fp.y,fp.z],l:[0,0,F.tz]},wide=Math.min(1.2,Math.max(1,.54/(innerWidth/innerHeight)));
   arena.parentNode.appendChild(host);document.body.appendChild(host);
-  await new Promise(res=>{let ok=false;const fin=()=>{if(!ok){ok=true;res()}};setTimeout(fin,9000);let tt=0;
-   play(host,s,cam,(t0,dt0)=>{let dt=dt0*speed;tt+=dt;let t=tt,D=P.D,ti=P.tin||.42,to=P.tout||.44,e=io(seg(t,.04,ti))*(P.stay?1:1-io(seg(t,D-to,D-.02))),ve=1-e,c=P.cam(t);
+  await new Promise(res=>{let ok=false;const fin=()=>{if(!ok){ok=true;res()}};setTimeout(fin,window.__g3test?120000:16000);let tt=0;
+   play(host,s,cam,(t0,dt0)=>{let rt=1;if(P.pace)for(const q of P.pace)if(tt<q[0]){rt=q[1];break}let dt=dt0*speed*rt;tt+=dt;let t=tt,D=P.D,ti=P.tin||.42,to=P.tout||.44,e=io(seg(t,.04,ti))*(P.stay?1:1-io(seg(t,D-to,D-.02))),ve=1-e,c=P.cam(t);
     cp.set(...home.p).lerp(v.set(...c.p),e);cp.y+=Math.sin(e*Math.PI)*.2;cl.set(...home.l).lerp(v.set(...c.l),e);cam.up.set(0,1,0);cam.position.copy(cp);let fv=c.f||52;cam.fov=F.fov+(fv*wide-F.fov)*e;let fh=innerHeight+(bh-innerHeight)*ve;cam.aspect=innerWidth/fh;cam.setViewOffset(innerWidth,fh,off[0]*ve,off[1]*ve,innerWidth,innerHeight);cam.updateProjectionMatrix();W.bend.value=ve;W.dome.rotation.x=-F.phi*ve;cam.lookAt(cl);cam.updateMatrixWorld();
     W.live(t,dt,ve);W.water.uniforms.t.value=t;W.sheen.opacity=.25+.45*e;W.gold.envMapIntensity=.85+.75*e;W.plain.value=1-e*.75;W.lf.visible=false;W.dust.material.opacity=.7*e;W.dust.step(q=>{q.y+=q.v*dt*(W.H.rise||1);if(q.y>6)q.y=-1});W.shafts.forEach(m=>m.material.opacity=.08*e);
     W.lamps.forEach(g=>{g.material.opacity=.46;let q=ve>.001?vbend(...g.userData.p,ve):[...g.userData.p,1];g.position.set(q[0],q[1],q[2]);g.scale.setScalar(2.6*(q[3]+(1-q[3])*.06))});
-    P.act(t,dt);if(t>D-.03&&!host.sync){host.sync=1;still(arena)}host.style.opacity=seg(t,0,.1)*(1-seg(t,D,D+.14));if(t>D+.15){fin();return false}return true},{dpr:1.4,end:fin})});
+    P.act(t,dt);if(t>D-.03&&!host.sync){host.sync=1;still(arena);if(P.done)try{P.done()}catch(e){}}host.style.opacity=seg(t,0,.1)*(1-seg(t,D,D+.14));if(t>D+.15){fin();return false}return true},{dpr:1.4,end:fin})});
   return true
  }catch(e){console.error(e);return false}
  finally{cutting=null;arena.classList.remove('still');if(host)host.remove();if(stage){stage.lf.visible=true;own.forEach(o=>{if(o.isTexture||o.isMaterial)o.dispose()});sweep()}}}
@@ -318,7 +320,7 @@ V3.strike=o=>cutScene(G=>{let a=G.U.get(o.node),b=o.unit?G.U.get(o.tgt):null;if(
  const fly=(S,dt)=>{S.t+=dt;let k=dt*(S.t<.10?1:S.t<.62?.22:.9);S.L.forEach(q=>{q.v.y-=5.5*k;q.o.position.addScaledVector(q.v,k);q.o.rotation.x+=q.w.x*k;q.o.rotation.y+=q.w.y*k;q.o.rotation.z+=q.w.z*k});S.m.opacity=1-seg(S.t,.62,1.0)};
  // カメラは正面から両方を収めた1か所でほぼ止め、動くのはカードだけにする。倒したときだけ、当たった所へまっすぐ1回寄る
  let mx=(A.x+B.x)/2,mz=(A.z+B.z)/2,ko=o.ko||o.koMe,K1={p:[mx*.5,6.0,mz+8.9],l:[mx*.5,.1,mz+.25]},K2={p:[mix(mx*.5,B.x,.6),3.9,B.z+5.9],l:[mix(mx*.5,B.x,.78),.15,B.z+.1]};
- return {D,tin:.40,cam:t=>{let k=ko?io(seg(t,t3-.04,t3+.50)):0,q=seg(t,0,t3);return {p:K1.p.map((v,i)=>mix(v,K2.p[i],k)-(i===2?.22*q:0)),l:K1.l.map((v,i)=>mix(v,K2.l[i],k)),f:50}},
+ return {D,done:o.done,tin:.40,cam:t=>{let k=ko?io(seg(t,t3-.04,t3+.50)):0,q=seg(t,0,t3);return {p:K1.p.map((v,i)=>mix(v,K2.p[i],k)-(i===2?.22*q:0)),l:K1.l.map((v,i)=>mix(v,K2.l[i],k)),f:50}},
   act(t,dt){let up=io(seg(t,.16,.66)),wd=io(seg(t,.58,t2)),go=Math.pow(seg(t,t2,t3),2.2),bk=io(seg(t,back,back+.5));
    // 攻める札：浮いて身を引き、前のめりに突っ込み、戻る
    let x=mix(A.x,ex,go),z=mix(A.z+d*.42*wd,ez,go),y=.02+.55*up+.18*wd*(1-go)-.22*go,pit=o.mine?.5*wd*(1-go)-.34*go+.10*up:.75*wd*(1-go)+.30*go+.12*up,yaw=-(B.x-A.x)*.07*wd;
@@ -340,7 +342,7 @@ V3.strike=o=>cutScene(G=>{let a=G.U.get(o.node),b=o.unit?G.U.get(o.tgt):null;if(
 V3.summon=(el,o={})=>cutScene(G=>{let a=G.U.get(el);if(!a)return null;let A=a.q,sg=A.x>.3?-1:1,t1=.30,t2=.86,t3=1.0,D=1.78,hl=G.halo(o.col,A.w,A.h),fl=G.spr(o.col,1),r1=G.ring(o.col),r2=G.ring(0xffffff),sk=G.sparks(o.col,54),hit=0,z0=A.z+.15;
  let bm=[];for(let i=0;i<9;i++){let m=G.add(new G.T.Mesh(new G.T.PlaneGeometry(.10,1.5),new G.T.MeshBasicMaterial({map:K.ray(),color:o.col,transparent:true,opacity:0,blending:G.T.AdditiveBlending,depthWrite:false,fog:false,toneMapped:false,side:G.T.DoubleSide})));let an=i/9*Math.PI*2+K.rnd(-.2,.2);m.rotation.set(-Math.PI/2,0,an);bm.push({m,an})}
  a.o.visible=false;
- return {D,tin:.34,tout:.42,cam:t=>{let k=seg(t,0,D),q=io(seg(t,t2,t3+.1));return {p:[A.x+sg*(1.25-.5*k),1.75-.15*q,A.z+4.0-.45*q],l:[A.x+sg*.1,1.25-1.0*q,A.z],f:54}},
+ return {D,done:o.done,pace:[[.46,.60],[.86,.34],[1.02,1],[1.36,.38],[9,.70]],tin:.34,tout:.42,cam:t=>{let k=seg(t,0,D),q=io(seg(t,t2,t3+.1));return {p:[A.x+sg*(1.25-.5*k),1.75-.15*q,A.z+4.0-.45*q],l:[A.x+sg*.1,1.25-1.0*q,A.z],f:54}},
   act(t,dt){let k=out(seg(t,.06,t1+.16)),dn=Math.pow(seg(t,t2,t3),2.4);a.o.visible=a.o.userData.sd.visible=k>0;if(k>0){let yaw=(1-k)*-2.6+Math.sin((t-t1)*2.2)*.10*(1-dn),y=mix(A.h*.5+.5+(1-k)*1.1,.02,dn);G.pose(a,A.x,y,mix(z0,A.z,dn),(Math.PI/2-.06)*(1-dn),yaw*(1-dn),0);if(!hit)a.o.userData.sd.material.opacity=.5}
    if(t>=t3&&!hit){hit=1;sfx('hit');navigator.vibrate?.(20);sk.fire(A.x,.08,A.z,0,.95)}
    let h=t-t3;hl.rotation.x=-Math.PI/2;hl.position.set(A.x,.012,A.z);hl.material.opacity=h>0?Math.max(0,1.1-h*1.7):0;fl.position.set(A.x,.2,A.z);fl.scale.setScalar(2.4+h*6);fl.material.opacity=h>0?Math.max(0,.5-h*3):0;
@@ -357,7 +359,7 @@ V3.cast=async o=>{if(!canCut())return false;let face=null;if(o.img){let t=await 
   hits.forEach((q,i)=>{let k=KC[q.kind]||o.col;q.ball=G.spr(o.col,.9);q.tail=[0,1,2,3,4].map(j=>G.spr(o.col,.6-.09*j));q.fl=G.spr(k,1);q.rg=G.ring(k);q.sk=G.sparks(k,q.kind==='dmg'?44:26);q.tx=q.label?G.text(q.kind==='dmg'?'':q.kind==='heal'?'heal':'guard',q.label):null;q.S=q.ko?G.shards(q.u.tx,q.u.q.w,q.u.q.h):null;q.dl=i*.05;
    if(q.kind!=='dmg'){q.pl=G.add(new T.Mesh(new T.PlaneGeometry(q.u.q.w*1.5,4.2),new T.MeshBasicMaterial({map:K.ray(),color:k,transparent:true,opacity:0,blending:T.AdditiveBlending,depthWrite:false,fog:false,toneMapped:false,side:T.DoubleSide})));q.pl.scale.y=-1}});
   let sg=n&&mx>.4?-1:1,p1={p:[C[0]+.75,C[1]+.25,C[2]+(face?4.1:4.5)],l:[C[0],C[1]-.35,C[2]]},p2=n?{p:[mx*.8+sg*.55,2.5+sp*.35,mz+3.8+sp*.8],l:[mx,.25,mz]}:p1;
-  return {D,tin:.36,cam:t=>{let k=n?io(seg(t,t1+.02,t2+.04)):0,d=seg(t,0,D);return {p:p1.p.map((v,i)=>mix(v,p2.p[i],k)-(i===0?.7*d:0)),l:p1.l.map((v,i)=>mix(v,p2.l[i],k)),f:54}},
+  return {D,done:()=>hits.forEach(q=>{if(q.ko)q.el.style.visibility='hidden'}),pace:n?[[.42,.60],[.70,.30],[.86,.75],[1.12,.60],[1.98,.50],[9,.75]]:[[.42,.60],[.70,.30],[.86,.75],[9,.50]],tin:.36,cam:t=>{let k=n?io(seg(t,t1+.02,t2+.04)):0,d=seg(t,0,D);return {p:p1.p.map((v,i)=>mix(v,p2.p[i],k)-(i===0?.7*d:0)),l:p1.l.map((v,i)=>mix(v,p2.l[i],k)),f:54}},
    act(t,dt){let e=out(seg(t,.04,.42)),br=seg(t,t1-.16,t1+.06),x,y,z;
     if(face){c.o.visible=e>0&&br<1;x=C[0];y=C[1]-(1-e)*1.2+Math.sin(t*3)*.03;z=C[2];G.pose(c,x,y,z,Math.PI/2-.05,(1-e)*-2.9+Math.sin(t*2.4)*.07,0);c.o.scale.setScalar((.55+.45*e)*(1+.18*br));c.o.userData.sd.visible=false}
     else{let dn=io(seg(t,t2+.02,t2+.5)),u=e*(1-dn);x=mix(h.q.x,C[0],u);y=mix(.02,C[1],u);z=mix(h.q.z,C[2],u);G.pose(h,x,y,z,(Math.PI/2-.12)*u,Math.sin(t*2.4)*.08*u,0)}

@@ -181,7 +181,7 @@ async function hitstop(ms){let run=document.getAnimations().filter(a=>a.playStat
 function shake(power){let arena=document.querySelector('.arena');if(!arena||calm())return;let A=Math.min(2+power*2.6,15),k=[];for(let i=0;i<7;i++){let f=1-i/7;k.push({transform:'translate('+((Math.random()*2-1)*A*f).toFixed(1)+'px,'+((Math.random()*2-1)*A*f).toFixed(1)+'px)'})}k.push({transform:'none'});arena.animate(k,{duration:240+power*20,easing:'linear'})}
 function struck(el){if(!el)return;let w=document.createElement('i');w.className='whiteflash';el.appendChild(w);w.animate([{opacity:.95},{opacity:0}],{duration:260,easing:'ease-out'}).finished.then(()=>w.remove());
  el.animate([{translate:'0 0'},{translate:'-5px 1px'},{translate:'5px -1px'},{translate:'-4px 0'},{translate:'3px 1px'},{translate:'-1px 0'},{translate:'0 0'}],{duration:300})}
-function pop(text,x,y,power,cls){let n=document.createElement('div');n.className='pop '+(cls||'');n.textContent=text;n.style.left=x+'px';n.style.top=y+'px';n.style.fontSize=Math.min(40+power*7,78)+'px';fxLayer().appendChild(n);setTimeout(()=>n.remove(),1150)}
+function pop(text,x,y,power,cls){let n=document.createElement('div');n.className='pop '+(cls||'');n.textContent=text;n.style.left=x+'px';n.style.top=y+'px';n.style.fontSize=Math.min(40+power*7,78)+'px';fxLayer().appendChild(n);{let w=n.offsetWidth/2+6;if(w*2<innerWidth)n.style.left=Math.max(w,Math.min(innerWidth-w,x))+'px'}setTimeout(()=>n.remove(),1150)}
 function crack(card){if(!card)return;let c=document.createElement('i');c.className='crack';c.innerHTML='<svg viewBox="0 0 40 56" preserveAspectRatio="none"><path d="M21 0 18 14 24 21 15 31 20 40 16 56M18 14 8 18M24 21 34 19M15 31 5 36M20 40 30 47" fill="none" stroke="#fff" stroke-width="1.6" vector-effect="non-scaling-stroke"/></svg>';card.appendChild(c)}
 function breakCard(card,foe){if(!card)return;let r=card.getBoundingClientRect(),cx=r.left+r.width/2,cy=r.top+r.height/2,L=fxLayer();card.style.visibility='hidden';
  let g=document.createElement('i');g.className='breaklight';g.style.left=cx+'px';g.style.top=cy+'px';L.appendChild(g);setTimeout(()=>g.remove(),700);
@@ -193,19 +193,19 @@ async function strike(f,u,d,v){let node=document.getElementById('u'+u.uid),tgt=d
  if(!node||!tgt||calm()){subLog=[];render();await shrineReveal(f,u,d);await shrineReveal(d,u,f);return}
  let say=document.querySelector('.duel .say');if(say)say.textContent=latest;
  let lost=v?0:was.sh-d.shrines.length,cards=[...tgt.querySelectorAll('.back')],hitCards=v?[]:cards.slice(cards.length-lost),aimEl=v?tgt:(hitCards[hitCards.length-1]||tgt.querySelector('.keep')||tgt);
- let a=feet(node),b=v?feet(tgt):body(aimEl),dead=[[v,tgt,node],[u,node,null]].find(q=>q[0]&&q[0].hero&&q[0].hp<=0),fin=!!(ending&&dead&&window.V3&&V3.finale&&V3.canCut()),go3=fin||!!(window.V3&&V3.wantStrike&&V3.wantStrike(!!v&&(v.hp<=0||u.hp<=0))),line=go3?{remove(){}}:aim(a,b,f===p,elemColor(u),node);tgt.classList.add('aimed');node.classList.add('attacking');await pause(go3?60:380);
+ let a=feet(node),b=v?feet(tgt):body(aimEl),dead=[[v,tgt,node],[u,node,null]].find(q=>q[0]&&q[0].hero&&q[0].hp<=0),fin=!!(ending&&dead&&window.V3&&V3.finale&&V3.canCut()),go3=fin||!!(window.V3&&V3.wantStrike&&V3.wantStrike(!!v&&(v.hp<=0||u.hp<=0))),fly0=!!(window.CAM&&CAM.on()),line=go3||fly0?{remove(){}}:aim(a,b,f===p,elemColor(u),node);if(window.focusAim)focusAim(u,v);tgt.classList.add('aimed');node.classList.add('attacking');await pause(go3||fly0?60:380);
  let from=body(node,.5),to=v?body(tgt,.5):b,k=v?.62:.5,dx=(to.x-from.x)*k,dy=(to.y-from.y)*k,back='translate('+(-dx*.14)+'px,'+(-dy*.14)+'px) scale(.95)',hit='translate('+dx+'px,'+dy+'px) scale(1.08)',fly=window.CAM&&CAM.on()?CAM.path(dx,dy):null;if(fly){back=fly.back;hit=fly.hit}
  // 立体のカメラで見せられるときは、突っ込みから反撃までをそちらで見せる（venue3d.js）
  let cut=false,cdN=v?(f.hitInfo?f.hitInfo.u:was.u-u.hp):0,dmN=v?(f.hitInfo?f.hitInfo.v:was.v-v.hp):0;
- try{if(fin)cut=await V3.finale({el:dead[1],by:dead[2],col:elemColor(u),win:ending==='勝利',dmg:dead[0]===v?dmN:cdN});else if(go3&&!subLog.length&&!ending)cut=await V3.strike({node,tgt:v?tgt:aimEl,unit:!!v,mine:f===p,col:elemColor(u),dmg:dmN,label:v?(dmN?'−'+dmN:'影分身'):'',cd:Math.max(0,cdN),ko:!!v&&v.hp<=0,koMe:u.hp<=0})}catch(e){console.error(e)}
+ try{if(fin)cut=await V3.finale({el:dead[1],by:dead[2],col:elemColor(u),win:ending==='勝利',dmg:dead[0]===v?dmN:cdN});else if(go3&&!subLog.length&&!ending)cut=await V3.strike({node,tgt:v?tgt:aimEl,unit:!!v,mine:f===p,col:elemColor(u),dmg:dmN,label:v?(dmN?'−'+dmN:zeroWhy||'影分身'):'',done(){if(!v)return;drain(tgt,v);if(cdN>0)drain(node,u);if(v.hp<=0)tgt.style.visibility='hidden';if(u.hp<=0)node.style.visibility='hidden'},cd:Math.max(0,cdN),ko:!!v&&v.hp<=0,koMe:u.hp<=0})}catch(e){console.error(e)}
  if(cut&&v){drain(tgt,v);if(cdN>0)drain(node,u);if(v.hp<=0)tgt.style.visibility='hidden';if(u.hp<=0)node.style.visibility='hidden'}
  if(!cut&&fly)CAM.charge(node,tgt,elemColor(u));
  // 少し引く
  if(!cut)await node.animate([{transform:'none'},{transform:back}],{duration:fly?450:170,easing:'cubic-bezier(.2,.7,.3,1)',fill:'forwards'}).finished;
- if(!cut)sfx('attack');
+ if(cut)zeroWhy='';if(!cut)sfx('attack');if(!cut&&fly)line=aim(body(node,.5),to,f===p,elemColor(u),node);
  // 加速して突っ込む
- if(!cut)await node.animate([{transform:back},{transform:hit}],{duration:fly?190:150,easing:'cubic-bezier(.7,0,1,.55)',fill:'forwards'}).finished;line.remove();if(!cut||!v)impactFx(b,elemColor(u));if(!cut&&fly)CAM.impact(v?to:b,elemColor(u),v?dmN:3,dx,dy);if(window.CAM&&v&&v.hp<=0&&!cut)CAM.spot(tgt);
- if(v){let dmg=dmN;if(!cut){sfx('hit');burst(fxKind[u.id]||'spark',to.x,to.y);await hitstop(fly?Math.min(170,90+dmg*14):80);
+ if(!cut)await node.animate([{transform:back},{transform:hit}],{duration:fly?190:150,easing:'cubic-bezier(.7,0,1,.55)',fill:'forwards'}).finished;line.remove();let zero=!!v&&!dmN;if(!cut&&zero&&fly)burst('guard',to.x,to.y);else if(!cut||!v)impactFx(v&&fly?to:b,elemColor(u));if(!cut&&fly&&!zero)CAM.impact(v?to:b,elemColor(u),v?dmN:3,dx,dy);
+ if(v){let dmg=dmN;if(!cut){sfx('hit');if(!(zero&&fly))burst(fxKind[u.id]||'spark',to.x,to.y);await hitstop(fly?Math.min(170,90+dmg*14):80);
   shake(dmg);struck(tgt);pop(dmg?'−'+dmg:'影分身',to.x,body(tgt,.2).y,dmg,dmg?'':'guard');drain(tgt,v)}
   if(f.overflowHit){let oe=document.getElementById('u'+f.overflowHit.uid),og=d.units.concat([]).find(z=>z.uid===f.overflowHit.uid)||{hp:0,max:1,id:d.id,atk:0};if(oe){let orr=body(oe,.45);await pause(120);burst('spark',orr.x,orr.y);struck(oe);pop('−'+f.overflowHit.n,orr.x,body(oe,.2).y,f.overflowHit.n);drain(oe,heroOf(d)||og);if(!heroOf(d))oe.classList.add('ko')}}
   if(!cut)await pause(fly?400:280);let cd0=cdN;if(cd0>0&&!cut){let cd=cd0,me=body(node,.5);sfx('hit');burst(fxKind[v.id]||'rock',me.x,me.y);shake(cd*.6);struck(node);pop('−'+cd,me.x,body(node,.2).y,cd*.8,'counter');drain(node,u)}}
@@ -214,11 +214,12 @@ async function strike(f,u,d,v){let node=document.getElementById('u'+u.uid),tgt=d
  else if(ending){sfx('hit');burst(fxKind[u.id]||'spark',b.x,b.y);await hitstop(100);shake(6);pop('決着！',b.x,b.y,4,'shrine')}
  else{sfx('hit');burst('guard',b.x,b.y);await hitstop(70);shake(1);pop('守護',b.x,b.y-6,2,'guard')}
  if(!cut)await pause(170);if(subLog.length){if(!cut)node.animate([{transform:hit},{transform:'none'}],{duration:260,fill:'forwards'});await subFx()}
+ if(window.focusOff)focusOff();if(!cut&&fly)CAM.calmDown(node);
  if(!cut)await node.animate(fly?[{transform:hit},{transform:fly.mid,offset:.45},{transform:fly.zero}]:[{transform:hit},{transform:'none'}],{duration:fly?690:260,easing:fly?'ease-in-out':'cubic-bezier(.2,.8,.3,1)',fill:'forwards'}).finished;
  let fallen=[v&&v.hp<=0&&tgt,u.hp<=0&&node].filter(Boolean),sl=0;fallen.forEach(el=>{if(cut&&v)return;if(window.CAM&&CAM.slice(el))sl=1;else el.classList.add('ko')});
  // 残った神殿カードの位置を覚えておき、描き直し後に詰めて並び直す
  let keep=lost>0?cards.slice(0,cards.length-lost).map(c=>c.getBoundingClientRect().left):null;
- await pause(cut&&v?60:sl?820:fallen.length?520:200);render();
+ await pause(cut&&v?60:sl?820:fallen.length?520:200);if(!document.querySelector('.arena.duel'))return;/* 途中でホームへ戻ったら、対戦画面を描き直さない */render();
  if(keep){let now=[...document.querySelectorAll('#shrine'+d.id+' .back')];now.forEach((c,i)=>{if(keep[i]==null)return;let dx2=keep[i]-c.getBoundingClientRect().left;if(Math.abs(dx2)>.5)c.animate([{transform:'translateX('+dx2+'px)'},{transform:'none'}],{duration:340,easing:'cubic-bezier(.2,.8,.3,1)'})})}
  f.hitInfo=null;await shrineReveal(f,u,d);await shrineReveal(d,u,f)}
 const c_=()=>c;
@@ -371,11 +372,11 @@ async function diffFx(before){if(calm()){subLog=[];return}for(const f of [p,c])f
 function startSpell(i){let k=p.hand[i];if(!legal(p,k))return;let s=SP[k];if(!s||!s.tgt){doPlay(p,i);return}
  skillMode={spell:k,i,name:spellName(k),cost:costOf(k),side:s.tgt.startsWith('foe')?'foe':'ally',prompt:{foe:'対象の敵をタップ',foeMate:'対象の敵のしもべをタップ',ally:'対象の味方をタップ',allyMate:'対象の味方のしもべをタップ'}[s.tgt]};attacker=-1;sel=-1;render()}
 // しもべを出したとき：立体のカメラで登場を見せる（使えないときは今までの登場）
-async function summonCut(f,before){try{let u=f.units.filter(x=>before[x.uid]==null&&!x.hero).pop(),e=u&&document.getElementById('u'+u.uid);if(!e||ending||!window.V3||!V3.summon||calm())return;let b=busy;busy=true;try{await V3.summon(e,{col:elemColor(u)})}finally{busy=b}}catch(x){console.error(x)}}
+async function summonCut(f,before){try{let u=f.units.filter(x=>before[x.uid]==null&&!x.hero).pop(),e=u&&document.getElementById('u'+u.uid);if(!e||ending||!window.V3||!V3.summon||calm())return;if(!V3.canCut())return;let b=busy,ok=false,hide=document.createElement('style'),show=()=>hide.remove();hide.textContent='#'+e.id+'{opacity:0!important}';document.head.appendChild(hide);busy=true;try{ok=await V3.summon(e,{col:elemColor(u),done:show})}finally{busy=b;show();if(!ok&&window.CAM){let n=document.getElementById(e.id);if(n)CAM.drop(n)}}}catch(x){console.error(x)}}
 async function doPlay(f,i,t){let before=snap(),k0=f.hand[i],A0=!isSum(k0)&&window.V3&&V3.snap&&V3.canCut()?V3.snap():null,shown=false;window.__spellShown=false;if(!play(f,i,t)){if(f===p){latest='その対象には使えません';render()}return false}
  // 呪文：盤面を描き直す前に、立体のカメラで「札が光になって対象へ飛ぶ」ところまで見せる
  if(A0){let b=busy;busy=true;try{shown=await V3.spell(f,k0,A0)}catch(e){console.error(e)}finally{busy=b}window.__spellShown=shown;if(ending&&V3.canCut()){let L=[p,c].map(heroOf).find(h=>h&&h.hp<=0)||null,e=L&&document.getElementById('u'+L.uid);if(e)try{await V3.finale({el:e,by:null,col:'#fff0c0',win:ending==='勝利'})}catch(x){console.error(x)}}}
- render();await summonCut(f,before);if(shown)await subFx();else await diffFx(before);render();await shrineReveal(f,null,foeOf(f));await shrineReveal(foeOf(f),null,f);return true}
+ if(!document.querySelector('.arena.duel'))return true;render();await summonCut(f,before);if(!document.querySelector('.arena.duel'))return true;if(shown)await subFx();else await diffFx(before);if(!document.querySelector('.arena.duel'))return true;render();await shrineReveal(f,null,foeOf(f));await shrineReveal(foeOf(f),null,f);return true}
 async function castSpell(f,i,t){let k=f.hand[i];if(SP[k]&&SP[k].tgt&&!spTargets(f,k).includes(t)){if(f===p){latest='その対象には使えません（'+(SP[k].why||'条件を満たしていない')+'）';render()}return}skillMode=null;let wb=busy;busy=true;await doPlay(f,i,t);busy=wb;render()}
 // ---- 標準デッキ：その色のしもべ → その色の呪文 → 色なし → 足りなければ他の色のしもべ（低コスト順）。同名2枚まで、20枚 ----
 function battleReady(k){if(isSum('g'+k)||typeof k==='number')return !!gods[k]&&!GOD_CARDS[k];if(isSum(k))return true;return !!SP[k]&&!SP[k].noDeck}
