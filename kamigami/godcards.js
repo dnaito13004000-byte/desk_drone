@@ -47,7 +47,8 @@ const tpl=(t,v)=>String(t).replace(/\{(\w+)\}/g,(m,k)=>v[k]!=null?v[k]:m);
 function stageOf(id,st){return GOD_CARDS[id].stages[st]}
 function stageText(id,st){let s=stageOf(id,st);return tpl(s.text,{...s.fx,cost:s.cost})}
 function ruleText(st){return tpl(STAGE_RULE[st],st===0?ASCEND.evolve:ASCEND.awaken)}
-function cardImg(id,st){return 'cards/'+GOD_CARDS[id].key+'/'+STAGE_FILES[st]}
+const CARD_V='?v=c1'; // カード絵を焼き直したら上げる（tools/cardframe）
+function cardImg(id,st){return 'cards/'+GOD_CARDS[id].key+'/'+STAGE_FILES[st]+CARD_V}
 function pct(b){let [W,H]=CARD_LAYOUT.canvasPx;return 'left:'+(b[0]/W*100)+'%;top:'+(b[1]/H*100)+'%;width:'+(b[2]/W*100)+'%;height:'+(b[3]/H*100)+'%'}
 // 主神カード1枚。live＝対戦中の値（攻撃力・現在/最大体力）
 function gcard(id,st,live,cls='',short=false){let s=stageOf(id,st),VL=VESSEL_LAYOUT[id],B=VL?VL.safe:CARD_LAYOUT.safeTextBoundsPx;if(VL)cls+=' vessel';
@@ -125,6 +126,7 @@ function costBadge(o){return '<span class="uc-badge'+(o.cantPay?' nopay':'')+'" 
 function cardKind(key){if(typeof key==='number')return GOD_CARDS[key]?'hero':'ally';let m=/^g(\d+)$/.exec(key);if(m)return GOD_CARDS[+m[1]]?'hero':'ally';return 'spell'}
 function ucard(key,o={}){if(typeof EXP_CARDS!=='undefined'&&EXP_CARDS[key])return expCard(key,o);if(STARTER_ART[key])return starterCard(key,o);if(o.cost==null){try{o=Object.assign({},o,{cost:cardCost(typeof key==='string'&&/^g\d+$/.test(key)?+key.slice(1):key)})}catch(e){}}let kind=cardKind(key),id=typeof key==='number'?key:(/^g(\d+)$/.exec(key)||[])[1];id=id==null?null:+id;
  if(kind==='hero'){let st=o.stage!=null?o.stage:0,h=gcard(id,st,o.live||null,(o.cls||'')+(o.rank?' r-hero':''),o.short);return o.showCost?h.replace(/<\/span>$/,costBadge(o)+'</span>'):h}
+ if(kind==='ally')return allyCard(id,o); // 2026-12-24：しもべも枠つきの完成カード絵（cards/expansion/g<ID>.webp）
  let O=CARD_LAYOUT.outerBoundsPx||{attack:[16.5,761.5,97,97],health:[477.5,761.5,97,97],effect:[118,744,355,113],evolution:[58,703,475,31]},S=CARD_LAYOUT.safeTextBoundsPx,
   r=cardRarity(kind==='ally'?id:key),name,img,band,eff,stats=null;
  if(kind==='ally'){let g=allyStats(id);name=titles[id]+' '+names[id];img=hdArt('g'+id);band=types[id]||'';
@@ -288,10 +290,16 @@ function colorChip(k){let c=colorOf(k);return '<i class="colchip c-'+(COLORS.ind
 function cardCost(k){if(EXP_CARDS[k])return EXP_CARDS[k].cost;if(typeof k==='number')return (typeof ALLY_COST!=='undefined'&&ALLY_COST[k])||1;return moves[k]?moves[k][1]:1}
 // 拡張カードの表示：完成カード絵＋剣・ハートの器に数字（しもべ）＋効果帯に全文＋細帯にコスト
 function expCard(k,o={}){let e=EXP_CARDS[k],B=CARD_LAYOUT.safeTextBoundsPx,ally=e.kind==='ally';
- return '<span class="gc uc uc-exp '+(ally?'uc-ally':'uc-spell')+' r-'+e.r+' '+(o.cls||'')+'" data-k="'+k+'"><img src="cards/expansion/'+k+'.webp" alt="'+e.name+'" draggable="false"'+(window.__lazyImg?' loading="lazy"':'')+'>'+rubyBand(e.name)
+ return '<span class="gc uc uc-exp '+(ally?'uc-ally':'uc-spell')+' r-'+e.r+' '+(o.cls||'')+'" data-k="'+k+'"><img src="cards/expansion/'+k+'.webp'+CARD_V+'" alt="'+e.name+'" draggable="false"'+(window.__lazyImg?' loading="lazy"':'')+'>'+rubyBand(e.name)
  +(ally?(o.live?statIcon('atk',o.live.atk,o.live.weak)+statIcon('hp',Math.max(0,o.live.hp),false,o.live.max):statIcon('atk',e.atk)+statIcon('hp',e.hp)):'')
  +'<span class="gb evo" data-k="evolution" style="'+pct(B.evolution)+'"><i class="fit one" data-r=".9">コスト'+e.cost+'</i></span>'
  +'<span class="gb eff" data-k="effect" style="'+pct(B.effect)+'"><i class="fit ml">'+e.text+'</i></span>'
+ +(o.showCost?costBadge(o):'')+'</span>'}
+function allyCard(id,o={}){let B=CARD_LAYOUT.safeTextBoundsPx,n=titles[id]+' '+names[id],g=allyStats(id)||[0,0],L=o.live;
+ return '<span class="gc uc uc-exp uc-ally r-'+cardRarity(id)+' '+(o.cls||'')+'" data-k="'+id+'"><img src="cards/expansion/g'+id+'.webp'+CARD_V+'" alt="'+n+'" draggable="false"'+(window.__lazyImg?' loading="lazy"':'')+'>'+rubyBand(n)
+ +(L?statIcon('atk',L.atk,L.weak)+statIcon('hp',Math.max(0,L.hp),false,L.max):statIcon('atk',g[0])+statIcon('hp',g[1]))
+ +'<span class="gb evo" data-k="evolution" style="'+pct(B.evolution)+'"><i class="fit one" data-r=".9">コスト'+cardCost(id)+'</i></span>'
+ +'<span class="gb eff" data-k="effect" style="'+pct(B.effect)+'"><i class="fit ml">'+cardShort(id)+'</i></span>'
  +(o.showCost?costBadge(o):'')+'</span>'}
 function expInfo(k){closeGodDetail();let e=EXP_CARDS[k],ally=e.kind==='ally';
  let d=document.createElement('div');d.className='gdetail tdetail';d.setAttribute('role','dialog');d.setAttribute('aria-label',e.name+'の詳細');
@@ -305,7 +313,7 @@ TERMS.push(['スレイヤー','バトルのあと、バトルした相手のし�
 // ---- 初期呪文8種：枠つき完成イラスト（2026-11-25差し替え）。名前帯はアート側、コスト・効果文は既存の重ね表示で載せる ----
 const STARTER_ART={rain:'amagoi',sun:'kumobarai',bolt:'shourai',guard:'shugo',draw:'shintaku',seed:'tanemaki',mirror:'kakusei_kagami',scroll:'shini_keishou'};
 function starterCard(k,o={}){let B=CARD_LAYOUT.safeTextBoundsPx,t=CARD_TABLE[k]||{},cost=o.cost!=null?o.cost:(typeof costOf==='function'?costOf(k):1);
- return '<span class="gc uc uc-exp uc-spell r-'+(t.r||'N')+' '+(o.cls||'')+'" data-k="'+k+'"><img src="cards/starter/'+STARTER_ART[k]+'.webp" alt="'+spellName(k)+'" draggable="false"'+(window.__lazyImg?' loading="lazy"':'')+'>'+rubyBand(spellName(k))
+ return '<span class="gc uc uc-exp uc-spell r-'+(t.r||'N')+' '+(o.cls||'')+'" data-k="'+k+'"><img src="cards/starter/'+STARTER_ART[k]+'.webp'+CARD_V+'" alt="'+spellName(k)+'" draggable="false"'+(window.__lazyImg?' loading="lazy"':'')+'>'+rubyBand(spellName(k))
  +'<span class="gb evo" data-k="evolution" style="'+pct(B.evolution)+'"><i class="fit one" data-r=".9">コスト'+cost+'</i></span>'
  +'<span class="gb eff" data-k="effect" style="'+pct(B.effect)+'"><i class="fit ml">'+(t.full||cardShort(k))+'</i></span>'
  +(o.showCost?costBadge(Object.assign({},o,{cost})):'')+'</span>'}

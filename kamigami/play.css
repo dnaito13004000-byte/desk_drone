@@ -206,3 +206,19 @@ canvas.g3{display:block}
 @media (max-height:620px){.pm-b b{font-size:22px}.k-free b{font-size:30px}.pm-b small{font-size:12px}.pm-b em,.pm-b strong{margin-top:5px}}
 @media (prefers-reduced-motion:reduce){.pm-b{animation:none}}
 .st-how{width:100%;min-height:46px;margin:0 0 10px;border:1px solid #d9b45a88;border-radius:8px;background:#1b1750;color:#f4ead2;font:700 14px/1.2 inherit;cursor:pointer}
+
+/* 2026-12-24 カードの新しい枠（cards/ の絵に焼き込み。作り方は tools/cardframe）。以前のCSSの枠・縁取り・絵文字の器は使わない */
+.gc.uc-exp,.gc[data-st]{background:none;box-shadow:none}
+.gc[data-st],.gc.uc-exp,.gc.uc-spell{border-radius:3.6%/2.4%}
+.gc[data-st]::after{display:none}
+.gc.uc-spell.uc-exp{box-shadow:none}
+.gc.uc-exp,.gc.uc.uc-exp{overflow:visible}
+.gc>img{border-radius:0}
+.gc .gstat .sic{display:none}
+.gc .gstat .fit{text-shadow:0 0 3px #000,0 1px 2px #000,0 2px 5px #000!important;-webkit-text-stroke:0!important;paint-order:stroke fill}
+.gc .gstat.hp .gb{top:15%!important}
+.gc .gb.ruby{background:rgba(8,8,18,.62);box-shadow:none}
+.gc.tilt{transition:transform .22s ease-out;transform-style:flat;touch-action:pan-y}
+.gc .gleam{position:absolute;inset:0;z-index:12;pointer-events:none;opacity:0;transition:opacity .25s;border-radius:inherit;mix-blend-mode:soft-light;background:radial-gradient(circle at var(--gx,50%) var(--gy,50%),#fff 0,#ffffff8c 16%,#fff0 46%),linear-gradient(115deg,#fff0 calc(var(--gx,50%) - 16%),#ffffffa6 var(--gx,50%),#fff0 calc(var(--gx,50%) + 16%))}
+.gc .gstat,.gc .gstat.hp,.gc .gstat.atk{background:none!important;border:0!important;box-shadow:none!important}
+.p10screen .res-cell .gc::before{display:none!important}

@@ -342,7 +342,7 @@ function spTargets(f,k){let s=SP[k],d=foeOf(f),L=s.tgt==='foe'?d.units:s.tgt==='
 function costOf(k){if(typeof EXP_CARDS!=='undefined'&&EXP_CARDS[k])return EXP_CARDS[k].cost;return /^g\d+$/.test(k)?1:(moves[k]?moves[k][1]:1)}
 function cardLabel(k){return isSum(k)?(titles[sumId(k)]?titles[sumId(k)]+' ':'')+names[sumId(k)]:spellName(k)}
 function info(k){if(isSum(k)){let id=sumId(k);return [cardLabel(k),'召喚 · 攻'+gods[id][0]+' / HP'+gods[id][1]]}return [spellName(k),cardShort(k)]}
-function art(k){if(typeof EXP_CARDS!=='undefined'&&EXP_CARDS[k])return 'cards/expansion/'+k+'.webp';return /^g\d+$/.test(k)?portraits[+k.slice(1)]:['sun','seed'].includes(k)?portraits[k==='sun'?8:5]:SPELL_ART[k]||'art/'+k+'.webp'}
+function art(k){if(typeof EXP_CARDS!=='undefined'&&EXP_CARDS[k])return 'cards/expansion/'+k+'.webp'+CARD_V;return /^g\d+$/.test(k)?portraits[+k.slice(1)]:['sun','seed'].includes(k)?portraits[k==='sun'?8:5]:SPELL_ART[k]||'art/'+k+'.webp'}
 function legal(f,k){if(!k||f.mp<costOf(k))return false;if(isSum(k))return f.units.length<3;let s=SP[k];if(!s)return false;if(s.can&&!s.can(f))return false;if(s.tgt&&!spTargets(f,k).length)return false;return true}
 function whyNot(f,k){if(legal(f,k))return '';let need=costOf(k)-f.mp;if(need>0)return '神力があと'+need+'足りない';if(isSum(k))return '場がいっぱい（3体まで）';let s=SP[k]||{};if(s.can&&!s.can(f))return s.why||'今は使えない';if(s.tgt)return s.why||'使える対象がいない';return '今は使えない'}
 // 登場時の効果
