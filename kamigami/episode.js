@@ -24,14 +24,14 @@ const EP1_STEPS=[
   auto:()=>epAutoStrike(ep1Ally(),null)},
  {enter:()=>{let h=heroOf(c),me=heroOf(p);if(h&&me)h.hp=Math.min(h.hp,atkOf(me));render()},hl:()=>epAtk(()=>heroOf(p),()=>heroOf(c)),say:'とどめは<b>ライガ</b>！ライガ →「攻撃する」→ 相手の主神',wait:()=>ending==='勝利',
   auto:()=>epAutoStrike(heroOf(p),heroOf(c))}];
-const EP1={key:'ep1',thumb:'story/thumb/ep1.webp',no:'第1話',title:'はじまりの一手',
- intro:Array.from({length:16},(_,i)=>'story/ep1/p'+String(i+1).padStart(2,'0')+'.webp'),
+const EP1={key:'ep1',thumb:'story/thumb/ep1.webp',no:'第1話',title:'相棒は空から',
+ intro:Array.from({length:5},(_,i)=>'story/ep1/p'+String(i+1).padStart(2,'0')+'.webp'),
  battle:{type:'guided',hero:2,foe:{id:0,stage:0,shrines:1},rival:'クラスメイト',note:'ゼウスが基本を1手ずつ教えてくれる練習バトルです。',steps:EP1_STEPS,
   quietFoe:true,  // 相手は攻撃せず、神殿が割れても静かに手札へ（破殿解放は第2話で教える）
   setup(){p.turns=1;round=1;p.max=p.mp=1;p.charged=false;p.hand=['sun','sky-1','sky-2'];p.gauge=0;heroOf(p).bornTurn=-5;
    let a=mk(p,sumId('sky-7'));a.bornTurn=-5;p.units.push(a);
    c.hand=[];c.max=c.mp=0;c.firstMpBonus=false;c.mpBonusOn=false;c.gauge=0;c.shrines=['fire-8'];let e=mk(c,sumId('fire-1'));e.bornTurn=-5;c.units.push(e);c.turns=1}},
- finale:[],outro:[]};
+ finale:['story/ep1/big1.webp'],outro:Array.from({length:3},(_,i)=>'story/ep1/o'+String(i+1).padStart(2,'0')+'.webp')};
 // 第2話の練習バトル：覚えるのは「神殿と破殿解放」だけ
 const ep2Big=()=>window.__ep2Big;
 const EP2_STEPS=[
@@ -43,16 +43,16 @@ const EP2_STEPS=[
   auto:async()=>{let b=document.querySelector('.handzoom.breach .hz-btn.gold:not([disabled])');if(b)b.click()}},
  {enter:epMark,hl:()=>null,say:'これが<b>破殿解放</b>！　ピンチがチャンスになるよ',wait:()=>turn===p&&!busy&&!document.querySelector('.handzoom')&&epHeld(2500),noNext:true},
  {say:'あとは自由に戦ってみよう。相手の神殿をぜんぶ割って、主神を倒せば勝ち！',last:true}];
-const EP2={key:'ep2',thumb:'story/thumb/ep2.webp',no:'第2話',title:'割れた神殿',
- intro:Array.from({length:12},(_,i)=>'story/ep2/p'+String(i+1).padStart(2,'0')+'.webp'),
+const EP2={key:'ep2',thumb:'story/thumb/ep2.webp',no:'第2話',title:'はじめての勝利',
+ intro:Array.from({length:5},(_,i)=>'story/ep2/p'+String(i+1).padStart(2,'0')+'.webp'),
  battle:{type:'guided',hero:2,foe:{id:0,stage:0,shrines:2},rival:'クラスメイト',note:'神殿と破殿解放をおぼえる一戦。ゼウスが1手ずつ教えてくれます。',steps:EP2_STEPS,
   earlyBreak:true,   // 相手の主神は最初の番に悠真の神殿をねらう
   guideBreach:true,  // 破殿解放のときは「使う」だけ押せる
   // 最初に割れる神殿には、山札でいちばん重いしもべを置く（入れ替えるだけ。枚数・ルールは同じ）
   setup(){round=2;p.turns=2;heroOf(p).bornTurn=-5;let i=p.deck.map((k,j)=>[isSum(k)?costOf(k):-1,j]).sort((a,b)=>b[0]-a[0])[0];if(i&&p.shrines.length){let j=i[1],t=p.shrines[0];p.shrines[0]=p.deck[j];p.deck[j]=t}window.__ep2Big=p.shrines[0];
    c.turns=2;heroOf(c).bornTurn=-5;c.firstMpBonus=false;c.mpBonusOn=false;c.hand=c.hand.slice(0,2)}},
- finale:['story/ep2/big1.webp','story/ep2/big2.webp'],
- outro:Array.from({length:4},(_,i)=>'story/ep2/p'+String(i+13).padStart(2,'0')+'.webp')};
+ finale:['story/ep2/big1.webp'],
+ outro:Array.from({length:3},(_,i)=>'story/ep2/o'+String(i+1).padStart(2,'0')+'.webp')};
 // 第3話の練習バトル：覚えるのは「進化」だけ
 const ep3NoZoom=()=>!busy&&!document.querySelector('.handzoom,.cm-splash');
 const EP3_STEPS=[
@@ -65,13 +65,12 @@ const EP3_STEPS=[
  {hl:()=>epAtk(()=>heroOf(p),()=>null),say:'押されても、<b>ライガ</b>で攻撃！',wait:()=>p.gauge>=3&&ep3NoZoom(),auto:()=>epAutoStrike(heroOf(p),null)},
  {hl:()=>'[onclick*="ascendUI(p)"]',say:'ゲージ<b>3</b>＋神力<b>3</b>がそろった！「<b>進化</b>」を押そう',wait:()=>p.stage>=1&&ep3NoZoom(),auto:()=>ascendUI(p)},
  {say:'雷鼓解放ライガ！　ここから逆転だ。自由に戦って勝とう！',last:true}];
-const EP3={key:'ep3',thumb:'story/thumb/ep3.webp',no:'第3話',title:'はじめての進化',
- intro:Array.from({length:12},(_,i)=>'story/ep3/p'+String(i+1).padStart(2,'0')+'.webp'),
+const EP3={key:'ep3',thumb:'story/thumb/ep3.webp',no:'第3話',title:'進化、雷鼓解放',
+ intro:Array.from({length:5},(_,i)=>'story/ep3/p'+String(i+1).padStart(2,'0')+'.webp'),
  battle:{type:'guided',hero:2,foe:{id:3,stage:0,shrines:3},rival:'汐見伊吹',note:'格上の伊吹先輩（奔流）との一戦。ゼウスが進化までを教えてくれます。',steps:EP3_STEPS,
   keepShrine:()=>p.stage===0?3:1, // 進化までは神殿を割らない（ゲージはライガの攻撃だけでたまる）。進化後も最後の1枚は割らない
   spareHero:true,   // 相手は悠真の主神を直接ねらわない（勝って終われるように）
   bindMinions:true, // 水縛りはしもべにだけ使う（ライガの攻撃を止めない）
-  evolveSplash:['story/ep3/big1.webp','story/ep3/big2.webp'],
   // 序盤は凍結（飛沫神・水縛り）とバウンス（逆巻く潮）で押される。すり抜けの札はユキネに入れ替える（枚数は同じ）
   setup(){round=2;p.turns=2;p.max=p.mp=3;p.charged=true;p.gauge=1;heroOf(p).bornTurn=-5;
    for(const k of ['sky-1','sky-7']){let u=mk(p,sumId(k));u.bornTurn=-5;p.units.push(u)}
@@ -79,131 +78,169 @@ const EP3={key:'ep3',thumb:'story/thumb/ep3.webp',no:'第3話',title:'はじめ�
    c.hand=['water-8','water-7','g4'];c.max=c.mp=4;c.turns=2;c.firstMpBonus=false;c.mpBonusOn=false;c.gauge=0},
   // 進化したあと逆転できるように：相手の攻め手を、ほぼ使えない呪文に入れ替える（枚数は同じ）
   afterEvolve(){const hot=['water-1','water-2','water-4','water-6','water-7','water-8','g7'];const sw=L=>L.map(k=>hot.includes(k)?'water-5':k);c.deck=sw(c.deck);c.hand=sw(c.hand)}},
- finale:[],
- outro:Array.from({length:4},(_,i)=>'story/ep3/p'+String(i+13).padStart(2,'0')+'.webp')};
+ finale:['story/ep3/big1.webp'],
+ outro:Array.from({length:3},(_,i)=>'story/ep3/o'+String(i+1).padStart(2,'0')+'.webp')};
 // 第4話：日常回（バトルなし）。四コマ01→02→03 → 大ゴマ04 → 四コマ05 で完了
-const EP4={key:'ep4',thumb:'story/thumb/ep4.webp',no:'第4話',title:'森を守る人',
- intro:Array.from({length:12},(_,i)=>'story/ep4/p'+String(i+1).padStart(2,'0')+'.webp'),
- battle:null,
- big:[],   // 04_big_forest（小鳥を癒す葵とコダマ）：画像が届いたら 'story/ep4/big1.webp' を入れる
- finale:[],
- outro:Array.from({length:4},(_,i)=>'story/ep4/p'+String(i+13).padStart(2,'0')+'.webp')};
+const EP4={key:'ep4',thumb:'story/thumb/ep4.webp',no:'第4話',title:'森の社の葵',
+ intro:Array.from({length:5},(_,i)=>'story/ep4/p'+String(i+1).padStart(2,'0')+'.webp'),
+ battle:{type:'story',hero:2,foe:{id:5,stage:0,shrines:2},rival:'榊原葵',note:'森の社で出会った葵との練習戦。神力を「置くか、使うか」を考えよう。',
+  setup(){p.gauge=1},spareHero:()=>p.stage<2,keepShrine:()=>p.stage<2?1:0,
+  hints:{final:'相手の神殿はもうないよ。コダマを倒せば勝ち！'}},
+ finale:['story/ep4/big1.webp'],
+ outro:Array.from({length:3},(_,i)=>'story/ep4/o'+String(i+1).padStart(2,'0')+'.webp')};
 // 第5話「試合」：半チュートリアル（最初だけ特性の説明、あとは自由）。コダマはN→R→SRまで必ず進化
 const EP5={key:'ep5',thumb:'story/thumb/ep5.webp',no:'第5話',title:'試合',
- intro:Array.from({length:8},(_,i)=>'story/ep5/p'+String(i+1).padStart(2,'0')+'.webp'),
+ intro:Array.from({length:5},(_,i)=>'story/ep5/p'+String(i+1).padStart(2,'0')+'.webp'),
  battle:{type:'story',hero:2,foe:{id:5,stage:0,shrines:2},rival:'榊原葵',note:'葵とコダマ（大地）との本気の一戦。長期戦は不利、速く決めよう！',
   setup(){p.gauge=1},
   spareHero:()=>p.stage<2,   // ライガが天穿雷神になるまでは、相手は主神を直接ねらわない   // 勝てるように：ライガの進化ゲージは1から（コダマの神殿は2枚）
   forceFoeAscend:{evolveTurn:2,awakenTurn:4},   // コダマは2回目の番で進化、4回目の番で覚醒（足りない神力・ゲージは補う）
-  srSplash:{foe:['story/ep5/big1.webp','story/ep5/big2.webp'],me:['story/ep5/big3.webp','story/ep5/big4.webp']},
   traitModal:'葵ちゃんのコダマは<b>供給</b>が増える。<br>ターンが進むほど神力が増えていくんだ。<br><b>長期戦は不利</b>、速く決めよう！',
   hints:{final:'相手の神殿はもうないよ。コダマを倒せば勝ち！'}},
- finale:['story/ep5/big5.webp'],
- outro:Array.from({length:8},(_,i)=>'story/ep5/p'+String(i+9).padStart(2,'0')+'.webp')};
+ finale:['story/ep5/big1.webp'],
+ outro:Array.from({length:3},(_,i)=>'story/ep5/o'+String(i+1).padStart(2,'0')+'.webp')};
 // 第6話「退屈な天才、流」：半チュートリアル（最初だけハヤテの戦い方を説明）。流のハヤテは対戦中に必ず進化（N→R）
 const EP6={key:'ep6',thumb:'story/thumb/ep6.webp',no:'第6話',title:'退屈な天才、流',
- intro:Array.from({length:8},(_,i)=>'story/ep6/p'+String(i+1).padStart(2,'0')+'.webp'),
+ intro:Array.from({length:5},(_,i)=>'story/ep6/p'+String(i+1).padStart(2,'0')+'.webp'),
  battle:{type:'story',hero:2,foe:{id:3,stage:0,shrines:2},rival:'早瀬流',note:'学校一速いと噂の転校生・流（ハヤテ／奔流）との一戦。崩される前に決めよう！',
   setup(){p.gauge=1},           // 勝てるように：ライガの進化ゲージは1から
   spareHero:()=>p.stage<2,       // ライガが天穿雷神になるまでは、相手は主神を直接ねらわない
   keepShrine:()=>p.stage<2?1:0,  // 同じく天穿雷神になるまでは、最後の神殿1枚は割らない
   forceFoeAscend:{evolveTurn:2,awakenTurn:99},   // ハヤテは2回目の番で進化（足りない神力・ゲージは補う）。覚醒はしない
-  foeEvolveSplash:['story/ep6/big1.webp','story/ep6/big2.webp'],
   traitModal:'流くんのハヤテは、<b>水で縛って</b>攻撃を止めたり、<b>手札に戻したり</b>して、盤面を崩してくるよ。<br>崩される前に決めよう！',
   hints:{final:'相手の神殿はもうないよ。ハヤテを倒せば勝ち！'}},
- finale:[],
- outro:Array.from({length:8},(_,i)=>'story/ep6/p'+String(i+9).padStart(2,'0')+'.webp')};
+ finale:['story/ep6/big1.webp'],
+ outro:Array.from({length:3},(_,i)=>'story/ep6/o'+String(i+1).padStart(2,'0')+'.webp')};
 // 第9話：再戦。バトル前は「片目のアップ」で止め、次のタップで対戦紹介へ。勝ったら無言の大ゴマ3枚（1枚1タップ・自動送りなし）→ 締めの漫画
 // 第7話：流との再戦。時間切れの引き分けで終わる話。バトル中、ライガの攻撃が初めてハヤテに当たった瞬間に大ゴマ（動画）
 const EP7={key:'ep7',thumb:'story/thumb/ep7.webp',no:'第7話',title:'はじめての敗北',
  // 四コマは原稿1枚のまま置き、コマの位置（x,y,幅,高さ）で切り出して1コマずつ見せる（ファイル数を増やさないため）
- intro:['story/ep7/in.webp#37,0,1126,540','story/ep7/in.webp#37,566,1126,438','story/ep7/in.webp#37,1031,1126,439','story/ep7/in.webp#37,1496,1126,488','story/ep7/in.webp#30,1984,1060,530','story/ep7/in.webp#29,2545,1061,519','story/ep7/in.webp#30,3095,1060,510','story/ep7/in.webp#29,3636,1061,588'],
+ intro:Array.from({length:6},(_,i)=>'story/ep7/p'+String(i+1).padStart(2,'0')+'.webp'),
  battle:{type:'story',hero:2,foe:{id:3,stage:0},rival:'早瀬流',note:'流（ハヤテ）との再戦。手加減なしの本気の流に、時間切れまで食らいつこう。',
   setup(){c.gauge=1},                              // 難易度高め：ハヤテの進化ゲージは1から（神殿は通常どおり3枚、手加減なし）
   forceFoeAscend:{evolveTurn:2,awakenTurn:5},      // ハヤテは2回目の番で進化、5回目の番で覚醒
   draw:{rounds:6},                                 // 6ラウンドで時間切れ。途中で勝っても負けても、そこで引き分けとして終わる
-  bigOnHeroHit:{video:'story/ep7/big.mp4',images:['story/ep7/big1.webp','story/ep7/big2.webp']}},
+  bigOnHeroHit:{images:['story/ep7/big1.webp']}},
  finale:[],
- outro:['story/ep7/out.webp#65,23,1070,491','story/ep7/out.webp#65,540,1070,455','story/ep7/out.webp#65,1021,1070,437','story/ep7/out.webp#65,1484,1070,479','story/ep7/out.webp#61,1984,1077,498','story/ep7/out.webp#61,2509,1077,461','story/ep7/out.webp#61,2999,1077,475','story/ep7/out.webp#61,3503,1077,465']};
+ outro:Array.from({length:3},(_,i)=>'story/ep7/o'+String(i+1).padStart(2,'0')+'.webp')};
 // 第8話：鍛冶場の猛。火渡猛（カグラ）との格上戦。カグラの進化（N→R）は必ず起き、その瞬間に大ゴマ（動画・音あり）
 const EP8={key:'ep8',thumb:'story/thumb/ep8.webp',no:'第8話',title:'鍛冶場の猛',
- intro:['story/ep8/in.webp#19,0,1128,483','story/ep8/in.webp#19,508,1128,471','story/ep8/in.webp#19,1004,1128,454','story/ep8/in.webp#19,1483,1128,501','story/ep8/in.webp#109,1984,980,497','story/ep8/in.webp#109,2503,980,411','story/ep8/in.webp#109,2938,980,517','story/ep8/in.webp#109,3478,980,490'],
+ intro:Array.from({length:4},(_,i)=>'story/ep8/p'+String(i+1).padStart(2,'0')+'.webp'),
  battle:{type:'story',hero:2,foe:{id:0,stage:0},rival:'火渡猛',note:'鍛冶場の猛とカグラ（烈火）との一戦。力押しの格上相手に、どこまで食らいつけるか。',
   setup(){c.gauge=1;if(p.shrines.length>2)p.shrines.pop()},   // 難易度高め：カグラの進化ゲージは1から、こちらの神殿は2枚（相手は3枚）
   forceFoeAscend:{evolveTurn:2,awakenTurn:99},                 // カグラは2回目の番で必ず進化（炎拳解放カグラ）。覚醒はしない
-  bigOnFoeEvolve:{video:'story/ep8/big.mp4?v=2',sound:true,images:['story/ep8/big1.webp','story/ep8/big2.webp']},
+  bigOnFoeEvolve:{images:['story/ep8/big1.webp']},
   loseContinue:true},                                         // 負けても「続きを読む」で四コマへ進める（その場で再戦も選べる）
  finale:[],
- outro:['story/ep8/out.webp#62,55,884,546','story/ep8/out.webp#62,628,884,503','story/ep8/out.webp#62,1158,884,557','story/ep8/out.webp#62,1742,884,571','story/ep8/out.webp#114,2377,972,462','story/ep8/out.webp#114,2855,972,479','story/ep8/out.webp#114,3351,972,466','story/ep8/out.webp#110,3833,976,514']};
+ outro:Array.from({length:3},(_,i)=>'story/ep8/o'+String(i+1).padStart(2,'0')+'.webp')};
 const EP9={key:'ep9',thumb:'story/thumb/ep9.webp',no:'第9話',title:'約束の一手',
- intro:Array.from({length:8},(_,i)=>'story/ep9/p'+String(i+1).padStart(2,'0')+'.webp'),
+ intro:Array.from({length:5},(_,i)=>'story/ep9/p'+String(i+1).padStart(2,'0')+'.webp'),
  battle:{type:'story',hero:2,foe:{id:0,stage:0,shrines:2},rival:'猛',note:'猛とカグラとの再戦。今度は、二発目まで見えている。'},
- finale:[],
- outro:['story/ep9/big1.webp','story/ep9/big2.webp','story/ep9/big3.webp'].concat(Array.from({length:8},(_,i)=>'story/ep9/p'+String(i+9).padStart(2,'0')+'.webp'))};
+ finale:['story/ep9/big1.webp'],
+ outro:Array.from({length:3},(_,i)=>'story/ep9/o'+String(i+1).padStart(2,'0')+'.webp')};
 // 第10話：全国大会を、開いてください！ 流との練習試合（勝ち負けどちらでも感想戦へ）。
 // 素材は1枚の画像（story/ep10/sheet.webp）にまとめ、位置で切り出して使う（アーティファクトのファイル数の上限対策）
-const EP10={key:'ep10',thumb:'story/ep10/sheet.webp#0,10168,1024,576,1024',thumbHasTitle:true,no:'第10話',title:'全国大会を、開いてください！',
- intro:['story/ep10/sheet.webp#0,0,1024,384,1024','story/ep10/sheet.webp#0,395,1024,372,1024','story/ep10/sheet.webp#0,778,1024,358,1024','story/ep10/sheet.webp#0,1147,1024,389,1024','story/ep10/sheet.webp#0,1536,1024,410,1024','story/ep10/sheet.webp#2,1958,1021,363,1024','story/ep10/sheet.webp#0,2334,1024,327,1024','story/ep10/sheet.webp#1,2673,1023,399,1024'],
- battle:{type:'story',hero:2,foe:{id:3,stage:0},rival:'早瀬流',note:'川辺での練習試合。流（ハヤテ）の切り返しを、読み切れるか。',
-  practice:true,   // 練習試合：勝ち負けどちらでも感想戦（四コマ）へ進む
-  // ライガが一度攻撃したあと、ハヤテの最初の攻撃が決まった瞬間（ダメージの直前）にMUSE演出を1回だけ。
-  // 動画が届いたら video に 'story/ep10/muse.mp4' のように書くだけで差し替わる（無いとき・読めないときは原画2枚を短く連続表示）
-  // 決着の瞬間（勝ち・負けどちらでも）に流す動画：ライガSR 対 ハヤテSR（10秒・縦）。スキップ可
-  finishVideo:{video:'story/ep10/finish.mp4?v=2',skip:true},
-  museOnFoeAttack:{video:null,fade:600,images:['story/ep10/sheet.webp#0,6528,1024,1820,1024','story/ep10/sheet.webp#0,8348,1024,1820,1024'],hold:1600,skip:true}},
+const EP10={key:'ep10',thumb:'story/thumb/ep10.webp',no:'第10話',title:'紫の転校生',
+ intro:Array.from({length:5},(_,i)=>'story/ep10/p'+String(i+1).padStart(2,'0')+'.webp'),
+ battle:{type:'story',hero:2,foe:{id:10,stage:0},rival:'影宮朔',note:'紫の転校生・影宮朔（オボロ）。影の読み合いで、先に神殿を割られたら終わり。',
+  setup(){c.gauge=1},forceFoeAscend:{evolveTurn:2,awakenTurn:99},
+  shrineLoseEnd:true,endBig:{images:['story/ep10/big1.webp']}},
  finale:[],
- outroLose:['story/ep10/sheet.webp#0,3072,1024,384,1024','story/ep10/sheet.webp#0,3466,1024,327,1024','story/ep10/sheet.webp#0,3803,1024,364,1024','story/ep10/sheet.webp#0,4177,1024,431,1024','story/ep10/sheet.webp#0,4608,1024,451,1024','story/ep10/sheet.webp#0,5066,1024,360,1024','story/ep10/sheet.webp#0,5435,1024,392,1024','story/ep10/sheet.webp#0,5836,1024,308,1024'],
- outroWin:['story/ep10/sheet.webp#0,6144,1024,384,1024','story/ep10/sheet.webp#0,3466,1024,327,1024','story/ep10/sheet.webp#0,3803,1024,364,1024','story/ep10/sheet.webp#0,4177,1024,431,1024','story/ep10/sheet.webp#0,4608,1024,451,1024','story/ep10/sheet.webp#0,5066,1024,360,1024','story/ep10/sheet.webp#0,5435,1024,392,1024','story/ep10/sheet.webp#0,5836,1024,308,1024'],
- outro:['story/ep10/sheet.webp#0,3072,1024,384,1024','story/ep10/sheet.webp#0,3466,1024,327,1024','story/ep10/sheet.webp#0,3803,1024,364,1024','story/ep10/sheet.webp#0,4177,1024,431,1024','story/ep10/sheet.webp#0,4608,1024,451,1024','story/ep10/sheet.webp#0,5066,1024,360,1024','story/ep10/sheet.webp#0,5435,1024,392,1024','story/ep10/sheet.webp#0,5836,1024,308,1024']};
+ outro:Array.from({length:3},(_,i)=>'story/ep10/o'+String(i+1).padStart(2,'0')+'.webp')};
 // 第11話：来てよ、私たちの大会に。主役は榊原葵（コダマ）。隣地区の汐見伊吹（ハヤテ）との地区交流戦（勝ち負けどちらでも感想戦へ）
 // ラストは改訂版：チラシの裏（決勝の記録・同じ二人）→「今日のあの芽…」→「来てよ、私たちの大会に」→「うん。約束！」→ 転校生の話。
 // 旧原稿の「だったら今度は、うちの大会に来てよ」のコマと、悠真の「本社に届ける最初の声だ」のコマは、招待が二重にならないよう使わない
-const EP11={key:'ep11',thumb:'story/thumb/ep11.webp',thumbHasTitle:true,no:'第11話',title:'来てよ、私たちの大会に',
- intro:['story/ep11/in.webp#4,3,1078,364','story/ep11/in.webp#3,378,1079,352','story/ep11/in.webp#4,741,1078,317','story/ep11/in.webp#0,1069,1086,377','story/ep11/in.webp#2,1450,939,411','story/ep11/in.webp#2,1872,939,403','story/ep11/in.webp#2,2287,939,401','story/ep11/in.webp#2,2699,939,419'],
- battle:{type:'story',hero:5,player:'榊原葵',foe:{id:3,stage:0},rival:'汐見伊吹',note:'学校の温室脇での地区交流戦。隣地区から来た伊吹（ハヤテ）と、大地のコダマで向き合おう。',
-  practice:true,practiceLabel:'地区交流戦 終了',
-  noPack2:true,   // 第二弾「異国の神々」のカードは第14話から。この話の両デッキは既存の大地・奔流だけで組む
-  // 決着の瞬間（勝ち・負けどちらでも）にMUSE動画（ハヤテの水流をコダマの根が分ける）→ 勝ち／負けの表示 → 感想戦。読めないときは原画2枚を続けて表示
-  finishVideo:{video:'story/ep11/muse.mp4?v=2',skip:true,fade:600,hold:1600,images:['story/ep11/muse1.webp','story/ep11/muse2.webp']}},
+const EP11={key:'ep11',thumb:'story/thumb/ep11.webp',no:'第11話',title:'見えない相手',
+ intro:Array.from({length:5},(_,i)=>'story/ep11/p'+String(i+1).padStart(2,'0')+'.webp'),
+ battle:{type:'story',hero:2,foe:{id:10,stage:0},rival:'影宮朔',note:'夜の神社で朔と対峙する。全部見えているという朔の読みを、崩せるか。',
+  practice:true,practiceLabel:'対戦 中断',setup(){c.gauge=1},forceFoeAscend:{evolveTurn:2,awakenTurn:99},
+  finishVideo:{images:['story/ep11/big1.webp'],skip:true,hold:3000}},
  finale:[],
- outro:['story/ep11/out.webp#1,1,939,416','story/ep11/out.webp#0,420,941,413','story/ep11/out.webp#1,842,938,411','story/ep11/out.webp#1,1261,938,411','story/ep11/out.webp#0,3344,1080,1560@solo','story/ep11/out.webp#0,4904,934,428','story/ep11/out.webp#0,5332,760,820','story/ep11/out.webp#3,2118,934,384','story/ep11/out.webp#4,2868,933,473']};
+ outro:Array.from({length:3},(_,i)=>'story/ep11/o'+String(i+1).padStart(2,'0')+'.webp')};
 // 第12話：紫の転校生。影宮朔（オボロ）との一戦は、朔が先に神殿を1枚割った時点で終わる（悠真の読み負け）。終わった瞬間に大ゴマ（動画）→ 種明かし・約束
-const EP12={key:'ep12',thumb:'story/thumb/ep12.webp',no:'第12話',title:'紫の転校生',
- intro:['story/ep12/in.webp#29,0,909,597','story/ep12/in.webp#29,632,909,605','story/ep12/in.webp#29,1273,909,604','story/ep12/in.webp#29,1913,909,567','story/ep12/in.webp#46,2480,1026,566','story/ep12/in.webp#46,3080,1025,459','story/ep12/in.webp#47,3575,1025,563','story/ep12/in.webp#46,4173,1026,547','story/ep12/in.webp#76,4720,999,507','story/ep12/in.webp#76,5251,999,474','story/ep12/in.webp#76,5749,999,493','story/ep12/in.webp#76,6266,999,502'],
- battle:{type:'story',hero:2,foe:{id:10,stage:0},rival:'影宮朔',note:'紫の転校生・影宮朔（オボロ）。影の読み合いで、先に神殿を割られたら終わり。',
-  setup(){c.gauge=1},                         // 難易度高め：オボロの進化ゲージは1から（神殿は通常どおり、手加減なし）
-  forceFoeAscend:{evolveTurn:2,awakenTurn:99},  // オボロは2回目の番で必ず進化
-  shrineLoseEnd:true,                          // 朔が自分の神殿を1枚割った時点でバトル終了（勝ち・負けで終わった場合も、そのまま大ゴマへ）
-  endBig:{video:'story/ep12/big.mp4?v=2',images:['story/ep12/big1.webp','story/ep12/big2.webp']}},
- finale:[],
- outro:['story/ep12/out.webp#44,23,1030,514','story/ep12/out.webp#44,567,1030,499','story/ep12/out.webp#44,1095,1030,633','story/ep12/out.webp#45,1757,1029,465','story/ep12/out.webp#44,2240,1029,559','story/ep12/out.webp#44,2822,1029,513','story/ep12/out.webp#44,3364,1029,533','story/ep12/out.webp#44,3920,1029,560']};
+const EP12={key:'ep12',thumb:'story/thumb/ep12.webp',no:'第12話',title:'大会開幕',
+ intro:Array.from({length:5},(_,i)=>'story/ep12/p'+String(i+1).padStart(2,'0')+'.webp'),
+ battle:{type:'story',hero:2,foe:{id:5,stage:0,shrines:2},rival:'大地タイプの選手',note:'地区大会予選1回戦。増え続ける大地の展開に、神力を置く判断で勝とう。',
+  setup(){p.gauge=1},spareHero:()=>p.stage<2,keepShrine:()=>p.stage<2?1:0,
+  hints:{final:'相手の神殿はもうないよ。コダマを倒せば勝ち！'}},
+ finale:['story/ep12/big1.webp'],
+ outro:Array.from({length:3},(_,i)=>'story/ep12/o'+String(i+1).padStart(2,'0')+'.webp')};
 // 第13話：異国の神々。大会予選で異国の使い手（異国の主神ゼウス、相棒ゼウスとは別人格）と対戦。相手は必ず進化し、その瞬間に大ゴマ。締めは朔が歪みの広がりに反応する
 const EP13={key:'ep13',thumb:'story/thumb/ep13.webp',no:'第13話',title:'異国の神々',
- intro:['story/ep13/in.webp#56,0,912,469','story/ep13/in.webp#56,486,912,476','story/ep13/in.webp#56,979,912,478','story/ep13/in.webp#56,1474,912,479','story/ep13/in.webp#56,1970,912,480','story/ep13/in.webp#56,2466,912,474','story/ep13/in.webp#56,2957,912,475','story/ep13/in.webp#56,3443,912,653'],
+ intro:Array.from({length:6},(_,i)=>'story/ep13/p'+String(i+1).padStart(2,'0')+'.webp'),
  battle:{type:'story',hero:2,foe:{id:20,stage:0,shrines:2},rival:'異国の使い手',note:'大会予選。異国の使い手と、異国の主神ゼウス。落雷に崩される前に決めよう！',
   setup(){p.gauge=1},           // 勝てるように：ライガの進化ゲージは1から（相手の神殿は2枚）
   spareHero:()=>p.stage<2,       // ライガが天穿雷神になるまでは、相手は主神を直接ねらわない
   keepShrine:()=>p.stage<2?1:0,  // 同じく天穿雷神になるまでは、最後の神殿1枚は割らない
   forceFoeAscend:{evolveTurn:2,awakenTurn:99},   // 異国のゼウスは2回目の番で必ず進化（雷雲解放ゼウス）。覚醒はしない
-  foeEvolveSplash:['story/ep13/big1.webp','story/ep13/big2.webp'],
   traitModal:'あのゼウスは、ぼくとは別人だよ。<b>雷霆</b>で直接<b>落雷</b>してくるから、しもべを並べすぎないで！',
   hints:{final:'相手の神殿はもうないよ。異国のゼウスを倒せば勝ち！'}},
- finale:['story/ep13/big3.webp'],
- outro:['story/ep13/out.webp#24,0,977,488','story/ep13/out.webp#24,502,977,498','story/ep13/out.webp#24,1014,977,490','story/ep13/out.webp#24,1518,977,499','story/ep13/out.webp#24,2030,977,503','story/ep13/out.webp#24,2546,977,515','story/ep13/out.webp#24,3074,977,502','story/ep13/out.webp#24,3589,977,507']};
+ finale:['story/ep13/big1.webp'],
+ outro:Array.from({length:3},(_,i)=>'story/ep13/o'+String(i+1).padStart(2,'0')+'.webp')};
 // 第14話：葵の決意。葵との再戦。葵は「守るために攻める」成長を見せ、コダマは必ず進化・覚醒して万象樹神になり、その瞬間に大ゴマ。供給が暴れる前に決めよう
 const EP14={key:'ep14',thumb:'story/thumb/ep14.webp',no:'第14話',title:'葵の決意',
- intro:['story/ep14/in.webp#88,4,848,482','story/ep14/in.webp#88,499,848,482','story/ep14/in.webp#88,995,848,482','story/ep14/in.webp#88,1491,848,482','story/ep14/in.webp#88,1987,848,481','story/ep14/in.webp#88,2482,848,483','story/ep14/in.webp#88,2978,848,456','story/ep14/in.webp#88,3448,848,645'],
+ intro:Array.from({length:5},(_,i)=>'story/ep14/p'+String(i+1).padStart(2,'0')+'.webp'),
  battle:{type:'story',hero:2,foe:{id:5,stage:0,shrines:2},rival:'榊原葵',note:'葵とコダマ（大地）との再戦。守るために攻める葵の供給が暴れる前に、速く決めよう！',
   setup(){p.gauge=1},           // 勝てるように：ライガの進化ゲージは1から（相手の神殿は2枚）
   spareHero:()=>p.stage<2,       // ライガが天穿雷神になるまでは、相手は主神を直接ねらわない
   keepShrine:()=>p.stage<2?1:0,  // 同じく天穿雷神になるまでは、最後の神殿1枚は割らない
   forceFoeAscend:{evolveTurn:2,awakenTurn:4},   // コダマは2回目の番で進化、4回目の番で覚醒して万象樹神に（足りない神力・ゲージは補う）
-  srSplash:{foe:['story/ep14/big1.webp','story/ep14/big2.webp']},
   traitModal:'葵ちゃん、今日は<b>攻めて</b>くるよ！<br>コダマの<b>供給</b>が暴れると神力が止まらなくなる。<br><b>長期戦は不利</b>、速く決めよう！',
   hints:{final:'相手の神殿はもうないよ。コダマを倒せば勝ち！'}},
- finale:['story/ep14/big3.webp'],
- outro:['story/ep14/out.webp#40,4,944,495','story/ep14/out.webp#40,515,944,496','story/ep14/out.webp#40,1027,944,496','story/ep14/out.webp#40,1538,944,495','story/ep14/out.webp#40,2048,944,499','story/ep14/out.webp#40,2563,944,496','story/ep14/out.webp#40,3075,944,498','story/ep14/out.webp#40,3589,944,502']};
-const EPISODES=[EP1,EP2,EP3,EP4,EP5,EP6,EP7,EP8,EP9,EP10,EP11,EP12,EP13,EP14];
+ finale:['story/ep14/big1.webp'],
+ outro:Array.from({length:3},(_,i)=>'story/ep14/o'+String(i+1).padStart(2,'0')+'.webp')};
+
+// 第15話：流との決着（準々決勝）
+const EP15={key:'ep15',thumb:'story/thumb/ep15.webp',no:'第15話',title:'流との決着',
+ intro:Array.from({length:5},(_,i)=>'story/ep15/p'+String(i+1).padStart(2,'0')+'.webp'),
+ battle:{type:'story',hero:2,foe:{id:3,stage:0,shrines:2},rival:'早瀬流',note:'準々決勝、流との決着。完敗した相手の読みを、今度はこちらが読む。',
+  setup(){p.gauge=1},spareHero:()=>p.stage<2,keepShrine:()=>p.stage<2?1:0,
+  forceFoeAscend:{evolveTurn:2,awakenTurn:99},
+  hints:{final:'相手の神殿はもうないよ。ハヤテを倒せば勝ち！'}},
+ finale:['story/ep15/big1.webp'],
+ outro:Array.from({length:3},(_,i)=>'story/ep15/o'+String(i+1).padStart(2,'0')+'.webp')};
+// 第16話：猛との全力戦（前半）。決着は次話へ（勝ち負けどちらでも続きへ）
+const EP16={key:'ep16',thumb:'story/thumb/ep16.webp',no:'第16話',title:'猛との全力戦（前半）',
+ intro:Array.from({length:5},(_,i)=>'story/ep16/p'+String(i+1).padStart(2,'0')+'.webp'),
+ battle:{type:'story',hero:2,foe:{id:0,stage:0},rival:'火渡猛',note:'猛との全力戦・前半。歪みの異常が、会場を揺らす。',
+  practice:true,practiceLabel:'対戦 中断',setup(){c.gauge=1},
+  forceFoeAscend:{evolveTurn:2,awakenTurn:99},
+  finishVideo:{images:['story/ep16/big1.webp'],skip:true,hold:3000}},
+ finale:[],
+ outro:Array.from({length:3},(_,i)=>'story/ep16/o'+String(i+1).padStart(2,'0')+'.webp')};
+// 第17話：隣に立つ（猛戦決着）
+const EP17={key:'ep17',thumb:'story/thumb/ep17.webp',no:'第17話',title:'隣に立つ',
+ intro:Array.from({length:5},(_,i)=>'story/ep17/p'+String(i+1).padStart(2,'0')+'.webp'),
+ battle:{type:'story',hero:2,foe:{id:0,stage:0,shrines:2},rival:'火渡猛',note:'歪みの中の猛戦、決着。神は道具じゃない。隣に立つ一手で勝とう。',
+  setup(){p.gauge=1},spareHero:()=>p.stage<2,keepShrine:()=>p.stage<2?1:0,
+  forceFoeAscend:{evolveTurn:2,awakenTurn:99},
+  hints:{final:'相手の神殿はもうないよ。カグラを倒せば勝ち！'}},
+ finale:['story/ep17/big1.webp'],
+ outro:Array.from({length:3},(_,i)=>'story/ep17/o'+String(i+1).padStart(2,'0')+'.webp')};
+// 第18話：覚醒の夜（バトルなし）
+const EP18={key:'ep18',thumb:'story/thumb/ep18.webp',no:'第18話',title:'覚醒の夜',
+ intro:Array.from({length:5},(_,i)=>'story/ep18/p'+String(i+1).padStart(2,'0')+'.webp'),
+ battle:null,
+ big:['story/ep18/big1.webp'],
+ finale:[],
+ outro:Array.from({length:3},(_,i)=>'story/ep18/o'+String(i+1).padStart(2,'0')+'.webp')};
+// 第19話：準決勝（異国の神ポセイドン）
+const EP19={key:'ep19',thumb:'story/thumb/ep19.webp',no:'第19話',title:'準決勝',
+ intro:Array.from({length:5},(_,i)=>'story/ep19/p'+String(i+1).padStart(2,'0')+'.webp'),
+ battle:{type:'story',hero:2,foe:{id:21,stage:0,shrines:2},rival:'異国の使い手',note:'準決勝。異国の神ポセイドンの津波に、読み切った一手で挑もう。',
+  setup(){p.gauge=1},spareHero:()=>p.stage<2,keepShrine:()=>p.stage<2?1:0,
+  forceFoeAscend:{evolveTurn:2,awakenTurn:99},
+  hints:{final:'相手の神殿はもうないよ。ポセイドンを倒せば勝ち！'}},
+ finale:['story/ep19/big1.webp'],
+ outro:Array.from({length:2},(_,i)=>'story/ep19/o'+String(i+1).padStart(2,'0')+'.webp')};
+// 第20話：決勝前夜（バトルなし）
+const EP20={key:'ep20',thumb:'story/thumb/ep20.webp',no:'第20話',title:'決勝前夜',
+ intro:Array.from({length:5},(_,i)=>'story/ep20/p'+String(i+1).padStart(2,'0')+'.webp'),
+ battle:null,
+ big:['story/ep20/big1.webp'],
+ finale:[],
+ outro:Array.from({length:1},(_,i)=>'story/ep20/o'+String(i+1).padStart(2,'0')+'.webp')};
+const EPISODES=[EP1,EP2,EP3,EP4,EP5,EP6,EP7,EP8,EP9,EP10,EP11,EP12,EP13,EP14,EP15,EP16,EP17,EP18,EP19,EP20];
 const epByKey=k=>EPISODES.find(e=>e.key===k);
 function epSave(){let s=storySave();if(!s.ep)s.ep={};return s.ep}
 function epUnlocked(ep){let i=EPISODES.indexOf(ep);return i<=0||!!epSave()[EPISODES[i-1].key]}

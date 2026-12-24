@@ -1295,7 +1295,7 @@ bgmFinal=function(){};BGM_FILES.final=BGM_FILES.battle;bgmPreloadFinal=function(
 
 // ==== 2026-11-29 日月修羅神アスラの顕現：覚醒の瞬間に召喚エフェクト動画（約4.7秒・スキップ不可）====
 // 0秒＝鎖の千切れる音（神殿が割れる音を流用）／2秒＝重低音＋炎（覚醒の音＋打撃音を重ねて仮当て）。終わったら盤面のアスラが一瞬光る
-const ASURA_VIDEO='video/asura_summon.mp4?v=2';let asuraVid=null;
+const ASURA_VIDEO='video/asura_summon.mp4?v=3';let asuraVid=null;
 function asuraVideoEl(){if(asuraVid)return asuraVid;let v=document.createElement('video');v.src=ASURA_VIDEO;v.preload='auto';v.muted=true;v.playsInline=true;v.setAttribute('playsinline','');v.setAttribute('webkit-playsinline','');v.setAttribute('muted','');try{v.load()}catch(e){}asuraVid=v;return v}
 function playAsuraVideo(){return new Promise(res=>{let v=asuraVideoEl(),o=document.createElement('div');o.className='asura-video';o.setAttribute('role','dialog');o.setAttribute('aria-label','日月修羅神アスラ 顕現');
  o.appendChild(v);document.body.appendChild(o);let done=false,timers=[];
@@ -1313,7 +1313,7 @@ function playAsuraVideo(){return new Promise(res=>{let v=asuraVideoEl(),o=docume
  return au.apply(this,arguments)}}
 
 // ---- SR覚醒の召喚エフェクト動画（ライガ・コダマ・カグラ・ハヤテ・オボロ）。スキップなし。アスラは別実装（上）で、ここでは扱わない ----
-const SR_VIDEO={2:'video/raiga_summon.mp4?v=2',5:'video/kodama_summon.mp4?v=2',0:'video/kagura_summon.mp4?v=2',3:'video/hayate_summon.mp4?v=2',10:'video/oboro_summon.mp4?v=2'};
+const SR_VIDEO={2:'video/raiga_summon.mp4?v=3',5:'video/kodama_summon.mp4?v=3',0:'video/kagura_summon.mp4?v=3',3:'video/hayate_summon.mp4?v=3',10:'video/oboro_summon.mp4?v=3'};
 // 0秒の神ごとの効果音（専用音が来るまでの仮）：雷鳴→attack／地鳴り→shrine／爆炎→hit／水の渦→summon／不穏な低音→flip
 const SR_SFX0={2:'attack',5:'shrine',0:'hit',3:'summon',10:'flip'};
 const srVids={};
