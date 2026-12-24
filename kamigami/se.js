@@ -8,7 +8,9 @@ const AL={summon:'land',attack:'dash'};
 let raw=null,buf=null,off=0,loading=null,last={},live=new Set(),bus=null,seq={};
 const fetchRaw=()=>raw||(raw=fetch('sfx/se.mp3?v=1').then(r=>{if(!r.ok)throw 0;return r.arrayBuffer()}).catch(()=>{raw=null;return null}));
 // BGMは効果音が埋もれないよう少しだけ下げて混ぜる。シャッフル中はさらに下げる
-const BG=.8;
+const BG=.42;
+// 音ごとの大きさ。よく鳴る小さい音はBGMに負けないよう持ち上げ、大きい音は控える
+const GAIN={flip:1.7,pick:1.6,press:1.4,shSplit:1.3,place:1.3,draw:1.2,shBend:1.2,cast:.75,dash:.75,shrine:.75,'break':.8,evolve:.85};
 {const b0=bgmCtx;bgmCtx=function(){let ctx=b0.apply(this,arguments);if(ctx&&bgm.gain&&!bgm.gain.__duck){try{let d=ctx.createGain();d.gain.value=BG;bgm.gain.disconnect();bgm.gain.connect(d);d.connect(ctx.destination);bgm.gain.__duck=d}catch(e){}}return ctx}}
 function load(){if(buf||loading)return loading;let ctx=bgmCtx();if(!ctx)return null;
  return loading=fetchRaw().then(ab=>ab&&new Promise((y,n)=>ctx.decodeAudioData(ab.slice(0),y,n))).then(b=>{if(!b){loading=null;return}
@@ -21,7 +23,7 @@ const SE=window.SE={
   if(SE.log)SE.log.push([key,o]);if(s.muted||!(s.volume>0))return;let n=performance.now();if(n-(last[key]||-99)<22&&!o.late&&o.pan==null)return;last[key]=n;
   if(!buf){load();return}let ctx=bgmCtx();if(!ctx)return;
   try{seq[key]=((seq[key]??Math.floor(Math.random()*L.length))+1)%L.length;let [a,d]=SPR[L[seq[key]]],r=(o.rate||1)*(L.length>1||key==='place'?1+(Math.random()-.5)*.08:1),lt=Math.max(0,o.late||0);if(lt>=d)return;
-   let g0=out(ctx);g0.gain.value=s.volume*1.1;let b=ctx.createBufferSource(),g=ctx.createGain();b.buffer=buf;b.playbackRate.value=r;g.gain.value=o.v==null?1:o.v;b.connect(g);let e=g;if(o.pan&&ctx.createStereoPanner){e=ctx.createStereoPanner();e.pan.value=Math.max(-1,Math.min(1,o.pan));g.connect(e)}e.connect(g0);
+   let g0=out(ctx);g0.gain.value=s.volume*1.25;let b=ctx.createBufferSource(),g=ctx.createGain();b.buffer=buf;b.playbackRate.value=r;g.gain.value=(o.v==null?1:o.v)*(GAIN[key]||1);b.connect(g);let e=g;if(o.pan&&ctx.createStereoPanner){e=ctx.createStereoPanner();e.pan.value=Math.max(-1,Math.min(1,o.pan));g.connect(e)}e.connect(g0);
    b.start(ctx.currentTime,off+a+lt,d-lt);let q={b,g,key};live.add(q);b.onended=()=>{live.delete(q);try{e.disconnect()}catch(x){}}}catch(e){}},
  stop(){let ctx=bgm.ctx;live.forEach(q=>{try{let t=ctx.currentTime;q.g.gain.setTargetAtTime(0,t,.03);q.b.stop(t+.15)}catch(e){}});live.clear();SE.duck(1,.2)},
  duck(k,sec){try{let d=bgm.gain.__duck,t=bgm.ctx.currentTime;d.gain.cancelScheduledValues(t);d.gain.setTargetAtTime(BG*k,t,(sec||.3)/3)}catch(e){}},

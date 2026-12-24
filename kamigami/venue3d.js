@@ -241,7 +241,7 @@ V3.play=async function(run,tool){
     f.o.quaternion.copy(q1);f.o.position.set(px+(f.q.x-px)*b,py+(y0-py)*b+Math.sin(b*Math.PI)*.25,pz+(f.q.z-pz)*b);f.o.scale.setScalar(sc+(1-sc)*b);if(b>.6)shade(f.o,.4);else f.o.userData.sd.visible=false});
    // シャッフルの音：shuffleMe の動き（u=t-T0）の区切りごとに、その動きに合わせて作った音を鳴らす。中のカード1枚ずつの音は tools/sfx/game.py で同じ式から置いてある
    for(const [q,k] of SHS)if(t>=T0+q)once(k,()=>SE.play(k,{late:t-T0-q}));
-   if(t>T0-.5)once('dk',()=>SE.duck(.4,.6));if(t>TR+.9)once('du',()=>SE.duck(1,.9));
+   if(t>T0-.5)once('dk',()=>SE.duck(.55,.6));if(t>TR+.9)once('du',()=>SE.duck(1,.9));
    // 手札：1枚開くたびに少しずつ高く、置き場所の向きから。最後は手元へ順に置く
    fly.forEach(f=>{if(!f.me)return;if(t>=f.t0)once('o'+f.n,()=>SE.play('flip',{v:1,pan:slot(f.n).x*.5,rate:.94+f.n*.045}));let q=TS+.50+f.n*.04;if(t>=q)once('p'+f.n,()=>SE.play('place',{v:.38,pan:(f.n/Math.max(1,nH-1)-.5)*.8}))});
    if(t>=TF){let A=document.querySelector('.arena.duel');once('x',()=>{A&&A.classList.remove('intro');if(tool.sign)tool.sign()});host.style.opacity=1-seg(t,TF+.05,TF+.45);if(t>=TF+.5){done();return false}}
