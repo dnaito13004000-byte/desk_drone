@@ -78,9 +78,18 @@ document.addEventListener('click',e=>{try{if(!document.body.classList.contains('
  // カードの上に出す小さな札：種類・名前・いまできること
  function tip(i){let a=ar(),k=p.hand[i];if(!a||k==null)return;let t=a.querySelector(':scope>.near .hl-tip'),rail=a.querySelector('.handrail');if(!rail)return;
   if(!t){t=document.createElement('div');t.className='hl-tip';t.setAttribute('aria-hidden','true');rail.appendChild(t)}
+  t.classList.toggle('eff',!!st.eff);if(st.eff){effect(t,k,rail);return}
   let why='',ok=false;try{if(turn!==p)why='相手の番';else{why=whyNot(p,k);ok=!why}}catch(e){}
   t.innerHTML='<small>'+(isSum(k)?'しもべ':'呪文')+'・コスト'+costOf(k)+'</small><b>'+cardLabel(k)+'</b><span class="'+(ok?'y':'n')+'">'+(ok?(isSum(k)?'召喚できる':'使える'):why)+'</span><em>↑ 上へ引き出して選ぶ</em>';t.classList.toggle('armed',!!st.armed);if(st.armed)t.querySelector('em').textContent='指を離すと選択へ';
   t.style.left=st.at+'px';t.style.bottom=tb()+'px';t.classList.remove('on');void t.offsetWidth;t.classList.add('on')}
+ // 長押し：札が、効果の全文と用語の意味に切り替わる。押したまま横へすべらせると、次のカードの効果になる。離すと手札に戻る
+ const HOLD=480;
+ function effText(k){let g=isSum(k),key=g?sumId(k):k;return g&&typeof key==='number'&&GOD_CARDS[key]?stageText(key,routeStage(p)):cardFull(key)}
+ function effect(t,k,rail){let f=effText(k),esc=f;t.innerHTML='<small>'+(isSum(k)?'しもべ':'呪文')+'・コスト'+costOf(k)+'</small><b>'+cardLabel(k)+'</b><p>'+(window.kwFace?kwFace(esc):esc)+'</p>'+(window.kwList?kwList(f):'')+'<em>↑ 上へ引き出して選ぶ</em>';
+  let w=t.offsetWidth,r=rail.getBoundingClientRect(),x=Math.max(w/2+10-r.left,Math.min(innerWidth-w/2-10-r.left,st.at));
+  t.style.left=x+'px';t.style.bottom=Math.min(st.tb,r.bottom-t.offsetHeight-10)+'px';t.classList.remove('on','armed');void t.offsetWidth;t.classList.add('on')}
+ function hold(){clearTimeout(holdT);if(!st||st.hover||st.eff||L())return;holdT=setTimeout(()=>{try{if(st&&!st.lock&&!st.hover&&st.i>=0){st.eff=true;tip(st.i)}}catch(e){}},HOLD)}
+ let holdT=0;
  // つかんでいる間は、カードと札が指についてくる
  function drag(dx,dy){let b=cards()[st.i];if(!b)return;let k=L()?(window.__lvK||1):1;st.dx=dx/k;st.dy=Math.min(0,dy/k);
   b.classList.add('hl-drag');b.style.setProperty('--gx',st.dx+'px');b.style.setProperty('--gy',st.dy+'px');
@@ -95,10 +104,10 @@ document.addEventListener('click',e=>{try{if(!document.body.classList.contains('
     lo=L()?W/2-60:W/2+8-st.rl,hi=L()?299:innerWidth-W/2-8-st.rl,cx=Math.max(lo,Math.min(hi,x)),up=L()?Math.max(h*.2,rail.offsetTop+rail.offsetHeight-(parseFloat(getComputedStyle(b).bottom)||0)-(b.closest('.arena').clientHeight-6)):h*.42;
    b.style.setProperty('--px','0px');b.style.setProperty('--hx',(cx-x)+'px');b.style.setProperty('--hy',(-up)+'px');b.style.setProperty('--hk',k);
    st.at=cx;st.tb=(parseFloat(getComputedStyle(b).bottom)||0)+up+h*k+8})}
- function show(i){if(!st||st.i===i||p.hand[i]==null)return;st.i=i;paint();tip(i);
+ function show(i){if(!st||st.i===i||p.hand[i]==null)return;st.i=i;paint();tip(i);hold();
   if(L()){lvPeeking=true;document.body.classList.add('lv-peeking');lvFocus={k:'h',i};let d=ar().querySelector(':scope>.lv-det');if(d){let h=lvDetail();d.innerHTML=h;d.__h=h}}}
  function nearest(x){let best=-1,bd=1e9;st.cx.forEach((c,j)=>{let d=Math.abs(c-x);if(d<bd){bd=d;best=j}});return best}
- function end(){if(!st)return;let s={...st};drop();st=null;cards().forEach(b=>{b.classList.remove('hl-on');b.style.setProperty('--px','0px')});lvPeeking=false;document.body.classList.remove('lv-peeking');
+ function end(){clearTimeout(holdT);if(!st)return;let s={...st};drop();st=null;cards().forEach(b=>{b.classList.remove('hl-on');b.style.setProperty('--px','0px')});lvPeeking=false;document.body.classList.remove('lv-peeking');
   document.querySelectorAll('.hl-tip').forEach(t=>t.classList.remove('on'));let r=ar()&&ar().querySelector('.handrail');if(r)r.classList.remove('hl');return s}
  function begin2(ev,rail,hover){let cs=cards();if(!cs.length)return;let rt=rail.getBoundingClientRect(),off=L()?263:rt.left;
   st={hover,x0:ev.clientX,y0:ev.clientY,lock:false,armed:false,i:-1,n:cs.length,rl:rt.left,cx:cs.map(b=>off+(parseFloat(b.style.left)||0)+b.offsetWidth/2)};show(nearest(toX(ev.clientX)))}
@@ -108,14 +117,16 @@ document.addEventListener('click',e=>{try{if(!document.body.classList.contains('
   if(ev.pointerType==='mouse'&&!ev.buttons){let rail=railOf(ev);if(!rail){if(st&&st.hover)end();return}if(!st)begin2(ev,rail,true)}
   if(!st)return;if(st.hover){show(nearest(toX(ev.clientX)));return}
   let dy=ev.clientY-st.y0;
-  if(!st.lock&&-dy>LOCK&&st.i>=0){st.lock=true;st.lx=ev.clientX}
-  else if(st.lock&&-dy<LOCK*.5){drop();paint();tip(st.i)}
+  if(!st.lock&&-dy>LOCK&&st.i>=0){st.lock=true;st.lx=ev.clientX;clearTimeout(holdT);if(st.eff){st.eff=false;tip(st.i)}}
+  else if(st.lock&&-dy<LOCK*.5){drop();paint();tip(st.i);hold()}
   if(st.lock)drag(ev.clientX-st.lx,dy);else{if(dy>0)st.y0=ev.clientY;show(nearest(toX(ev.clientX)))}}catch(e){}},true);
  document.addEventListener('pointerup',ev=>{try{let s=end();if(!s||s.i<0||s.hover)return;let b=cards()[s.i];if(!b)return;
   const stop=e=>{if(e.__lvOwn||!s.armed&&!(e.target.closest&&e.target.closest('.handrail')))return;e.stopPropagation();e.preventDefault()};document.addEventListener('click',stop,true);setTimeout(()=>document.removeEventListener('click',stop,true),450);
   if(!s.armed)return;   // 引き出していなければ、手札に戻るだけ
   let e=new MouseEvent('click',{bubbles:true,cancelable:true});e.__lvOwn=true;b.dispatchEvent(e)}catch(e){}},true);
  document.addEventListener('pointercancel',()=>{try{end()}catch(e){}},true);
+ // Androidなどで長押しのメニューが出ると指の動きが途切れるので止める
+ document.addEventListener('contextmenu',ev=>{if(ev.target.closest&&ev.target.closest('.arena.duel.v2 .handrail'))ev.preventDefault()},true);
  // カードの標準ドラッグが始まると指の動きが途切れるので止める
  document.addEventListener('dragstart',ev=>{if(ev.target.closest&&ev.target.closest('.arena.duel.v2 .handrail'))ev.preventDefault()},true);
  // 触っている間に盤面が描き直されても、持ち上げたままにする

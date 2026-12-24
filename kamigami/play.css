@@ -274,3 +274,10 @@ canvas.g3{display:block}
 .arena.duel.v2 .handrail.fan>.spell.hl-on .gc:not([data-st])>.uc-badge.nopay::before,.hz-card .gc:not([data-st])>.uc-badge.nopay::before{content:'';position:absolute;inset:-14%;background:linear-gradient(135deg,#7c7c80f2,#3c3c40f2 45%,#2c2c30f2);clip-path:polygon(50% 0,100% 50%,50% 100%,0 50%)}
 .gc>.uc-badge b{position:relative}
 .gc .gb.evo{overflow:visible}
+/* 手札の長押し：効果の説明 */
+.hl-tip.eff{width:min(calc(100vw - 20px),330px);max-width:none;gap:3px;padding:11px 16px 11px;border-color:#d9b45a;box-shadow:0 8px 24px #000a;background:#0d1424fa}
+.hl-tip.eff.on{transition-delay:0s}
+.hl-tip.eff>b{font-size:18px}
+.hl-tip.eff p{margin:2px 0 3px;font:600 15px/1.6 system-ui,"Hiragino Sans",sans-serif;color:#fff}
+.hl-tip.eff .kwc{color:#ffd35c;font:inherit;font-weight:800}
+.hl-tip.eff .kwlist{width:100%;margin:0 0 4px;padding-top:7px;border-top:1px solid #d9b45a44;font-size:12.5px}
