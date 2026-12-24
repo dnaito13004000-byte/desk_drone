@@ -2,18 +2,20 @@
 // start() で対戦の状態（手札・神殿・神力・手番）をいつもどおり作り終えてから、その盤面を隠して順に見せていく。
 // 演出中は busy で操作を止めるだけで、ターンや神力の計算には触れない。画面をタップすると最終状態へ即座に移る。
 let introRun=null;
+// 開幕の映像が出るまでの幕。準備中や読み込みの間に、盤面が一瞬映らないようにする
+function introCover(on){document.querySelectorAll('.introcover').forEach(x=>x.remove());if(on){let e=document.createElement('div');e.className='introcover';document.body.appendChild(e);clearTimeout(introCover.t);introCover.t=setTimeout(()=>introCover(false),9000)}}
 const _startBattle=start;
 start=function(id){_startBattle(id);
  // 盤面のカード絵が解凍し終わるまで、盤面を見せない（最大1.5秒）。そのあと開幕演出へ
  let A=document.querySelector('.arena.duel');if(!A||window.__noIntro||window.__autoP||typeof warmDom!=='function'){playIntro();return}
- A.classList.add('warming');let t0=performance.now();
+ if(!calm())introCover(true);A.classList.add('warming');let t0=performance.now();
  Promise.all([warmDom(document.getElementById('app'),1500),window.battlePrep?battlePrep():0]).then(()=>{let a=document.querySelector('.arena.duel');if(a)a.classList.remove('warming');playIntro()})};
 
 function playIntro(){
  if(introRun)introRun.finish();
- if(calm()||window.__noIntro){return}   // __noIntro：自動テスト用
+ if(calm()||window.__noIntro){introCover(false);return}   // __noIntro：自動テスト用
  let run={done:false,anims:[],nodes:[],timers:[]};introRun=run;
- const arena=document.querySelector('.arena.duel');if(!arena)return;
+ const arena=document.querySelector('.arena.duel');if(!arena){introCover(false);return}
  busy=true;render();
  const A=()=>document.querySelector('.arena.duel');A().classList.add('intro');
  const layer=document.createElement('div');layer.className='intro-layer';layer.setAttribute('role','dialog');layer.setAttribute('aria-label','開幕演出（タップでスキップ）');
@@ -22,7 +24,7 @@ function playIntro(){
  const anim=(el,k,o)=>{let a=el.animate(k,o);run.anims.push(a);return a};
  const add=(cls,html,parent=fxLayer())=>{let e=document.createElement('div');e.className=cls;if(html)e.innerHTML=html;parent.appendChild(e);run.nodes.push(e);return e};
  const rect=el=>el.getBoundingClientRect();
- run.finish=()=>{if(run.done)return;run.done=true;run.anims.forEach(a=>{try{a.cancel()}catch(e){}});run.timers.forEach(clearTimeout);
+ run.finish=()=>{if(run.done)return;run.done=true;introCover(false);run.anims.forEach(a=>{try{a.cancel()}catch(e){}});run.timers.forEach(clearTimeout);
   run.nodes.forEach(n=>n.remove());let a=A();if(a)a.classList.remove('intro');document.querySelectorAll('.intro-show').forEach(e=>e.classList.remove('intro-show'));
   if(introRun===run)introRun=null;busy=false;render();if(run.wake)run.wake()};
  layer.addEventListener('pointerdown',e=>{e.preventDefault();
@@ -35,6 +37,7 @@ function playIntro(){
   if(window.V3){let sign=()=>{let sg=add('intro-sign','<b>対戦開始</b><span>先攻：'+(turn===p?'あなた':'相手')+'</span>',layer);anim(sg,[{transform:'scale(1.25)',opacity:0},{transform:'scale(1)',opacity:1,offset:.25},{transform:'scale(1)',opacity:1,offset:.8},{transform:'scale(.98)',opacity:0}],{duration:1050,easing:'ease-out',fill:'forwards'})};
    let ok=false;try{ok=await V3.play(run,{layer,sign})}catch(e){console.error(e);try{G3.stop()}catch(_){}document.querySelectorAll('.v3-host').forEach(x=>x.remove());let a=A();if(a)a.classList.add('intro')}
    if(run.done)return;if(ok){await wait(560);run.finish();return}}
+  introCover(false);
   // 1. VS：両者の主神が向かい合う
   let vs=add('intro-vs','<div class="iv-card foe">'+gcard(c.id,c.stage,null,'')+'<small>相手</small></div><div class="iv-mark">VS</div><div class="iv-card me">'+gcard(p.id,p.stage,null,'')+'<small>あなた</small></div>',layer);
   anim(vs.querySelector('.foe'),[{transform:'translateX(-60vw) rotate(-8deg)'},{transform:'none'}],{duration:380,easing:'cubic-bezier(.2,.8,.3,1.1)'});

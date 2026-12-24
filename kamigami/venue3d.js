@@ -212,7 +212,7 @@ V3.play=async function(run,tool){
  const slot=i=>{let two=nH>3,r=two&&i>=cols?1:0,c=r?i-cols:i,m=r?nH-cols:cols;return new T.Vector3((c-(m-1)/2)*cw*1.08,1.72+(two?(r?-.60:.60)*cw*1.5*1.06:0),5.15+(two?(r?.16:-.16):0))};
  return new Promise(res=>{let fin=false,done=()=>{if(!fin){fin=true;res(!run.done)}};
   play(host,s,cam,(t,dt)=>{
-   if(run.done){done();return false}
+   if(run.done){done();return false}if(t>.02)once('cv',()=>introCover(false));
    let v=cm(t),a=v[7],ve=tilt?io(seg(t,TS,TF-.05)):0;cam.position.set(v[0],v[1],v[2]);cam.up.set(0,1-a,-a).normalize();cam.fov=v[6]*(tilt?1+(wide-1)*(1-ve):a>=1?1:1+(wide-1)*(1-a));if(ve){let fh=innerHeight+(bh-innerHeight)*ve;cam.aspect=innerWidth/fh;cam.setViewOffset(innerWidth,fh,off[0]*ve,off[1]*ve,innerWidth,innerHeight)}cam.updateProjectionMatrix();bend.value=ve;dome.rotation.x=-F.phi*ve;cam.lookAt(look.set(v[3],v[4],v[5]));
    veil.style.opacity=1-seg(t,.05,.55);lab.style.opacity=seg(t,3.0,3.3)*(1-seg(t,4.15,4.4));
    W.live(t,dt,ve);water.uniforms.t.value=t;let end=seg(t,TS,TF-.05);sheen.opacity=1-end*(tilt?.75:1);if(tilt)gold.envMapIntensity=1.6-.85*ve;plain.value=io(seg(t,TS,TF-.05));
@@ -244,7 +244,7 @@ V3.play=async function(run,tool){
   if(run.done)done()})};
 // 演出に入らず終わったときも、会場をメモリから下ろす
 // 開幕演出の途中でホームへ戻ったときは、演出の後始末で対戦画面が描き直されないように止める
-{const h=home;home=function(){if(introRun){let r=introRun;r.done=true;introRun=null;busy=false;r.timers.forEach(clearTimeout);r.nodes.forEach(n=>n.remove());if(r.wake)r.wake();if(window.G3)G3.stop()}drop();return h.apply(this,arguments)}}
+{const h=home;home=function(){introCover(false);if(introRun){let r=introRun;r.done=true;introRun=null;busy=false;r.timers.forEach(clearTimeout);r.nodes.forEach(n=>n.remove());if(r.wake)r.wake();if(window.G3)G3.stop()}drop();return h.apply(this,arguments)}}
 // ==================== 対戦中のカメラ：攻撃と登場 ====================
 // いまの盤面とぴったり重なる位置から始まり、卓すれすれまで下りて、カードと一緒に走る。終わると盤面の位置へ戻って入れ替わる
 let cutting=null;
@@ -290,7 +290,7 @@ async function cutScene(plan){
   let cp=new T.Vector3(),cl=new T.Vector3(),home={p:[fp.x,fp.y,fp.z],l:[0,0,F.tz]},wide=Math.min(1.2,Math.max(1,.54/(innerWidth/innerHeight)));
   arena.parentNode.appendChild(host);document.body.appendChild(host);
   await new Promise(res=>{let ok=false;const fin=()=>{if(!ok){ok=true;res()}};setTimeout(fin,9000);let tt=0;
-   play(host,s,cam,(t0,dt0)=>{let dt=dt0*speed;tt+=dt;let t=tt,D=P.D,ti=P.tin||.42,to=P.tout||.44,e=io(seg(t,.04,ti))*(1-io(seg(t,D-to,D-.02))),ve=1-e,c=P.cam(t);
+   play(host,s,cam,(t0,dt0)=>{let dt=dt0*speed;tt+=dt;let t=tt,D=P.D,ti=P.tin||.42,to=P.tout||.44,e=io(seg(t,.04,ti))*(P.stay?1:1-io(seg(t,D-to,D-.02))),ve=1-e,c=P.cam(t);
     cp.set(...home.p).lerp(v.set(...c.p),e);cp.y+=Math.sin(e*Math.PI)*.2;cl.set(...home.l).lerp(v.set(...c.l),e);cam.up.set(0,1,0);cam.position.copy(cp);let fv=c.f||52;cam.fov=F.fov+(fv*wide-F.fov)*e;let fh=innerHeight+(bh-innerHeight)*ve;cam.aspect=innerWidth/fh;cam.setViewOffset(innerWidth,fh,off[0]*ve,off[1]*ve,innerWidth,innerHeight);cam.updateProjectionMatrix();W.bend.value=ve;W.dome.rotation.x=-F.phi*ve;cam.lookAt(cl);cam.updateMatrixWorld();
     W.live(t,dt,ve);W.water.uniforms.t.value=t;W.sheen.opacity=.25+.45*e;W.gold.envMapIntensity=.85+.75*e;W.plain.value=1-e*.75;W.lf.visible=false;W.dust.material.opacity=.7*e;W.dust.step(q=>{q.y+=q.v*dt*(W.H.rise||1);if(q.y>6)q.y=-1});W.shafts.forEach(m=>m.material.opacity=.08*e);
     W.lamps.forEach(g=>{g.material.opacity=.46;let q=ve>.001?vbend(...g.userData.p,ve):[...g.userData.p,1];g.position.set(q[0],q[1],q[2]);g.scale.setScalar(2.6*(q[3]+(1-q[3])*.06))});
@@ -301,6 +301,12 @@ async function cutScene(plan){
 const canCutNow=()=>V3.tilt()&&!!document.querySelector('.arena.duel');
 const mix=(a,b,k)=>a+(b-a)*k;
 // 攻撃。o:{node,tgt(札か神殿の札),mine,col,dmg,cd,ko,koMe,unit(相手が札か),label}
+// 攻撃のときにカメラを動かすか（この端末だけの設定）：ko=とどめだけ（標準）／all=いつも／off=動かさない
+const ACAM={ko:'とどめだけ',all:'いつも',off:'なし（カードだけ）'};
+V3.acam=()=>{try{let v=localStorage.getItem('kamigami-atkcam');return ACAM[v]?v:'ko'}catch(e){return 'ko'}};
+V3.nextAcam=()=>{let k=Object.keys(ACAM),v=k[(k.indexOf(V3.acam())+1)%k.length];try{localStorage.setItem('kamigami-atkcam',v)}catch(e){}render()};
+V3.wantStrike=ko=>{let m=V3.acam();return canCut()&&(m==='all'||m==='ko'&&ko)};
+{const sp=soundPanel;soundPanel=function(){return sp.apply(this,arguments).replace(/(<button[^>]*soundOpen=false)/,(V3.tilt()?'<button class="btn3d" onclick="V3.nextAcam()">攻撃のカメラ：'+ACAM[V3.acam()]+'</button>':'')+(typeof isLite==='function'&&isLite()?'':'<button class="btn3d" onclick="V3.amb.toggle()">会場の環境音：'+(V3.amb.on()?'ON':'OFF')+'</button>')+'$1')}}
 V3.strike=o=>cutScene(G=>{let a=G.U.get(o.node),b=o.unit?G.U.get(o.tgt):null;if(!a||(o.unit&&!b))return null;let A=a.q,B=b?b.q:G.spot(o.tgt),d=o.mine?1:-1,sg=(B.x-A.x)>.3?-1:(B.x-A.x)<-.3?1:(A.x>.4?-1:1);
  let t2=.66,t3=.86,back=t3+(o.cd?.34:.10),cdT=t3+.15,D=t3+(b?(o.ko||o.koMe?1.62:1.22):.34);
  let hl=G.halo(o.col,A.w,A.h),fl=G.spr(o.col,1),fw=G.spr(0xffffff,1),rg=G.ring(o.col),sk=G.sparks(o.col,70),sk2=o.cd?G.sparks(0xffc070,36):null,ha=o.unit?null:G.halo(0xffd77a,B.w,B.h);
@@ -369,6 +375,32 @@ V3.cast=async o=>{if(!canCut())return false;let face=null;if(o.img){let t=await 
      else if(q.u!==h){let j=g>0?Math.sin(Math.PI*Math.min(1,g/.5)):0;G.pose(q.u,B.x,.02+j*(q.kind==='dmg'?.3:.42),B.z,q.kind==='dmg'?-.4*j:.12*j,0,0)}
      if(q.tx)q.tx.at(B.x,.75+Math.min(.4,Math.max(0,g)*1.3),B.z,g>0?1-seg(g,.72,.92):0,g>0?mix(1.6,1,out(seg(g,0,.16))):1)});
    }}});if(face)face.dispose();return ok};
+// 決着：とどめの一撃 → 倒れる主神に光のひびが走り、会場ごと光に包まれる。終わりの幕は結果画面の上でほどける
+// o:{el（倒れる主神）, by（とどめを刺した札。無ければ null）, col, win, dmg}
+V3.finale=async o=>{document.querySelectorAll('.finalbanner').forEach(x=>x.remove());let ok=await cutScene(G=>{const T=G.T;let b=G.U.get(o.el),a=o.by&&G.U.get(o.by);if(!b)return null;let B=b.q,A=a&&a.q,d=b.foe?1:-1,t2=a?.62:.2,t3=a?.80:.40,tx=t3+1.45,D=tx+1.45,col=o.win?0xffe09a:0x9fb0ff,fl=G.spr(col,1),fw=G.spr(0xffffff,1),R3=[0,1,2,3].map(i=>G.ring(i%2?0xffffff:col)),sk=G.sparks(o.col,60),sk2=G.sparks(col,150),hb=G.halo(col,B.w,B.h),ha=a?G.halo(o.col,A.w,A.h):null,S=G.shards(b.tx,B.w,B.h),dm=o.dmg?G.text('','−'+o.dmg):null,kt=G.text('fin'+(o.win?'':' lose'),'決着'),hit=0,ex=0;
+  // 光のひび
+  let cv=document.createElement('canvas');cv.width=256;cv.height=Math.round(256*B.h/B.w);let g=cv.getContext('2d'),W=256,H=cv.height;g.lineCap='round';g.shadowColor='#fff';g.shadowBlur=10;for(let i=0;i<11;i++){let an=i/11*6.283+K.rnd(-.25,.25),x=W/2,y=H*.46;g.strokeStyle='#fff';g.beginPath();g.moveTo(x,y);let n=6;for(let j=0;j<n;j++){let l=K.rnd(18,36);an+=K.rnd(-.55,.55);x+=Math.cos(an)*l;y+=Math.sin(an)*l;g.lineWidth=5-j*.6;g.lineTo(x,y);if(j===2){g.moveTo(x,y);g.lineTo(x+K.rnd(-30,30),y+K.rnd(-30,30));g.moveTo(x,y)}}g.stroke()}
+  let ct=new T.CanvasTexture(cv);ct.colorSpace=T.SRGBColorSpace;let cr=G.add(new T.Mesh(new T.PlaneGeometry(B.w,B.h),new T.MeshBasicMaterial({map:ct,color:col,transparent:true,opacity:0,blending:T.AdditiveBlending,depthWrite:false,fog:false,toneMapped:false})));
+  let bm=[];for(let i=0;i<10;i++){let m=G.add(new T.Mesh(new T.PlaneGeometry(.55,9),new T.MeshBasicMaterial({map:K.ray(),color:i%3?col:0xffffff,transparent:true,opacity:0,blending:T.AdditiveBlending,depthWrite:false,fog:false,toneMapped:false,side:T.DoubleSide})));m.geometry.translate(0,4.5,0);bm.push({m,a:(i/9-.5)*2.5+K.rnd(-.1,.1),v:K.rnd(-.25,.25)})}
+  let pil=G.add(new T.Mesh(new T.PlaneGeometry(1,16),new T.MeshBasicMaterial({map:K.ray(),color:0xffffff,transparent:true,opacity:0,blending:T.AdditiveBlending,depthWrite:false,fog:false,toneMapped:false,side:T.DoubleSide})));
+  let mx=A?(A.x+B.x)/2:B.x,mz=A?(A.z+B.z)/2:B.z,K1={p:[mx*.5,5.6,mz+8.4],l:[mx*.5,.1,mz+.2]},K2={p:[B.x*.9,2.1,B.z+4.6],l:[B.x,.55,B.z]},K3={p:[B.x*.9,2.5,B.z+6.6],l:[B.x,1.5,B.z]};
+  return {D,stay:true,tin:.40,cam:t=>{let k=io(seg(t,t3,t3+1.2)),q=out(seg(t,tx,tx+1.2));return {p:K1.p.map((v,i)=>mix(mix(v,K2.p[i],k),K3.p[i],q)),l:K1.l.map((v,i)=>mix(mix(v,K2.l[i],k),K3.l[i],q)),f:50}},
+   act(t,dt){if(a){let up=io(seg(t,.12,.42)),wd=io(seg(t,.36,t2)),go=Math.pow(seg(t,t2,t3),2.2),bk=io(seg(t,t3+.12,t3+.55)),x=mix(A.x,B.x,go),z=mix(A.z+d*.4*wd,B.z+d*(B.h*.42+A.h*.3),go);x=mix(x,A.x,bk);z=mix(z,A.z,bk);G.pose(a,x,mix(.02+.55*up+.18*wd*(1-go)-.22*go,.02,bk),z,(a.foe?.75*wd*(1-go)+.3*go:.5*wd*(1-go)-.34*go)*(1-bk),0,0);ha.quaternion.copy(a.o.quaternion);ha.position.copy(a.o.position);ha.position.y-=.03;ha.material.opacity=.95*up*(1-seg(t,t3+.1,t3+.4))}
+    if(t>=t2&&a&&!this.s){this.s=1;sfx('attack')}
+    if(t>=t3&&!hit){hit=1;sfx('hit');navigator.vibrate?.(40);sk.fire(B.x,.35,B.z+d*B.h*.3,-d,1.3)}
+    let h=t-t3,c=io(seg(t,t3+.15,tx)),e=t-tx;sk.run(dt*(h<.7?.35:1),Math.max(0,1-h*.9));
+    // 倒れる主神：ゆっくり浮き上がり、ひびから光が漏れる
+    if(!ex){let j=h>0?Math.sin(Math.PI*Math.min(1,h/.4))*.35:0;G.pose(b,B.x,.02+j+(B.h*.5+.12)*c,B.z,1.15*c-d*.4*j,Math.sin(t*2)*.05*c,Math.sin(t*31)*.006*c)}
+    cr.position.copy(b.o.position);cr.quaternion.copy(b.o.quaternion);cr.translateZ(.02);cr.material.opacity=e<0?Math.min(1,c*1.25):0;hb.position.copy(b.o.position);hb.quaternion.copy(b.o.quaternion);hb.translateZ(-.04);hb.scale.setScalar(1+.25*c);hb.material.opacity=e<0?c:0;
+    bm.forEach((q,i)=>{q.m.position.copy(b.o.position);q.m.position.z-=.05;q.m.rotation.z=q.a+q.v*t;q.m.scale.set(.5+c,(.2+.8*c)*(e>0?1+e*.8:1),1);q.m.material.opacity=e<0?.75*seg(c,.12+i*.06,.4+i*.06):Math.max(0,.9-e*.9)});
+    if(e>=0&&!ex){ex=1;sfx('shrine');sfx('awaken');navigator.vibrate?.([60,40,120]);b.o.visible=b.o.userData.sd.visible=false;S.L.forEach(w=>{w.o.visible=true;w.o.position.copy(w.l).applyQuaternion(b.o.quaternion).add(b.o.position);w.o.quaternion.copy(b.o.quaternion);let v=w.l.clone().applyQuaternion(b.o.quaternion);w.v=new T.Vector3(v.x*3+K.rnd(-1.4,1.4),v.y*2.4+K.rnd(.6,3.6),v.z*2+K.rnd(-1,2.6));w.w=new T.Vector3(K.rnd(-6,6),K.rnd(-6,6),K.rnd(-5,5))});sk2.fire(B.x,1.2,B.z,0,1.9)}
+    if(ex){let k=dt*(e<.12?1:e<.8?.2:.7);S.L.forEach(w=>{w.v.y-=2.6*k;w.o.position.addScaledVector(w.v,k);w.o.rotation.x+=w.w.x*k;w.o.rotation.y+=w.w.y*k;w.o.rotation.z+=w.w.z*k});S.m.opacity=1-seg(e,.9,1.4)}sk2.run(dt*(e<.8?.35:.8),Math.max(0,1-e*.6));
+    let hh=e<0?h:e,big=e<0?1:2.2;fl.position.set(B.x,e<0?.4:1.2,B.z+.2);fw.position.copy(fl.position);fl.scale.setScalar((2.2+Math.max(0,hh)*7)*big);fw.scale.setScalar((1.4+Math.max(0,hh)*5)*big);fl.material.opacity=hh>0?Math.max(0,1-hh*(e<0?2.6:.9)):0;fw.material.opacity=hh>0?Math.max(0,1-hh*(e<0?5:1.6)):0;
+    R3.forEach((r,i)=>{let q=e-i*.13;r.position.set(B.x,.014+i*.002,B.z);r.scale.setScalar(1.5+Math.max(0,q)*9);r.material.opacity=q>0?Math.max(0,1-q*1.0):0});pil.position.set(B.x,6,B.z-.1);pil.scale.set(.6+out(seg(e,0,.5))*3.4,1,1);pil.material.opacity=e>0?.9*(1-seg(e,.7,1.5)):0;
+    if(dm)dm.at(B.x,.95+Math.min(.5,Math.max(0,h)*1.4),B.z,h>0?1-seg(h,.8,1.05):0,h>0?mix(1.9,1,out(seg(h,0,.16))):1);
+    kt.at(B.x,1.35,B.z,e>.16?1:0,e>0?mix(2.4,1,out(seg(e,.16,.42)))+.05*e:1);
+    if(t>D-.55&&!this.v){this.v=1;let v=document.createElement('div');v.className='finveil'+(o.win?'':' lose');document.body.appendChild(v);v.animate([{opacity:0},{opacity:1}],{duration:480,easing:'ease-in',fill:'forwards'})}}}});
+ let v=document.querySelector('.finveil');if(v){if(!ok){v.remove()}else setTimeout(()=>{v.animate([{opacity:1},{opacity:0}],{duration:1100,easing:'ease-out',fill:'forwards'});setTimeout(()=>v.remove(),1120)},260)}return ok};
 // 対戦の状態を控えておき、呪文の前後で「誰に何が起きたか」を出す
 V3.snap=()=>{let m={};for(const f of [p,c])for(const u of f.units)m[u.uid]={u,hp:u.hp,atk:atkOf(u),ward:!!u.ward,bar:u.barrierN||0,sh:u.shield||0,weak:u.weak||0,bind:!!u.bindNext};return m};
 V3.spell=async(f,k,A)=>{if(!canCut())return false;let B=V3.snap(),hits=[];for(const id in A){let a=A[id],b=B[id],el=document.getElementById('u'+id);if(!el)continue;
@@ -381,6 +413,29 @@ V3.spell=async(f,k,A)=>{if(!canCut())return false;let B=V3.snap(),hits=[];for(co
 {const rs=runSkill;runSkill=async function(f,k,P){let ok=false;try{let h=heroOf(f),el=h&&document.getElementById('u'+h.uid);if(el&&k&&canCut()){let b=busy;busy=true;skillMode=null;try{let L=[...new Set([P&&P.mate,P&&P.t].filter(Boolean))].map(u=>({el:document.getElementById('u'+u.uid),kind:f.units.includes(u)&&u!==(P&&P.mate)?'shield':'dmg',label:''})).filter(q=>q.el);
    ok=await V3.cast({hero:el,name:k.name,col:elemColor(h),mine:f===p,hits:L})}finally{busy=b}}}catch(e){console.error(e)}
   window.__cutJust=ok;try{return await rs.apply(this,arguments)}finally{window.__cutJust=false}}}
+// ==================== 会場の環境音 ====================
+// 音のファイルは使わず、その場で作る。BGMと同じ音量・ミュートに従う。対戦中だけ鳴る
+V3.amb=(()=>{let cur=null,nb={},T0=[],AN=null;const on=()=>{try{return localStorage.getItem('kamigami-amb')!=='0'}catch(e){return true}},r=(a,b)=>a+Math.random()*(b-a);
+ const noise=(ctx,brown)=>{let k=brown?'b':'w';if(nb[k]&&nb[k].sampleRate===ctx.sampleRate)return nb[k];let n=ctx.sampleRate*5,B=ctx.createBuffer(1,n,ctx.sampleRate),d=B.getChannelData(0),l=0;for(let i=0;i<n;i++){let w=Math.random()*2-1;if(brown){l=(l+.02*w)/1.02;d[i]=l*3.5}else d[i]=w}let f=ctx.sampleRate*.05|0;for(let i=0;i<f;i++)d[i]=d[i]*i/f+d[n-f+i]*(1-i/f);return nb[k]=B};
+ function make(ctx,out,key){let N=[],live=true;
+  // ずっと続く音（風・水・地鳴り）。強さがゆっくり揺れる
+  const bed=(brown,type,freq,q,vol,rate,dep)=>{let s=ctx.createBufferSource(),f=ctx.createBiquadFilter(),g=ctx.createGain(),l=ctx.createOscillator(),lg=ctx.createGain();s.buffer=noise(ctx,brown);s.loop=true;s.loopEnd=4.9;f.type=type;f.frequency.value=freq;f.Q.value=q;g.gain.value=vol;l.frequency.value=rate;lg.gain.value=vol*dep;l.connect(lg).connect(g.gain);s.connect(f).connect(g).connect(out);s.start();l.start();N.push(s,l)};
+  const pan=x=>{if(!ctx.createStereoPanner)return out;let p=ctx.createStereoPanner();p.pan.value=x;p.connect(out);return p};
+  const hiss=(t,dur,type,f0,f1,q,vol,brown,to,att=.004)=>{let s=ctx.createBufferSource(),f=ctx.createBiquadFilter(),g=ctx.createGain();s.buffer=noise(ctx,brown);f.type=type;f.Q.value=q;f.frequency.setValueAtTime(f0,t);f.frequency.exponentialRampToValueAtTime(f1,t+dur);g.gain.setValueAtTime(.0001,t);g.gain.exponentialRampToValueAtTime(vol,t+att);g.gain.exponentialRampToValueAtTime(.0001,t+dur);s.connect(f).connect(g).connect(to||out);s.start(t,r(0,2));s.stop(t+dur+.05)};
+  const tone=(t,dur,f0,f1,vol,to,am)=>{let o=ctx.createOscillator(),g=ctx.createGain();o.frequency.setValueAtTime(f0,t);o.frequency.exponentialRampToValueAtTime(f1,t+dur);g.gain.setValueAtTime(.0001,t);g.gain.exponentialRampToValueAtTime(vol,t+Math.min(.3,dur*.25));g.gain.exponentialRampToValueAtTime(.0001,t+dur);if(am){let a=ctx.createOscillator(),ag=ctx.createGain(),m=ctx.createGain();a.frequency.value=am;ag.gain.value=.5;m.gain.value=.5;a.connect(ag).connect(m.gain);o.connect(m).connect(g);a.start(t);a.stop(t+dur+.05)}else o.connect(g);g.connect(to||out);o.start(t);o.stop(t+dur+.05)};
+  const every=(a,b,fn,first)=>{let id;const go=()=>{if(!live)return;if(!document.hidden&&ctx.state==='running')try{fn(ctx.currentTime+.03)}catch(e){}id=setTimeout(go,r(a,b)*1000)};id=setTimeout(go,(first??r(a,b)*.5)*1000);N.push({stop(){clearTimeout(id)}})};
+  if(key==='天象'){bed(true,'bandpass',360,.7,.55,.09,.6);bed(false,'bandpass',900,2.2,.018,.13,.8);every(7,15,t=>{let v=r(.5,1),p=pan(r(-.6,.6));hiss(t,.35,'lowpass',900,180,.4,.16*v,false,p,.01);hiss(t+.1,r(2.6,4.2),'lowpass',240,45,.5,1.5*v,true,p,.12)},2.5)}
+  else if(key==='烈火'){bed(true,'lowpass',150,.6,.75,.11,.35);bed(false,'bandpass',520,.8,.016,.21,.7);every(.06,.42,t=>hiss(t,r(.012,.045),'highpass',r(1200,3600),r(900,2500),.8,r(.02,.10),false,pan(r(-.8,.8)),.002));every(1.2,3.6,t=>{let f=r(70,120);for(let i=0;i<2+Math.random()*3;i++)tone(t+i*r(.10,.2),r(.14,.24),f*r(.9,1.2),f*.55,.20)})}
+  else if(key==='大地'){bed(false,'highpass',2600,.4,.010,.12,.8);bed(true,'bandpass',420,.6,.16,.07,.6);every(1.8,5.2,t=>{let p=pan(r(-.9,.9)),f=r(2500,4000),k=Math.random();if(k<.6)for(let i=0;i<2+Math.random()*4;i++)tone(t+i*r(.10,.15),r(.06,.10),f*r(.92,1.1),f*r(1.12,1.4),.035,p);else for(let i=0;i<2;i++){tone(t+i*.42,.11,f*.62,f*.70,.035,p);tone(t+i*.42+.13,.2,f*.58,f*.5,.03,p)}},1)}
+  else if(key==='奔流'){bed(true,'lowpass',300,.8,.62,.06,.5);bed(true,'bandpass',620,1.4,.10,.17,.8);every(1.6,4.6,t=>{let p=pan(r(-.8,.8)),n=4+Math.random()*7|0,q=t;for(let i=0;i<n;i++){let f=r(320,760);tone(q,r(.05,.10),f,f*r(1.6,2.4),r(.02,.055),p);q+=r(.04,.13)}},1);every(9,19,t=>{let f=r(150,230);tone(t,r(1.6,2.6),f,f*r(1.3,1.7),.045,pan(r(-.7,.7)))})}
+  else{bed(true,'bandpass',300,.6,.20,.06,.6);bed(true,'lowpass',240,.7,.18,.19,.8);let f=r(3900,4300);every(2.2,3.4,t=>{let p=pan(.45);for(let i=0;i<2;i++)tone(t+i*.95,.85,f,f*1.004,.016,p,24)},.8);every(3.4,6.5,t=>tone(t,1.1,3350,3360,.010,pan(-.6),17))}
+  return ()=>{live=false;N.forEach(n=>{try{n.stop()}catch(e){}})}}
+ function stop(ms=600){if(!cur)return;let q=cur;cur=null;try{let t=q.ctx.currentTime;q.g.gain.cancelScheduledValues(t);q.g.gain.setValueAtTime(q.g.gain.value,t);q.g.gain.linearRampToValueAtTime(0,t+ms/1000)}catch(e){}setTimeout(()=>{q.kill();try{q.g.disconnect()}catch(e){}},ms+60)}
+ function sync(){let key=null;try{if(on()&&V3.tilt()&&!ending&&c&&document.querySelector('.arena.duel')&&!window.__NOR)key=vtype()}catch(e){}if(!key){stop();return}if(cur&&cur.key===key)return;stop();let ctx=bgmCtx();if(!ctx||!bgm.gain)return;let g=ctx.createGain();g.gain.value=0;g.gain.linearRampToValueAtTime(.42,ctx.currentTime+2.2);g.connect(bgm.gain);cur={key,ctx,g,kill:make(ctx,g,key)}}
+ return {on,sync,stop,make,get cur(){return cur},toggle(){try{localStorage.setItem('kamigami-amb',on()?'0':'1')}catch(e){}sync();render()}}})();
+{const rd=render;render=function(){let r=rd.apply(this,arguments);try{V3.amb.sync()}catch(e){}return r}}
+{const h=home;home=function(){V3.amb.stop();return h.apply(this,arguments)}}
+{const rs=resultScreen;resultScreen=function(){V3.amb.stop(1200);return rs.apply(this,arguments)}}
 V3.drop=drop;
 // 使い終わった札・光を会場から取り除き、会場だけを残す
 function sweep(){if(stage)[...stage.s.children].forEach(o=>{if(!o.userData.keep)stage.s.remove(o)})}

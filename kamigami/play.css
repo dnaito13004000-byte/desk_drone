@@ -307,7 +307,6 @@ body.b3d .arena.duel.v2 .piles .pile-deck i{box-shadow:0 1px 0 #cfa650,0 2px 0 #
 
 /* ==== 2026-12-24 浮いて傾くカード（camera.js・3D演出ONのとき） ==== */
 #fx .camshade{position:absolute;inset:0;opacity:0;pointer-events:none}
-#fx .camslash{position:absolute;height:5px;translate:-50% -50%;border-radius:5px;background:linear-gradient(90deg,#fff0,#fff 30%,#fff 70%,#fff0);box-shadow:0 0 14px 3px #ffe9b0;pointer-events:none}
 #fx .camsr{position:absolute;width:0;height:0;pointer-events:none;mix-blend-mode:screen}
 #fx .camsr .r{position:absolute;left:0;top:0;width:calc(var(--w)*3.4);height:calc(var(--w)*1.5);translate:-50% -50%;border-radius:50%;background:radial-gradient(closest-side,#0000 55%,#ffe9b4d0 84%,#0000 100%);opacity:0;animation:camRing 1.3s ease-out forwards}
 #fx .camsr .r2{animation-delay:.22s}
@@ -333,3 +332,15 @@ body.b3d .arena.duel.v2 .ko{animation:ko3d .62s ease-in forwards}
 .cutt.kot{font:900 60px/1 "Shippori Mincho B1","Hiragino Mincho ProN",serif;letter-spacing:.06em;-webkit-text-stroke:8px #c01a2a}
 .cutt.name{font:900 34px/1.1 "Shippori Mincho B1","Hiragino Mincho ProN",serif;letter-spacing:.06em;color:#fff3cf;-webkit-text-stroke:6px #1a1230}
 .cutt.heal{font-size:48px;-webkit-text-stroke-color:#1f7a3a}
+/* カードだけの攻撃（camera.js） */
+.camaura{position:absolute;inset:-3px;border-radius:12px;z-index:-1;pointer-events:none;opacity:0;box-shadow:0 0 14px 4px var(--c),0 0 34px 12px color-mix(in srgb,var(--c) 60%,#0000)}
+#fx .cammote{position:absolute;width:9px;height:9px;margin:-4px;border-radius:50%;background:radial-gradient(#fff,var(--c) 45%,#0000 72%);opacity:0}
+#fx .camflash{position:absolute;width:190px;height:190px;margin:-95px;border-radius:50%;background:radial-gradient(#fff 8%,var(--c) 30%,#0000 68%);mix-blend-mode:screen}
+#fx .camring{position:absolute;width:250px;height:250px;margin:-125px;border-radius:50%;box-shadow:inset 0 0 0 3px #fffc,inset 0 0 26px 6px var(--c);opacity:0}
+#fx .camstreak{position:absolute;height:4px;margin-top:-2px;transform-origin:0 50%;border-radius:4px;background:linear-gradient(90deg,#0000,var(--c) 35%,#fff)}
+.camshard{position:absolute;z-index:8;pointer-events:none;background-repeat:no-repeat;background-position:0 0}
+#fx .camko{opacity:0;translate:-50% -50%;font-size:46px}
+.cutt.fin{font:900 104px/1 "Shippori Mincho B1","Hiragino Mincho ProN",serif;letter-spacing:.12em;text-indent:.12em;color:#fff8e0;-webkit-text-stroke:9px #8a5a10}
+.cutt.fin.lose{color:#e6ebff;-webkit-text-stroke-color:#26305e}
+.finveil{position:fixed;inset:0;z-index:9200;opacity:0;pointer-events:none;background:radial-gradient(circle at 50% 42%,#fff 30%,#fff1c4)}.finveil.lose{background:radial-gradient(circle at 50% 42%,#1b2348,#04060f)}
+.introcover{position:fixed;inset:0;z-index:54;background:#03090d}

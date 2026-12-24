@@ -193,18 +193,19 @@ async function strike(f,u,d,v){let node=document.getElementById('u'+u.uid),tgt=d
  if(!node||!tgt||calm()){subLog=[];render();await shrineReveal(f,u,d);await shrineReveal(d,u,f);return}
  let say=document.querySelector('.duel .say');if(say)say.textContent=latest;
  let lost=v?0:was.sh-d.shrines.length,cards=[...tgt.querySelectorAll('.back')],hitCards=v?[]:cards.slice(cards.length-lost),aimEl=v?tgt:(hitCards[hitCards.length-1]||tgt.querySelector('.keep')||tgt);
- let a=feet(node),b=v?feet(tgt):body(aimEl),go3=!!(window.V3&&V3.canCut&&V3.canCut()),line=go3?{remove(){}}:aim(a,b,f===p,elemColor(u),node);tgt.classList.add('aimed');node.classList.add('attacking');await pause(go3?60:380);
+ let a=feet(node),b=v?feet(tgt):body(aimEl),dead=[[v,tgt,node],[u,node,null]].find(q=>q[0]&&q[0].hero&&q[0].hp<=0),fin=!!(ending&&dead&&window.V3&&V3.finale&&V3.canCut()),go3=fin||!!(window.V3&&V3.wantStrike&&V3.wantStrike(!!v&&(v.hp<=0||u.hp<=0))),line=go3?{remove(){}}:aim(a,b,f===p,elemColor(u),node);tgt.classList.add('aimed');node.classList.add('attacking');await pause(go3?60:380);
  let from=body(node,.5),to=v?body(tgt,.5):b,k=v?.62:.5,dx=(to.x-from.x)*k,dy=(to.y-from.y)*k,back='translate('+(-dx*.14)+'px,'+(-dy*.14)+'px) scale(.95)',hit='translate('+dx+'px,'+dy+'px) scale(1.08)',fly=window.CAM&&CAM.on()?CAM.path(dx,dy):null;if(fly){back=fly.back;hit=fly.hit}
  // 立体のカメラで見せられるときは、突っ込みから反撃までをそちらで見せる（venue3d.js）
  let cut=false,cdN=v?(f.hitInfo?f.hitInfo.u:was.u-u.hp):0,dmN=v?(f.hitInfo?f.hitInfo.v:was.v-v.hp):0;
- try{if(window.V3&&V3.strike&&!subLog.length&&!ending)cut=await V3.strike({node,tgt:v?tgt:aimEl,unit:!!v,mine:f===p,col:elemColor(u),dmg:dmN,label:v?(dmN?'−'+dmN:'影分身'):'',cd:Math.max(0,cdN),ko:!!v&&v.hp<=0,koMe:u.hp<=0})}catch(e){console.error(e)}
+ try{if(fin)cut=await V3.finale({el:dead[1],by:dead[2],col:elemColor(u),win:ending==='勝利',dmg:dead[0]===v?dmN:cdN});else if(go3&&!subLog.length&&!ending)cut=await V3.strike({node,tgt:v?tgt:aimEl,unit:!!v,mine:f===p,col:elemColor(u),dmg:dmN,label:v?(dmN?'−'+dmN:'影分身'):'',cd:Math.max(0,cdN),ko:!!v&&v.hp<=0,koMe:u.hp<=0})}catch(e){console.error(e)}
  if(cut&&v){drain(tgt,v);if(cdN>0)drain(node,u);if(v.hp<=0)tgt.style.visibility='hidden';if(u.hp<=0)node.style.visibility='hidden'}
+ if(!cut&&fly)CAM.charge(node,tgt,elemColor(u));
  // 少し引く
  if(!cut)await node.animate([{transform:'none'},{transform:back}],{duration:fly?300:170,easing:'cubic-bezier(.2,.7,.3,1)',fill:'forwards'}).finished;
  if(!cut)sfx('attack');
  // 加速して突っ込む
- if(!cut)await node.animate([{transform:back},{transform:hit}],{duration:150,easing:'cubic-bezier(.7,0,1,.55)',fill:'forwards'}).finished;line.remove();if(!cut||!v)impactFx(b,elemColor(u));if(window.CAM&&v&&v.hp<=0&&!cut)CAM.spot(tgt);
- if(v){let dmg=dmN;if(!cut){sfx('hit');burst(fxKind[u.id]||'spark',to.x,to.y);await hitstop(80);
+ if(!cut)await node.animate([{transform:back},{transform:hit}],{duration:fly?125:150,easing:'cubic-bezier(.7,0,1,.55)',fill:'forwards'}).finished;line.remove();if(!cut||!v)impactFx(b,elemColor(u));if(!cut&&fly)CAM.impact(v?to:b,elemColor(u),v?dmN:3,dx,dy);if(window.CAM&&v&&v.hp<=0&&!cut)CAM.spot(tgt);
+ if(v){let dmg=dmN;if(!cut){sfx('hit');burst(fxKind[u.id]||'spark',to.x,to.y);await hitstop(fly?Math.min(170,90+dmg*14):80);
   shake(dmg);struck(tgt);pop(dmg?'−'+dmg:'影分身',to.x,body(tgt,.2).y,dmg,dmg?'':'guard');drain(tgt,v)}
   if(f.overflowHit){let oe=document.getElementById('u'+f.overflowHit.uid),og=d.units.concat([]).find(z=>z.uid===f.overflowHit.uid)||{hp:0,max:1,id:d.id,atk:0};if(oe){let orr=body(oe,.45);await pause(120);burst('spark',orr.x,orr.y);struck(oe);pop('−'+f.overflowHit.n,orr.x,body(oe,.2).y,f.overflowHit.n);drain(oe,heroOf(d)||og);if(!heroOf(d))oe.classList.add('ko')}}
   if(!cut)await pause(280);let cd0=cdN;if(cd0>0&&!cut){let cd=cd0,me=body(node,.5);sfx('hit');burst(fxKind[v.id]||'rock',me.x,me.y);shake(cd*.6);struck(node);pop('−'+cd,me.x,body(node,.2).y,cd*.8,'counter');drain(node,u)}}
@@ -217,7 +218,7 @@ async function strike(f,u,d,v){let node=document.getElementById('u'+u.uid),tgt=d
  let fallen=[v&&v.hp<=0&&tgt,u.hp<=0&&node].filter(Boolean),sl=0;fallen.forEach(el=>{if(cut&&v)return;if(window.CAM&&CAM.slice(el))sl=1;else el.classList.add('ko')});
  // 残った神殿カードの位置を覚えておき、描き直し後に詰めて並び直す
  let keep=lost>0?cards.slice(0,cards.length-lost).map(c=>c.getBoundingClientRect().left):null;
- await pause(cut&&v?60:sl?580:fallen.length?520:200);render();
+ await pause(cut&&v?60:sl?820:fallen.length?520:200);render();
  if(keep){let now=[...document.querySelectorAll('#shrine'+d.id+' .back')];now.forEach((c,i)=>{if(keep[i]==null)return;let dx2=keep[i]-c.getBoundingClientRect().left;if(Math.abs(dx2)>.5)c.animate([{transform:'translateX('+dx2+'px)'},{transform:'none'}],{duration:340,easing:'cubic-bezier(.2,.8,.3,1)'})})}
  f.hitInfo=null;await shrineReveal(f,u,d);await shrineReveal(d,u,f)}
 const c_=()=>c;
@@ -373,7 +374,7 @@ function startSpell(i){let k=p.hand[i];if(!legal(p,k))return;let s=SP[k];if(!s||
 async function summonCut(f,before){try{let u=f.units.filter(x=>before[x.uid]==null&&!x.hero).pop(),e=u&&document.getElementById('u'+u.uid);if(!e||ending||!window.V3||!V3.summon||calm())return;let b=busy;busy=true;try{await V3.summon(e,{col:elemColor(u)})}finally{busy=b}}catch(x){console.error(x)}}
 async function doPlay(f,i,t){let before=snap(),k0=f.hand[i],A0=!isSum(k0)&&window.V3&&V3.snap&&V3.canCut()?V3.snap():null,shown=false;window.__spellShown=false;if(!play(f,i,t)){if(f===p){latest='その対象には使えません';render()}return false}
  // 呪文：盤面を描き直す前に、立体のカメラで「札が光になって対象へ飛ぶ」ところまで見せる
- if(A0){let b=busy;busy=true;try{shown=await V3.spell(f,k0,A0)}catch(e){console.error(e)}finally{busy=b}window.__spellShown=shown}
+ if(A0){let b=busy;busy=true;try{shown=await V3.spell(f,k0,A0)}catch(e){console.error(e)}finally{busy=b}window.__spellShown=shown;if(ending&&V3.canCut()){let L=[p,c].map(heroOf).find(h=>h&&h.hp<=0)||null,e=L&&document.getElementById('u'+L.uid);if(e)try{await V3.finale({el:e,by:null,col:'#fff0c0',win:ending==='勝利'})}catch(x){console.error(x)}}}
  render();await summonCut(f,before);if(shown)await subFx();else await diffFx(before);render();await shrineReveal(f,null,foeOf(f));await shrineReveal(foeOf(f),null,f);return true}
 async function castSpell(f,i,t){let k=f.hand[i];if(SP[k]&&SP[k].tgt&&!spTargets(f,k).includes(t)){if(f===p){latest='その対象には使えません（'+(SP[k].why||'条件を満たしていない')+'）';render()}return}skillMode=null;let wb=busy;busy=true;await doPlay(f,i,t);busy=wb;render()}
 // ---- 標準デッキ：その色のしもべ → その色の呪文 → 色なし → 足りなければ他の色のしもべ（低コスト順）。同名2枚まで、20枚 ----
