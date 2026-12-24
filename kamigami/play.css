@@ -304,3 +304,12 @@ body.b3d .arena.duel.v2>.zone>.shrinerow .back{box-shadow:0 1px 0 #cfa650,0 2px 
 /* 札の厚みと、卓に落ちる影 */
 body.b3d .arena.duel.v2 .unit>.v2st{box-shadow:var(--edge),0 12px 14px 1px #000b!important}
 body.b3d .arena.duel.v2 .piles .pile-deck i{box-shadow:0 1px 0 #cfa650,0 2px 0 #533c15,0 5px 6px #000a}
+
+/* ==== 2026-12-24 対戦中のカメラ（camera.js） ==== */
+#fx .camshade{position:absolute;inset:0;opacity:0;pointer-events:none}
+#fx .camslash{position:absolute;height:5px;translate:-50% -50%;border-radius:5px;background:linear-gradient(90deg,#fff0,#fff 30%,#fff 70%,#fff0);box-shadow:0 0 14px 3px #ffe9b0;pointer-events:none}
+#fx .camsr{position:absolute;width:0;height:0;pointer-events:none;mix-blend-mode:screen}
+#fx .camsr .r{position:absolute;left:0;top:0;width:calc(var(--w)*3.4);height:calc(var(--w)*1.5);translate:-50% -50%;border-radius:50%;background:radial-gradient(closest-side,#0000 55%,#ffe9b4d0 84%,#0000 100%);opacity:0;animation:camRing 1.5s ease-out .25s forwards}
+#fx .camsr .r2{animation-delay:.85s}
+@keyframes camRing{0%{opacity:0;scale:.2}25%{opacity:1}100%{opacity:0;scale:1.25}}
+html.camon,html.camon body{overflow:hidden}html.camon main,html.camon #app{overflow:clip}

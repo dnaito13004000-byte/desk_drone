@@ -81,10 +81,10 @@ function shrineView(rect){let S=520,cx=clamp(rect.left+rect.width/2,92,innerWidt
   sp.material.opacity=clamp(1.15-b*1.1);sp.step(q=>{q.x+=q.vx*dt;q.y+=q.vy*dt;q.z+=q.vz*dt;q.vy-=6*dt});
   h.style.opacity=clamp((1.1-b)/.4);if(b>.75)st.done();return b<1.1},{end(){h.remove();st.done();if(sh===st)sh=null},dpr:1.1});
  return st}
-{const ck=crack;crack=function(card){try{if(card&&T&&can()&&!sh&&!cur){sh=shrineView(card.getBoundingClientRect());sh.card=card;return}}catch(e){console.error(e);sh=null}return ck.apply(this,arguments)}}
+{const ck=crack;crack=function(card){try{if(card&&T&&can()&&!sh&&!cur){sh=shrineView(window.CAM?CAM.raw(card):card.getBoundingClientRect());sh.card=card;return}}catch(e){console.error(e);sh=null}return ck.apply(this,arguments)}}
 {const bk=breakCard;breakCard=function(card){if(sh&&card&&sh.card===card){card.style.visibility='hidden';if(sh.c)sh.burst=sh.c.t||0;return}return bk.apply(this,arguments)}}
 // 破片が見えるまで、次の画面（破殿解放など）を少しだけ待つ
-{const sr=shrineReveal;shrineReveal=async function(){if(sh)await Promise.race([sh.p,new Promise(r=>setTimeout(r,1500))]);return sr.apply(this,arguments)}}
+{const sr=shrineReveal;shrineReveal=async function(){if(sh)await Promise.race([sh.p,new Promise(r=>setTimeout(r,1500))]);if(window.CAM)CAM.home();return sr.apply(this,arguments)}}
 {const st=start;start=function(){let r=st.apply(this,arguments);if(window.__noIntro)G3.prep(true);return r}}
 // 先読み（preload.js から）：部品を読み、draw なら試し描きまで済ませる
 G3.prep=draw=>can()?load().then(()=>{try{if(draw&&T&&!cur&&document.querySelector('.arena.duel')){renderer();warm()}}catch(e){bad=true}}):0;

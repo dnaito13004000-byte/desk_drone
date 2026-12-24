@@ -363,14 +363,15 @@ const FX_BURST_IMG={guard:'art/fx_guard.webp?v=1',leaf:'art/fx_heal.webp?v=1',
  ascendUI=async function(f){
   let h0=heroOf(f),el0=h0&&document.getElementById('u'+h0.uid);
   let r=el0?body(el0,.5):null;
+  let sr=f&&f.stage===1&&window.CAM&&CAM.on();   // SR登場は、カードの絵が早く見えるように光を短く
   if(r&&!calm()){
    let w=document.createElement('div');
    w.style.cssText='position:fixed;left:'+r.x+'px;top:'+(r.y+90)+'px;width:330px;height:560px;translate:-50% -100%;pointer-events:none;z-index:68';
    w.innerHTML='<img src="art/fx_evolve.webp?v=1" alt="" style="width:100%;height:100%;object-fit:contain;object-position:bottom">';
    fxLayer().appendChild(w);
    w.animate([{opacity:0,transform:'scaleY(.55)'},{opacity:1,transform:'scaleY(1)',offset:.22},
-    {opacity:1,offset:.7},{opacity:0,transform:'scaleY(1.03)'}],
-    {duration:1900,easing:'ease-out',fill:'forwards'});
+    {opacity:sr?.55:1,offset:sr?.42:.7},{opacity:0,transform:'scaleY(1.03)'}],
+    {duration:sr?1250:1900,easing:'ease-out',fill:'forwards'});
    setTimeout(()=>w.remove(),1950);
   }
   return au.apply(this,arguments);

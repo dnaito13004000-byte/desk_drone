@@ -37,10 +37,10 @@ function ascend(f){let h=heroOf(f),cost=f.stage===0?ASCEND.evolve.cost:ASCEND.aw
 async function ascendUI(f){if(!(canEvolve(f)||canAwaken(f))||(f===p&&busy))return;ascend(f);busy=true;attacker=-1;skillMode=null;
  render();sfx('awaken');
  let played=await playAwakenVideo(f.id);render();
- let h=heroOf(f),el=h&&document.getElementById('u'+h.uid);
+ let h=heroOf(f),el=h&&document.getElementById('u'+h.uid);if(window.CAM&&el){if(f.stage===2)CAM.sr(el);else CAM.evolve(el)}
  if(el&&!calm()){el.classList.add('ascending');let lb=document.createElement('i');lb.className='lightburst';el.appendChild(lb);
   await el.animate([{filter:'brightness(3) saturate(.3)',transform:'scale(1.15)'},{transform:'perspective(600px) rotateY(90deg)',offset:.4},{transform:'perspective(600px) rotateY(-10deg)',offset:.6},{filter:'brightness(1)',transform:'none'}],{duration:played?600:1100,easing:'ease-out'}).finished}
- busy=f===c;render()}
+ if(window.CAM&&f.stage===1)CAM.home(700);busy=f===c;render()}
 // 主神の技（雷撃・芽吹き・冥火）：1ターンに1回、神力を払って対象を選ぶ
 let skillMode=null;
 function skillOf(f){let h=heroOf(f);if(!h)return null;let s=stageOf(f.id,routeStage(f)),x=s.fx,name=x.bolt?'雷撃':x.heal?'芽吹き':x.fox?'冥火':null;
@@ -193,27 +193,27 @@ async function strike(f,u,d,v){let node=document.getElementById('u'+u.uid),tgt=d
  if(!node||!tgt||calm()){subLog=[];render();await shrineReveal(f,u,d);await shrineReveal(d,u,f);return}
  let say=document.querySelector('.duel .say');if(say)say.textContent=latest;
  let lost=v?0:was.sh-d.shrines.length,cards=[...tgt.querySelectorAll('.back')],hitCards=v?[]:cards.slice(cards.length-lost),aimEl=v?tgt:(hitCards[hitCards.length-1]||tgt.querySelector('.keep')||tgt);
- let a=feet(node),b=v?feet(tgt):body(aimEl),line=aim(a,b,f===p,elemColor(u),node);tgt.classList.add('aimed');node.classList.add('attacking');await pause(380);
+ let a=feet(node),b=v?feet(tgt):body(aimEl),line=aim(a,b,f===p,elemColor(u),node);tgt.classList.add('aimed');node.classList.add('attacking');if(window.CAM)CAM.aim(node,tgt);await pause(380);
  let from=body(node,.5),to=v?body(tgt,.5):b,k=v?.62:.5,dx=(to.x-from.x)*k,dy=(to.y-from.y)*k,back='translate('+(-dx*.14)+'px,'+(-dy*.14)+'px) scale(.95)',hit='translate('+dx+'px,'+dy+'px) scale(1.08)';
  // 少し引く
  await node.animate([{transform:'none'},{transform:back}],{duration:170,easing:'cubic-bezier(.2,.7,.3,1)',fill:'forwards'}).finished;
  sfx('attack');
  // 加速して突っ込む
- await node.animate([{transform:back},{transform:hit}],{duration:150,easing:'cubic-bezier(.7,0,1,.55)',fill:'forwards'}).finished;line.remove();impactFx(b,elemColor(u));
+ await node.animate([{transform:back},{transform:hit}],{duration:150,easing:'cubic-bezier(.7,0,1,.55)',fill:'forwards'}).finished;line.remove();impactFx(b,elemColor(u));if(window.CAM&&v&&v.hp<=0)CAM.ko(tgt);
  if(v){let dmg=f.hitInfo?f.hitInfo.v:was.v-v.hp;sfx('hit');burst(fxKind[u.id]||'spark',to.x,to.y);await hitstop(80);
   shake(dmg);struck(tgt);pop(dmg?'−'+dmg:'影分身',to.x,body(tgt,.2).y,dmg,dmg?'':'guard');drain(tgt,v);
   if(f.overflowHit){let oe=document.getElementById('u'+f.overflowHit.uid),og=d.units.concat([]).find(z=>z.uid===f.overflowHit.uid)||{hp:0,max:1,id:d.id,atk:0};if(oe){let orr=body(oe,.45);await pause(120);burst('spark',orr.x,orr.y);struck(oe);pop('−'+f.overflowHit.n,orr.x,body(oe,.2).y,f.overflowHit.n);drain(oe,heroOf(d)||og);if(!heroOf(d))oe.classList.add('ko')}}
-  await pause(280);let cd0=f.hitInfo?f.hitInfo.u:was.u-u.hp;if(cd0>0){let cd=cd0,me=body(node,.5);sfx('hit');burst(fxKind[v.id]||'rock',me.x+dx,me.y+dy);shake(cd*.6);struck(node);pop('−'+cd,me.x+dx,body(node,.2).y+dy,cd*.8,'counter');drain(node,u)}}
+  await pause(280);let cd0=f.hitInfo?f.hitInfo.u:was.u-u.hp;if(cd0>0){let cd=cd0,me=body(node,.5);sfx('hit');burst(fxKind[v.id]||'rock',me.x,me.y);shake(cd*.6);struck(node);pop('−'+cd,me.x,body(node,.2).y,cd*.8,'counter');drain(node,u)}}
  else if(lost>0){sfx('hit');hitCards.forEach(crack);burst(fxKind[u.id]||'spark',b.x,b.y);await hitstop(90);shake(2+lost);
   await pause(230);sfx('shrine');hitCards.forEach(c=>breakCard(c,d===c_()));let cn=tgt.querySelector('.cnt b');if(cn)cn.textContent=d.shrines.length;pop('神殿 −'+lost,b.x,b.y+(d===p?-58:58),0,'shrine')}
  else if(ending){sfx('hit');burst(fxKind[u.id]||'spark',b.x,b.y);await hitstop(100);shake(6);pop('決着！',b.x,b.y,4,'shrine')}
  else{sfx('hit');burst('guard',b.x,b.y);await hitstop(70);shake(1);pop('守護',b.x,b.y-6,2,'guard')}
  await pause(170);if(subLog.length){node.animate([{transform:hit},{transform:'none'}],{duration:260,fill:'forwards'});await subFx()}
  await node.animate([{transform:hit},{transform:'none'}],{duration:260,easing:'cubic-bezier(.2,.8,.3,1)',fill:'forwards'}).finished;
- let fallen=[v&&v.hp<=0&&tgt,u.hp<=0&&node].filter(Boolean);fallen.forEach(el=>el.classList.add('ko'));
+ let fallen=[v&&v.hp<=0&&tgt,u.hp<=0&&node].filter(Boolean),cut=0;fallen.forEach(el=>{if(window.CAM&&CAM.slice(el))cut=1;else el.classList.add('ko')});
  // 残った神殿カードの位置を覚えておき、描き直し後に詰めて並び直す
  let keep=lost>0?cards.slice(0,cards.length-lost).map(c=>c.getBoundingClientRect().left):null;
- await pause(fallen.length?520:200);render();
+ await pause(cut?580:fallen.length?520:200);if(window.CAM&&!lost)CAM.home();render();
  if(keep){let now=[...document.querySelectorAll('#shrine'+d.id+' .back')];now.forEach((c,i)=>{if(keep[i]==null)return;let dx2=keep[i]-c.getBoundingClientRect().left;if(Math.abs(dx2)>.5)c.animate([{transform:'translateX('+dx2+'px)'},{transform:'none'}],{duration:340,easing:'cubic-bezier(.2,.8,.3,1)'})})}
  f.hitInfo=null;await shrineReveal(f,u,d);await shrineReveal(d,u,f)}
 const c_=()=>c;
