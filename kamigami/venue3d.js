@@ -109,7 +109,8 @@ V3.play=async function(run,tool){
  let PL=['foe','me'].map(k=>{let q=pile[k],g=[];for(let i=0;i<9;i++){let o=card(q.w,q.h,null,0);o.userData.sd.visible=false;g.push(o)}return {q,g}});
  // 手札（自分は表、相手は裏）
  let fly=[];hand.forEach((q,i)=>fly.push({o:card(q.w,q.w*991/660,tex[2+i]||backT,.6),q,me:1,h:q.w*991/660}));oh.forEach(q=>fly.push({o:card(q.w,q.h,null,0),q,me:0,h:q.h}));
- let sp=Math.min(.09,.62/Math.max(1,hand.length));fly.forEach((f,i)=>{f.n=f.me?i:i-hand.length;f.t0=5.15+(f.me?i:i-hand.length)*sp;f.o.visible=false});
+ const SD=1.75;   // シャッフルにかける秒数
+ let sp=Math.min(.09,.62/Math.max(1,hand.length));fly.forEach((f,i)=>{f.n=f.me?i:i-hand.length;f.t0=5.0+SD+(f.me?i:i-hand.length)*sp;f.o.visible=false});
  // 着地の光と、立ち上る光の柱
  let ringT=canvasTex('v3ring',128,128,g=>{let r=g.createRadialGradient(64,64,30,64,64,63);r.addColorStop(0,'#fff0');r.addColorStop(.7,'#ffffff');r.addColorStop(1,'#fff0');g.fillStyle=r;g.fillRect(0,0,128,128)});
  let land=H.map(h=>{let m=new T.Mesh(new T.PlaneGeometry(1,1),basic({map:ringT,color:0xffd27a,transparent:true,opacity:0,blending:T.AdditiveBlending,depthWrite:false,fog:false}));m.rotation.x=-Math.PI/2;m.position.set(h.q.x,.02,h.z);let b=new T.Mesh(new T.PlaneGeometry(2.3,9),basic({map:ray(),color:0xffe0a0,transparent:true,opacity:0,blending:T.AdditiveBlending,depthWrite:false,side:T.DoubleSide,fog:false}));b.scale.y=-1;s.add(m,b);return {m,b}});
@@ -122,6 +123,10 @@ V3.play=async function(run,tool){
  let host=document.createElement('div');host.className='v3-host';host.innerHTML='<i class="v3-veil"></i>';tool.layer.prepend(host);run.nodes.push(host);let veil=host.firstChild;
  let lab=document.createElement('div');lab.className='v3-vs';let nm=f=>{let g=GOD_CARDS[f.id],a=(typeof stageOf==='function'&&stageOf(f.id,f.stage)||{}).name||g.name;return a};
  lab.innerHTML='<p class="foe"><small>相手</small><b>'+nm(c)+'</b></p><p class="me"><small>あなた</small><b>'+nm(p)+'</b></p>';host.appendChild(lab);
+ // シャッフル：山札を手前に出し、2つに分けて噛み合わせるのを2回くり返し、そろえて戻す。u=0→1
+ const riffle=(P,j,o,i,u)=>{let n=P.g.length,me=j===1,cx=me?0:P.q.x-1.5,cz=me?P.q.z+(hand.length?(hand[0].z-P.q.z)*.45:.6):P.q.z,m=io(seg(u,0,.16))*(1-io(seg(u,.84,1))),S=me?2.5:1.5,x=P.q.x+(cx-P.q.x)*m,z=P.q.z+(cz-P.q.z)*m,y=.02+i*.022*(1+m)+m*.5,a=0,w=P.q.w*(1+(S-1)*m);
+  for(const [b,c,e] of [[.15,.28,.47],[.48,.6,.8]]){let sp=io(seg(u,b,c)),d=io(seg(u,c+(e-c)*.72*i/n,c+(e-c)*(.28+.72*i/n))),s=i%2?1:-1,k=sp*(1-d);x+=s*w*.62*k;a+=s*-.2*k;y+=Math.sin(d*Math.PI)*.34*(u>c&&u<e?1:0)+k*.04}
+  lie(o,x,y,z,a,1);o.scale.setScalar(1+(S-1)*m)};
  return new Promise(res=>{let fin=false,done=()=>{if(!fin){fin=true;res(!run.done)}};
   play(host,s,cam,(t,dt)=>{
    if(run.done){done();return false}
@@ -142,10 +147,10 @@ V3.play=async function(run,tool){
    // 神殿の札が並ぶ
    SH.forEach(h=>{let k=out(seg(t,h.t0,h.t0+.34));h.o.visible=k>0;lie(h.o,h.q.x,.02+(1-k)*1.6,h.q.z,0);shade(h.o,.5)});
    // 山札：切ってから配る
-   PL.forEach((P,j)=>P.g.forEach((o,i)=>{let c0=seg(t,2.3,3.0),w=Math.sin(c0*Math.PI*2)*(i%2?1:-1)*.42*Math.sin(c0*Math.PI);lie(o,P.q.x+w,.02+i*.022,P.q.z,w*.5,1)}));
+   PL.forEach((P,j)=>P.g.forEach((o,i)=>{if(t>4.95){riffle(P,j,o,i,(t-4.95)/SD);return}o.scale.setScalar(1);let c0=seg(t,2.3,3.0),w=Math.sin(c0*Math.PI*2)*(i%2?1:-1)*.42*Math.sin(c0*Math.PI);lie(o,P.q.x+w,.02+i*.022,P.q.z,w*.5,1)}));
    fly.forEach(f=>{let k=io(seg(t,f.t0,f.t0+.42)),P=pile[f.me?'me':'foe'];f.o.visible=k>0;if(!k){f.o.userData.sd.visible=false;return}lie(f.o,P.x+(f.q.x-P.x)*k,.24+Math.sin(k*Math.PI)*.8-.18*k+(f.n||0)*.012,P.z+(f.q.z-P.z)*k,f.q.a*k,f.me?1-k:1);f.o.scale.setScalar(P.w/f.q.w+(1-P.w/f.q.w)*k);shade(f.o,.4)});
-   if(t>5.15)once('d',()=>sfx('flip'));
-   if(t>=6.3){let A=document.querySelector('.arena.duel');once('x',()=>{A&&A.classList.remove('intro');if(tool.sign)tool.sign()});host.style.opacity=1-seg(t,6.35,6.75);if(t>=6.8){done();return false}}
+   if(t>5.2)once('s1',()=>sfx('flip'));if(t>5.85)once('s2',()=>sfx('flip'));if(t>5.0+SD)once('d',()=>sfx('flip'));
+   if(t>=6.15+SD){let A=document.querySelector('.arena.duel');once('x',()=>{A&&A.classList.remove('intro');if(tool.sign)tool.sign()});host.style.opacity=1-seg(t,6.2+SD,6.6+SD);if(t>=6.65+SD){done();return false}}
    return true},{dpr:1.5,end(){own.forEach(q=>q.dispose());done();setTimeout(drop,0)}});
   if(run.done)done()})};
 // 演出に入らず終わったときも、会場をメモリから下ろす

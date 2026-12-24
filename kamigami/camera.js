@@ -1,50 +1,72 @@
-// ==== 2026-12-24 対戦中のカメラ：攻撃・撃破・SR登場で、卓に寄って戻る（3D演出ONのときだけ）====
-// 盤面（.arena）と演出の層（#fx）を同じ動きで拡大するだけ。揺れ・跳ねは入れない。ルールや進行には触れない
-// 寄っている間は、盤面の中の要素の位置を「寄っていないときの座標」で返す。演出の位置計算はどれもそのままで合う
+// ==== 2026-12-24 浮いて傾くカード（3D演出ONのときだけ）====
+// 画面の拡大はしない。カードそのものが卓から浮き、傾き、ぶつかって戻る。揺れ・跳ねは入れない。ルールや進行には触れない
 (function(){
-const RAW=Element.prototype.getBoundingClientRect;
-let live=false,CA=null,CF=null,A=null,F=null,an=[],cur={s:1,x:0,y:0},seq=0,shade=null;
-const on=()=>{try{return !!(window.V3&&V3.tilt()&&document.body.classList.contains('b3d')&&!window.__NOR&&!document.querySelector('.arena.duel.intro'))}catch(e){return false}};
-function now(){if(!live||!A||!A.isConnected)return {s:1,x:0,y:0};let c=getComputedStyle(A),t=c.translate==='none'?[0,0]:c.translate.split(' ').map(parseFloat);return {...((s)=>({s,x:(t[0]||0)-CA[0]*(s-1),y:(t[1]||0)-CA[1]*(s-1)}))(c.scale==='none'?1:parseFloat(c.scale)||1)}}
-function rect(){let r=RAW.call(this);if(!live||!A||!(A===this||A.contains(this)||(F&&F.contains(this))))return r;let m=now();return new DOMRect((r.left-m.x)/m.s,(r.top-m.y)/m.s,r.width/m.s,r.height/m.s)}
-function clear(){an.forEach(a=>{try{a.cancel()}catch(e){}});an=[];live=false;document.documentElement.classList.remove('camon');A=null;if(shade){shade.remove();shade=null}Element.prototype.getBoundingClientRect=RAW}
-// 盤面の点 (px,py) を中心へ寄せながら s 倍に。端の外は見せない
-function go(s,px,py,ms,ease,from){
- let a=document.querySelector('.arena.duel');if(!a)return clear();if(live&&A!==a)clear();
- let W=innerWidth,H=innerHeight,m=from||now(),lim=(v,n)=>Math.max(n*(1-s),Math.min(0,v)),x=lim(W/2-s*px,W),y=lim(H*.46-s*py,H);
- if(!live){live=true;A=a;document.documentElement.classList.add('camon');[CA,CF]=[a,fxLayer()].map(e=>{let r=RAW.call(e),o=getComputedStyle(e).transformOrigin.split(' ').map(parseFloat);return [r.left+o[0],r.top+o[1]]});Element.prototype.getBoundingClientRect=rect}F=fxLayer();
- let old=an;
- // 支点は要素がもともと持つ位置のまま（支点を動かすと1コマずれて見えることがある）。画面の左上を基準にした動きへ直して渡す
- let K=(el,C)=>el.animate([{scale:m.s,translate:(m.x+C[0]*(m.s-1))+'px '+(m.y+C[1]*(m.s-1))+'px'},{scale:s,translate:(x+C[0]*(s-1))+'px '+(y+C[1]*(s-1))+'px'}],{duration:ms,easing:ease||'cubic-bezier(.45,.05,.25,1)',fill:'forwards'});
- an=[K(a,CA),K(F,CF)];old.forEach(q=>q.cancel());seq++;return an[0]}
-function dark(px,py,r,op,ms){if(!shade||!shade.isConnected){shade=document.createElement('i');shade.className='camshade';fxLayer().prepend(shade)}
- let o0=+getComputedStyle(shade).opacity||0;shade.style.background='radial-gradient(circle at '+px+'px '+py+'px,#0000 '+r+'px,#02060ae6 '+r*2.6+'px)';shade.animate([{opacity:o0},{opacity:op}],{duration:ms,easing:'ease-out',fill:'forwards'})}
+const on=()=>{try{return !!(window.V3&&V3.tilt()&&document.body.classList.contains('b3d')&&!window.__NOR)}catch(e){return false}};
+const P='perspective(700px) ',ZERO='translate(0px,0px) '+P+'translateZ(0px) rotateX(0deg) rotateY(0deg)';
+const T=(x,y,z,rx,ry)=>'translate('+x.toFixed(1)+'px,'+y.toFixed(1)+'px) '+P+'translateZ('+z+'px) rotateX('+rx.toFixed(1)+'deg) rotateY('+ry.toFixed(1)+'deg)';
 const mid=el=>{let r=el.getBoundingClientRect();return {x:r.left+r.width/2,y:r.top+r.height/2,w:r.width,h:r.height}};
-const safe=f=>function(){try{return f.apply(this,arguments)}catch(e){console.error(e);clear()}};
-window.CAM={on,raw:el=>RAW.call(el),now,clear,
- // 狙い：攻める側と受ける側の間へ、少し寄る
- aim:safe((a,b)=>{if(!on())return;let p=mid(a),q=mid(b);go(1.09,p.x*.4+q.x*.6,p.y*.4+q.y*.6,620)}),
- // とどめ：倒れる相手へ、もう一段寄って周りを落とす
- ko:safe(el=>{if(!on())return;let q=mid(el);go(1.3,q.x,q.y,420,'cubic-bezier(.15,.7,.2,1)');dark(q.x,q.y,q.h*.62,.8,300)}),
- // 倒れた札を、斜めの光で断ってすべらせる。使ったら true
- slice:safe(el=>{if(!on())return false;let g=el.parentNode,b=g.getBoundingClientRect(),w=el.offsetWidth,h=el.offsetHeight,r=el.getBoundingClientRect(),k=r.width/w;
-  [['0 0,100% 0,100% 38%,0 62%',7,-13],['0 62%,100% 38%,100% 100%,0 100%',-7,13]].forEach(([c,x,y])=>{let n=el.cloneNode(true);n.removeAttribute('id');n.classList.remove('attacking','aimed','ko');n.classList.add('camcut');n.querySelectorAll('.gtag,.mark,.whiteflash,.v2marks,.side-tag').forEach(q=>q.remove());
-   for(const [p,v] of Object.entries({position:'absolute','grid-area':'auto',inset:'auto',left:(r.left-b.left)+'px',top:(r.top-b.top)+'px',width:r.width+'px',height:r.height+'px',margin:'0',animation:'none',transform:'none','pointer-events':'none','z-index':'7','clip-path':'polygon('+c+')'}))n.style.setProperty(p,v,'important');
-   g.appendChild(n);n.animate([{translate:'0 0',opacity:1,filter:'brightness(1.9)'},{translate:x*.55+'px '+y*.55+'px',opacity:1,filter:'brightness(1.1)',offset:.35},{translate:x*1.6+'px '+y*1.6+'px',opacity:0,filter:'brightness(.5) saturate(.3)'}],{duration:760,easing:'cubic-bezier(.2,.6,.3,1)',fill:'forwards'});setTimeout(()=>n.remove(),1400)});
-  el.style.visibility='hidden';let q=mid(el),l=document.createElement('i');l.className='camslash';l.style.cssText='left:'+q.x+'px;top:'+q.y+'px;width:'+q.w*2.1+'px;rotate:'+(-Math.atan2(q.h*.24,q.w)*180/Math.PI)+'deg';fxLayer().appendChild(l);
+const safe=f=>function(){try{return f.apply(this,arguments)}catch(e){console.error(e)}};
+const foe=el=>!!el.closest('.zone.foe');
+// ---- ふだん：ゆっくり浮き沈みしながら、わずかに向きが変わる ----
+const FL=new WeakMap();
+function float(el,i){let a=FL.get(el);if(a&&a.playState!=='idle')return;
+ let s=i%2?-1:1,ms=[5200,4600,5700][i%3];
+ // 立体の回転を常にかけると字がぼやけるので、ふだんは平面の傾き（せん断）だけで向きを出す
+ let f=(y,k,z)=>'translate(0px,'+y+'px) skewY('+k*s+'deg) scale('+z+')';
+ a=el.animate([{transform:f(0,0,1)},{transform:f(-5,1.1,1.015),offset:.27},{transform:f(-1.5,0,1.005),offset:.52},{transform:f(-5,-1.1,1.015),offset:.77},{transform:f(0,0,1)}],{duration:ms,iterations:Infinity,easing:'ease-in-out'});FL.set(el,a)}
+function rest(el){let a=FL.get(el);if(a){a.cancel();FL.delete(el)}}
+let seen=null,arenaEl=null;
+const sync=safe(()=>{let A=document.querySelector('.arena.duel');if(!A){seen=null;return}
+ let U=[...A.querySelectorAll('.zone .unit[id]')],ok=on()&&!A.classList.contains('intro');
+ if(A!==arenaEl){arenaEl=A;seen=null}
+ if(!ok){U.forEach(rest);if(!on())seen=null;else seen=new Set(U.map(e=>e.id));return}
+ // 攻撃を終えたカードは、固定されたままの動きを外して、また浮かせる
+ U.forEach((el,i)=>{if(!el.classList.contains('attacking')&&!el.classList.contains('ascending')&&el.__fly){el.__fly=false;el.getAnimations().forEach(a=>{if(a.effect&&a.effect.getTiming().fill==='forwards'&&a.playState==='finished')a.cancel()});rest(el)}
+  float(el,i);if(seen&&!seen.has(el.id))drop(el)});
+ seen=new Set(U.map(e=>e.id))});
+// ---- 登場：手前の高いところから、傾きながら卓の上へ下りる ----
+const drop=safe(el=>{let d=foe(el)?-1:1;el.animate([{transform:T(0,46*d,330,-26*d,16),opacity:0},{transform:T(0,20*d,190,-15*d,8),opacity:1,offset:.4},{transform:ZERO,opacity:1}],{duration:560,easing:'cubic-bezier(.3,.1,.25,1)'})});
+let sN=0;
+function dark(el,op,ms){let q=mid(el),s=document.createElement('i');s.className='camshade';s.style.background='radial-gradient(circle at '+q.x+'px '+q.y+'px,#0000 '+q.h*.6+'px,#02060ae6 '+q.h*2+'px)';fxLayer().prepend(s);
+ s.animate([{opacity:0},{opacity:op,offset:.2},{opacity:op,offset:.7},{opacity:0}],{duration:ms,easing:'ease-out',fill:'forwards'});setTimeout(()=>s.remove(),ms+40)}
+window.CAM={on,sync,
+ // 攻撃の通り道：浮いて身を引く → 前のめりに突っ込む → 高く戻って、下りる
+ path(dx,dy){let n=Math.hypot(dx,dy)||1,rx=-dy/n,ry=dx/n;return {back:T(-dx*.1,-dy*.1-12,130,-rx*17,-ry*14),hit:T(dx,dy,70,rx*30,ry*24),mid:T(dx*.4,dy*.4-10,130,rx*7,ry*6),zero:ZERO}},
+ spot:safe(el=>{if(on())dark(el,.6,1500)}),
+ // 倒れた札を、斜めの光で断つ。2つの破片は、別々の向きに倒れながら奥へ落ちる。使ったら true
+ slice:safe(el=>{if(!on())return false;let g=el.parentNode;rest(el);let w=el.offsetWidth,h=el.offsetHeight,x0=el.offsetLeft,y0=el.offsetTop,q=mid(el);
+  [['0 -20%,100% -20%,100% 38%,0 62%',1],['0 62%,100% 38%,100% 110%,0 110%',-1]].forEach(([c,s])=>{let n=el.cloneNode(true);n.removeAttribute('id');n.classList.remove('attacking','aimed','ko');n.querySelectorAll('.gtag,.mark,.whiteflash,.v2marks,.side-tag').forEach(q=>q.remove());
+   for(const [p,v] of Object.entries({position:'absolute','grid-area':'auto',inset:'auto',left:x0+'px',top:y0+'px',width:w+'px',height:h+'px',margin:'0',animation:'none','pointer-events':'none','z-index':'7','clip-path':'polygon('+c+')'}))n.style.setProperty(p,v,'important');
+   g.appendChild(n);n.animate([{transform:T(0,0,40,0,0),opacity:1,filter:'brightness(1.9)'},{transform:T(9*s,-6*s,50,10*s,16*s),opacity:1,filter:'brightness(1.1)',offset:.3},{transform:T(26*s,s>0?-4:34,-170,46*s,52*s),opacity:0,filter:'brightness(.45)'}],{duration:820,easing:'cubic-bezier(.3,.3,.5,1)',fill:'forwards'});setTimeout(()=>n.remove(),1400)});
+  el.style.visibility='hidden';let l=document.createElement('i');l.className='camslash';l.style.cssText='left:'+q.x+'px;top:'+q.y+'px;width:'+q.w*2.1+'px;rotate:'+(-Math.atan2(q.h*.24,q.w)*180/Math.PI)+'deg';fxLayer().appendChild(l);
   l.animate([{scale:'0 1',opacity:1},{scale:'1 1',opacity:1,offset:.3},{scale:'1 .2',opacity:0}],{duration:460,easing:'ease-out',fill:'forwards'});setTimeout(()=>l.remove(),500);return true}),
- // 進化：主神へ寄る
- evolve:safe(el=>{if(!on()||!el)return;let q=mid(el);go(1.2,q.x,q.y,520);dark(q.x,q.y,q.h*.7,.6,400)}),
- // SR登場：顔の近くから始め、光が広がるのに合わせて卓全体まで引く
- sr:safe(async el=>{if(!on()||!el)return;let q=mid(el),L=fxLayer(),col=getComputedStyle(el).getPropertyValue('--el')||'#ffe2a0';
-  let W=innerWidth,H=innerHeight,s=2.05,lim=(v,n)=>Math.max(n*(1-s),Math.min(0,v)),f={s,x:lim(W/2-s*q.x,W),y:lim(H*.46-s*q.y,H)};
-  go(1.72,q.x,q.y,900,'linear',f);let me=seq;dark(q.x,q.y,q.h*.75,.85,1);
-  let o=document.createElement('div');o.className='camsr';o.style.cssText='left:'+q.x+'px;top:'+(q.y+q.h/2)+'px;--w:'+q.w+'px;--el:'+col;o.innerHTML='<i class="r"></i><i class="r r2"></i>';L.appendChild(o);setTimeout(()=>o.remove(),2600);
-  await pause(880);if(me!==seq||!live)return;go(1.0,W/2,H/2,1150,'cubic-bezier(.5,0,.15,1)');dark(q.x,q.y,q.h*.75,0,1000);let k=seq;await pause(1160);if(k===seq)clear()}),
- // 元の位置へ戻す
- home:safe((ms=460)=>{if(!live)return;if(!A||!A.isConnected){clear();return}if(an.home)return;go(1,innerWidth/2,innerHeight/2,ms);an.home=true;if(shade)dark(0,0,1,0,ms*.7);let k=seq;setTimeout(()=>{if(k===seq)clear()},ms+30)})};
-// 画面が変わったら必ず元に戻す
-{const h=home;home=function(){clear();return h.apply(this,arguments)}}
-{const rs=resultScreen;resultScreen=function(){clear();return rs.apply(this,arguments)}}
-{const sk=strike;strike=async function(){try{return await sk.apply(this,arguments)}finally{CAM.home()}}}
+ // 進化・SR登場：カードが手前へ高く浮き、くるりと返って新しい姿を見せ、卓へ下りる
+ async rise(el,stage){let sr=stage===2,q=mid(el),z=sr?320:170,sy=foe(el)?(sr?96:40):(sr?-70:-30),sx=(innerWidth/2-q.x)*(sr?.8:.3),ms=sr?2300:1250;rest(el);el.__fly=true;dark(el,sr?.75:.5,ms);
+  let a=el.animate([{transform:ZERO,filter:'brightness(3) saturate(.3)'},{transform:T(sx*.6,sy*.6,z*.6,-8,90),filter:'brightness(2.2)',offset:.2},{transform:T(sx*.6,sy*.6,z*.6,-8,-90),filter:'brightness(2.2)',offset:.2},{transform:T(sx,sy,z,4,-14),filter:'brightness(1.15)',offset:.42},{transform:T(sx,sy-4,z+10,2,12),filter:'brightness(1)',offset:.72},{transform:T(sx*.3,sy*.4,z*.5,16,4),filter:'brightness(1)',offset:.87},{transform:ZERO,filter:'brightness(1)'}],{duration:ms,easing:'ease-in-out'});
+  if(sr)setTimeout(()=>{let o=document.createElement('div');o.className='camsr';o.style.cssText='left:'+q.x+'px;top:'+(q.y+q.h/2)+'px;--w:'+q.w+'px';o.innerHTML='<i class="r"></i><i class="r r2"></i>';fxLayer().appendChild(o);setTimeout(()=>o.remove(),1700)},ms-140);
+  try{await a.finished}catch(e){}}};
+// 当たったカードは、押された側が沈むように傾いて戻る（画面全体は揺らさない）
+{const st=struck;struck=function(el){if(!el||!on()||!el.classList.contains('unit'))return st.apply(this,arguments);
+ let w=document.createElement('i');w.className='whiteflash';el.appendChild(w);w.animate([{opacity:.95},{opacity:0}],{duration:260,easing:'ease-out'}).finished.then(()=>w.remove(),()=>w.remove());
+ let d=foe(el)?-1:1,z=P+'translateZ(0px) rotateX(0deg) rotateZ(0deg)';el.animate([{transform:z},{transform:P+'translateZ(-70px) rotateX('+24*d+'deg) rotateZ('+2.5*d+'deg)',offset:.2},{transform:z}],{duration:560,easing:'cubic-bezier(.2,.7,.3,1)',composite:'add'})}}
+{const sk=shake;shake=function(){if(on())return;return sk.apply(this,arguments)}}
+{const sk=strike;strike=async function(f,u){try{if(on()&&u){let e=document.getElementById('u'+u.uid);if(e)e.__fly=true}}catch(e){}return sk.apply(this,arguments)}}
+// ---- ドロー：山札の上から浮き上がり、返りながら手前で絵を見せて、手札へ収まる ----
+const moving=()=>!calm()&&!(typeof isLite==='function'&&isLite())&&!window.__NOR;
+let H0=null;
+const hands=safe(()=>{let A=document.querySelector('.arena.duel');if(!A||!p||!c){H0=null;return}
+ let now={p,mine:[...p.hand],foe:c.hand.length,pd:p.deck.length,cd:c.deck.length},b=H0;H0=now;
+ if(!b||b.p!==p||!moving()||ending||A.classList.contains('intro')||window.introRun)return;
+ let left=[...b.mine],add=[];now.mine.forEach((k,i)=>{let j=left.indexOf(k);if(j>=0)left.splice(j,1);else add.push(i)});
+ let fromDeck=Math.max(0,b.pd-now.pd),el=[...A.querySelectorAll('.handrail>.spell')];
+ if(add.length&&add.length<=4)add.forEach((i,n)=>el[i]&&draw(el[i],A.querySelector(n>=add.length-fromDeck?'.pile-deck.mine':'.zone.mine .shrinerow'),n));
+ let fd=Math.min(4,Math.max(0,now.foe-b.foe)),to=A.querySelector('.opp .ohand'),fr=A.querySelector(b.cd>now.cd?'.pile-deck.foe':'.zone.foe .shrinerow');if(to&&fr)for(let n=0;n<fd;n++)foeDraw(fr,to,n)});
+function draw(el,src,n){if(!src)return;let a=mid(src),r=el.getBoundingClientRect(),w=el.offsetWidth,h=el.offsetHeight,X=r.left+r.width/2,Y=r.bottom,dx=a.x-X,dy=a.y+w*.25-Y,cx=innerWidth/2-X,cy=innerHeight*.9-Y-h*.62,G=(x,y,s,rx,ry,z)=>'translate('+x.toFixed(1)+'px,'+y.toFixed(1)+'px) perspective(800px) rotateX('+rx+'deg) rotateY('+ry+'deg) rotateZ('+z+'deg) scale('+s+')';
+ let bk=document.createElement('i');bk.className='drawback';el.appendChild(bk);let o={duration:980,delay:n*230,fill:'backwards'};
+ bk.animate([{opacity:1},{opacity:1,offset:.36},{opacity:0,offset:.361},{opacity:0}],o).finished.then(()=>bk.remove(),()=>bk.remove());
+ el.animate([{transform:G(dx,dy,.4,0,180,0),zIndex:95,opacity:1,easing:'cubic-bezier(.3,.2,.4,1)'},{transform:G(dx*.45+cx*.55,dy*.4+cy*.6-24,1.05,14,90,-6),zIndex:95,offset:.36,easing:'cubic-bezier(.2,.6,.3,1)'},{transform:G(cx,cy,1.55,0,0,0),zIndex:95,offset:.6},{transform:G(cx,cy-3,1.55,0,-5,0),zIndex:95,offset:.76,easing:'cubic-bezier(.4,0,.2,1)'},{zIndex:95}],o);
+ setTimeout(()=>{try{sfx('flip')}catch(e){}},n*230+120)}
+function foeDraw(src,dst,n){let a=mid(src),b=mid(dst),e=document.createElement('i');e.className='foedraw';e.style.cssText='left:'+a.x+'px;top:'+a.y+'px';fxLayer().appendChild(e);
+ e.animate([{transform:P+'translateZ(0px) rotateX(0deg)',opacity:1},{transform:'translate('+(b.x-a.x)*.5+'px,'+((b.y-a.y)*.5-6)+'px) '+P+'translateZ(170px) rotateX(-24deg) rotateZ(-14deg)',opacity:1,offset:.5},{transform:'translate('+(b.x-a.x)+'px,'+(b.y-a.y)+'px) '+P+'translateZ(0px) rotateX(0deg)',opacity:0}],{duration:620,delay:n*160,easing:'ease-in-out',fill:'both'});setTimeout(()=>e.remove(),700+n*160)}
+{const rd=render;render=function(){let r=rd.apply(this,arguments);sync();hands();return r}}
 })();

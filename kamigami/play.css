@@ -305,11 +305,24 @@ body.b3d .arena.duel.v2>.zone>.shrinerow .back{box-shadow:0 1px 0 #cfa650,0 2px 
 body.b3d .arena.duel.v2 .unit>.v2st{box-shadow:var(--edge),0 12px 14px 1px #000b!important}
 body.b3d .arena.duel.v2 .piles .pile-deck i{box-shadow:0 1px 0 #cfa650,0 2px 0 #533c15,0 5px 6px #000a}
 
-/* ==== 2026-12-24 対戦中のカメラ（camera.js） ==== */
+/* ==== 2026-12-24 浮いて傾くカード（camera.js・3D演出ONのとき） ==== */
 #fx .camshade{position:absolute;inset:0;opacity:0;pointer-events:none}
 #fx .camslash{position:absolute;height:5px;translate:-50% -50%;border-radius:5px;background:linear-gradient(90deg,#fff0,#fff 30%,#fff 70%,#fff0);box-shadow:0 0 14px 3px #ffe9b0;pointer-events:none}
 #fx .camsr{position:absolute;width:0;height:0;pointer-events:none;mix-blend-mode:screen}
-#fx .camsr .r{position:absolute;left:0;top:0;width:calc(var(--w)*3.4);height:calc(var(--w)*1.5);translate:-50% -50%;border-radius:50%;background:radial-gradient(closest-side,#0000 55%,#ffe9b4d0 84%,#0000 100%);opacity:0;animation:camRing 1.5s ease-out .25s forwards}
-#fx .camsr .r2{animation-delay:.85s}
+#fx .camsr .r{position:absolute;left:0;top:0;width:calc(var(--w)*3.4);height:calc(var(--w)*1.5);translate:-50% -50%;border-radius:50%;background:radial-gradient(closest-side,#0000 55%,#ffe9b4d0 84%,#0000 100%);opacity:0;animation:camRing 1.3s ease-out forwards}
+#fx .camsr .r2{animation-delay:.22s}
 @keyframes camRing{0%{opacity:0;scale:.2}25%{opacity:1}100%{opacity:0;scale:1.25}}
-html.camon,html.camon body{overflow:hidden}html.camon main,html.camon #app{overflow:clip}
+/* 卓に落ちる影：札から離れて見えるほど、浮いて見える */
+body.b3d .arena.duel.v2 .unit>.v2st{box-shadow:var(--edge)!important}
+body.b3d .arena.duel.v2 .unit.herocard>.mark{display:block!important;z-index:-1!important;background:none!important;border:0!important}
+body.b3d .arena.duel.v2 .unit>.mark>*{display:none!important}
+body.b3d .arena.duel.v2 .unit>.mark::before{content:"";position:absolute;inset:auto;left:9px;top:14%;width:calc(var(--w) + 2px);height:calc(var(--w)*1.42);margin-left:0;border-radius:14px;background:#000b;filter:blur(8px);translate:0 27px;z-index:-1;transition:translate .3s ease-out,opacity .3s,scale .3s;pointer-events:none}
+body.b3d .arena.duel.v2 .unit.attacking>.mark::before{translate:0 52px;scale:.92;opacity:.55}
+body.b3d .arena.duel.v2 .unit.ascending>.mark::before{translate:0 70px;scale:.85;opacity:.4}
+body.b3d .arena.duel.v2>.zone>.gods:has(>.attacking,>.ascending){z-index:20}
+body.b3d #fx .v2srfx{display:none}
+body.b3d .arena.duel.v2 .ko{animation:ko3d .62s ease-in forwards}
+@keyframes ko3d{to{opacity:0;transform:perspective(600px) translate3d(0,26px,-160px) rotateX(38deg) rotateZ(-7deg);filter:grayscale(.8) brightness(.5)}}
+/* ドロー（camera.js） */
+.drawback{position:absolute;inset:0;z-index:30;border-radius:6px;background:url(cards/card_back.webp) center/100% 100%;pointer-events:none}
+#fx .foedraw{position:absolute;width:30px;height:44px;margin:-22px 0 0 -15px;border-radius:4px;background:url(cards/card_back.webp) center/100% 100%;box-shadow:0 8px 10px #000a}
