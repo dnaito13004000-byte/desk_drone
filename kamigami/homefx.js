@@ -29,3 +29,23 @@
  new MutationObserver(add).observe(document.body,{childList:true,subtree:true});
  add();
 })();
+
+// ホーム集合絵：キャラクターが動くループ動画に差し替え（静止画はポスター）
+(function(){
+ function swap(){
+  let img=document.getElementById('h4art');
+  if(!img||img.dataset.vid)return;
+  img.dataset.vid=1;
+  let v=document.createElement('video');
+  v.src='art/home-hero-idle.mp4?v=1';
+  v.poster='art/home-hero-sq.webp';
+  v.autoplay=true;v.loop=true;v.muted=true;v.playsInline=true;
+  v.setAttribute('playsinline','');v.setAttribute('muted','');
+  v.className=img.className;v.id='h4art';
+  v.style.animation='none';
+  img.replaceWith(v);
+  v.play().catch(()=>{});
+ }
+ new MutationObserver(swap).observe(document.body,{childList:true,subtree:true});
+ swap();
+})();
