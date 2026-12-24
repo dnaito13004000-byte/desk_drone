@@ -81,3 +81,6 @@ function foeDraw(src,dst,n){let a=mid(src),b=mid(dst),e=document.createElement('
  e.animate([{transform:P+'translateZ(0px) rotateX(0deg)',opacity:1},{transform:'translate('+(b.x-a.x)*.5+'px,'+((b.y-a.y)*.5-6)+'px) '+P+'translateZ(170px) rotateX(-24deg) rotateZ(-14deg)',opacity:1,offset:.5},{transform:'translate('+(b.x-a.x)+'px,'+(b.y-a.y)+'px) '+P+'translateZ(0px) rotateX(0deg)',opacity:0}],{duration:620,delay:n*160,easing:'ease-in-out',fill:'both'});setTimeout(()=>e.remove(),700+n*160)}
 {const rd=render;render=function(){let r=rd.apply(this,arguments);sync();hands();return r}}
 })();
+// ホームへ戻ったあと、残っていた演出や相手の番の続きが、終わった対戦の画面を描き直さないようにする（新しい対戦は p が別になるので止まらない）
+{const h=home;home=function(){window.__leftP=typeof p!=='undefined'?p:null;return h.apply(this,arguments)};
+const rd=render;render=function(){if(window.__leftP&&window.__leftP===p&&!document.querySelector('.arena.duel'))return;return rd.apply(this,arguments)}}
