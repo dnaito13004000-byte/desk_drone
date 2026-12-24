@@ -281,3 +281,12 @@ canvas.g3{display:block}
 .hl-tip.eff p{margin:2px 0 3px;font:600 15px/1.6 system-ui,"Hiragino Sans",sans-serif;color:#fff}
 .hl-tip.eff .kwc{color:#ffd35c;font:inherit;font-weight:800}
 .hl-tip.eff .kwlist{width:100%;margin:0 0 4px;padding-top:7px;border-top:1px solid #d9b45a44;font-size:12.5px}
+/* 対戦開始のカメラ演出（venue3d.js） */
+.v3-host{position:absolute;inset:0;background:#05141a;overflow:hidden}.v3-host canvas{position:absolute;inset:0;width:100%!important;height:100%!important}
+.v3-veil{position:absolute;inset:0;z-index:2;background:#03090d;pointer-events:none}
+.v3-vs{position:absolute;inset:0;z-index:3;opacity:0;pointer-events:none}
+.v3-vs p{position:absolute;margin:0;padding:8px 18px 10px;display:grid;gap:3px;background:linear-gradient(90deg,#040b14d9,#040b1499 70%,#040b1400)}
+.v3-vs .foe{right:0;top:max(9%,60px);text-align:right;background:linear-gradient(270deg,#040b14d9,#040b1499 70%,#040b1400);padding-left:46px}
+.v3-vs .me{left:0;bottom:max(11%,76px);padding-right:46px}
+.v3-vs small{font:700 12px system-ui,"Hiragino Sans",sans-serif;color:#cfe6ea}
+.v3-vs b{font:800 clamp(24px,7.4vw,34px)/1.15 "Shippori Mincho B1","Yu Mincho",serif;color:#fff3d2;text-shadow:0 2px 8px #000,0 0 18px #d8a23c88}

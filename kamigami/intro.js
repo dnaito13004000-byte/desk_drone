@@ -28,6 +28,10 @@ function playIntro(){
  layer.addEventListener('pointerdown',e=>{e.preventDefault();run.finish()});
 
  (async()=>{
+  // 0. 立体の会場から始まるカメラ演出（venue3d.js）。使えない端末や準備が間に合わないときは、下の今までの演出
+  if(window.V3){let sign=()=>{let sg=add('intro-sign','<b>対戦開始</b><span>先攻：'+(turn===p?'あなた':'相手')+'</span>',layer);anim(sg,[{transform:'scale(1.25)',opacity:0},{transform:'scale(1)',opacity:1,offset:.25},{transform:'scale(1)',opacity:1,offset:.8},{transform:'scale(.98)',opacity:0}],{duration:1050,easing:'ease-out',fill:'forwards'})};
+   let ok=false;try{ok=await V3.play(run,{layer,sign})}catch(e){console.error(e);try{G3.stop()}catch(_){}document.querySelectorAll('.v3-host').forEach(x=>x.remove());let a=A();if(a)a.classList.add('intro')}
+   if(run.done)return;if(ok){await wait(560);run.finish();return}}
   // 1. VS：両者の主神が向かい合う
   let vs=add('intro-vs','<div class="iv-card foe">'+gcard(c.id,c.stage,null,'')+'<small>相手</small></div><div class="iv-mark">VS</div><div class="iv-card me">'+gcard(p.id,p.stage,null,'')+'<small>あなた</small></div>',layer);
   anim(vs.querySelector('.foe'),[{transform:'translateX(-60vw) rotate(-8deg)'},{transform:'none'}],{duration:380,easing:'cubic-bezier(.2,.8,.3,1.1)'});

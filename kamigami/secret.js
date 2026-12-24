@@ -102,7 +102,7 @@ function checkMile(){
    p.max++;p.mp++;c.max++;
    latest='神の気まぐれ！ 両者とも神力が1多い状態で始まる。';
    render();
-   toast('✦ 神の気まぐれ　両者とも神力+1',2400,true);
+   {let n=0,show=()=>{if(typeof introRun!=='undefined'&&(introRun||document.querySelector('.prep,.arena.warming'))&&n++<80){setTimeout(show,200);return}if(document.querySelector('.arena.duel'))toast('✦ 神の気まぐれ　両者とも神力+1',2400,true)};setTimeout(show,300)}   // 開幕演出が終わってから出す
   }
  }catch(e){}
  return r}}

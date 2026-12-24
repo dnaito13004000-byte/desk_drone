@@ -25,7 +25,7 @@ window.bootGame=async function(){
   if(save.starterDeckDone)await run([...new Set(first)].map(img).concat([...new Set(rest)].map(load),three()),3000,bar);
   else{await run([...new Set(first)].map(img),3000,bar);[...new Set(rest)].forEach(load);three()}
  }catch(e){console.error(e)}
- if(!box||document.body.contains(box))home()};
+ if(!box||document.body.contains(box))home();setTimeout(()=>{try{window.V3&&V3.fetch()}catch(e){}},1500)};
 
 // 対戦の開始直前（intro.js から呼ばれる）
 window.battlePrep=async function(){
@@ -33,7 +33,7 @@ window.battlePrep=async function(){
  try{let S=new Set(FX);try{S.add('cards/card_back.webp');
    cardSrcs([...p.deck,...p.hand,...c.deck,...c.hand,...p.shrines,...c.shrines]).forEach(s=>S.add(s));
    let h='';for(const f of [p,c])for(const st of [0,1,2])h+=gcard(f.id,st);[...h.matchAll(/src="([^"]+)"/g)].forEach(m=>S.add(m[1]))}catch(e){}
-  let g=0;try{g=window.G3&&G3.prep?G3.prep(true):0}catch(e){}
+  let g=0;try{g=window.G3&&G3.prep?G3.prep(true):0;if(window.V3)g=Promise.resolve(g).then(()=>V3.prep())}catch(e){}
   await run([...S].map(load).concat(g),3000,o.querySelector('.ld i'))}catch(e){console.error(e)}
  o.classList.add('out');setTimeout(()=>o.remove(),260)};
 // ホームに戻ったら、対戦で読んだカード絵を手放す（対戦を重ねるほど重くなるのを防ぐ）

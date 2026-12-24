@@ -224,6 +224,7 @@ async function awaken3d(id){let [n,c1,c2]=AW[id];await load();if(!T)return;rende
 function free(){for(const k in TX){try{TX[k].dispose()}catch(e){}if(/\.(webp|png|jpg)/.test(k))delete TX[k]}}
 {const h=home;home=function(){stop();free();document.querySelectorAll('.g3-shrine,.g3-awk').forEach(x=>x.remove());return h.apply(this,arguments)}}
 G3.awaken=awaken3d;
+G3.kit=()=>({T,play,stop,renderer,env,texReady,canvasTex,soft,ray,glow,points,rnd});   // venue3d.js（対戦開始の会場）で使う道具
 window.toggle3d=function(){G3.set(!on3d());render()};
 {const sp=soundPanel;soundPanel=function(){return sp.apply(this,arguments).replace(/(<button[^>]*soundOpen=false)/,(isLite()?'':'<button class="btn3d" onclick="toggle3d()">3D演出：'+(on3d()?'ON（タップでOFF）':'OFF（タップでON）')+'</button>')+'$1')}}
 })();
