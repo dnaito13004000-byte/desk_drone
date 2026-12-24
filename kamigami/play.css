@@ -273,3 +273,4 @@ canvas.g3{display:block}
 .arena.duel.v2 .handrail.fan>.spell.hl-on .gc:not([data-st])>.uc-badge.nopay,.hz-card .gc:not([data-st])>.uc-badge.nopay{background:none;clip-path:none}
 .arena.duel.v2 .handrail.fan>.spell.hl-on .gc:not([data-st])>.uc-badge.nopay::before,.hz-card .gc:not([data-st])>.uc-badge.nopay::before{content:'';position:absolute;inset:-14%;background:linear-gradient(135deg,#7c7c80f2,#3c3c40f2 45%,#2c2c30f2);clip-path:polygon(50% 0,100% 50%,50% 100%,0 50%)}
 .gc>.uc-badge b{position:relative}
+.gc .gb.evo{overflow:visible}
