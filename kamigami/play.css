@@ -326,3 +326,8 @@ body.b3d .arena.duel.v2 .ko{animation:ko3d .62s ease-in forwards}
 /* ドロー（camera.js） */
 .drawback{position:absolute;inset:0;z-index:30;border-radius:6px;background:url(cards/card_back.webp) center/100% 100%;pointer-events:none}
 #fx .foedraw{position:absolute;width:30px;height:44px;margin:-22px 0 0 -15px;border-radius:4px;background:url(cards/card_back.webp) center/100% 100%;box-shadow:0 8px 10px #000a}
+/* 対戦中のカメラ演出（venue3d.js） */
+.v3-cut{position:fixed;z-index:72;opacity:0;touch-action:none;background:none}
+.cutt{position:absolute;left:0;top:0;z-index:3;opacity:0;pointer-events:none;white-space:nowrap;font:900 58px/1 system-ui,"Hiragino Sans",sans-serif;color:#fff;-webkit-text-stroke:7px #b3121c;paint-order:stroke fill;filter:drop-shadow(0 4px 6px #000a)}
+.cutt.small{font-size:44px;-webkit-text-stroke-color:#5a3210}.cutt.guard{font-size:34px;-webkit-text-stroke-color:#1d4f8c}
+.cutt.kot{font:900 60px/1 "Shippori Mincho B1","Hiragino Mincho ProN",serif;letter-spacing:.06em;-webkit-text-stroke:8px #c01a2a}

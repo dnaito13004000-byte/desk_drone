@@ -31,7 +31,7 @@ function play(host,scene,cam,tick,o={}){stop();renderer();let el=R.domElement,w=
   let go=tick(c.t,dt,w,h);if(cur!==c)return;R.render(scene,cam);if(go===false)stop()};
  // 最初の1枚は先に作っておき、出た瞬間の引っかかりを減らす
  try{R.compile(scene,cam)}catch(e){}c.raf=requestAnimationFrame(loop);return c}
-G3.stop=stop;
+G3.stop=stop;G3.slow=()=>slow;
 // 確認用：時計を止めて、決めた秒数だけ進めて1枚描く
 G3.step=sec=>{let c=cur;if(!c)return;G3.manual=true;for(let i=0,n=Math.max(1,Math.round(sec*60));i<n&&cur===c;i++){c.t=(c.t||0)+1/60;if(c.tick(c.t,1/60,c.w,c.h)===false){stop();return}}if(cur===c)R.render(c.scene,c.cam)};
 // ---- 共通の素材 ----
