@@ -35,7 +35,7 @@
  const fit=()=>{let i=document.getElementById('h4art');if(i&&v&&v.isConnected)for(const k of ['left','top','width','height','objectFit','objectPosition'])v.style[k]=i.style[k]};
  function make(){v=document.createElement('video');v.muted=true;v.loop=true;v.playsInline=true;v.preload='auto';
   for(const k of ['muted','playsinline','webkit-playsinline'])v.setAttribute(k,'');v.setAttribute('aria-hidden','true');v.className='h4-art h4-video';
-  v.addEventListener('playing',()=>{fit();v.style.opacity=1});v.src='art/home-hero-idle.mp4?v=2'}
+  v.addEventListener('playing',()=>{fit();v.style.opacity=1});v.src='art/home-hero-idle.mp4?v=3'}
  function put(){let i=document.getElementById('h4art');if(!i||still())return;if(!v)make();if(i.nextSibling!==v){v.style.opacity=0;i.after(v)}fit();let q=v.play();if(q)q.catch(()=>{})}
  {const h=home;home=function(){let r=h.apply(this,arguments);try{put();requestAnimationFrame(()=>requestAnimationFrame(fit))}catch(e){}return r}}
  {const f=fitHomeArt;fitHomeArt=function(){let r=f.apply(this,arguments);fit();return r}}
