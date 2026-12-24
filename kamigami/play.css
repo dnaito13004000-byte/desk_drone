@@ -344,3 +344,4 @@ body.b3d .arena.duel.v2 .ko{animation:ko3d .62s ease-in forwards}
 .cutt.fin.lose{color:#e6ebff;-webkit-text-stroke-color:#26305e}
 .finveil{position:fixed;inset:0;z-index:9200;opacity:0;pointer-events:none;background:radial-gradient(circle at 50% 42%,#fff 30%,#fff1c4)}.finveil.lose{background:radial-gradient(circle at 50% 42%,#1b2348,#04060f)}
 .introcover{position:fixed;inset:0;z-index:54;background:#03090d}
+.arena.still .zone .unit{animation:none!important;transition:none!important;translate:none!important}

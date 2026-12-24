@@ -268,10 +268,10 @@ async function cutScene(plan){
  let arena=document.querySelector('.arena.duel');if(!arena||!canCut())return false;cutting=1;let own=[],host=null,W;
  try{const T=K.T,{play,texReady,canvasTex,soft,glow,points}=K;
   if(stage&&stage.H!==(TH[vtype()]||TH['神秘']))dropStage();if(!stage){let bt=await texReady('cards/card_back.webp');if(!bt||!set||!canCutNow())return false;stage=world(bt)}W=stage;
-  let M=measure(arena),{bh,off,camF,spot}=M,fp=camF.position,{s,cam,card,lie,shade,basic}=W;
+  still(arena);let M=measure(arena),{bh,off,camF,spot}=M,fp=camF.position,{s,cam,card,lie,shade,basic}=W;
   host=document.createElement('div');host.className='v3-host v3-cut';let speed=1;host.addEventListener('pointerdown',e=>{e.preventDefault();e.stopPropagation();speed=3.2});for(const k of ['click','pointerup','touchend'])host.addEventListener(k,e=>{e.preventDefault();e.stopPropagation()});
   let add=o=>{s.add(o);own.push(o);return o};
-  let U=new Map();for(const el of arena.querySelectorAll('.zone .unit[id]')){if(el.style.visibility==='hidden')continue;let q=spot(el),tx=unitTex(el);if(!tx)return false;own.push(tx);let n0=s.children.length,o=card(q.w,q.h,tx,.35);U.set(el,{o,q,tx,el,foe:!!el.closest('.zone.foe')})}
+  let U=new Map();for(const el of arena.querySelectorAll('.zone .unit[id]')){if(el.style.visibility==='hidden')continue;let q=spot(el),tx=unitTex(el);if(!tx)return false;own.push(tx);if(window.__g3test)(window.__spots=window.__spots||{})[el.id]=[el.getBoundingClientRect()].map(r=>[r.left+r.width/2,r.top+r.height/2,el.offsetWidth])[0];let o=card(q.w,q.h,tx,.35);U.set(el,{o,q,tx,el,foe:!!el.closest('.zone.foe')})}
   let shT=canvasTex('v3shrine',96,128,(g,w,h)=>{let l=g.createLinearGradient(0,0,0,h);l.addColorStop(0,'#24387e');l.addColorStop(1,'#101a48');g.fillStyle=l;g.fillRect(0,0,w,h);g.strokeStyle='#d8b05a';g.lineWidth=5;g.strokeRect(4,4,w-8,h-8);g.fillStyle='#e6c274';g.beginPath();g.moveTo(48,34);g.lineTo(74,52);g.lineTo(22,52);g.fill();for(let i=0;i<4;i++)g.fillRect(27+i*12,56,6,24);g.fillRect(22,82,52,6)});
   for(const el of arena.querySelectorAll('.zone .back')){let q=spot(el),o=card(q.w,q.h,shT,.2);lie(o,q.x,.02,q.z);shade(o,.5)}
   for(const el of arena.querySelectorAll('.pile-deck')){let q=spot(el);for(let i=0;i<6;i++)lie(card(q.w,q.h,null,0),q.x,.02+i*.03,q.z,0,1)}
@@ -294,10 +294,12 @@ async function cutScene(plan){
     cp.set(...home.p).lerp(v.set(...c.p),e);cp.y+=Math.sin(e*Math.PI)*.2;cl.set(...home.l).lerp(v.set(...c.l),e);cam.up.set(0,1,0);cam.position.copy(cp);let fv=c.f||52;cam.fov=F.fov+(fv*wide-F.fov)*e;let fh=innerHeight+(bh-innerHeight)*ve;cam.aspect=innerWidth/fh;cam.setViewOffset(innerWidth,fh,off[0]*ve,off[1]*ve,innerWidth,innerHeight);cam.updateProjectionMatrix();W.bend.value=ve;W.dome.rotation.x=-F.phi*ve;cam.lookAt(cl);cam.updateMatrixWorld();
     W.live(t,dt,ve);W.water.uniforms.t.value=t;W.sheen.opacity=.25+.45*e;W.gold.envMapIntensity=.85+.75*e;W.plain.value=1-e*.75;W.lf.visible=false;W.dust.material.opacity=.7*e;W.dust.step(q=>{q.y+=q.v*dt*(W.H.rise||1);if(q.y>6)q.y=-1});W.shafts.forEach(m=>m.material.opacity=.08*e);
     W.lamps.forEach(g=>{g.material.opacity=.46;let q=ve>.001?vbend(...g.userData.p,ve):[...g.userData.p,1];g.position.set(q[0],q[1],q[2]);g.scale.setScalar(2.6*(q[3]+(1-q[3])*.06))});
-    P.act(t,dt);host.style.opacity=seg(t,0,.1)*(1-seg(t,D,D+.14));if(t>D+.15){fin();return false}return true},{dpr:1.4,end:fin})});
+    P.act(t,dt);if(t>D-.03&&!host.sync){host.sync=1;still(arena)}host.style.opacity=seg(t,0,.1)*(1-seg(t,D,D+.14));if(t>D+.15){fin();return false}return true},{dpr:1.4,end:fin})});
   return true
  }catch(e){console.error(e);return false}
- finally{cutting=null;if(host)host.remove();if(stage){stage.lf.visible=true;own.forEach(o=>{if(o.isTexture||o.isMaterial)o.dispose()});sweep()}}}
+ finally{cutting=null;arena.classList.remove('still');if(host)host.remove();if(stage){stage.lf.visible=true;own.forEach(o=>{if(o.isTexture||o.isMaterial)o.dispose()});sweep()}}}
+// 場の札の動き（登場の下り・浮き沈み）を止まった位置に戻す。動いている途中を測ると、立体の札と盤面の札の場所がずれる
+const still=a=>{a.classList.add('still');for(const el of a.querySelectorAll('.zone .unit'))for(const n of el.getAnimations())try{if(n.effect&&n.effect.getComputedTiming().iterations===Infinity)n.currentTime=0;else n.finish()}catch(e){}};
 const canCutNow=()=>V3.tilt()&&!!document.querySelector('.arena.duel');
 const mix=(a,b,k)=>a+(b-a)*k;
 // 攻撃。o:{node,tgt(札か神殿の札),mine,col,dmg,cd,ko,koMe,unit(相手が札か),label}
@@ -308,7 +310,7 @@ V3.nextAcam=()=>{let k=Object.keys(ACAM),v=k[(k.indexOf(V3.acam())+1)%k.length];
 V3.wantStrike=ko=>{let m=V3.acam();return canCut()&&(m==='all'||m==='ko'&&ko)};
 {const sp=soundPanel;soundPanel=function(){return sp.apply(this,arguments).replace(/(<button[^>]*soundOpen=false)/,(V3.tilt()?'<button class="btn3d" onclick="V3.nextAcam()">攻撃のカメラ：'+ACAM[V3.acam()]+'</button>':'')+(typeof isLite==='function'&&isLite()?'':'<button class="btn3d" onclick="V3.amb.toggle()">会場の環境音：'+(V3.amb.on()?'ON':'OFF')+'</button>')+'$1')}}
 V3.strike=o=>cutScene(G=>{let a=G.U.get(o.node),b=o.unit?G.U.get(o.tgt):null;if(!a||(o.unit&&!b))return null;let A=a.q,B=b?b.q:G.spot(o.tgt),d=o.mine?1:-1,sg=(B.x-A.x)>.3?-1:(B.x-A.x)<-.3?1:(A.x>.4?-1:1);
- let t2=.66,t3=.86,back=t3+(o.cd?.34:.10),cdT=t3+.15,D=t3+(b?(o.ko||o.koMe?1.62:1.22):.34);
+ let t2=.98,t3=1.28,back=t3+(o.cd?.34:.10),cdT=t3+.15,D=t3+(b?(o.ko||o.koMe?1.62:1.36):.34);
  let hl=G.halo(o.col,A.w,A.h),fl=G.spr(o.col,1),fw=G.spr(0xffffff,1),rg=G.ring(o.col),sk=G.sparks(o.col,70),sk2=o.cd?G.sparks(0xffc070,36):null,ha=o.unit?null:G.halo(0xffd77a,B.w,B.h);
  let dm=b&&o.label?G.text(o.dmg?'':'guard',o.label):null,cdt=o.cd?G.text('small','−'+o.cd):null,kt=o.ko||o.koMe?G.text('kot','撃破！'):null;
  let S=o.ko?G.shards(b.tx,B.w,B.h):null,S2=o.koMe?G.shards(a.tx,A.w,A.h):null,hit=0,hit2=0,ex=B.x,ez=B.z+d*((b?B.h*.42:.25)+A.h*.30);
@@ -317,7 +319,7 @@ V3.strike=o=>cutScene(G=>{let a=G.U.get(o.node),b=o.unit?G.U.get(o.tgt):null;if(
  // カメラは正面から両方を収めた1か所でほぼ止め、動くのはカードだけにする。倒したときだけ、当たった所へまっすぐ1回寄る
  let mx=(A.x+B.x)/2,mz=(A.z+B.z)/2,ko=o.ko||o.koMe,K1={p:[mx*.5,6.0,mz+8.9],l:[mx*.5,.1,mz+.25]},K2={p:[mix(mx*.5,B.x,.6),3.9,B.z+5.9],l:[mix(mx*.5,B.x,.78),.15,B.z+.1]};
  return {D,tin:.40,cam:t=>{let k=ko?io(seg(t,t3-.04,t3+.50)):0,q=seg(t,0,t3);return {p:K1.p.map((v,i)=>mix(v,K2.p[i],k)-(i===2?.22*q:0)),l:K1.l.map((v,i)=>mix(v,K2.l[i],k)),f:50}},
-  act(t,dt){let up=io(seg(t,.12,.46)),wd=io(seg(t,.42,t2)),go=Math.pow(seg(t,t2,t3),2.2),bk=io(seg(t,back,back+.34));
+  act(t,dt){let up=io(seg(t,.16,.66)),wd=io(seg(t,.58,t2)),go=Math.pow(seg(t,t2,t3),2.2),bk=io(seg(t,back,back+.5));
    // 攻める札：浮いて身を引き、前のめりに突っ込み、戻る
    let x=mix(A.x,ex,go),z=mix(A.z+d*.42*wd,ez,go),y=.02+.55*up+.18*wd*(1-go)-.22*go,pit=o.mine?.5*wd*(1-go)-.34*go+.10*up:.75*wd*(1-go)+.30*go+.12*up,yaw=-(B.x-A.x)*.07*wd;
    if(hit){let r=seg(t,t3,t3+.22);pit=mix(pit,d*.12,io(r));y=mix(y,.12,io(r));z+=d*.35*io(r)}
@@ -377,7 +379,7 @@ V3.cast=async o=>{if(!canCut())return false;let face=null;if(o.img){let t=await 
    }}});if(face)face.dispose();return ok};
 // 決着：とどめの一撃 → 倒れる主神に光のひびが走り、会場ごと光に包まれる。終わりの幕は結果画面の上でほどける
 // o:{el（倒れる主神）, by（とどめを刺した札。無ければ null）, col, win, dmg}
-V3.finale=async o=>{document.querySelectorAll('.finalbanner').forEach(x=>x.remove());let ok=await cutScene(G=>{const T=G.T;let b=G.U.get(o.el),a=o.by&&G.U.get(o.by);if(!b)return null;let B=b.q,A=a&&a.q,d=b.foe?1:-1,t2=a?.62:.2,t3=a?.80:.40,tx=t3+1.45,D=tx+1.45,col=o.win?0xffe09a:0x9fb0ff,fl=G.spr(col,1),fw=G.spr(0xffffff,1),R3=[0,1,2,3].map(i=>G.ring(i%2?0xffffff:col)),sk=G.sparks(o.col,60),sk2=G.sparks(col,150),hb=G.halo(col,B.w,B.h),ha=a?G.halo(o.col,A.w,A.h):null,S=G.shards(b.tx,B.w,B.h),dm=o.dmg?G.text('','−'+o.dmg):null,kt=G.text('fin'+(o.win?'':' lose'),'決着'),hit=0,ex=0;
+V3.finale=async o=>{document.querySelectorAll('.finalbanner').forEach(x=>x.remove());let ok=await cutScene(G=>{const T=G.T;let b=G.U.get(o.el),a=o.by&&G.U.get(o.by);if(!b)return null;let B=b.q,A=a&&a.q,d=b.foe?1:-1,t2=a?.95:.2,t3=a?1.23:.40,tx=t3+1.45,D=tx+1.45,col=o.win?0xffe09a:0x9fb0ff,fl=G.spr(col,1),fw=G.spr(0xffffff,1),R3=[0,1,2,3].map(i=>G.ring(i%2?0xffffff:col)),sk=G.sparks(o.col,60),sk2=G.sparks(col,150),hb=G.halo(col,B.w,B.h),ha=a?G.halo(o.col,A.w,A.h):null,S=G.shards(b.tx,B.w,B.h),dm=o.dmg?G.text('','−'+o.dmg):null,kt=G.text('fin'+(o.win?'':' lose'),'決着'),hit=0,ex=0;
   // 光のひび
   let cv=document.createElement('canvas');cv.width=256;cv.height=Math.round(256*B.h/B.w);let g=cv.getContext('2d'),W=256,H=cv.height;g.lineCap='round';g.shadowColor='#fff';g.shadowBlur=10;for(let i=0;i<11;i++){let an=i/11*6.283+K.rnd(-.25,.25),x=W/2,y=H*.46;g.strokeStyle='#fff';g.beginPath();g.moveTo(x,y);let n=6;for(let j=0;j<n;j++){let l=K.rnd(18,36);an+=K.rnd(-.55,.55);x+=Math.cos(an)*l;y+=Math.sin(an)*l;g.lineWidth=5-j*.6;g.lineTo(x,y);if(j===2){g.moveTo(x,y);g.lineTo(x+K.rnd(-30,30),y+K.rnd(-30,30));g.moveTo(x,y)}}g.stroke()}
   let ct=new T.CanvasTexture(cv);ct.colorSpace=T.SRGBColorSpace;let cr=G.add(new T.Mesh(new T.PlaneGeometry(B.w,B.h),new T.MeshBasicMaterial({map:ct,color:col,transparent:true,opacity:0,blending:T.AdditiveBlending,depthWrite:false,fog:false,toneMapped:false})));
@@ -385,7 +387,7 @@ V3.finale=async o=>{document.querySelectorAll('.finalbanner').forEach(x=>x.remov
   let pil=G.add(new T.Mesh(new T.PlaneGeometry(1,16),new T.MeshBasicMaterial({map:K.ray(),color:0xffffff,transparent:true,opacity:0,blending:T.AdditiveBlending,depthWrite:false,fog:false,toneMapped:false,side:T.DoubleSide})));
   let mx=A?(A.x+B.x)/2:B.x,mz=A?(A.z+B.z)/2:B.z,K1={p:[mx*.5,5.6,mz+8.4],l:[mx*.5,.1,mz+.2]},K2={p:[B.x*.9,2.1,B.z+4.6],l:[B.x,.55,B.z]},K3={p:[B.x*.9,2.5,B.z+6.6],l:[B.x,1.5,B.z]};
   return {D,stay:true,tin:.40,cam:t=>{let k=io(seg(t,t3,t3+1.2)),q=out(seg(t,tx,tx+1.2));return {p:K1.p.map((v,i)=>mix(mix(v,K2.p[i],k),K3.p[i],q)),l:K1.l.map((v,i)=>mix(mix(v,K2.l[i],k),K3.l[i],q)),f:50}},
-   act(t,dt){if(a){let up=io(seg(t,.12,.42)),wd=io(seg(t,.36,t2)),go=Math.pow(seg(t,t2,t3),2.2),bk=io(seg(t,t3+.12,t3+.55)),x=mix(A.x,B.x,go),z=mix(A.z+d*.4*wd,B.z+d*(B.h*.42+A.h*.3),go);x=mix(x,A.x,bk);z=mix(z,A.z,bk);G.pose(a,x,mix(.02+.55*up+.18*wd*(1-go)-.22*go,.02,bk),z,(a.foe?.75*wd*(1-go)+.3*go:.5*wd*(1-go)-.34*go)*(1-bk),0,0);ha.quaternion.copy(a.o.quaternion);ha.position.copy(a.o.position);ha.position.y-=.03;ha.material.opacity=.95*up*(1-seg(t,t3+.1,t3+.4))}
+   act(t,dt){if(a){let up=io(seg(t,.16,.62)),wd=io(seg(t,.55,t2)),go=Math.pow(seg(t,t2,t3),2.2),bk=io(seg(t,t3+.12,t3+.55)),x=mix(A.x,B.x,go),z=mix(A.z+d*.4*wd,B.z+d*(B.h*.42+A.h*.3),go);x=mix(x,A.x,bk);z=mix(z,A.z,bk);G.pose(a,x,mix(.02+.55*up+.18*wd*(1-go)-.22*go,.02,bk),z,(a.foe?.75*wd*(1-go)+.3*go:.5*wd*(1-go)-.34*go)*(1-bk),0,0);ha.quaternion.copy(a.o.quaternion);ha.position.copy(a.o.position);ha.position.y-=.03;ha.material.opacity=.95*up*(1-seg(t,t3+.1,t3+.4))}
     if(t>=t2&&a&&!this.s){this.s=1;sfx('attack')}
     if(t>=t3&&!hit){hit=1;sfx('hit');navigator.vibrate?.(40);sk.fire(B.x,.35,B.z+d*B.h*.3,-d,1.3)}
     let h=t-t3,c=io(seg(t,t3+.15,tx)),e=t-tx;sk.run(dt*(h<.7?.35:1),Math.max(0,1-h*.9));

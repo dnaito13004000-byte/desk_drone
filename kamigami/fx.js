@@ -182,7 +182,7 @@ aim=function(a,b,ally,col,node){
  if(node&&!calm()){
   // 突っ込んでいる間だけ、いま実際にいる場所に残す（元の位置からの前進が続いている間。引き・戻りでは出さない）
   let r0=node.getBoundingClientRect(),n=0,far=0,made=0,timer=setInterval(()=>{
-   n++;if(n>45||made>5||!node.isConnected){clearInterval(timer);return}
+   n++;if(n>90||made>5||!node.isConnected){clearInterval(timer);return}
    let r=node.getBoundingClientRect(),d=((r.left+r.width/2-r0.left-r0.width/2)*dx+(r.top+r.height/2-r0.top-r0.height/2)*dy)/len;
    if(d<8)return;if(d<far-2){clearInterval(timer);return}if(d-far<5)return;far=d;made++;
    let g=node.cloneNode(true);g.removeAttribute('id');g.classList.remove('attacking');

@@ -34,8 +34,8 @@ window.CAM={on,sync,
  path(dx,dy){let n=Math.hypot(dx,dy)||1,rx=-dy/n,ry=dx/n;return {back:T(-dx*.16,-dy*.16-14,175,-rx*24,-ry*18),hit:T(dx,dy,60,rx*34,ry*26),mid:T(dx*.4,dy*.4-10,130,rx*7,ry*6),zero:ZERO}},
  spot:safe(el=>{if(on())dark(el,.6,1500)}),
  // ための間：攻める札が属性の光をまとい、相手のまわり以外が少し暗くなる
- charge:safe((el,tgt,col)=>{if(!on())return;let i=document.createElement('i');i.className='camaura';i.style.setProperty('--c',col);el.appendChild(i);i.animate([{opacity:0},{opacity:1}],{duration:260,fill:'forwards',easing:'ease-out'});dark(tgt,.42,1150);
-  let q=mid(el),L=fxLayer();for(let n=0;n<12;n++){let s=document.createElement('i'),a=n/12*6.283+Math.random()*.4,d=q.w*(.9+Math.random()*.5);s.className='cammote';s.style.cssText='left:'+q.x+'px;top:'+q.y+'px;--c:'+col;L.appendChild(s);s.animate([{transform:'translate('+Math.cos(a)*d+'px,'+Math.sin(a)*d+'px) scale(1)',opacity:0},{opacity:1,offset:.4},{transform:'translate('+Math.cos(a)*q.w*.3+'px,'+Math.sin(a)*q.w*.4+'px) scale(.4)',opacity:0}],{duration:300,delay:n*6,easing:'ease-in',fill:'both'});setTimeout(()=>s.remove(),420)}}),
+ charge:safe((el,tgt,col)=>{if(!on())return;let i=document.createElement('i');i.className='camaura';i.style.setProperty('--c',col);el.appendChild(i);i.animate([{opacity:0},{opacity:1}],{duration:390,fill:'forwards',easing:'ease-out'});dark(tgt,.42,1700);
+  let q=mid(el),L=fxLayer();for(let n=0;n<12;n++){let s=document.createElement('i'),a=n/12*6.283+Math.random()*.4,d=q.w*(.9+Math.random()*.5);s.className='cammote';s.style.cssText='left:'+q.x+'px;top:'+q.y+'px;--c:'+col;L.appendChild(s);s.animate([{transform:'translate('+Math.cos(a)*d+'px,'+Math.sin(a)*d+'px) scale(1)',opacity:0},{opacity:1,offset:.4},{transform:'translate('+Math.cos(a)*q.w*.3+'px,'+Math.sin(a)*q.w*.4+'px) scale(.4)',opacity:0}],{duration:440,delay:n*8,easing:'ease-in',fill:'both'});setTimeout(()=>s.remove(),600)}}),
  // 当たり：受けた力の大きさに合わせて、閃光・衝撃の輪・飛び散る筋が大きくなる
  impact:safe((pt,col,dmg,dx,dy)=>{if(!on())return;let L=fxLayer(),k=Math.min(1.9,.95+(dmg||0)*.12),dir=Math.atan2(dy,dx),mk=(c,css)=>{let e=document.createElement('i');e.className=c;e.style.cssText='left:'+pt.x+'px;top:'+pt.y+'px;--c:'+col+';'+(css||'');L.appendChild(e);setTimeout(()=>e.remove(),760);return e};
   mk('camflash').animate([{scale:.3*k,opacity:1},{scale:1.5*k,opacity:0}],{duration:300,easing:'ease-out',fill:'forwards'});
@@ -57,7 +57,7 @@ window.CAM={on,sync,
 // 当たったカードは、押された側が沈むように傾いて戻る（画面全体は揺らさない）
 {const st=struck;struck=function(el){if(!el||!on()||!el.classList.contains('unit'))return st.apply(this,arguments);
  let w=document.createElement('i');w.className='whiteflash';el.appendChild(w);w.animate([{opacity:.95},{opacity:0}],{duration:260,easing:'ease-out'}).finished.then(()=>w.remove(),()=>w.remove());
- let d=foe(el)?-1:1,z=P+'translateZ(0px) rotateX(0deg) rotateZ(0deg)';el.animate([{transform:z},{transform:P+'translateZ(-70px) rotateX('+24*d+'deg) rotateZ('+2.5*d+'deg)',offset:.2},{transform:z}],{duration:560,easing:'cubic-bezier(.2,.7,.3,1)',composite:'add'})}}
+ let d=foe(el)?-1:1,z=P+'translateZ(0px) rotateX(0deg) rotateZ(0deg)';el.animate([{transform:z},{transform:P+'translateZ(-70px) rotateX('+24*d+'deg) rotateZ('+2.5*d+'deg)',offset:.2},{transform:z}],{duration:760,easing:'cubic-bezier(.2,.7,.3,1)',composite:'add'})}}
 {const sk=shake;shake=function(){if(on())return;return sk.apply(this,arguments)}}
 {const sk=strike;strike=async function(f,u){try{if(on()&&u){let e=document.getElementById('u'+u.uid);if(e)e.__fly=true}}catch(e){}return sk.apply(this,arguments)}}
 // ---- ドロー：山札の上から浮き上がり、返りながら手前で絵を見せて、手札へ収まる ----

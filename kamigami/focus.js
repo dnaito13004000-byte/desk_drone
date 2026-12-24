@@ -36,7 +36,7 @@ const wait=ms=>new Promise(r=>setTimeout(r,ms));
 async function show(me,to,ms){foe={me,to};try{apply();await wait(ms)}finally{foe=null;try{apply()}catch(e){}}}
 {const sk=strike;strike=async function(f,u,d,v){if(f!==c||quiet())return sk.apply(this,arguments);
  foe={me:u.uid,to:v?v.uid:'shrine'};apply();await wait(260);
- try{let r=sk.apply(this,arguments);setTimeout(()=>{foe=null;try{apply()}catch(e){}},1150);return await r}finally{foe=null;try{apply()}catch(e){}}}}
+ try{let r=sk.apply(this,arguments);setTimeout(()=>{foe=null;try{apply()}catch(e){}},1700);return await r}finally{foe=null;try{apply()}catch(e){}}}}
 {const dp=doPlay;doPlay=async function(f,i,t){if(f===c&&t&&t.uid!=null&&!quiet()&&!(window.V3&&V3.canCut&&V3.canCut()))await show(null,t.uid,620);return dp.apply(this,arguments)}}
 {const rs=runSkill;runSkill=async function(f,k,P){let t=P&&P.t;if(f===c&&!window.__cutJust&&t&&t.uid!=null&&!quiet())await show((heroOf(c)||{}).uid,t.uid,620);return rs.apply(this,arguments)}}
 })();

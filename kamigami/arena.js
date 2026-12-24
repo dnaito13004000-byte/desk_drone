@@ -201,20 +201,20 @@ async function strike(f,u,d,v){let node=document.getElementById('u'+u.uid),tgt=d
  if(cut&&v){drain(tgt,v);if(cdN>0)drain(node,u);if(v.hp<=0)tgt.style.visibility='hidden';if(u.hp<=0)node.style.visibility='hidden'}
  if(!cut&&fly)CAM.charge(node,tgt,elemColor(u));
  // 少し引く
- if(!cut)await node.animate([{transform:'none'},{transform:back}],{duration:fly?300:170,easing:'cubic-bezier(.2,.7,.3,1)',fill:'forwards'}).finished;
+ if(!cut)await node.animate([{transform:'none'},{transform:back}],{duration:fly?450:170,easing:'cubic-bezier(.2,.7,.3,1)',fill:'forwards'}).finished;
  if(!cut)sfx('attack');
  // 加速して突っ込む
- if(!cut)await node.animate([{transform:back},{transform:hit}],{duration:fly?125:150,easing:'cubic-bezier(.7,0,1,.55)',fill:'forwards'}).finished;line.remove();if(!cut||!v)impactFx(b,elemColor(u));if(!cut&&fly)CAM.impact(v?to:b,elemColor(u),v?dmN:3,dx,dy);if(window.CAM&&v&&v.hp<=0&&!cut)CAM.spot(tgt);
+ if(!cut)await node.animate([{transform:back},{transform:hit}],{duration:fly?190:150,easing:'cubic-bezier(.7,0,1,.55)',fill:'forwards'}).finished;line.remove();if(!cut||!v)impactFx(b,elemColor(u));if(!cut&&fly)CAM.impact(v?to:b,elemColor(u),v?dmN:3,dx,dy);if(window.CAM&&v&&v.hp<=0&&!cut)CAM.spot(tgt);
  if(v){let dmg=dmN;if(!cut){sfx('hit');burst(fxKind[u.id]||'spark',to.x,to.y);await hitstop(fly?Math.min(170,90+dmg*14):80);
   shake(dmg);struck(tgt);pop(dmg?'−'+dmg:'影分身',to.x,body(tgt,.2).y,dmg,dmg?'':'guard');drain(tgt,v)}
   if(f.overflowHit){let oe=document.getElementById('u'+f.overflowHit.uid),og=d.units.concat([]).find(z=>z.uid===f.overflowHit.uid)||{hp:0,max:1,id:d.id,atk:0};if(oe){let orr=body(oe,.45);await pause(120);burst('spark',orr.x,orr.y);struck(oe);pop('−'+f.overflowHit.n,orr.x,body(oe,.2).y,f.overflowHit.n);drain(oe,heroOf(d)||og);if(!heroOf(d))oe.classList.add('ko')}}
-  if(!cut)await pause(280);let cd0=cdN;if(cd0>0&&!cut){let cd=cd0,me=body(node,.5);sfx('hit');burst(fxKind[v.id]||'rock',me.x,me.y);shake(cd*.6);struck(node);pop('−'+cd,me.x,body(node,.2).y,cd*.8,'counter');drain(node,u)}}
+  if(!cut)await pause(fly?400:280);let cd0=cdN;if(cd0>0&&!cut){let cd=cd0,me=body(node,.5);sfx('hit');burst(fxKind[v.id]||'rock',me.x,me.y);shake(cd*.6);struck(node);pop('−'+cd,me.x,body(node,.2).y,cd*.8,'counter');drain(node,u)}}
  else if(lost>0){sfx('hit');hitCards.forEach(crack);burst(fxKind[u.id]||'spark',b.x,b.y);await hitstop(90);shake(2+lost);
   await pause(230);sfx('shrine');hitCards.forEach(c=>breakCard(c,d===c_()));let cn=tgt.querySelector('.cnt b');if(cn)cn.textContent=d.shrines.length;pop('神殿 −'+lost,b.x,b.y+(d===p?-58:58),0,'shrine')}
  else if(ending){sfx('hit');burst(fxKind[u.id]||'spark',b.x,b.y);await hitstop(100);shake(6);pop('決着！',b.x,b.y,4,'shrine')}
  else{sfx('hit');burst('guard',b.x,b.y);await hitstop(70);shake(1);pop('守護',b.x,b.y-6,2,'guard')}
  if(!cut)await pause(170);if(subLog.length){if(!cut)node.animate([{transform:hit},{transform:'none'}],{duration:260,fill:'forwards'});await subFx()}
- if(!cut)await node.animate(fly?[{transform:hit},{transform:fly.mid,offset:.45},{transform:fly.zero}]:[{transform:hit},{transform:'none'}],{duration:fly?460:260,easing:fly?'ease-in-out':'cubic-bezier(.2,.8,.3,1)',fill:'forwards'}).finished;
+ if(!cut)await node.animate(fly?[{transform:hit},{transform:fly.mid,offset:.45},{transform:fly.zero}]:[{transform:hit},{transform:'none'}],{duration:fly?690:260,easing:fly?'ease-in-out':'cubic-bezier(.2,.8,.3,1)',fill:'forwards'}).finished;
  let fallen=[v&&v.hp<=0&&tgt,u.hp<=0&&node].filter(Boolean),sl=0;fallen.forEach(el=>{if(cut&&v)return;if(window.CAM&&CAM.slice(el))sl=1;else el.classList.add('ko')});
  // 残った神殿カードの位置を覚えておき、描き直し後に詰めて並び直す
  let keep=lost>0?cards.slice(0,cards.length-lost).map(c=>c.getBoundingClientRect().left):null;
