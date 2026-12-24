@@ -290,3 +290,17 @@ canvas.g3{display:block}
 .v3-vs .me{left:0;bottom:max(11%,76px);padding-right:46px}
 .v3-vs small{font:700 12px system-ui,"Hiragino Sans",sans-serif;color:#cfe6ea}
 .v3-vs b{font:800 clamp(24px,7.4vw,34px)/1.15 "Shippori Mincho B1","Yu Mincho",serif;color:#fff3d2;text-shadow:0 2px 8px #000,0 0 18px #d8a23c88}
+/* ==== 2026-12-24 少し傾いた盤面（3D演出ONのとき）：会場の中の卓で戦う見た目 ====
+   背景は会場を描いた1枚絵なので、対戦中に3Dは動かさない。3D演出OFF・軽量化のときは今までの2D盤面 */
+body.b3d .arena.duel.v2{--fhw:calc(var(--hw)*.745);--edge:0 1px 0 #cfa650,0 2px 0 #a8803a,0 3px 0 #7c5c24,0 4px 0 #533c15;
+ background:#06171a url(art/battle-bg-3d.webp?v=1) center top/auto clamp(100%,calc(min(100vw,600px)*1.6986),116%) no-repeat!important}
+body.b3d:has(.arena.duel.v2){background:#0a1a20}
+body.b3d .arena.duel.v2>.zone.foe{padding-top:3.4svh!important}
+body.b3d .arena.duel.v2>.zone{position:relative;top:.8svh}
+body.b3d .arena.duel.v2>.near>.dock{--sb0:calc(50% - 41px)}
+/* 相手のカードは少し奥へ寝かせる。自分のカードは、文字がぼやけないよう正面のまま */
+body.b3d .arena.duel.v2>.zone.foe>.gods{transform:perspective(760px) rotateX(7deg);transform-origin:50% 100%}
+body.b3d .arena.duel.v2>.zone>.shrinerow .back{box-shadow:0 1px 0 #cfa650,0 2px 0 #8a6828,0 3px 0 #533c15,0 7px 8px #000a!important}
+/* 札の厚みと、卓に落ちる影 */
+body.b3d .arena.duel.v2 .unit>.v2st{box-shadow:var(--edge),0 12px 14px 1px #000b!important}
+body.b3d .arena.duel.v2 .piles .pile-deck i{box-shadow:0 1px 0 #cfa650,0 2px 0 #533c15,0 5px 6px #000a}

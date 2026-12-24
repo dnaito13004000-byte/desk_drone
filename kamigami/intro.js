@@ -25,7 +25,10 @@ function playIntro(){
  run.finish=()=>{if(run.done)return;run.done=true;run.anims.forEach(a=>{try{a.cancel()}catch(e){}});run.timers.forEach(clearTimeout);
   run.nodes.forEach(n=>n.remove());let a=A();if(a)a.classList.remove('intro');document.querySelectorAll('.intro-show').forEach(e=>e.classList.remove('intro-show'));
   if(introRun===run)introRun=null;busy=false;render();if(run.wake)run.wake()};
- layer.addEventListener('pointerdown',e=>{e.preventDefault();run.finish()});
+ layer.addEventListener('pointerdown',e=>{e.preventDefault();
+  // 飛ばしたタップが、下の「ターン終了」などに届かないよう、少しの間だけ透明な幕をかける
+  let g=document.createElement('div');g.style.cssText='position:fixed;inset:0;z-index:9000';for(const k of ['click','pointerup','touchend'])g.addEventListener(k,x=>{x.preventDefault();x.stopPropagation()});document.body.appendChild(g);setTimeout(()=>g.remove(),500);
+  run.finish()});
 
  (async()=>{
   // 0. 立体の会場から始まるカメラ演出（venue3d.js）。使えない端末や準備が間に合わないときは、下の今までの演出

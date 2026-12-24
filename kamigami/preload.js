@@ -20,7 +20,7 @@ window.bootGame=async function(){
  try{
   // まず最初に見える画面の絵。初めての人は10柱のカード、2回目からはホームの絵
   let first=save.starterDeckDone?['art/home-hero-sq.webp']:(SET_ALL.heroes||[]).flatMap(id=>[...gcard(id,0).matchAll(/src="([^"]+)"/g)].map(m=>m[1]));
-  let rest=['art/battle-bg.jpg','cards/card_back.webp',...FX];try{rest.push(...cardSrcs((save.deck&&save.deck.cards)||[]))}catch(e){}
+  let rest=['art/battle-bg.jpg','art/battle-bg-3d.webp?v=1','cards/card_back.webp',...FX];try{rest.push(...cardSrcs((save.deck&&save.deck.cards)||[]))}catch(e){}
   let bar=box&&box.querySelector('.ld i');
   if(save.starterDeckDone)await run([...new Set(first)].map(img).concat([...new Set(rest)].map(load),three()),3000,bar);
   else{await run([...new Set(first)].map(img),3000,bar);[...new Set(rest)].forEach(load);three()}
@@ -30,7 +30,7 @@ window.bootGame=async function(){
 // 対戦の開始直前（intro.js から呼ばれる）
 window.battlePrep=async function(){
  let o=document.createElement('div');o.className='prep';o.setAttribute('role','status');o.innerHTML='<b>対戦の準備中</b><span class="ld"><i></i></span>';document.body.appendChild(o);
- try{let S=new Set(FX);try{S.add('cards/card_back.webp');
+ try{let S=new Set(FX);try{S.add('cards/card_back.webp');if(window.V3&&V3.tilt())S.add('art/battle-bg-3d.webp?v=1');
    cardSrcs([...p.deck,...p.hand,...c.deck,...c.hand,...p.shrines,...c.shrines]).forEach(s=>S.add(s));
    let h='';for(const f of [p,c])for(const st of [0,1,2])h+=gcard(f.id,st);[...h.matchAll(/src="([^"]+)"/g)].forEach(m=>S.add(m[1]))}catch(e){}
   let g=0;try{g=window.G3&&G3.prep?G3.prep(true):0;if(window.V3)g=Promise.resolve(g).then(()=>V3.prep())}catch(e){}
