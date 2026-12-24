@@ -240,7 +240,48 @@ const EP20={key:'ep20',thumb:'story/thumb/ep20.webp',no:'第20話',title:'決勝
  big:['story/ep20/big1.webp'],
  finale:[],
  outro:Array.from({length:1},(_,i)=>'story/ep20/o'+String(i+1).padStart(2,'0')+'.webp')};
-const EPISODES=[EP1,EP2,EP3,EP4,EP5,EP6,EP7,EP8,EP9,EP10,EP11,EP12,EP13,EP14,EP15,EP16,EP17,EP18,EP19,EP20];
+// 第21話：決勝、朔（前半）。決着は次話へ（勝ち負けどちらでも続きへ）
+const EP21={key:'ep21',thumb:'story/thumb/ep21.webp',no:'第21話',title:'決勝、朔（前半）',
+ intro:Array.from({length:6},(_,i)=>'story/ep21/p'+String(i+1).padStart(2,'0')+'.webp'),
+ battle:{type:'story',hero:2,foe:{id:10,stage:0},rival:'影宮朔',note:'決勝、朔との前半。墓地から蘇る影に、どこまで食らいつけるか。',
+  practice:true,practiceLabel:'対戦 中断',setup(){c.gauge=1},
+  forceFoeAscend:{evolveTurn:2,awakenTurn:99},
+  finishVideo:{images:['story/ep21/big1.webp'],skip:true,hold:3000}},
+ finale:[],
+ outro:Array.from({length:3},(_,i)=>'story/ep21/o'+String(i+1).padStart(2,'0')+'.webp')};
+// 第22話：幽冥魔神。オボロが覚醒し、朔を影で覆う（勝ち負けどちらでも続きへ）
+const EP22={key:'ep22',thumb:'story/thumb/ep22.webp',no:'第22話',title:'幽冥魔神',
+ intro:Array.from({length:5},(_,i)=>'story/ep22/p'+String(i+1).padStart(2,'0')+'.webp'),
+ battle:{type:'story',hero:2,foe:{id:10,stage:0},rival:'影宮朔',note:'幽冥魔神オボロの覚醒。影に呑まれかける朔を、置いていくな。',
+  practice:true,practiceLabel:'対戦 中断',setup(){c.gauge=1},
+  forceFoeAscend:{evolveTurn:2,awakenTurn:4},
+  finishVideo:{images:['story/ep22/big1.webp'],skip:true,hold:3000}},
+ finale:[],
+ outro:Array.from({length:3},(_,i)=>'story/ep22/o'+String(i+1).padStart(2,'0')+'.webp')};
+// 第23話：覚醒、天穿雷神。ライガ覚醒の一戦
+const EP23={key:'ep23',thumb:'story/thumb/ep23.webp',no:'第23話',title:'覚醒、天穿雷神',
+ intro:Array.from({length:5},(_,i)=>'story/ep23/p'+String(i+1).padStart(2,'0')+'.webp'),
+ battle:{type:'story',hero:2,foe:{id:10,stage:0,shrines:2},rival:'影宮朔',note:'神は道具じゃない。隣に立つ一手で、覚醒の光を掴もう。',
+  setup(){p.gauge=2},spareHero:()=>p.stage<2,keepShrine:()=>p.stage<2?1:0,
+  forceFoeAscend:{evolveTurn:2,awakenTurn:4},
+  hints:{final:'相手の神殿はもうないよ。オボロを倒せば勝ち！'}},
+ finale:['story/ep23/big1.webp'],
+ outro:Array.from({length:3},(_,i)=>'story/ep23/o'+String(i+1).padStart(2,'0')+'.webp')};
+// 第24話：隣に立つ（救出、バトルなし）
+const EP24={key:'ep24',thumb:'story/thumb/ep24.webp',no:'第24話',title:'隣に立つ',
+ intro:Array.from({length:5},(_,i)=>'story/ep24/p'+String(i+1).padStart(2,'0')+'.webp'),
+ battle:null,
+ big:['story/ep24/big1.webp'],
+ finale:[],
+ outro:Array.from({length:2},(_,i)=>'story/ep24/o'+String(i+1).padStart(2,'0')+'.webp')};
+// 第25話：神々の一手（最終話、バトルなし）
+const EP25={key:'ep25',thumb:'story/thumb/ep25.webp',no:'第25話',title:'神々の一手',
+ intro:Array.from({length:3},(_,i)=>'story/ep25/p'+String(i+1).padStart(2,'0')+'.webp'),
+ battle:null,
+ big:['story/ep25/big1.webp'],
+ finale:[],
+ outro:Array.from({length:3},(_,i)=>'story/ep25/o'+String(i+1).padStart(2,'0')+'.webp')};
+const EPISODES=[EP1,EP2,EP3,EP4,EP5,EP6,EP7,EP8,EP9,EP10,EP11,EP12,EP13,EP14,EP15,EP16,EP17,EP18,EP19,EP20,EP21,EP22,EP23,EP24,EP25];
 const epByKey=k=>EPISODES.find(e=>e.key===k);
 function epSave(){let s=storySave();if(!s.ep)s.ep={};return s.ep}
 function epUnlocked(ep){let i=EPISODES.indexOf(ep);return i<=0||!!epSave()[EPISODES[i-1].key]}
