@@ -216,7 +216,10 @@ canvas.g3{display:block}
 .gc>img{border-radius:0}
 .gc .gstat .sic{display:none}
 .gc .gstat .fit{text-shadow:0 0 3px #000,0 1px 2px #000,0 2px 5px #000!important;-webkit-text-stroke:0!important;paint-order:stroke fill}
-.gc .gstat.hp .gb{top:15%!important}
+/* 体力の数字はハートの真ん中。体力バー用の .hp i{inset:0} が効くと高さが半分につぶれて数字が切れるので打ち消す */
+.gc .gstat .gb{overflow:visible!important}
+.gc .gstat.hp .gb{top:20%!important;height:54%!important;left:12%!important;width:76%!important}
+.gc .gstat .gb>.fit{bottom:auto!important;right:auto!important;height:auto!important;overflow:visible!important}
 .gc .gb.ruby{background:rgba(8,8,18,.62);box-shadow:none}
 .gc.tilt{transition:transform .22s ease-out;transform-style:flat;touch-action:pan-y}
 .gc .gleam{position:absolute;inset:0;z-index:12;pointer-events:none;opacity:0;transition:opacity .25s;border-radius:inherit;mix-blend-mode:soft-light;background:radial-gradient(circle at var(--gx,50%) var(--gy,50%),#fff 0,#ffffff8c 16%,#fff0 46%),linear-gradient(115deg,#fff0 calc(var(--gx,50%) - 16%),#ffffffa6 var(--gx,50%),#fff0 calc(var(--gx,50%) + 16%))}
