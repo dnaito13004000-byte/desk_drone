@@ -348,3 +348,8 @@ body.b3d .arena.duel.v2 .ko{animation:ko3d .62s ease-in forwards}
 #fx .pop{z-index:95}
 body.b3d .unit.attacking>.side-tag{display:none!important}
 body.b3d .arena.duel.v2>.zone>.gods:has(>.attacking,>.ascending){z-index:60}
+/* 呪文の札を短く見せる（演出の量：ひかえめ） */
+.cardshow{position:fixed;inset:0;z-index:71;display:grid;place-items:center;pointer-events:none;opacity:0;background:radial-gradient(circle at 50% 46%,#02060a00 22%,#02060a99 70%)}
+.cardshow .cs-in{width:min(44vw,210px);translate:0 -4svh;border-radius:12px;box-shadow:0 0 30px 6px var(--c),0 20px 30px #000a}
+.cardshow .cs-in>.gc{display:block;position:relative;width:100%}
+.soundpanel{max-height:calc(100svh - 20px);overflow-y:auto;-webkit-overflow-scrolling:touch}

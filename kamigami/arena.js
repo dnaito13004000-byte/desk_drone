@@ -372,7 +372,7 @@ async function diffFx(before){if(calm()){subLog=[];return}for(const f of [p,c])f
 function startSpell(i){let k=p.hand[i];if(!legal(p,k))return;let s=SP[k];if(!s||!s.tgt){doPlay(p,i);return}
  skillMode={spell:k,i,name:spellName(k),cost:costOf(k),side:s.tgt.startsWith('foe')?'foe':'ally',prompt:{foe:'対象の敵をタップ',foeMate:'対象の敵のしもべをタップ',ally:'対象の味方をタップ',allyMate:'対象の味方のしもべをタップ'}[s.tgt]};attacker=-1;sel=-1;render()}
 // しもべを出したとき：立体のカメラで登場を見せる（使えないときは今までの登場）
-async function summonCut(f,before){try{let u=f.units.filter(x=>before[x.uid]==null&&!x.hero).pop(),e=u&&document.getElementById('u'+u.uid);if(!e||ending||!window.V3||!V3.summon||calm())return;if(!V3.canCut())return;let b=busy,ok=false,hide=document.createElement('style'),show=()=>hide.remove();hide.textContent='#'+e.id+'{opacity:0!important}';document.head.appendChild(hide);busy=true;try{ok=await V3.summon(e,{col:elemColor(u),done:show})}finally{busy=b;show();if(!ok&&window.CAM){let n=document.getElementById(e.id);if(n)CAM.drop(n)}}}catch(x){console.error(x)}}
+async function summonCut(f,before){try{let u=f.units.filter(x=>before[x.uid]==null&&!x.hero).pop(),e=u&&document.getElementById('u'+u.uid);if(!e||ending||!window.V3||!V3.summon||calm())return;if(!V3.canCut()||!V3.full()&&cardRarity(u.id)!=='R'){if(V3.tilt())await pause(420);return}let b=busy,ok=false,hide=document.createElement('style'),show=()=>hide.remove();hide.textContent='#'+e.id+'{opacity:0!important}';document.head.appendChild(hide);busy=true;try{ok=await V3.summon(e,{col:elemColor(u),done:show})}finally{busy=b;show();if(!ok&&window.CAM){let n=document.getElementById(e.id);if(n)CAM.drop(n)}}}catch(x){console.error(x)}}
 async function doPlay(f,i,t){let before=snap(),k0=f.hand[i],A0=!isSum(k0)&&window.V3&&V3.snap&&V3.canCut()?V3.snap():null,shown=false;window.__spellShown=false;if(!play(f,i,t)){if(f===p){latest='その対象には使えません';render()}return false}
  // 呪文：盤面を描き直す前に、立体のカメラで「札が光になって対象へ飛ぶ」ところまで見せる
  if(A0){let b=busy;busy=true;try{shown=await V3.spell(f,k0,A0)}catch(e){console.error(e)}finally{busy=b}window.__spellShown=shown;if(ending&&V3.canCut()){let L=[p,c].map(heroOf).find(h=>h&&h.hp<=0)||null,e=L&&document.getElementById('u'+L.uid);if(e)try{await V3.finale({el:e,by:null,col:'#fff0c0',win:ending==='勝利'})}catch(x){console.error(x)}}}
@@ -642,7 +642,7 @@ function preloadBattleArt(){try{let keys=new Set();for(const f of [p,c])if(f){[.
  if(ar)for(const im of ar.querySelectorAll('img')){if(!im.complete||!im.naturalWidth)continue;let k=im.getAttribute('src');if(!old.has(k))old.set(k,[]);old.get(k).push(im)}
  let r=rImg.apply(this,arguments);
  let nar=document.querySelector('.arena.duel');
- if(nar){if(old.size)for(const im of nar.querySelectorAll('img')){let k=im.getAttribute('src'),L=old.get(k);if(L&&L.length){let o=L.shift();if(o!==im){for(const at of im.attributes)if(at.name!=='src'&&o.getAttribute(at.name)!==at.value)o.setAttribute(at.name,at.value);im.replaceWith(o)}}}
+ if(nar){if(old.size)for(const im of nar.querySelectorAll('img')){let k=im.getAttribute('src'),L=old.get(k);if(L&&L.length&&!L.includes(im)){let i=L.findIndex(q=>!q.isConnected),o=i<0?im:L.splice(i,1)[0];/* 画面に残っている絵は動かさない（同じカードが2枚あるとき、片方の絵が消えていた） */if(o!==im){for(const at of im.attributes)if(at.name!=='src'&&o.getAttribute(at.name)!==at.value)o.setAttribute(at.name,at.value);im.replaceWith(o)}}}
   // 暗くする表現は、カード絵を変えずに上から半透明の幕を重ねる
   for(const g of nar.querySelectorAll('.unit .gc,.handrail .spell .gc'))if(!g.querySelector(':scope>.veil'))g.insertAdjacentHTML('beforeend','<i class="veil" aria-hidden="true"></i>')}
  return r}}

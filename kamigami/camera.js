@@ -9,7 +9,8 @@ const safe=f=>function(){try{return f.apply(this,arguments)}catch(e){console.err
 const foe=el=>!!el.closest('.zone.foe');
 // ---- ふだん：ゆっくり浮き沈みしながら、わずかに向きが変わる ----
 const FL=new WeakMap();
-function float(el,i){let a=FL.get(el);if(a&&a.playState!=='idle')return;
+function float(el,i){if(!(window.V3&&V3.full())){rest(el);return}   // ひかえめ：場の札は動かさない（浮いた影は残る）
+ let a=FL.get(el);if(a&&a.playState!=='idle')return;
  let s=i%2?-1:1,ms=[5200,4600,5700][i%3];
  // 立体の回転を常にかけると字がぼやけるので、ふだんは平面の傾き（せん断）だけで向きを出す
  let f=(y,k,z)=>'translate(0px,'+y+'px) skewY('+k*s+'deg) scale('+z+')';
@@ -30,6 +31,12 @@ let sN=0;
 function dark(el,op,ms){let q=mid(el),s=document.createElement('i');s.className='camshade';s.style.background='radial-gradient(circle at '+q.x+'px '+q.y+'px,#0000 '+q.h*.6+'px,#02060ae6 '+q.h*2+'px)';fxLayer().prepend(s);
  s.animate([{opacity:0},{opacity:op,offset:.2},{opacity:op,offset:.7},{opacity:0}],{duration:ms,easing:'ease-out',fill:'forwards'});setTimeout(()=>s.remove(),ms+40)}
 window.CAM={on,sync,drop,
+ // カメラを使わない呪文：札を画面の中央に短く見せる
+ present:safe(async(html,col,ms)=>{let o=document.createElement('div');o.className='cardshow';o.style.setProperty('--c',col);o.innerHTML='<div class="cs-in">'+html+'</div>';document.body.appendChild(o);let c=o.firstChild;try{sfx('flip')}catch(e){}
+  o.animate([{opacity:0},{opacity:1,offset:.16},{opacity:1,offset:.8},{opacity:0}],{duration:ms,fill:'forwards'});
+  await c.animate([{transform:P+'translate3d(0,46px,-120px) rotateX(18deg)'},{transform:P+'translate3d(0,0,0) rotateX(0deg)',offset:.26,easing:'linear'},{transform:P+'translate3d(0,-5px,20px)',offset:.8},{transform:P+'translate3d(0,-26px,60px)'}],{duration:ms,easing:'cubic-bezier(.2,.7,.3,1)',fill:'forwards'}).finished.catch(()=>{});o.remove()}),
+ // カメラを使わない神の効果：主神が属性の光をまとう
+ glow:safe((el,col)=>{let i=document.createElement('i');i.className='camaura';i.style.setProperty('--c',col);el.appendChild(i);i.animate([{opacity:0},{opacity:1,offset:.3},{opacity:1,offset:.6},{opacity:0}],{duration:1100,fill:'forwards'});setTimeout(()=>i.remove(),1120)}),
  // 戻り始めたら、まとった光を消す
  calmDown:safe(el=>el.querySelectorAll('.camaura').forEach(i=>i.animate([{opacity:1},{opacity:0}],{duration:420,fill:'forwards'}))),
  // 攻撃の通り道：浮いて身を引く → 前のめりに突っ込む → 高く戻って、下りる

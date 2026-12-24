@@ -282,7 +282,7 @@ const FX_BURST_IMG={guard:'art/fx_guard.webp?v=1',leaf:'art/fx_heal.webp?v=1',
   let before=snapState();
   let r=await dp.apply(this,arguments);
   if(!r)return r;if(window.__spellShown){window.__spellShown=false;return r}
-  banner(cardLabel(k),f===p);
+  if(window.__cardShown)window.__cardShown=false;else banner(cardLabel(k),f===p);
   let after=snapState();
   for(const side of [p,c])for(const u of side.units){
    let b=before.m[u.uid],a=after.m[u.uid];if(!b||!a)continue;

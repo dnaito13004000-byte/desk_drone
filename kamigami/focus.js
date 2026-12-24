@@ -39,6 +39,6 @@ window.focusOff=()=>{if(foe){foe=null;try{apply()}catch(e){}}};window.focusAim=(
 {const sk=strike;strike=async function(f,u,d,v){if(f!==c||quiet())return sk.apply(this,arguments);
  foe={me:u.uid,to:v?(v.hero&&heroLocked(f,u,d)?null:v.uid):'shrine'};apply();await wait(260);
  try{return await sk.apply(this,arguments)}finally{foe=null;try{apply()}catch(e){}}}}
-{const dp=doPlay;doPlay=async function(f,i,t){if(f===c&&t&&t.uid!=null&&!quiet()&&!(window.V3&&V3.canCut&&V3.canCut()))await show(null,t.uid,620);return dp.apply(this,arguments)}}
+{const dp=doPlay;doPlay=async function(f,i,t){if(f===c&&t&&t.uid!=null&&!quiet()&&!(window.V3&&V3.canCut&&V3.canCut()&&V3.full()))await show(null,t.uid,620);return dp.apply(this,arguments)}}
 {const rs=runSkill;runSkill=async function(f,k,P){let t=P&&P.t;if(f===c&&!window.__cutJust&&t&&t.uid!=null&&!quiet())await show((heroOf(c)||{}).uid,t.uid,620);return rs.apply(this,arguments)}}
 })();

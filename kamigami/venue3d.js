@@ -273,7 +273,8 @@ async function cutScene(plan){
   let add=o=>{s.add(o);own.push(o);return o};
   // 札の絵が読み終わっていないと演出を飛ばしてしまうので、少しだけ待つ
   await Promise.race([Promise.all([...arena.querySelectorAll('.zone .unit .gc img')].map(i=>i.complete&&i.naturalWidth?0:i.decode().catch(()=>0))),new Promise(r=>setTimeout(r,700))]);
-  let U=new Map();for(const el of arena.querySelectorAll('.zone .unit[id]')){if(el.style.visibility==='hidden')continue;let q=spot(el),tx=unitTex(el);if(!tx)return false;own.push(tx);if(window.__g3test)(window.__spots=window.__spots||{})[el.id]=[el.getBoundingClientRect()].map(r=>[r.left+r.width/2,r.top+r.height/2,el.offsetWidth])[0];let o=card(q.w,q.h,tx,.35);U.set(el,{o,q,tx,el,foe:!!el.closest('.zone.foe')})}
+  let U=new Map();{const g0=U.get.bind(U);U.get=e=>g0(e)||(e&&e.id?[...U.values()].find(q=>q.el.id===e.id):undefined)}   // 描き直しで部品が入れ替わっていても、同じ札を見つける
+  for(const el of arena.querySelectorAll('.zone .unit[id]')){if(el.style.visibility==='hidden')continue;let q=spot(el),tx=unitTex(el);if(!tx)return false;own.push(tx);if(window.__g3test)(window.__spots=window.__spots||{})[el.id]=[el.getBoundingClientRect()].map(r=>[r.left+r.width/2,r.top+r.height/2,el.offsetWidth])[0];let o=card(q.w,q.h,tx,.35);U.set(el,{o,q,tx,el,foe:!!el.closest('.zone.foe')})}
   let shT=canvasTex('v3shrine',96,128,(g,w,h)=>{let l=g.createLinearGradient(0,0,0,h);l.addColorStop(0,'#24387e');l.addColorStop(1,'#101a48');g.fillStyle=l;g.fillRect(0,0,w,h);g.strokeStyle='#d8b05a';g.lineWidth=5;g.strokeRect(4,4,w-8,h-8);g.fillStyle='#e6c274';g.beginPath();g.moveTo(48,34);g.lineTo(74,52);g.lineTo(22,52);g.fill();for(let i=0;i<4;i++)g.fillRect(27+i*12,56,6,24);g.fillRect(22,82,52,6)});
   for(const el of arena.querySelectorAll('.zone .back')){let q=spot(el),o=card(q.w,q.h,shT,.2);lie(o,q.x,.02,q.z);shade(o,.5)}
   for(const el of arena.querySelectorAll('.pile-deck')){let q=spot(el);for(let i=0;i<6;i++)lie(card(q.w,q.h,null,0),q.x,.02+i*.03,q.z,0,1)}
@@ -292,7 +293,7 @@ async function cutScene(plan){
   let cp=new T.Vector3(),cl=new T.Vector3(),home={p:[fp.x,fp.y,fp.z],l:[0,0,F.tz]},wide=Math.min(1.2,Math.max(1,.54/(innerWidth/innerHeight)));
   arena.parentNode.appendChild(host);document.body.appendChild(host);
   await new Promise(res=>{let ok=false;const fin=()=>{if(!ok){ok=true;res()}};setTimeout(fin,window.__g3test?120000:16000);let tt=0;
-   play(host,s,cam,(t0,dt0)=>{let rt=1;if(P.pace)for(const q of P.pace)if(tt<q[0]){rt=q[1];break}let dt=dt0*speed*rt;tt+=dt;let t=tt,D=P.D,ti=P.tin||.42,to=P.tout||.44,e=io(seg(t,.04,ti))*(P.stay?1:1-io(seg(t,D-to,D-.02))),ve=1-e,c=P.cam(t);
+   play(host,s,cam,(t0,dt0)=>{let rt=1;if(P.pace&&turn!==p&&!V3.full())speed=Math.max(speed,2);if(P.pace)for(const q of P.pace)if(tt<q[0]){rt=q[1];break}let dt=dt0*speed*rt;tt+=dt;let t=tt,D=P.D,ti=P.tin||.42,to=P.tout||.44,e=io(seg(t,.04,ti))*(P.stay?1:1-io(seg(t,D-to,D-.02))),ve=1-e,c=P.cam(t);
     cp.set(...home.p).lerp(v.set(...c.p),e);cp.y+=Math.sin(e*Math.PI)*.2;cl.set(...home.l).lerp(v.set(...c.l),e);cam.up.set(0,1,0);cam.position.copy(cp);let fv=c.f||52;cam.fov=F.fov+(fv*wide-F.fov)*e;let fh=innerHeight+(bh-innerHeight)*ve;cam.aspect=innerWidth/fh;cam.setViewOffset(innerWidth,fh,off[0]*ve,off[1]*ve,innerWidth,innerHeight);cam.updateProjectionMatrix();W.bend.value=ve;W.dome.rotation.x=-F.phi*ve;cam.lookAt(cl);cam.updateMatrixWorld();
     W.live(t,dt,ve);W.water.uniforms.t.value=t;W.sheen.opacity=.25+.45*e;W.gold.envMapIntensity=.85+.75*e;W.plain.value=1-e*.75;W.lf.visible=false;W.dust.material.opacity=.7*e;W.dust.step(q=>{q.y+=q.v*dt*(W.H.rise||1);if(q.y>6)q.y=-1});W.shafts.forEach(m=>m.material.opacity=.08*e);
     W.lamps.forEach(g=>{g.material.opacity=.46;let q=ve>.001?vbend(...g.userData.p,ve):[...g.userData.p,1];g.position.set(q[0],q[1],q[2]);g.scale.setScalar(2.6*(q[3]+(1-q[3])*.06))});
@@ -309,8 +310,11 @@ const mix=(a,b,k)=>a+(b-a)*k;
 const ACAM={ko:'とどめだけ',all:'いつも',off:'なし（カードだけ）'};
 V3.acam=()=>{try{let v=localStorage.getItem('kamigami-atkcam');return ACAM[v]?v:'ko'}catch(e){return 'ko'}};
 V3.nextAcam=()=>{let k=Object.keys(ACAM),v=k[(k.indexOf(V3.acam())+1)%k.length];try{localStorage.setItem('kamigami-atkcam',v)}catch(e){}render()};
+// 演出の量（この端末だけの設定）：calm=ひかえめ（標準。強いカードと撃破だけカメラ、相手の番は短く、場の札は静止）／full=たっぷり（毎回カメラ）
+V3.full=()=>{try{return localStorage.getItem('kamigami-fxamt')==='full'}catch(e){return false}};
+V3.nextAmt=()=>{try{localStorage.setItem('kamigami-fxamt',V3.full()?'calm':'full')}catch(e){}render()};
 V3.wantStrike=ko=>{let m=V3.acam();return canCut()&&(m==='all'||m==='ko'&&ko)};
-{const sp=soundPanel;soundPanel=function(){return sp.apply(this,arguments).replace(/(<button[^>]*soundOpen=false)/,(V3.tilt()?'<button class="btn3d" onclick="V3.nextAcam()">攻撃のカメラ：'+ACAM[V3.acam()]+'</button>':'')+(typeof isLite==='function'&&isLite()?'':'<button class="btn3d" onclick="V3.amb.toggle()">会場の環境音：'+(V3.amb.on()?'ON':'OFF')+'</button>')+'$1')}}
+{const sp=soundPanel;soundPanel=function(){return sp.apply(this,arguments).replace(/(<button[^>]*soundOpen=false)/,(V3.tilt()?'<button class="btn3d" onclick="V3.nextAmt()">演出の量：'+(V3.full()?'たっぷり':'ひかえめ')+'</button><button class="btn3d" onclick="V3.nextAcam()">攻撃のカメラ：'+ACAM[V3.acam()]+'</button>':'')+(typeof isLite==='function'&&isLite()?'':'<button class="btn3d" onclick="V3.amb.toggle()">会場の環境音：'+(V3.amb.on()?'ON':'OFF')+'</button>')+'$1')}}
 V3.strike=o=>cutScene(G=>{let a=G.U.get(o.node),b=o.unit?G.U.get(o.tgt):null;if(!a||(o.unit&&!b))return null;let A=a.q,B=b?b.q:G.spot(o.tgt),d=o.mine?1:-1,sg=(B.x-A.x)>.3?-1:(B.x-A.x)<-.3?1:(A.x>.4?-1:1);
  let t2=.98,t3=1.28,back=t3+(o.cd?.34:.10),cdT=t3+.15,D=t3+(b?(o.ko||o.koMe?1.62:1.36):.34);
  let hl=G.halo(o.col,A.w,A.h),fl=G.spr(o.col,1),fw=G.spr(0xffffff,1),rg=G.ring(o.col),sk=G.sparks(o.col,70),sk2=o.cd?G.sparks(0xffc070,36):null,ha=o.unit?null:G.halo(0xffd77a,B.w,B.h);
@@ -359,7 +363,7 @@ V3.cast=async o=>{if(!canCut())return false;let face=null;if(o.img){let t=await 
   hits.forEach((q,i)=>{let k=KC[q.kind]||o.col;q.ball=G.spr(o.col,.9);q.tail=[0,1,2,3,4].map(j=>G.spr(o.col,.6-.09*j));q.fl=G.spr(k,1);q.rg=G.ring(k);q.sk=G.sparks(k,q.kind==='dmg'?44:26);q.tx=q.label?G.text(q.kind==='dmg'?'':q.kind==='heal'?'heal':'guard',q.label):null;q.S=q.ko?G.shards(q.u.tx,q.u.q.w,q.u.q.h):null;q.dl=i*.05;
    if(q.kind!=='dmg'){q.pl=G.add(new T.Mesh(new T.PlaneGeometry(q.u.q.w*1.5,4.2),new T.MeshBasicMaterial({map:K.ray(),color:k,transparent:true,opacity:0,blending:T.AdditiveBlending,depthWrite:false,fog:false,toneMapped:false,side:T.DoubleSide})));q.pl.scale.y=-1}});
   let sg=n&&mx>.4?-1:1,p1={p:[C[0]+.75,C[1]+.25,C[2]+(face?4.1:4.5)],l:[C[0],C[1]-.35,C[2]]},p2=n?{p:[mx*.8+sg*.55,2.5+sp*.35,mz+3.8+sp*.8],l:[mx,.25,mz]}:p1;
-  return {D,done:()=>hits.forEach(q=>{if(q.ko)q.el.style.visibility='hidden'}),pace:n?[[.42,.60],[.70,.30],[.86,.75],[1.12,.60],[1.98,.50],[9,.75]]:[[.42,.60],[.70,.30],[.86,.75],[9,.50]],tin:.36,cam:t=>{let k=n?io(seg(t,t1+.02,t2+.04)):0,d=seg(t,0,D);return {p:p1.p.map((v,i)=>mix(v,p2.p[i],k)-(i===0?.7*d:0)),l:p1.l.map((v,i)=>mix(v,p2.l[i],k)),f:54}},
+  return {D,done:()=>hits.forEach(q=>{let e=q.ko&&document.getElementById(q.el.id);if(e)e.style.visibility='hidden'}),pace:n?[[.42,.60],[.70,.30],[.86,.75],[1.12,.60],[1.98,.50],[9,.75]]:[[.42,.60],[.70,.30],[.86,.75],[9,.50]],tin:.36,cam:t=>{let k=n?io(seg(t,t1+.02,t2+.04)):0,d=seg(t,0,D);return {p:p1.p.map((v,i)=>mix(v,p2.p[i],k)-(i===0?.7*d:0)),l:p1.l.map((v,i)=>mix(v,p2.l[i],k)),f:54}},
    act(t,dt){let e=out(seg(t,.04,.42)),br=seg(t,t1-.16,t1+.06),x,y,z;
     if(face){c.o.visible=e>0&&br<1;x=C[0];y=C[1]-(1-e)*1.2+Math.sin(t*3)*.03;z=C[2];G.pose(c,x,y,z,Math.PI/2-.05,(1-e)*-2.9+Math.sin(t*2.4)*.07,0);c.o.scale.setScalar((.55+.45*e)*(1+.18*br));c.o.userData.sd.visible=false}
     else{let dn=io(seg(t,t2+.02,t2+.5)),u=e*(1-dn);x=mix(h.q.x,C[0],u);y=mix(.02,C[1],u);z=mix(h.q.z,C[2],u);G.pose(h,x,y,z,(Math.PI/2-.12)*u,Math.sin(t*2.4)*.08*u,0)}
@@ -412,9 +416,10 @@ V3.spell=async(f,k,A)=>{if(!canCut())return false;let B=V3.snap(),hits=[];for(co
   else if(b.hp<a.hp)hits.push({el,kind:'dmg',label:'−'+(a.hp-b.hp)});else if(b.hp>a.hp)hits.push({el,kind:'heal',label:'+'+(b.hp-a.hp)});
   else if(b.ward&&!a.ward)hits.push({el,kind:'shield',label:'守護'});else if(b.bar>a.bar||b.sh>a.sh)hits.push({el,kind:'shield',label:'シールド+'+Math.max(b.bar-a.bar,b.sh-a.sh)});
   else if(b.bind&&!a.bind)hits.push({el,kind:'bind',label:'足止め'});else if(b.atk>a.atk)hits.push({el,kind:'up',label:'攻撃力+'+(b.atk-a.atk)});else if(b.atk<a.atk)hits.push({el,kind:'down',label:'攻撃力−'+(a.atk-b.atk)})}
+ if(!V3.full()&&cardRarity(k)!=='R'&&!hits.some(q=>q.ko)&&!ending){if(window.CAM&&CAM.on()){await CAM.present(ucard(k,{}),ELEM_COL[colorOf(k)]||'#ffe2a0',turn===c?620:820);window.__cardShown=true}return false}
  let html=ucard(k,{}),img=(html.match(/src="([^"]+)"/)||[])[1];if(!img)return false;let col=ELEM_COL[colorOf(k)]||'#ffe2a0';
  return V3.cast({img,html,name:spellName(k),col,mine:f===p,hits})};
-{const rs=runSkill;runSkill=async function(f,k,P){let ok=false;try{let h=heroOf(f),el=h&&document.getElementById('u'+h.uid);if(el&&k&&canCut()){let b=busy;busy=true;skillMode=null;try{let L=[...new Set([P&&P.mate,P&&P.t].filter(Boolean))].map(u=>({el:document.getElementById('u'+u.uid),kind:f.units.includes(u)&&u!==(P&&P.mate)?'shield':'dmg',label:''})).filter(q=>q.el);
+{const rs=runSkill;runSkill=async function(f,k,P){let ok=false;try{let h=heroOf(f),el=h&&document.getElementById('u'+h.uid);let T=P&&P.t,kill=!!T&&!T.hero&&(k.kind==='doom'||k.p2==='anu'||k.kind==='sac'&&T.hp<=k.n&&!T.ward);if(el&&k&&canCut()&&!V3.full()&&!kill){if(window.CAM)CAM.glow(el,elemColor(h));await pause(300)}else if(el&&k&&canCut()){let b=busy;busy=true;skillMode=null;try{let L=[...new Set([P&&P.mate,P&&P.t].filter(Boolean))].map(u=>({el:document.getElementById('u'+u.uid),kind:f.units.includes(u)&&u!==(P&&P.mate)?'shield':'dmg',label:''})).filter(q=>q.el);
    ok=await V3.cast({hero:el,name:k.name,col:elemColor(h),mine:f===p,hits:L})}finally{busy=b}}}catch(e){console.error(e)}
   window.__cutJust=ok;try{return await rs.apply(this,arguments)}finally{window.__cutJust=false}}}
 // ==================== 会場の環境音 ====================
