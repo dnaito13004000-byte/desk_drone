@@ -248,3 +248,28 @@ canvas.g3{display:block}
 @media (prefers-reduced-motion:reduce){.gc .holo::before,.gc .holo::after{animation:none!important}}
 .arena.duel .gc.uc>.uc-badge b,.arena.duel .spell .gc>.uc-badge b{font-size:82cqh!important}.arena.duel.v2 .unit .gc>.uc-badge b{font-size:70cqh!important}
 .arena.duel .spell .gc>.uc-badge{border-width:1px}
+/* 手札のコスト：小さいときは宝石の真上に大きめの札、拡大したら枠の宝石にぴったり重ねる */
+.arena.duel .spell .gc>.uc-badge,.arena.duel.v2 .handrail.fan>.spell .uc-badge{transform:rotate(45deg) scale(1.55);transform-origin:50% 50%!important;scale:1;transition:none}
+.arena.duel.v2 .handrail.fan>.spell.hl-on .gc:not([data-st])>.uc-badge{transform:none;background:none;border:0;border-radius:0;box-shadow:none;scale:1!important;clip-path:polygon(50% 0,100% 50%,50% 100%,0 50%)}
+.arena.duel.v2 .handrail.fan>.spell.hl-on .gc:not([data-st])>.uc-badge.nopay{background:#4a4a4ae6}
+.arena.duel.v2 .handrail.fan>.spell.hl-on .gc:not([data-st])>.uc-badge b{transform:none;font-size:58cqh!important}
+.arena.duel.v2 .handrail.fan>.spell.hl-on .gc[data-st]>.uc-badge{transform:rotate(45deg) scale(.82)}
+/* 手札の中でも効果の名前は金色（.spell b の濃い色が効いて読めなくなるのを防ぐ） */
+.arena.duel .spell .gc b.kwc{color:#ffd35c!important;font:inherit;padding:0;overflow:visible;display:inline}
+/* 攻撃力・体力・コスト：濃い縁取り＋影。攻撃は後ろの剣を暗く沈めて数字を前に出す */
+.gc .gstat .fit{text-shadow:-.05em -.05em 0 #0b0610,.05em -.05em 0 #0b0610,-.05em .05em 0 #0b0610,.05em .05em 0 #0b0610,0 -.07em 0 #0b0610,.07em 0 0 #0b0610,-.07em 0 0 #0b0610,0 .09em 0 #0b0610,0 .12em .12em #000,0 .16em .3em #000!important}
+.gc .gstat.atk::before{content:'';position:absolute;inset:9%;border-radius:50%;background:radial-gradient(circle,#070a1499 0 34%,#070a1459 54%,#070a1400 72%)}
+.gc .gstat.atk .gb{z-index:1}
+.gc>.uc-badge b{text-shadow:-.05em -.05em 0 #04102e,.05em -.05em 0 #04102e,-.05em .05em 0 #04102e,.05em .05em 0 #04102e,0 .1em .12em #000}
+.gc>.uc-badge{place-items:center!important;align-content:center!important}.gc>.uc-badge b{display:block;line-height:1!important;min-height:0;margin:0!important;padding:0!important;align-self:center!important}
+/* 数字は3倍で描いて縮める（とても小さい文字の位置が画素に丸められて、中心からずれるのを防ぐ） */
+.gc>.uc-badge{place-content:center!important}
+.gc>.uc-badge b,.arena.duel .gc>.uc-badge b{scale:.3333;font-size:174cqh!important;white-space:nowrap}
+.arena.duel .gc.uc>.uc-badge b,.arena.duel .spell .gc>.uc-badge b{font-size:225cqh!important}
+.arena.duel.v2 .unit .gc>.uc-badge b{font-size:200cqh!important}
+.arena.duel.v2 .handrail.fan>.spell.hl-on .gc:not([data-st])>.uc-badge b{font-size:180cqh!important}
+/* 神力が足りないとき：宝石の面をすき間なく灰色に */
+.gc:not([data-st])>.uc-badge.nopay{position:absolute}
+.arena.duel.v2 .handrail.fan>.spell.hl-on .gc:not([data-st])>.uc-badge.nopay,.hz-card .gc:not([data-st])>.uc-badge.nopay{background:none;clip-path:none}
+.arena.duel.v2 .handrail.fan>.spell.hl-on .gc:not([data-st])>.uc-badge.nopay::before,.hz-card .gc:not([data-st])>.uc-badge.nopay::before{content:'';position:absolute;inset:-14%;background:linear-gradient(135deg,#7c7c80f2,#3c3c40f2 45%,#2c2c30f2);clip-path:polygon(50% 0,100% 50%,50% 100%,0 50%)}
+.gc>.uc-badge b{position:relative}
