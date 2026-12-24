@@ -371,7 +371,10 @@ function startSpell(i){let k=p.hand[i];if(!legal(p,k))return;let s=SP[k];if(!s||
  skillMode={spell:k,i,name:spellName(k),cost:costOf(k),side:s.tgt.startsWith('foe')?'foe':'ally',prompt:{foe:'対象の敵をタップ',foeMate:'対象の敵のしもべをタップ',ally:'対象の味方をタップ',allyMate:'対象の味方のしもべをタップ'}[s.tgt]};attacker=-1;sel=-1;render()}
 // しもべを出したとき：立体のカメラで登場を見せる（使えないときは今までの登場）
 async function summonCut(f,before){try{let u=f.units.filter(x=>before[x.uid]==null&&!x.hero).pop(),e=u&&document.getElementById('u'+u.uid);if(!e||ending||!window.V3||!V3.summon||calm())return;let b=busy;busy=true;try{await V3.summon(e,{col:elemColor(u)})}finally{busy=b}}catch(x){console.error(x)}}
-async function doPlay(f,i,t){let before=snap();if(!play(f,i,t)){if(f===p){latest='その対象には使えません';render()}return false}render();await summonCut(f,before);await diffFx(before);render();await shrineReveal(f,null,foeOf(f));await shrineReveal(foeOf(f),null,f);return true}
+async function doPlay(f,i,t){let before=snap(),k0=f.hand[i],A0=!isSum(k0)&&window.V3&&V3.snap&&V3.canCut()?V3.snap():null,shown=false;window.__spellShown=false;if(!play(f,i,t)){if(f===p){latest='その対象には使えません';render()}return false}
+ // 呪文：盤面を描き直す前に、立体のカメラで「札が光になって対象へ飛ぶ」ところまで見せる
+ if(A0){let b=busy;busy=true;try{shown=await V3.spell(f,k0,A0)}catch(e){console.error(e)}finally{busy=b}window.__spellShown=shown}
+ render();await summonCut(f,before);if(shown)await subFx();else await diffFx(before);render();await shrineReveal(f,null,foeOf(f));await shrineReveal(foeOf(f),null,f);return true}
 async function castSpell(f,i,t){let k=f.hand[i];if(SP[k]&&SP[k].tgt&&!spTargets(f,k).includes(t)){if(f===p){latest='その対象には使えません（'+(SP[k].why||'条件を満たしていない')+'）';render()}return}skillMode=null;let wb=busy;busy=true;await doPlay(f,i,t);busy=wb;render()}
 // ---- 標準デッキ：その色のしもべ → その色の呪文 → 色なし → 足りなければ他の色のしもべ（低コスト順）。同名2枚まで、20枚 ----
 function battleReady(k){if(isSum('g'+k)||typeof k==='number')return !!gods[k]&&!GOD_CARDS[k];if(isSum(k))return true;return !!SP[k]&&!SP[k].noDeck}
