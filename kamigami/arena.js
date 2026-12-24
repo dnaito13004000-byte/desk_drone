@@ -35,7 +35,7 @@ function canAwaken(f){let h=heroOf(f);return !!h&&f.stage===1&&f.shrineBroken&&f
 function ascend(f){let h=heroOf(f),cost=f.stage===0?ASCEND.evolve.cost:ASCEND.awaken.cost;f.mp-=cost;f.stage++;let s=stageOf(f.id,routeStage(f)),grow=s.hp-h.max;h.max=s.hp;h.hp+=grow;h.atk=s.atk;if(s.fx.shadow&&f.stage===1)h.shadow=true;
  latest=(f.stage===1?'進化！ ':'覚醒！ ')+s.name+'（攻'+s.atk+' / 体'+h.hp+'）'}
 async function ascendUI(f){if(!(canEvolve(f)||canAwaken(f))||(f===p&&busy))return;ascend(f);busy=true;attacker=-1;skillMode=null;
- render();sfx('awaken');
+ render();sfx(f.stage===1?'evolve':'awaken');
  let played=await playAwakenVideo(f.id);render();
  let h=heroOf(f),el=h&&document.getElementById('u'+h.uid);
  if(el&&!calm()){el.classList.add('ascending');let lb=document.createElement('i');lb.className='lightburst';el.appendChild(lb);
@@ -205,14 +205,14 @@ async function strike(f,u,d,v){let node=document.getElementById('u'+u.uid),tgt=d
  if(cut)zeroWhy='';if(!cut)sfx('attack');if(!cut&&fly)line=aim(body(node,.5),to,f===p,elemColor(u),node);
  // 加速して突っ込む
  if(!cut)await node.animate([{transform:back},{transform:hit}],{duration:fly?190:150,easing:'cubic-bezier(.7,0,1,.55)',fill:'forwards'}).finished;line.remove();let zero=!!v&&!dmN;if(!cut&&zero&&fly)burst('guard',to.x,to.y);else if(!cut||!v)impactFx(v&&fly?to:b,elemColor(u));if(!cut&&fly&&!zero)CAM.impact(v?to:b,elemColor(u),v?dmN:3,dx,dy);
- if(v){let dmg=dmN;if(!cut){sfx('hit');if(!(zero&&fly))burst(fxKind[u.id]||'spark',to.x,to.y);await hitstop(fly?Math.min(170,90+dmg*14):80);
+ if(v){let dmg=dmN;if(!cut){sfx(zero?'guard':'hit');if(!(zero&&fly))burst(fxKind[u.id]||'spark',to.x,to.y);await hitstop(fly?Math.min(170,90+dmg*14):80);
   shake(dmg);struck(tgt);pop(dmg?'−'+dmg:'影分身',to.x,body(tgt,.2).y,dmg,dmg?'':'guard');drain(tgt,v)}
   if(f.overflowHit){let oe=document.getElementById('u'+f.overflowHit.uid),og=d.units.concat([]).find(z=>z.uid===f.overflowHit.uid)||{hp:0,max:1,id:d.id,atk:0};if(oe){let orr=body(oe,.45);await pause(120);burst('spark',orr.x,orr.y);struck(oe);pop('−'+f.overflowHit.n,orr.x,body(oe,.2).y,f.overflowHit.n);drain(oe,heroOf(d)||og);if(!heroOf(d))oe.classList.add('ko')}}
-  if(!cut)await pause(fly?400:280);let cd0=cdN;if(cd0>0&&!cut){let cd=cd0,me=body(node,.5);sfx('hit');burst(fxKind[v.id]||'rock',me.x,me.y);shake(cd*.6);struck(node);pop('−'+cd,me.x,body(node,.2).y,cd*.8,'counter');drain(node,u)}}
+  if(!cut)await pause(fly?400:280);let cd0=cdN;if(cd0>0&&!cut){let cd=cd0,me=body(node,.5);sfx('hit',.8);burst(fxKind[v.id]||'rock',me.x,me.y);shake(cd*.6);struck(node);pop('−'+cd,me.x,body(node,.2).y,cd*.8,'counter');drain(node,u)}}
  else if(lost>0){sfx('hit');hitCards.forEach(crack);burst(fxKind[u.id]||'spark',b.x,b.y);await hitstop(90);shake(2+lost);
   await pause(230);sfx('shrine');hitCards.forEach(c=>breakCard(c,d===c_()));let cn=tgt.querySelector('.cnt b');if(cn)cn.textContent=d.shrines.length;pop('神殿 −'+lost,b.x,b.y+(d===p?-58:58),0,'shrine')}
  else if(ending){sfx('hit');burst(fxKind[u.id]||'spark',b.x,b.y);await hitstop(100);shake(6);pop('決着！',b.x,b.y,4,'shrine')}
- else{sfx('hit');burst('guard',b.x,b.y);await hitstop(70);shake(1);pop('守護',b.x,b.y-6,2,'guard')}
+ else{sfx('guard');burst('guard',b.x,b.y);await hitstop(70);shake(1);pop('守護',b.x,b.y-6,2,'guard')}
  if(!cut)await pause(170);if(subLog.length){if(!cut)node.animate([{transform:hit},{transform:'none'}],{duration:260,fill:'forwards'});await subFx()}
  if(window.focusOff)focusOff();if(!cut&&fly)CAM.calmDown(node);
  if(!cut)await node.animate(fly?[{transform:hit},{transform:fly.mid,offset:.45},{transform:fly.zero}]:[{transform:hit},{transform:'none'}],{duration:fly?690:260,easing:fly?'ease-in-out':'cubic-bezier(.2,.8,.3,1)',fill:'forwards'}).finished;
@@ -360,13 +360,13 @@ function onEnter(f,u){let d=foeOf(f);
  if(u.id==='mystic-1'){let t=[...d.units].filter(x=>x.hp>0).sort((a,b)=>(weakened(a)?1:0)-(weakened(b)?1:0)||atkOf(b)-atkOf(a))[0];if(t){t.weak=Math.max(t.weak||0,1);t.weakBy=null;latest+='　'+names[t.id]+'の攻撃力−1（場を離れるまで）'}}}
 function play(f,i,t){let k=f.hand[i];if(!legal(f,k))return false;let s=SP[k];if(s&&s.tgt&&(!t||!spTargets(f,k).includes(t)))return false;
  f.mp-=costOf(k);f.hand.splice(i,1);sel=-1;latest=names[f.id]+'：'+cardLabel(k);
- if(isSum(k)){let u=mk(f,sumId(k));u.summonedTurn=round;u.bornTurn=f.turns;u.side=f.id;f.units.push(u);arrived=u.uid;sfx('summon');latest=cardLabel(k)+'を召喚！';onEnter(f,u)}
+ if(isSum(k)){let u=mk(f,sumId(k));u.summonedTurn=round;u.bornTurn=f.turns;u.side=f.id;f.units.push(u);arrived=u.uid;if(!(window.CAM&&CAM.on()))sfx('place');latest=cardLabel(k)+'を召喚！';onEnter(f,u)}
  else{s.run(f,t);f.spells=(f.spells||0)+1}
  settle(foeOf(f),f);return true}
 // 演出：効果の前後で体力を比べ、減った・増えた分を出す
 function snap(){let m={};for(const f of [p,c])for(const u of f.units)m[u.uid]=u.hp;return m}
 async function diffFx(before){if(calm()){subLog=[];return}for(const f of [p,c])for(const u of f.units){let b=before[u.uid];if(b==null||b===u.hp)continue;let el=document.getElementById('u'+u.uid);if(!el)continue;let r=body(el,.45),n=u.hp-b;if(subLog.some(e=>e.uid===u.uid))continue;
-  if(n<0){sfx('hit');burst('spark',r.x,r.y);struck(el);pop('−'+(-n),r.x,body(el,.2).y,-n)}else pop('+'+n,r.x,body(el,.2).y,1,'heal');drain(el,u)}
+  if(n<0){sfx('hit');burst('spark',r.x,r.y);struck(el);pop('−'+(-n),r.x,body(el,.2).y,-n)}else sfx('bless',.7),pop('+'+n,r.x,body(el,.2).y,1,'heal');drain(el,u)}
  for(const id in before){if(![...p.units,...c.units].some(u=>u.uid==+id)){let el=document.getElementById('u'+id);if(el){let r=body(el,.45);burst('spark',r.x,r.y);pop('退場',r.x,body(el,.2).y,1);el.classList.add('ko')}}}
  await pause(420);await subFx()}
 function startSpell(i){let k=p.hand[i];if(!legal(p,k))return;let s=SP[k];if(!s||!s.tgt){doPlay(p,i);return}
@@ -754,10 +754,10 @@ function sumKeyId(k){let m=/^g(\d+)$/.exec(k);return m?+m[1]:k}
 async function skillFx(el,kind,label,cls,n){if(!el||calm())return;let r=body(el,.45);burst(kind,r.x,r.y);if(label)pop(label,r.x,body(el,.2).y,n||1,cls||'');await pause(420)}
 async function runSkill(f,k,P){let d=foeOf(f);f.mp-=k.cost;f.skillUsed=true;skillMode=null;let wasBusy=busy;busy=true;render();
  const el=u=>u&&document.getElementById('u'+u.uid);
- if(k.kind==='barrier'){let t=P.t;addBarrier(t,'raiga',k.n);latest='結界！ '+names[t.id]+'は次の相手のターンまで、受けるダメージ−'+k.n;sfx('summon');await skillFx(el(t),'guard','結界 −'+k.n,'guard')}
+ if(k.kind==='barrier'){let t=P.t;addBarrier(t,'raiga',k.n);latest='結界！ '+names[t.id]+'は次の相手のターンまで、受けるダメージ−'+k.n;sfx('bless');await skillFx(el(t),'guard','結界 −'+k.n,'guard')}
  else if(k.kind==='bind'){let t=P.t;bindFoe(f,t);latest=k.name+'！ '+names[t.id]+'を足止め（次の相手のターンは攻撃できない）';await skillFx(el(t),'water','水縛り','guard')}
  else if(k.kind==='grow'){let h=heroOf(f);f.max+=k.n;f.mp+=k.n;let b=h.hp;if(k.heal)h.hp=Math.min(h.max,h.hp+k.heal);let up=h.hp-b;if(up>0)healed(f);
-  latest=k.name+'！ 神力の最大値+'+k.n+'（'+f.max+'）'+(up>0?'　'+names[h.id]+'の体力を'+up+'回復':'');sfx('summon');await skillFx(el(h),'leaf','神力 +'+k.n,'heal');if(up>0&&!calm()){let r=body(el(h),.3);pop('+'+up,r.x,r.y,1,'heal');drain(el(h),h);await pause(300)}}
+  latest=k.name+'！ 神力の最大値+'+k.n+'（'+f.max+'）'+(up>0?'　'+names[h.id]+'の体力を'+up+'回復':'');sfx('bless');await skillFx(el(h),'leaf','神力 +'+k.n,'heal');if(up>0&&!calm()){let r=body(el(h),.3);pop('+'+up,r.x,r.y,1,'heal');drain(el(h),h);await pause(300)}}
  else if(k.kind==='sac'){let m=P.mate,t=P.t,e1=el(m),e2=el(t);let n1=hurt(m,k.n),w1=zeroWhy;zeroWhy='';let n2=hurt(t,k.n),w2=zeroWhy;zeroWhy='';
   latest=k.name+'！ '+names[m.id]+'に'+n1+'、'+names[t.id]+'に'+n2+'ダメージ';
   if(!calm()){sfx('hit');for(const [e,n,u,w] of [[e1,n1,m,w1],[e2,n2,t,w2]])if(e){let r=body(e,.45);burst('spark',r.x,r.y);struck(e);pop(n?'−'+n:(w||'招雷'),r.x,body(e,.2).y,Math.max(1,n),n?'':'guard');drain(e,u);if(u.hp<=0&&!(u.hero&&ownerOf(u)&&ownerOf(u).shrines.length))e.classList.add('ko')}await pause(560)}
@@ -1238,7 +1238,7 @@ function branchPick(f){return new Promise(res=>{let L=BRANCHES[f.id];
 function asuraUse(mode){let k=skillOf(p);if(!k||k.kind!=='asura'||!canSkill(p)||busy)return;runSkill(p,k,{mode})}
 {const rk=runSkill;runSkill=async function(f,k,P){if(!k||k.kind!=='asura')return rk.apply(this,arguments);
  let h=heroOf(f),S=ST();f.mp-=k.cost;f.skillUsed=true;skillMode=null;let was=busy;busy=true;render();const el=u=>u&&document.getElementById('u'+u.uid);
- if(P.mode===2){h.kongo=true;latest='金剛不壊！ 次の相手のターン、'+stageOf(f.id,routeStage(f)).name+'が受けるダメージを1度だけ0にする';if(S)S.kongo=(S.kongo||0)+1;sfx('summon');await skillFx(el(h),'guard','金剛不壊','guard')}
+ if(P.mode===2){h.kongo=true;latest='金剛不壊！ 次の相手のターン、'+stageOf(f.id,routeStage(f)).name+'が受けるダメージを1度だけ0にする';if(S)S.kongo=(S.kongo||0)+1;sfx('bless');await skillFx(el(h),'guard','金剛不壊','guard')}
  else{f.shura=true;latest='修羅滅天！ このターン、相手のしもべを倒すたびにもう1回攻撃できる';if(S)S.shura=(S.shura||0)+1;sfx('awaken');await skillFx(el(h),'bolt','修羅滅天','')}
  busy=was;render()}}
 {const ha=heroActs;heroActs=function(){let o=ha.apply(this,arguments),k=skillOf(p);if(!k||k.kind!=='asura')return o;

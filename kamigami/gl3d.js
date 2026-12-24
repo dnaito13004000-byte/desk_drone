@@ -205,7 +205,7 @@ async function awaken3d(id){let [n,c1,c2]=AW[id];await load();if(!T)return;rende
  let mk=(op,add,col,sc,z)=>{let m=new T.Mesh(bulge(IW,IH,.9),new T.MeshBasicMaterial({map:f,color:col,transparent:true,opacity:op,depthWrite:false,toneMapped:false,blending:add?T.AdditiveBlending:T.NormalBlending}));m.position.set(0,cy*at(z),z);m.scale.setScalar(at(z)*sc);s.add(m);return m};
  s.add(wash,bg);let rim=mk(0,true,c1,1.05,-.6),fg=mk(1,false,0x000000,1,0);
  let pz=()=>({a:rnd(0,6.28),r:rnd(3,7),x:0,y:0,z:rnd(-2,4),v:rnd(.6,1.4)}),sp=points(120,c1,.15,pz),up=points(90,0xfff4d8,.1,()=>({x:rnd(-4,4),y:rnd(-5,5),z:rnd(-1,5),v:rnd(.8,3)}));up.material.opacity=0;s.add(sp,up);
- let fl=o.querySelector('.g3-awk-f'),X=.95,sf=false;try{sfx('summon')}catch(e){}
+ let fl=o.querySelector('.g3-awk-f'),X=.95,sf=false;try{sfx('charge')}catch(e){}
  return new Promise(res=>{let fin=false;const end=()=>{if(fin)return;fin=true;o.classList.add('out');setTimeout(()=>{stop();o.remove();res()},260)};o.onclick=end;setTimeout(end,4200);
   play(o.querySelector('.g3-awk-gl'),s,cam,(t,dt)=>{let pre=clamp(t/X),b2=t-X,q=ease(b2/1.5);
    // カメラ：顔の近くから、回り込みながら引く

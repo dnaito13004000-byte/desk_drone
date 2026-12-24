@@ -1,0 +1,36 @@
+// ==== 2026-12-24 効果音：sfx/se.mp3 の1本に全部の音が入っていて、[開始秒, 長さ] で切り出して鳴らす ====
+// 音源はすべてCC0（作り方と素材は tools/sfx/game.py、一覧は sfx/README.md）。音を足すときは game.py を回し、下の表と se.mp3 を差し替える
+(function(){
+const SPR={shLift:[0.28,0.53],shSplit:[0.8702,0.394],shBend:[1.3242,0.286],shRiffle:[1.6702,0.717],shPush:[2.4472,0.399],shFall:[2.906,0.693],shTwist:[3.6591,0.387],flip1:[4.1058,0.298],flip2:[4.4638,0.271],flip3:[4.7952,0.231],flip4:[5.0859,0.485],flip5:[5.6305,0.394],draw1:[6.0845,0.485],place1:[6.629,0.263],place2:[6.9522,0.265],land1:[7.2772,1.881],rise1:[9.2179,0.549],gather1:[9.8268,1.194],cast1:[11.0803,1.494],bless1:[12.6339,1.083],dash1:[13.7767,0.543],hit1:[14.3793,0.482],hit2:[14.9216,0.411],guard1:[15.393,0.511],break1:[15.9643,1.325],shrine1:[17.3497,1.517],charge1:[18.9267,1.154],evolve1:[20.1408,1.9],awaken1:[22.1008,3.0],press1:[25.1608,0.038],pick1:[25.2588,0.137]};
+const V={};for(const k in SPR){let b=k.replace(/\d+$/,'');(V[b]=V[b]||[]).push(k)}
+// 昔の呼び名 → いまの音
+const AL={summon:'land',attack:'dash'};
+let raw=null,buf=null,off=0,loading=null,last={},live=new Set(),bus=null,seq={};
+const fetchRaw=()=>raw||(raw=fetch('sfx/se.mp3?v=1').then(r=>{if(!r.ok)throw 0;return r.arrayBuffer()}).catch(()=>{raw=null;return null}));
+// BGMは効果音が埋もれないよう少しだけ下げて混ぜる。シャッフル中はさらに下げる
+const BG=.8;
+{const b0=bgmCtx;bgmCtx=function(){let ctx=b0.apply(this,arguments);if(ctx&&bgm.gain&&!bgm.gain.__duck){try{let d=ctx.createGain();d.gain.value=BG;bgm.gain.disconnect();bgm.gain.connect(d);d.connect(ctx.destination);bgm.gain.__duck=d}catch(e){}}return ctx}}
+function load(){if(buf||loading)return loading;let ctx=bgmCtx();if(!ctx)return null;
+ return loading=fetchRaw().then(ab=>ab&&new Promise((y,n)=>ctx.decodeAudioData(ab.slice(0),y,n))).then(b=>{if(!b){loading=null;return}
+  // 端末によってmp3の頭に入る無音の長さが違うので、先頭の印を探して合わせる
+  let d=b.getChannelData(0),m=Math.min(d.length,b.sampleRate*.25|0),q=0,i=0;for(let j=0;j<m;j++){let a=Math.abs(d[j]);if(a>q){q=a;i=j}}off=i/b.sampleRate;buf=b}).catch(()=>{loading=null})}
+function out(ctx){if(bus&&bus.ctx===ctx)return bus.g;let g=ctx.createGain(),k=ctx.createDynamicsCompressor();k.threshold.value=-8;k.ratio.value=8;k.attack.value=.002;k.release.value=.12;g.connect(k);k.connect(ctx.destination);bus={ctx,g};return g}
+const SE=window.SE={
+ // o:{v:音量, pan:左右, rate:高さ, late:予定より遅れた秒数（その分だけ途中から鳴らして、動きに合わせる）}
+ play(key,o={}){if(!SFX_ON||typeof isLite==='function'&&isLite()||document.hidden)return;let s=soundCfg();key=AL[key]||key;let L=V[key];if(!L)return;
+  if(SE.log)SE.log.push([key,o]);if(s.muted||!(s.volume>0))return;let n=performance.now();if(n-(last[key]||-99)<22&&!o.late&&o.pan==null)return;last[key]=n;
+  if(!buf){load();return}let ctx=bgmCtx();if(!ctx)return;
+  try{seq[key]=((seq[key]??Math.floor(Math.random()*L.length))+1)%L.length;let [a,d]=SPR[L[seq[key]]],r=(o.rate||1)*(L.length>1||key==='place'?1+(Math.random()-.5)*.08:1),lt=Math.max(0,o.late||0);if(lt>=d)return;
+   let g0=out(ctx);g0.gain.value=s.volume*1.1;let b=ctx.createBufferSource(),g=ctx.createGain();b.buffer=buf;b.playbackRate.value=r;g.gain.value=o.v==null?1:o.v;b.connect(g);let e=g;if(o.pan&&ctx.createStereoPanner){e=ctx.createStereoPanner();e.pan.value=Math.max(-1,Math.min(1,o.pan));g.connect(e)}e.connect(g0);
+   b.start(ctx.currentTime,off+a+lt,d-lt);let q={b,g,key};live.add(q);b.onended=()=>{live.delete(q);try{e.disconnect()}catch(x){}}}catch(e){}},
+ stop(){let ctx=bgm.ctx;live.forEach(q=>{try{let t=ctx.currentTime;q.g.gain.setTargetAtTime(0,t,.03);q.b.stop(t+.15)}catch(e){}});live.clear();SE.duck(1,.2)},
+ duck(k,sec){try{let d=bgm.gain.__duck,t=bgm.ctx.currentTime;d.gain.cancelScheduledValues(t);d.gain.setTargetAtTime(BG*k,t,(sec||.3)/3)}catch(e){}},
+ load,ready:()=>!!buf};
+sfx=function(key,v){SE.play(key,v==null?{}:{v})};sfxLoad=()=>({dead:true});
+// 通信は起動後、展開は最初に触ったとき（iPhoneは触るまで音を出せない）
+addEventListener('load',()=>setTimeout(fetchRaw,1200));
+for(const t of ['pointerdown','touchend'])document.addEventListener(t,()=>{if(!buf)load()},{capture:true,passive:true});
+// ボタンとカードを押した音
+document.addEventListener('click',e=>{let b=e.target.closest&&e.target.closest('button,[role=button],.spell,.unit');if(!b||b.disabled||!e.isTrusted)return;SE.play(b.matches('.spell,.unit')?'pick':'press')},{capture:true,passive:true});
+{const h=home;home=function(){SE.stop();return h.apply(this,arguments)}}
+})();

@@ -26,13 +26,13 @@ const sync=safe(()=>{let A=document.querySelector('.arena.duel');if(!A){seen=nul
   float(el,i);if(seen&&!seen.has(el.id))drop(el)});
  seen=new Set(U.map(e=>e.id))});
 // ---- 登場：手前の高いところから、傾きながら卓の上へ下りる ----
-const drop=safe(el=>{let d=foe(el)?-1:1;el.animate([{transform:T(0,46*d,330,-26*d,16),opacity:0},{transform:T(0,20*d,190,-15*d,8),opacity:1,offset:.4},{transform:ZERO,opacity:1}],{duration:560,easing:'cubic-bezier(.3,.1,.25,1)'})});
+const drop=safe(el=>{let d=foe(el)?-1:1,sh=()=>{let e=document.getElementById(el.id);return e&&!ending&&getComputedStyle(e).opacity>0&&!document.querySelector('.v3-cut')};/* 描き直しで部品が入れ替わるので、番号で探す */setTimeout(()=>{if(sh())sfx('flip',.7)},120);setTimeout(()=>{if(sh())sfx('place')},430);el.animate([{transform:T(0,46*d,330,-26*d,16),opacity:0},{transform:T(0,20*d,190,-15*d,8),opacity:1,offset:.4},{transform:ZERO,opacity:1}],{duration:560,easing:'cubic-bezier(.3,.1,.25,1)'})});
 let sN=0;
 function dark(el,op,ms){let q=mid(el),s=document.createElement('i');s.className='camshade';s.style.background='radial-gradient(circle at '+q.x+'px '+q.y+'px,#0000 '+q.h*.6+'px,#02060ae6 '+q.h*2+'px)';fxLayer().prepend(s);
  s.animate([{opacity:0},{opacity:op,offset:.2},{opacity:op,offset:.7},{opacity:0}],{duration:ms,easing:'ease-out',fill:'forwards'});setTimeout(()=>s.remove(),ms+40)}
 window.CAM={on,sync,drop,
  // カメラを使わない呪文：札を画面の中央に短く見せる
- present:safe(async(html,col,ms)=>{let o=document.createElement('div');o.className='cardshow';o.style.setProperty('--c',col);o.innerHTML='<div class="cs-in">'+html+'</div>';document.body.appendChild(o);let c=o.firstChild;try{sfx('flip')}catch(e){}
+ present:safe(async(html,col,ms)=>{let o=document.createElement('div');o.className='cardshow';o.style.setProperty('--c',col);o.innerHTML='<div class="cs-in">'+html+'</div>';document.body.appendChild(o);let c=o.firstChild;try{sfx('flip');setTimeout(()=>sfx('cast',.6),Math.min(420,ms*.26))}catch(e){}
   o.animate([{opacity:0},{opacity:1,offset:.16},{opacity:1,offset:.8},{opacity:0}],{duration:ms,fill:'forwards'});
   await c.animate([{transform:P+'translate3d(0,46px,-120px) rotateX(18deg)'},{transform:P+'translate3d(0,0,0) rotateX(0deg)',offset:.26,easing:'linear'},{transform:P+'translate3d(0,-5px,20px)',offset:.8},{transform:P+'translate3d(0,-26px,60px)'}],{duration:ms,easing:'cubic-bezier(.2,.7,.3,1)',fill:'forwards'}).finished.catch(()=>{});o.remove()}),
  // カメラを使わない神の効果：主神が属性の光をまとう
@@ -51,7 +51,7 @@ window.CAM={on,sync,drop,
   [0,90].forEach((d,i)=>mk('camring').animate([{scale:.15,opacity:1},{scale:(1.25-.35*i)*k,opacity:0}],{duration:520,delay:d,easing:'cubic-bezier(.1,.7,.3,1)',fill:'both'}));
   let n=Math.round(12*k);for(let i=0;i<n;i++){let a=dir+(Math.random()-.5)*(i%3?2.1:5.6),d=(70+Math.random()*95)*k,w=(26+Math.random()*44)*k,s=mk('camstreak','width:'+w+'px;rotate:'+a+'rad');s.animate([{translate:Math.cos(a)*14+'px '+Math.sin(a)*14+'px',scale:'.2 1',opacity:1},{translate:Math.cos(a)*d*.7+'px '+Math.sin(a)*d*.7+'px',scale:'1 1',opacity:1,offset:.45},{translate:Math.cos(a)*d+'px '+Math.sin(a)*d+'px',scale:'.1 .4',opacity:0}],{duration:330+Math.random()*200,easing:'cubic-bezier(.1,.7,.4,1)',fill:'forwards'})}}),
  // 倒れた札は細かく砕けて、別々の向きに回りながら散る。使ったら true
- slice:safe(el=>{if(!on())return false;let g=el.parentNode;rest(el);let w=el.offsetWidth,h=el.offsetHeight,x0=el.offsetLeft,y0=el.offsetTop,im=el.querySelector('.gc img'),q=mid(el),d=foe(el)?-1:1,nx=3,ny=4,P=[];if(!im)return false;
+ slice:safe(el=>{if(!on())return false;let g=el.parentNode;sfx('break');rest(el);let w=el.offsetWidth,h=el.offsetHeight,x0=el.offsetLeft,y0=el.offsetTop,im=el.querySelector('.gc img'),q=mid(el),d=foe(el)?-1:1,nx=3,ny=4,P=[];if(!im)return false;
   for(let j=0;j<=ny;j++)for(let i=0;i<=nx;i++)P.push([(i/nx+(i&&i<nx?(Math.random()-.5)*.18:0))*100,(j/ny+(j&&j<ny?(Math.random()-.5)*.14:0))*100]);
   for(let j=0;j<ny;j++)for(let i=0;i<nx;i++){let a=j*(nx+1)+i,c=[P[a],P[a+1],P[a+nx+2],P[a+nx+1]],n=document.createElement('i');n.className='camshard';let cx=(i+.5)/nx-.5,cy=(j+.5)/ny-.5;
    for(const [p,v] of Object.entries({left:x0+'px',top:y0+'px',width:w+'px',height:h+'px','background-image':'linear-gradient(#0000 '+(el.querySelector('.v2st')?el.querySelector('.v2st').offsetTop/h*100:100)+'%,#1a120e 0),url('+im.getAttribute('src')+')','background-size':'100% 100%,100% auto','clip-path':'polygon('+c.map(z=>z[0].toFixed(1)+'% '+z[1].toFixed(1)+'%').join(',')+')','transform-origin':(cx+.5)*100+'% '+(cy+.5)*100+'%'}))n.style.setProperty(p,v);
@@ -61,7 +61,7 @@ window.CAM={on,sync,drop,
  // 進化・SR登場：カードが手前へ高く浮き、くるりと返って新しい姿を見せ、卓へ下りる
  async rise(el,stage){let sr=stage===2,q=mid(el),z=sr?320:170,sy=foe(el)?(sr?96:40):(sr?-70:-30),sx=(innerWidth/2-q.x)*(sr?.8:.3),ms=sr?2300:1250;rest(el);el.__fly=true;dark(el,sr?.75:.5,ms);
   let a=el.animate([{transform:ZERO,filter:'brightness(3) saturate(.3)'},{transform:T(sx*.6,sy*.6,z*.6,-8,90),filter:'brightness(2.2)',offset:.2},{transform:T(sx*.6,sy*.6,z*.6,-8,-90),filter:'brightness(2.2)',offset:.2},{transform:T(sx,sy,z,4,-14),filter:'brightness(1.15)',offset:.42},{transform:T(sx,sy-4,z+10,2,12),filter:'brightness(1)',offset:.72},{transform:T(sx*.3,sy*.4,z*.5,16,4),filter:'brightness(1)',offset:.87},{transform:ZERO,filter:'brightness(1)'}],{duration:ms,easing:'ease-in-out'});
-  if(sr)setTimeout(()=>{let o=document.createElement('div');o.className='camsr';o.style.cssText='left:'+q.x+'px;top:'+(q.y+q.h/2)+'px;--w:'+q.w+'px';o.innerHTML='<i class="r"></i><i class="r r2"></i>';fxLayer().appendChild(o);setTimeout(()=>o.remove(),1700)},ms-140);
+  if(sr)setTimeout(()=>{sfx('land');let o=document.createElement('div');o.className='camsr';o.style.cssText='left:'+q.x+'px;top:'+(q.y+q.h/2)+'px;--w:'+q.w+'px';o.innerHTML='<i class="r"></i><i class="r r2"></i>';fxLayer().appendChild(o);setTimeout(()=>o.remove(),1700)},ms-140);
   try{await a.finished}catch(e){}}};
 // 当たったカードは、押された側が沈むように傾いて戻る（画面全体は揺らさない）
 {const st=struck;struck=function(el){if(!el||!on()||!el.classList.contains('unit'))return st.apply(this,arguments);
@@ -83,8 +83,8 @@ function draw(el,src,n){if(!src)return;let a=mid(src),r=el.getBoundingClientRect
  let bk=document.createElement('i');bk.className='drawback';el.appendChild(bk);let o={duration:980,delay:n*230,fill:'backwards'};
  bk.animate([{opacity:1},{opacity:1,offset:.36},{opacity:0,offset:.361},{opacity:0}],o).finished.then(()=>bk.remove(),()=>bk.remove());
  el.animate([{transform:G(dx,dy,.4,0,180,0),zIndex:95,opacity:1,easing:'cubic-bezier(.3,.2,.4,1)'},{transform:G(dx*.45+cx*.55,dy*.4+cy*.6-24,1.05,14,90,-6),zIndex:95,offset:.36,easing:'cubic-bezier(.2,.6,.3,1)'},{transform:G(cx,cy,1.55,0,0,0),zIndex:95,offset:.6},{transform:G(cx,cy-3,1.55,0,-5,0),zIndex:95,offset:.76,easing:'cubic-bezier(.4,0,.2,1)'},{zIndex:95}],o);
- setTimeout(()=>{try{sfx('flip')}catch(e){}},n*230+120)}
-function foeDraw(src,dst,n){let a=mid(src),b=mid(dst),e=document.createElement('i');e.className='foedraw';e.style.cssText='left:'+a.x+'px;top:'+a.y+'px';fxLayer().appendChild(e);
+ setTimeout(()=>{try{sfx('draw')}catch(e){}},n*230+120)}
+function foeDraw(src,dst,n){let a=mid(src),b=mid(dst),e=document.createElement('i');e.className='foedraw';e.style.cssText='left:'+a.x+'px;top:'+a.y+'px';fxLayer().appendChild(e);setTimeout(()=>sfx('flip',.4),n*160+60);
  e.animate([{transform:P+'translateZ(0px) rotateX(0deg)',opacity:1},{transform:'translate('+(b.x-a.x)*.5+'px,'+((b.y-a.y)*.5-6)+'px) '+P+'translateZ(170px) rotateX(-24deg) rotateZ(-14deg)',opacity:1,offset:.5},{transform:'translate('+(b.x-a.x)+'px,'+(b.y-a.y)+'px) '+P+'translateZ(0px) rotateX(0deg)',opacity:0}],{duration:620,delay:n*160,easing:'ease-in-out',fill:'both'});setTimeout(()=>e.remove(),700+n*160)}
 {const rd=render;render=function(){let r=rd.apply(this,arguments);sync();hands();return r}}
 })();

@@ -1,32 +1,18 @@
-# 効果音フォルダ（dist/sfx）
+# 音のフォルダ
 
-ゲームはこのフォルダの音源ファイルを、場面ごとにファイル名で読み込みます。
-同じ名前のファイルを上書きするだけで音を差し替えられます（コードの変更は不要）。
+## 効果音（2026-12-24 から）
+全部の効果音が `se.mp3` の1本に入っています。鳴らす仕組みは `se.js`（中の表が［開始秒, 長さ］）。
 
-| 場面 | ファイル名 | 鳴るタイミング |
+作り直すとき：`tools/sfx/game.py` を回すと `se.mp3` と表（`se.json`）ができるので、表を `se.js` の `SPR` に貼る。
+シャッフルの音（`sh…`）は `venue3d.js` の `shuffleMe` と同じ時刻で作ってあるので、シャッフルの動きを変えたら `game.py` の時刻も変える。
+
+### 使った音源（すべて CC0・表記不要）
+| 作者 | パック | 入手先 |
 |---|---|---|
-| 召喚 | `summon.mp3` | 手札から神を召喚したとき／神殿の加護で神が現れたとき（相手も） |
-| 攻撃 | `attack.mp3` | 攻撃する神カードが引いてから突っ込む瞬間 |
-| 命中 | `hit.mp3` | 神カード・神殿・守護に攻撃が当たった瞬間（反撃も） |
-| 神殿が砕ける | `shrine-break.mp3` | ヒビの入った神殿カードが砕ける瞬間 |
-| 覚醒 | `awaken.mp3` | 場の神カードが覚醒して変化するとき |
-
-- 形式は **mp3を優先**し、mp3が無ければ同じ名前の **.wav** を読みます（例：`hit.wav`）。
-- 1ファイルは1〜2秒以内、先頭に無音を入れないのがおすすめです（命中やヒットストップとずれないため）。
-- 音量はゲーム内の音量設定（対戦画面のスピーカーボタン）に従います。ミュートもそこで切り替えます。
-
-## いま入っている音について
-仮音は2026-11-23に削除しました（不安をあおる音だったため）。いまは効果音なしです。
-実録系の効果音（自分で録ったもの、または商用利用可のライセンスの素材）を用意して、同じファイル名で置き換えてください。
-
-## 音を鳴らすには
-実録の音源をこのフォルダに置いたうえで、`dist/arena.js` の `SFX_ON=false` を `true` にしてください（対戦画面のスピーカーボタンも、そのとき表示に戻すには `dist/godcards.css` 末尾の `.duel .sndbtn{display:none}` を消します）。
-
-## 開幕演出の音（2026-11-23 追加）
-| 場面 | ファイル名 |
-|---|---|
-| 山札のシャッフル | `card_flip.mp3` |
-| 主神の顕現（召喚と共通） | `summon.mp3` |
+| Kenney | Casino Audio / RPG Audio / Interface Sounds / Impact Sounds / Sci-fi Sounds | https://kenney.nl/assets |
+| lentikula | Basic Spell Impacts / Druid Spell Impacts / Healing Spell Impacts | https://lentikula.itch.io |
+| CoMiGo | Bleeps and Bloops | https://comigo.itch.io/bleeps-n-bloops |
+| Wyzowl | SFX Kit | https://github.com/wyzowl/sfx-kit |
 
 ## BGM（2026-11-28 追加）
 | 場面 | ファイル名 | 鳴るタイミング |

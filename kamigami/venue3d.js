@@ -196,6 +196,7 @@ V3.play=async function(run,tool){
  const riffle=(P,o,i,u)=>{let n=P.g.length,m=io(seg(u,0,.1))*(1-io(seg(u,.9,1))),x=P.q.x-1.4*m,z=P.q.z,y=.02+i*.022*(1+m)+m*.4,a=0,w=P.q.w*(1+.5*m);
   for(const [b,c,e] of [[.1,.2,.4],[.4,.5,.7],[.7,.78,.9]]){let sp=io(seg(u,b,c)),d=io(seg(u,c+(e-c)*.72*i/n,c+(e-c)*(.28+.72*i/n))),s=i%2?1:-1,k=sp*(1-d);x+=s*w*.62*k;a+=s*-.2*k;y+=Math.sin(d*Math.PI)*.34*(u>c&&u<e?1:0)+k*.04}
   lie(o,x,y,z,a,1);o.scale.setScalar(1+.5*m)};
+ const SHS=[[0,'shLift'],[.46,'shSplit'],[.72,'shBend'],[1,'shRiffle'],[1.66,'shPush'],[1.84,'shFall'],[2.24,'shTwist']];
  // 自分の山札：画面の前で、反らせて噛み合わせ、アーチにして落とし、ひねって揃える
  const shuffleMe=t=>{let u=t-T0,q=pile.me,on=u>0&&t<TS+.55;deck.m.visible=on;PL[1].g.forEach(o=>o.visible=!on);if(!on)return;
   let L=deck.L,H=deck.th*1.14,n=deck.n,h2=n/2,k=io(seg(u,0,.5)),bk=io(seg(t,TS-.25,TS+.5)),S0=q.h/L,m=k*(1-bk);
@@ -211,8 +212,8 @@ V3.play=async function(run,tool){
  let nH=hand.length,cols=nH>3?Math.ceil(nH/2):nH,cw=Math.min(.74,1.95/Math.max(1,cols)),fq=new T.Quaternion().setFromEuler(new T.Euler(-.3,0,0));
  const slot=i=>{let two=nH>3,r=two&&i>=cols?1:0,c=r?i-cols:i,m=r?nH-cols:cols;return new T.Vector3((c-(m-1)/2)*cw*1.08,1.72+(two?(r?-.60:.60)*cw*1.5*1.06:0),5.15+(two?(r?.16:-.16):0))};
  return new Promise(res=>{let fin=false,done=()=>{if(!fin){fin=true;res(!run.done)}};
-  play(host,s,cam,(t,dt)=>{
-   if(run.done){done();return false}if(t>.02)once('cv',()=>introCover(false));
+  let tEnd=0;play(host,s,cam,(t,dt)=>{
+   tEnd=t;if(run.done){done();return false}if(t>.02)once('cv',()=>introCover(false));
    let v=cm(t),a=v[7],ve=tilt?io(seg(t,TS,TF-.05)):0;cam.position.set(v[0],v[1],v[2]);cam.up.set(0,1-a,-a).normalize();cam.fov=v[6]*(tilt?1+(wide-1)*(1-ve):a>=1?1:1+(wide-1)*(1-a));if(ve){let fh=innerHeight+(bh-innerHeight)*ve;cam.aspect=innerWidth/fh;cam.setViewOffset(innerWidth,fh,off[0]*ve,off[1]*ve,innerWidth,innerHeight)}cam.updateProjectionMatrix();bend.value=ve;dome.rotation.x=-F.phi*ve;cam.lookAt(look.set(v[3],v[4],v[5]));
    veil.style.opacity=1-seg(t,.05,.55);lab.style.opacity=seg(t,3.0,3.3)*(1-seg(t,4.15,4.4));
    W.live(t,dt,ve);water.uniforms.t.value=t;let end=seg(t,TS,TF-.05);sheen.opacity=1-end*(tilt?.75:1);if(tilt)gold.envMapIntensity=1.6-.85*ve;plain.value=io(seg(t,TS,TF-.05));
@@ -226,9 +227,9 @@ V3.play=async function(run,tool){
     E.set(-Math.PI/2*(1-k),(1-k)*Math.PI+st.y*k+Math.sin(t*1.5+i*2)*.07*k,Math.sin(t*1.1+i)*.02*k,'YXZ');q1.setFromEuler(E);if(k<1){/* 伏せた状態から、ひねりながら起きる */q2.setFromEuler(new T.Euler(-Math.PI/2,Math.PI,0,'XYZ'));q1.copy(q2).slerp(new T.Quaternion().setFromEuler(new T.Euler(0,st.y,0)),k)}
     if(dn>0)q1.slerp(flat,dn);o.quaternion.copy(q1);o.position.set(x,y,z);o.scale.setScalar(1+(st.s-1)*k*(1-dn));shade(o,.7);
     let l=land[i],b=t-(4.95+i*.13);l.b.position.set(x,4.4,z);l.b.rotation.y=Math.atan2(cam.position.x-x,cam.position.z-z);l.b.material.opacity=.55*seg(t,r0-.05,r0+.2)*(1-seg(t,r0+.35,r0+1.1));
-    if(b>-.05){once('l'+i,()=>sfx('summon'));l.m.material.opacity=Math.max(0,.9-b*1.7);l.m.scale.setScalar(1.6+Math.max(0,b)*6)}else l.m.material.opacity=0;if(t>r0)once('r'+i,()=>sfx('flip'))});
+    if(b>-.05){once('l'+i,()=>SE.play('land',{v:.4,pan:i?.25:-.25}));l.m.material.opacity=Math.max(0,.9-b*1.7);l.m.scale.setScalar(1.6+Math.max(0,b)*6)}else l.m.material.opacity=0;if(t>r0)once('r'+i,()=>SE.play('rise',{pan:i?-.3:.3}))});
    // 神殿の札が並ぶ
-   SH.forEach(h=>{let k=out(seg(t,h.t0,h.t0+.34));h.o.visible=k>0;lie(h.o,h.q.x,.02+(1-k)*1.6,h.q.z,0);shade(h.o,.5)});
+   SH.forEach((h,i)=>{let k=out(seg(t,h.t0,h.t0+.34));if(t>h.t0+.16)once('h'+i,()=>SE.play('place',{v:.3,pan:h.q.x*.12}));h.o.visible=k>0;lie(h.o,h.q.x,.02+(1-k)*1.6,h.q.z,0);shade(h.o,.5)});
    // 山札：切ってから配る
    PL.forEach((P,j)=>P.g.forEach((o,i)=>{if(!j&&t>4.95){riffle(P,o,i,seg(t,4.95,7.6));return}lie(o,P.q.x,.02+i*.022,P.q.z,0,1)}));shuffleMe(t);
    fly.forEach(f=>{let P=pile[f.me?'me':'foe'];
@@ -238,9 +239,13 @@ V3.play=async function(run,tool){
     q2.setFromAxisAngle(new T.Vector3(0,1,0),Math.PI*(1-k));q1.copy(fq).multiply(q2);q2.setFromAxisAngle(new T.Vector3(0,0,1),(f.n%2?1:-1)*1.1*(1-k)*(1-k));q1.multiply(q2);
     if(b>0){q2.setFromAxisAngle(W.up,f.q.a).multiply(flat);q1.slerp(q2,b)}
     f.o.quaternion.copy(q1);f.o.position.set(px+(f.q.x-px)*b,py+(y0-py)*b+Math.sin(b*Math.PI)*.25,pz+(f.q.z-pz)*b);f.o.scale.setScalar(sc+(1-sc)*b);if(b>.6)shade(f.o,.4);else f.o.userData.sd.visible=false});
-   [.05,.5,1.02,1.2,1.38,1.56,2.02].forEach((q,i)=>{if(t>T0+q)once('s'+i,()=>sfx('flip'))});if(t>TR)once('d',()=>sfx('flip'));if(t>TR+.2)once('d2',()=>sfx('flip'));
+   // シャッフルの音：shuffleMe の動き（u=t-T0）の区切りごとに、その動きに合わせて作った音を鳴らす。中のカード1枚ずつの音は tools/sfx/game.py で同じ式から置いてある
+   for(const [q,k] of SHS)if(t>=T0+q)once(k,()=>SE.play(k,{late:t-T0-q}));
+   if(t>T0-.5)once('dk',()=>SE.duck(.4,.6));if(t>TR+.9)once('du',()=>SE.duck(1,.9));
+   // 手札：1枚開くたびに少しずつ高く、置き場所の向きから。最後は手元へ順に置く
+   fly.forEach(f=>{if(!f.me)return;if(t>=f.t0)once('o'+f.n,()=>SE.play('flip',{v:1,pan:slot(f.n).x*.5,rate:.94+f.n*.045}));let q=TS+.50+f.n*.04;if(t>=q)once('p'+f.n,()=>SE.play('place',{v:.38,pan:(f.n/Math.max(1,nH-1)-.5)*.8}))});
    if(t>=TF){let A=document.querySelector('.arena.duel');once('x',()=>{A&&A.classList.remove('intro');if(tool.sign)tool.sign()});host.style.opacity=1-seg(t,TF+.05,TF+.45);if(t>=TF+.5){done();return false}}
-   return true},{dpr:1.5,end(){own.forEach(q=>q.dispose());deck.free();done();setTimeout(()=>{sweep();if(!document.querySelector('.arena.duel')||!V3.tilt())drop()},0)}});
+   return true},{dpr:1.5,end(){if(tEnd<TF)SE.stop();/* 途中で飛ばしたら、鳴っている音も止める */own.forEach(q=>q.dispose());deck.free();done();setTimeout(()=>{sweep();if(!document.querySelector('.arena.duel')||!V3.tilt())drop()},0)}});
   if(run.done)done()})};
 // 演出に入らず終わったときも、会場をメモリから下ろす
 // 開幕演出の途中でホームへ戻ったときは、演出の後始末で対戦画面が描き直されないように止める
@@ -333,13 +338,13 @@ V3.strike=o=>cutScene(G=>{let a=G.U.get(o.node),b=o.unit?G.U.get(o.tgt):null;if(
    if(!(S2&&hit2)){G.pose(a,x,y,z,pit,yaw,Math.sin(t*9)*.012*wd);hl.quaternion.copy(a.o.quaternion);hl.position.copy(a.o.position);hl.position.y-=.03}hl.material.opacity=.95*up*(1-seg(t,t3+.1,t3+.5))*(S2&&hit2?0:1);
    if(ha){ha.rotation.x=-Math.PI/2;ha.position.set(B.x,.05,B.z);ha.material.opacity=.9*seg(t,.3,.5)}
    if(t>=t2&&!this.s1){this.s1=1;sfx('attack')}
-   if(t>=t3&&!hit){hit=1;sfx('hit');navigator.vibrate?.(o.ko?[30,30,50]:25);sk.fire(B.x,.35,B.z+d*B.h*.3,-d,o.ko?1.35:1);if(S)burst(S,b,-d)}
+   if(t>=t3&&!hit){hit=1;sfx(o.unit&&!o.dmg?'guard':'hit');if(S)sfx('break');navigator.vibrate?.(o.ko?[30,30,50]:25);sk.fire(B.x,.35,B.z+d*B.h*.3,-d,o.ko?1.35:1);if(S)burst(S,b,-d)}
    let h=t-t3;fl.position.set(B.x,.4,B.z+d*B.h*.25);fw.position.copy(fl.position);fl.scale.setScalar(2.2+h*7);fw.scale.setScalar(1.4+h*5);fl.material.opacity=h>0?Math.max(0,1-h*2.6):0;fw.material.opacity=h>0?Math.max(0,1-h*5):0;
    rg.position.set(B.x,.014,B.z);rg.scale.setScalar(1.2+Math.max(0,h)*7);rg.material.opacity=h>0?Math.max(0,.9-h*1.7):0;sk.run(dt*(o.ko&&h>.08&&h<.6?.45:1),Math.max(0,1-h*1.1));
    // 受ける札：押されて跳ね上がり、沈んで戻る（倒れるなら砕ける）
    if(b){if(S&&hit)fly(S,dt);else{let q=h>0?Math.sin(Math.PI*Math.min(1,h/.46)):0,q2=h>0?out(Math.min(1,h/.1))*(1-io(seg(h,.12,.55))):0;G.pose(b,B.x,.02+q*.42,B.z-d*q2*.35,-d*.62*q2,0,q2*.08*sg)}
     if(dm){let o1=h>0?1-seg(h,.75,1):0;dm.at(B.x,.85+Math.min(.5,Math.max(0,h)*1.6),B.z-.1,o1,h>0?mix(1.7,1,out(seg(h,0,.16))):1)}}
-   if(o.cd){let g=t-cdT;if(g>=0&&!hit2){hit2=1;sfx('hit');sk2.fire(x,y+.1,z,d,.7);if(S2)burst(S2,a,d)}sk2.run(dt,Math.max(0,1-g*1.5));if(S2&&hit2)fly(S2,dt);cdt.at(S2?ex:x,(S2?.6:y)+.75,z,g>0?1-seg(g,.6,.8):0,g>0?mix(1.5,1,out(seg(g,0,.14))):1)}
+   if(o.cd){let g=t-cdT;if(g>=0&&!hit2){hit2=1;sfx('hit',.8);if(S2)sfx('break');sk2.fire(x,y+.1,z,d,.7);if(S2)burst(S2,a,d)}sk2.run(dt,Math.max(0,1-g*1.5));if(S2&&hit2)fly(S2,dt);cdt.at(S2?ex:x,(S2?.6:y)+.75,z,g>0?1-seg(g,.6,.8):0,g>0?mix(1.5,1,out(seg(g,0,.14))):1)}
    if(kt){let tk=t-(S?t3:cdT)-.12;kt.at(S?B.x:ex,.1,S?B.z+(o.mine?.5:.8):ez+.6,tk>0?1-seg(tk,1.05,1.25):0,tk>0?mix(2.1,1,out(seg(tk,0,.18))):1)}
   }}});
 // しもべの登場：低いカメラの前に札が立ち、卓へ叩きつけられる
@@ -347,8 +352,8 @@ V3.summon=(el,o={})=>cutScene(G=>{let a=G.U.get(el);if(!a)return null;let A=a.q,
  let bm=[];for(let i=0;i<9;i++){let m=G.add(new G.T.Mesh(new G.T.PlaneGeometry(.10,1.5),new G.T.MeshBasicMaterial({map:K.ray(),color:o.col,transparent:true,opacity:0,blending:G.T.AdditiveBlending,depthWrite:false,fog:false,toneMapped:false,side:G.T.DoubleSide})));let an=i/9*Math.PI*2+K.rnd(-.2,.2);m.rotation.set(-Math.PI/2,0,an);bm.push({m,an})}
  a.o.visible=false;
  return {D,done:o.done,pace:[[.46,.60],[.86,.34],[1.02,1],[1.36,.38],[9,.70]],tin:.34,tout:.42,cam:t=>{let k=seg(t,0,D),q=io(seg(t,t2,t3+.1));return {p:[A.x+sg*(1.25-.5*k),1.75-.15*q,A.z+4.0-.45*q],l:[A.x+sg*.1,1.25-1.0*q,A.z],f:54}},
-  act(t,dt){let k=out(seg(t,.06,t1+.16)),dn=Math.pow(seg(t,t2,t3),2.4);a.o.visible=a.o.userData.sd.visible=k>0;if(k>0){let yaw=(1-k)*-2.6+Math.sin((t-t1)*2.2)*.10*(1-dn),y=mix(A.h*.5+.5+(1-k)*1.1,.02,dn);G.pose(a,A.x,y,mix(z0,A.z,dn),(Math.PI/2-.06)*(1-dn),yaw*(1-dn),0);if(!hit)a.o.userData.sd.material.opacity=.5}
-   if(t>=t3&&!hit){hit=1;sfx('hit');navigator.vibrate?.(20);sk.fire(A.x,.08,A.z,0,.95)}
+  act(t,dt){if(t>.06&&!this.s0){this.s0=1;sfx('rise',.7)}let k=out(seg(t,.06,t1+.16)),dn=Math.pow(seg(t,t2,t3),2.4);a.o.visible=a.o.userData.sd.visible=k>0;if(k>0){let yaw=(1-k)*-2.6+Math.sin((t-t1)*2.2)*.10*(1-dn),y=mix(A.h*.5+.5+(1-k)*1.1,.02,dn);G.pose(a,A.x,y,mix(z0,A.z,dn),(Math.PI/2-.06)*(1-dn),yaw*(1-dn),0);if(!hit)a.o.userData.sd.material.opacity=.5}
+   if(t>=t3&&!hit){hit=1;sfx('land');navigator.vibrate?.(20);sk.fire(A.x,.08,A.z,0,.95)}
    let h=t-t3;hl.rotation.x=-Math.PI/2;hl.position.set(A.x,.012,A.z);hl.material.opacity=h>0?Math.max(0,1.1-h*1.7):0;fl.position.set(A.x,.2,A.z);fl.scale.setScalar(2.4+h*6);fl.material.opacity=h>0?Math.max(0,.5-h*3):0;
    [r1,r2].forEach((r,i)=>{let g=h-i*.09;r.position.set(A.x,.014,A.z);r.scale.setScalar(1.3+Math.max(0,g)*(5.5-i));r.material.opacity=g>0?Math.max(0,.9-g*1.9):0});
    bm.forEach(q=>{let e=h>0?out(seg(h,0,.28)):0;q.m.position.set(A.x-Math.sin(q.an)*(A.w*.6+e*.7),.03,A.z-Math.cos(q.an)*(A.h*.55+e*.7));q.m.scale.set(1,.5+e*.8,1);q.m.material.opacity=h>0?Math.max(0,1-h*2.2):0});sk.run(dt,Math.max(0,1-h*1.4))}}});
@@ -364,19 +369,19 @@ V3.cast=async o=>{if(!canCut())return false;let face=null;if(o.img){let t=await 
    if(q.kind!=='dmg'){q.pl=G.add(new T.Mesh(new T.PlaneGeometry(q.u.q.w*1.5,4.2),new T.MeshBasicMaterial({map:K.ray(),color:k,transparent:true,opacity:0,blending:T.AdditiveBlending,depthWrite:false,fog:false,toneMapped:false,side:T.DoubleSide})));q.pl.scale.y=-1}});
   let sg=n&&mx>.4?-1:1,p1={p:[C[0]+.75,C[1]+.25,C[2]+(face?4.1:4.5)],l:[C[0],C[1]-.35,C[2]]},p2=n?{p:[mx*.8+sg*.55,2.5+sp*.35,mz+3.8+sp*.8],l:[mx,.25,mz]}:p1;
   return {D,done:()=>hits.forEach(q=>{let e=q.ko&&document.getElementById(q.el.id);if(e)e.style.visibility='hidden'}),pace:n?[[.42,.60],[.70,.30],[.86,.75],[1.12,.60],[1.98,.50],[9,.75]]:[[.42,.60],[.70,.30],[.86,.75],[9,.50]],tin:.36,cam:t=>{let k=n?io(seg(t,t1+.02,t2+.04)):0,d=seg(t,0,D);return {p:p1.p.map((v,i)=>mix(v,p2.p[i],k)-(i===0?.7*d:0)),l:p1.l.map((v,i)=>mix(v,p2.l[i],k)),f:54}},
-   act(t,dt){let e=out(seg(t,.04,.42)),br=seg(t,t1-.16,t1+.06),x,y,z;
+   act(t,dt){if(t>.04&&!this.s0){this.s0=1;sfx('flip')}if(t>.46&&!this.s1){this.s1=1;sfx('gather')}let e=out(seg(t,.04,.42)),br=seg(t,t1-.16,t1+.06),x,y,z;
     if(face){c.o.visible=e>0&&br<1;x=C[0];y=C[1]-(1-e)*1.2+Math.sin(t*3)*.03;z=C[2];G.pose(c,x,y,z,Math.PI/2-.05,(1-e)*-2.9+Math.sin(t*2.4)*.07,0);c.o.scale.setScalar((.55+.45*e)*(1+.18*br));c.o.userData.sd.visible=false}
     else{let dn=io(seg(t,t2+.02,t2+.5)),u=e*(1-dn);x=mix(h.q.x,C[0],u);y=mix(.02,C[1],u);z=mix(h.q.z,C[2],u);G.pose(h,x,y,z,(Math.PI/2-.12)*u,Math.sin(t*2.4)*.08*u,0)}
     hl.quaternion.copy(c.o.quaternion);hl.position.set(x,y,z-.04);hl.scale.setScalar(face?1+.18*br:1);hl.material.opacity=(.35+.65*seg(t,.3,t1))*(face?1-seg(t,t1,t1+.1):1-seg(t,t1+.1,t1+.5));
     // 光が集まって、弾ける
     g0.step(q=>{q.a+=dt*2.2*q.v;let r=q.r*(1-.92*seg(t,.15,t1));q.x=C[0]+Math.cos(q.a)*r;q.y=C[1]+q.y0*(1-.8*seg(t,.15,t1));q.z=C[2]+Math.sin(q.a)*r*.5+.1});g0.material.opacity=seg(t,.1,.3)*(1-seg(t,t1,t1+.12));
     let b=t-t1;core.position.set(C[0],C[1],C[2]+.15);wht.position.copy(core.position);core.scale.setScalar(2.6+Math.max(0,b)*9);wht.scale.setScalar(1.6+Math.max(0,b)*6);core.material.opacity=b>0?Math.max(0,1-b*3.4):.5*br;wht.material.opacity=b>0?Math.max(0,1-b*5.5):.8*br;
-    if(b>0&&!fired){fired=1;sfx('attack');sk.fire(C[0],C[1],C[2],0,1)}sk.run(dt,Math.max(0,1-b*1.4));rg.position.set(C[0],.014,C[2]);rg.scale.setScalar(1.4+Math.max(0,b)*6);rg.material.opacity=b>0?Math.max(0,.8-b*1.8):0;
+    if(b>0&&!fired){fired=1;sfx('cast');sk.fire(C[0],C[1],C[2],0,1)}sk.run(dt,Math.max(0,1-b*1.4));rg.position.set(C[0],.014,C[2]);rg.scale.setScalar(1.4+Math.max(0,b)*6);rg.material.opacity=b>0?Math.max(0,.8-b*1.8):0;
     nm.at(C[0],C[1]-hh*.5-.28,C[2]+.1,seg(t,.2,.36)*(1-seg(t,t1+.12,t1+.3)));
     // 対象へ飛んで、当たる
     hits.forEach((q,i)=>{let a=t1+q.dl,z1=t2+q.dl,B=q.u.q,at=s=>{let k=Math.pow(Math.max(0,Math.min(1,(s-a)/(z1-a))),1.5);return [mix(C[0],B.x,k),mix(C[1],.25,k)+Math.sin(k*Math.PI)*.9,mix(C[2],B.z,k)]},live=t>a&&t<z1;
      q.ball.position.set(...at(t));q.ball.material.opacity=live?1:0;q.tail.forEach((g,j)=>{g.position.set(...at(t-.022*(j+1)));g.material.opacity=live?.7-.12*j:0});
-     let g=t-z1;if(g>=0&&!q.hit){q.hit=1;if(!landed||q.kind==='dmg'){landed=1;sfx(q.kind==='dmg'||q.kind==='down'?'hit':'summon')}q.sk.fire(B.x,.2,B.z,0,q.kind==='dmg'?1:.75);if(q.S){let S=q.S;q.u.o.visible=q.u.o.userData.sd.visible=false;S.t=0;S.L.forEach(w=>{w.o.visible=true;w.o.position.copy(w.l).applyQuaternion(q.u.o.quaternion).add(q.u.o.position);w.o.quaternion.copy(q.u.o.quaternion);w.v=new T.Vector3(w.l.x*2.2+K.rnd(-.7,.7),K.rnd(1.2,3.6),-w.l.y*2.2+K.rnd(-.6,.6));w.w=new T.Vector3(K.rnd(-6,6),K.rnd(-6,6),K.rnd(-5,5))})}}
+     let g=t-z1;if(g>=0&&!q.hit){q.hit=1;if(!landed||q.kind==='dmg'){landed=1;sfx(q.kind==='dmg'||q.kind==='gone'?'hit':q.kind==='down'||q.kind==='bind'?'guard':'bless');if(q.S)sfx('break')}q.sk.fire(B.x,.2,B.z,0,q.kind==='dmg'?1:.75);if(q.S){let S=q.S;q.u.o.visible=q.u.o.userData.sd.visible=false;S.t=0;S.L.forEach(w=>{w.o.visible=true;w.o.position.copy(w.l).applyQuaternion(q.u.o.quaternion).add(q.u.o.position);w.o.quaternion.copy(q.u.o.quaternion);w.v=new T.Vector3(w.l.x*2.2+K.rnd(-.7,.7),K.rnd(1.2,3.6),-w.l.y*2.2+K.rnd(-.6,.6));w.w=new T.Vector3(K.rnd(-6,6),K.rnd(-6,6),K.rnd(-5,5))})}}
      q.sk.run(dt,g>0?Math.max(0,1-g*1.3):0);q.fl.position.set(B.x,.35,B.z);q.fl.scale.setScalar(2+Math.max(0,g)*6);q.fl.material.opacity=g>0?Math.max(0,.9-g*2.8):0;q.rg.position.set(B.x,.014,B.z);q.rg.scale.setScalar(1.3+Math.max(0,g)*5);q.rg.material.opacity=g>0?Math.max(0,.9-g*1.6):0;
      if(q.pl){q.pl.position.set(B.x,2,B.z);q.pl.material.opacity=g>0?.75*out(seg(g,0,.12))*(1-seg(g,.25,.75)):0}
      if(q.S&&q.hit){let S=q.S;S.t+=dt;let k=dt*(S.t<.1?1:S.t<.5?.25:.9);S.L.forEach(w=>{w.v.y-=5.5*k;w.o.position.addScaledVector(w.v,k);w.o.rotation.x+=w.w.x*k;w.o.rotation.y+=w.w.y*k;w.o.rotation.z+=w.w.z*k});S.m.opacity=1-seg(S.t,.5,.85)}
@@ -396,12 +401,12 @@ V3.finale=async o=>{document.querySelectorAll('.finalbanner').forEach(x=>x.remov
    act(t,dt){if(a){let up=io(seg(t,.16,.62)),wd=io(seg(t,.55,t2)),go=Math.pow(seg(t,t2,t3),2.2),bk=io(seg(t,t3+.12,t3+.55)),x=mix(A.x,B.x,go),z=mix(A.z+d*.4*wd,B.z+d*(B.h*.42+A.h*.3),go);x=mix(x,A.x,bk);z=mix(z,A.z,bk);G.pose(a,x,mix(.02+.55*up+.18*wd*(1-go)-.22*go,.02,bk),z,(a.foe?.75*wd*(1-go)+.3*go:.5*wd*(1-go)-.34*go)*(1-bk),0,0);ha.quaternion.copy(a.o.quaternion);ha.position.copy(a.o.position);ha.position.y-=.03;ha.material.opacity=.95*up*(1-seg(t,t3+.1,t3+.4))}
     if(t>=t2&&a&&!this.s){this.s=1;sfx('attack')}
     if(t>=t3&&!hit){hit=1;sfx('hit');navigator.vibrate?.(40);sk.fire(B.x,.35,B.z+d*B.h*.3,-d,1.3)}
-    let h=t-t3,c=io(seg(t,t3+.15,tx)),e=t-tx;sk.run(dt*(h<.7?.35:1),Math.max(0,1-h*.9));
+    let h=t-t3,c=io(seg(t,t3+.15,tx)),e=t-tx;if(e>-1.0&&!this.s3){this.s3=1;sfx('charge')}sk.run(dt*(h<.7?.35:1),Math.max(0,1-h*.9));
     // 倒れる主神：ゆっくり浮き上がり、ひびから光が漏れる
     if(!ex){let j=h>0?Math.sin(Math.PI*Math.min(1,h/.4))*.35:0;G.pose(b,B.x,.02+j+(B.h*.5+.12)*c,B.z,1.15*c-d*.4*j,Math.sin(t*2)*.05*c,Math.sin(t*31)*.006*c)}
     cr.position.copy(b.o.position);cr.quaternion.copy(b.o.quaternion);cr.translateZ(.02);cr.material.opacity=e<0?Math.min(1,c*1.25):0;hb.position.copy(b.o.position);hb.quaternion.copy(b.o.quaternion);hb.translateZ(-.04);hb.scale.setScalar(1+.25*c);hb.material.opacity=e<0?c:0;
     bm.forEach((q,i)=>{q.m.position.copy(b.o.position);q.m.position.z-=.05;q.m.rotation.z=q.a+q.v*t;q.m.scale.set(.5+c,(.2+.8*c)*(e>0?1+e*.8:1),1);q.m.material.opacity=e<0?.75*seg(c,.12+i*.06,.4+i*.06):Math.max(0,.9-e*.9)});
-    if(e>=0&&!ex){ex=1;sfx('shrine');sfx('awaken');navigator.vibrate?.([60,40,120]);b.o.visible=b.o.userData.sd.visible=false;S.L.forEach(w=>{w.o.visible=true;w.o.position.copy(w.l).applyQuaternion(b.o.quaternion).add(b.o.position);w.o.quaternion.copy(b.o.quaternion);let v=w.l.clone().applyQuaternion(b.o.quaternion);w.v=new T.Vector3(v.x*3+K.rnd(-1.4,1.4),v.y*2.4+K.rnd(.6,3.6),v.z*2+K.rnd(-1,2.6));w.w=new T.Vector3(K.rnd(-6,6),K.rnd(-6,6),K.rnd(-5,5))});sk2.fire(B.x,1.2,B.z,0,1.9)}
+    if(e>=0&&!ex){ex=1;sfx('break');sfx('awaken');navigator.vibrate?.([60,40,120]);b.o.visible=b.o.userData.sd.visible=false;S.L.forEach(w=>{w.o.visible=true;w.o.position.copy(w.l).applyQuaternion(b.o.quaternion).add(b.o.position);w.o.quaternion.copy(b.o.quaternion);let v=w.l.clone().applyQuaternion(b.o.quaternion);w.v=new T.Vector3(v.x*3+K.rnd(-1.4,1.4),v.y*2.4+K.rnd(.6,3.6),v.z*2+K.rnd(-1,2.6));w.w=new T.Vector3(K.rnd(-6,6),K.rnd(-6,6),K.rnd(-5,5))});sk2.fire(B.x,1.2,B.z,0,1.9)}
     if(ex){let k=dt*(e<.12?1:e<.8?.2:.7);S.L.forEach(w=>{w.v.y-=2.6*k;w.o.position.addScaledVector(w.v,k);w.o.rotation.x+=w.w.x*k;w.o.rotation.y+=w.w.y*k;w.o.rotation.z+=w.w.z*k});S.m.opacity=1-seg(e,.9,1.4)}sk2.run(dt*(e<.8?.35:.8),Math.max(0,1-e*.6));
     let hh=e<0?h:e,big=e<0?1:2.2;fl.position.set(B.x,e<0?.4:1.2,B.z+.2);fw.position.copy(fl.position);fl.scale.setScalar((2.2+Math.max(0,hh)*7)*big);fw.scale.setScalar((1.4+Math.max(0,hh)*5)*big);fl.material.opacity=hh>0?Math.max(0,1-hh*(e<0?2.6:.9)):0;fw.material.opacity=hh>0?Math.max(0,1-hh*(e<0?5:1.6)):0;
     R3.forEach((r,i)=>{let q=e-i*.13;r.position.set(B.x,.014+i*.002,B.z);r.scale.setScalar(1.5+Math.max(0,q)*9);r.material.opacity=q>0?Math.max(0,1-q*1.0):0});pil.position.set(B.x,6,B.z-.1);pil.scale.set(.6+out(seg(e,0,.5))*3.4,1,1);pil.material.opacity=e>0?.9*(1-seg(e,.7,1.5)):0;
