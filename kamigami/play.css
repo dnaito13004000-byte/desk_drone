@@ -59,7 +59,7 @@ body.pz .autobtn,body.pz .surr,body.pz .arena.duel>.opp .ohand{display:none!impo
 /* 戦いの記録 */
 .rec{display:grid;grid-template-columns:auto 1fr;gap:10px 14px;align-items:center;width:min(100%,340px);padding:12px 14px;border-radius:12px;background:#0d0b24e6;border:1px solid #d9b45a88;text-align:left}
 .rec-rank{display:grid;justify-items:center;width:74px}.rec small{font-size:11px;color:#cdbf9b}
-.rec-rank b{font:400 58px/1 "Yuji Syuku","Shippori Mincho B1",serif;color:#b9c4e6;animation:rankIn .5s .3s both}.rec-rank.rS b{color:#ffd76a;text-shadow:0 0 18px #ffb300}.rec-rank.rA b{color:#ff9d7a}
+.rec-rank b{font:800 58px/1 "Shippori Mincho B1",serif;color:#b9c4e6;animation:rankIn .5s .3s both}.rec-rank.rS b{color:#ffd76a;text-shadow:0 0 18px #ffb300}.rec-rank.rA b{color:#ff9d7a}
 @keyframes rankIn{from{opacity:0;transform:scale(1.7)}}
 .rec-mvp{display:flex;align-items:center;gap:10px;min-width:0}.rec-mvp:first-child{grid-column:1/-1}.rec-mvp>.gc,.rec-mvp>.uc,.rec-mvp>:first-child{flex:none;width:52px}
 .rec-mvp p{margin:0;min-width:0}.rec-mvp b,.rec-mvp span{display:block;line-height:1.35}.rec-mvp p b{font-size:15px}.rec-mvp p span{font-size:12px;color:#ffe3a6}

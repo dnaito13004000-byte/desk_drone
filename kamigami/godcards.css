@@ -129,7 +129,7 @@ html{-webkit-text-size-adjust:100%;text-size-adjust:100%}
 .intro-fly{z-index:56;transform-origin:50% 50%}
 .intro-pillar{position:absolute;top:0;bottom:0;z-index:56;pointer-events:none;background:linear-gradient(90deg,transparent,#fff6c8aa 30%,#ffffff 50%,#fff6c8aa 70%,transparent);mix-blend-mode:screen;filter:blur(2px)}
 .intro-sign{position:absolute;left:0;right:0;top:50%;translate:0 -50%;display:grid;justify-items:center;gap:6px;padding:16px 0;background:linear-gradient(90deg,transparent,#0b0f26e6 20%,#0b0f26e6 80%,transparent);border-block:1.5px solid #e8c06099}
-.intro-sign b{font:400 clamp(44px,13vw,64px)/1 "Yuji Syuku","Shippori Mincho B1",serif;background:linear-gradient(180deg,#fff6cf,#f2cf72 45%,#b07a22 62%,#ffe6a0);-webkit-background-clip:text;background-clip:text;color:transparent;filter:drop-shadow(0 2px 0 #3a2506)}
+.intro-sign b{font:800 clamp(44px,13vw,64px)/1 "Shippori Mincho B1",serif;background:linear-gradient(180deg,#fff6cf,#f2cf72 45%,#b07a22 62%,#ffe6a0);-webkit-background-clip:text;background-clip:text;color:transparent;filter:drop-shadow(0 2px 0 #3a2506)}
 .intro-sign span{font:700 15px "Shippori Mincho B1",serif;color:#f2e6c4}
 .arena.duel.intro .detail:not(.intro-show){opacity:0}
 .intro-vs{gap:2svh}.iv-mark{margin:1svh 0}

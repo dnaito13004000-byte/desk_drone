@@ -10,7 +10,7 @@ V3.fetch=()=>{if(V3.ok())['a.webp','b.webp','c.webp','sky.webp','geo.bin'].forEa
 async function data(){let r=await fetch(D+'geo.bin'+Q),b=await new Response(r.body.pipeThrough(new DecompressionStream('gzip'))).arrayBuffer(),n=new Uint32Array(b,0,1)[0],h=JSON.parse(new TextDecoder().decode(new Uint8Array(b,4,n))),o=4+n;return {h,b,o}}
 // 対戦の直前：会場を組み立て、画像を描画装置へ渡しておく（演出の頭で引っかからないように）
 V3.prep=()=>{if(!V3.ok())return Promise.resolve(false);if(set)return Promise.resolve(true);return ready||(ready=(async()=>{
- await G3.load();K=G3.kit();if(!K.T)return false;let T=K.T,R=K.renderer();K=G3.kit();
+ await G3.load();K=G3.kit();if(!K.T)return false;let T=K.T,R=K.renderer();K=G3.kit();K.TXA=await K.texReady('art/fx/aura-w.webp?v=1');
  let L=(f,srgb=true)=>new Promise((y,n)=>new T.TextureLoader().load(f,t=>{if(srgb)t.colorSpace=T.SRGBColorSpace;y(t)},undefined,n));
  let [g,a,b,c,sky,top]=await Promise.all([geo||data(),L(D+'a.webp'+Q),L(D+'b.webp'+Q),L(D+'c.webp'+Q),L(D+'sky.webp'+Q),L('art/battle-bg.jpg')]);geo=g;
  [a,b,c].forEach(t=>{t.anisotropy=8});top.anisotropy=8;let tx={a,b,c,sky,top};
@@ -131,7 +131,7 @@ function world(backT){const H=TH[vtype()]||TH['神秘'],th=!!H.key;const {T,rend
  // ---- カード：角の丸い、厚みのある札 ----
  const rr=(w,h,r)=>{let q=new T.Shape(),x=w/2,y=h/2;q.moveTo(-x+r,-y);q.lineTo(x-r,-y);q.absarc(x-r,-y+r,r,-Math.PI/2,0);q.lineTo(x,y-r);q.absarc(x-r,y-r,r,0,Math.PI/2);q.lineTo(-x+r,y);q.absarc(-x+r,y-r,r,Math.PI/2,Math.PI);q.lineTo(-x,-y+r);q.absarc(-x+r,-y+r,r,Math.PI,Math.PI*1.5);return q};
  const face=(w,h,flip)=>{let g=new T.ShapeGeometry(rr(w,h,w*.05),5),p=g.attributes.position,u=g.attributes.uv;for(let i=0;i<p.count;i++)u.setXY(i,(flip?-1:1)*p.getX(i)/w+.5,p.getY(i)/h+.5);return g};
- let edge=new T.MeshStandardMaterial({color:0xcfae6a,metalness:.7,roughness:.4,envMap:env,envMapIntensity:1.1,fog:false}),shadowT=canvasTex('v3sh',64,64,g=>{g.filter='blur(6px)';g.fillStyle='#000';g.fillRect(13,13,38,38)});
+ let edge=new T.MeshStandardMaterial({color:0xcfae6a,metalness:.7,roughness:.4,envMap:env,envMapIntensity:1.1,fog:false}),shadowT=canvasTex('v3sh',64,64,g=>{/* iPhoneは g.filter のぼかしが効かないので、薄い四角を重ねて影のにじみを作る */g.fillStyle='rgba(0,0,0,.16)';for(let i=0;i<14;i++){let q=6+i*1.1;g.beginPath();g.moveTo(32,q);g.arcTo(64-q,q,64-q,64-q,7);g.arcTo(64-q,64-q,q,64-q,7);g.arcTo(q,64-q,q,q,7);g.arcTo(q,q,64-q,q,7);g.closePath();g.fill()}});
  // つやと、見る角度で流れる虹の箔
  let plain={value:0};   // 1に近づくほど、2D盤面と同じ「絵そのまま」の色になる
  const skin=(map,foil)=>{let m=new T.MeshStandardMaterial({map,emissiveMap:map,emissive:0xffffff,emissiveIntensity:.42,metalness:.42,roughness:.27,envMap:env,envMapIntensity:1.25,fog:false});
@@ -286,11 +286,11 @@ async function cutScene(plan){
   let rt=canvasTex('v3ring',128,128,g=>{let r=g.createRadialGradient(64,64,30,64,64,63);r.addColorStop(0,'#fff0');r.addColorStop(.7,'#ffffff');r.addColorStop(1,'#fff0');g.fillStyle=r;g.fillRect(0,0,128,128)});
   const ring=col=>{let m=add(new T.Mesh(new T.PlaneGeometry(1,1),basic({map:rt,color:col,transparent:true,opacity:0,blending:T.AdditiveBlending,depthWrite:false,fog:false})));m.rotation.x=-Math.PI/2;return m},spr=(col,z,o=0)=>{let g=glow(col,z,o);g.material.fog=false;g.material.depthTest=false;g.renderOrder=6;return add(g)};
   // 札のふちの光（卓の上に敷く、にじんだ四角）
-  let ht=canvasTex('v3halo',128,128,g=>{g.filter='blur(9px)';g.strokeStyle='#fff';g.lineWidth=13;g.strokeRect(24,24,80,80)});
-  const halo=(col,w,h)=>{let m=add(new T.Mesh(new T.PlaneGeometry(w*1.6,h*1.6),basic({map:ht,color:col,transparent:true,opacity:0,blending:T.AdditiveBlending,depthWrite:false,fog:false})));return m};
+  let ht=K.TXA||K.soft();
+  const halo=(col,w,h)=>{let m=add(new T.Mesh(new T.PlaneGeometry(w*1.68,h*1.461),basic({map:ht,color:col,transparent:true,opacity:0,blending:T.AdditiveBlending,depthWrite:false,fog:false})));return m};
   const sparks=(col,n=60)=>{let q=points(n,col,.13,()=>({x:0,y:-9,z:0,vx:0,vy:0,vz:0}));q.material.fog=false;add(q);let on=false;q.fire=(x,y,z,dz,k=1)=>{on=true;q.userData.d.forEach(d=>{let a=Math.random()*6.283,r=K.rnd(.5,3.6)*k;d.x=x;d.y=y;d.z=z;d.vx=Math.cos(a)*r;d.vz=Math.sin(a)*r*.7+dz*1.6;d.vy=K.rnd(.4,4.2)*k})};q.run=(dt,o)=>{if(!on)return;q.step(d=>{d.x+=d.vx*dt;d.y+=d.vy*dt;d.z+=d.vz*dt;d.vy-=7*dt;if(d.y<.03){d.y=.03;d.vy*=-.3}});q.material.opacity=o};return q};
   let v=new T.Vector3();
-  const text=(cls,html)=>{let e=document.createElement('b');e.className='cutt '+cls;e.innerHTML=html;host.appendChild(e);return {at(x,y,z,o,sc=1){v.set(x,y,z).project(cam);e.style.transform='translate(-50%,-50%) translate('+Math.max(60,Math.min(innerWidth-60,(v.x+1)/2*innerWidth)).toFixed(1)+'px,'+((1-v.y)/2*innerHeight).toFixed(1)+'px) scale('+sc+')';e.style.opacity=o}}};
+  const text=(cls,html)=>{let e=document.createElement('b');e.className='cutt '+cls;e.innerHTML=html;e.dataset.t=e.textContent;host.appendChild(e);return {at(x,y,z,o,sc=1){v.set(x,y,z).project(cam);e.style.transform='translate(-50%,-50%) translate('+Math.max(60,Math.min(innerWidth-60,(v.x+1)/2*innerWidth)).toFixed(1)+'px,'+((1-v.y)/2*innerHeight).toFixed(1)+'px) scale('+sc+')';e.style.opacity=o}}};
   // 札を置く：pit=手前/奥への傾き、roll=ひねり
   let qa=new T.Quaternion(),qe=new T.Euler();const pose=(u,x,y,z,pit=0,yaw=0,roll=0)=>{qe.set(-Math.PI/2+pit,yaw,roll,'YXZ');u.o.quaternion.setFromEuler(qe);u.o.position.set(x,y,z);shade(u.o,.65)};
   const rest=u=>pose(u,u.q.x,.02,u.q.z);U.forEach(rest);

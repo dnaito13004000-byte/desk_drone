@@ -173,11 +173,7 @@ body:has(.arena.duel.v2){background:#04120f}
 /* ==== 2026-11-30 調整2：細身の操作列・主神を大きく・演出は主神カードに・補助メニューは左下の⚙ ==== */
 /* カード：外側の金枠と内側の余白はなし（カード本体の枠を使う）。状態があるときだけ縁を一段明るく */
 .arena.duel.v2 .unit:before{inset:0!important;border:0!important;box-shadow:none!important;border-radius:8px}
-.arena.duel.v2 .unit.ready:before{border:1.5px solid #ffe9a0cc!important;box-shadow:0 0 6px #ffd76a99!important}
-.arena.duel.v2 .unit.picked:before,.arena.duel.v2 .unit.v2picked:before{border:2px solid #fff3c4!important;box-shadow:0 0 10px #ffe08acc!important}
-.arena.duel.v2 .unit.target:before{border:1.5px solid #ffb08a!important;box-shadow:0 0 8px #ff9c7acc!important}
 .arena.duel.v2 .unit.is-hero:before{border-color:transparent}
-.arena.duel.v2 .unit.is-hero.ready:before{border-color:#ffe9a0cc!important}
 /* 状態バッジはカードの端：召喚酔いは左下（名前帯の直上）、招雷などは左上、シールドは右上 */
 .arena.duel.v2 .sickmark{left:3px!important;transform:none!important;bottom:calc(var(--w)*.48)!important}
 /* 主神が少し浮く（SR成立時） */

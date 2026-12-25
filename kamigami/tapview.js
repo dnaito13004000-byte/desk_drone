@@ -138,19 +138,14 @@ setInterval(()=>{let o=document.querySelector('.tapview');if(o&&(ending||!docume
 @keyframes tgtGlow{50%{box-shadow:0 0 0 6px #ffd76a55,0 10px 30px #000c}}
 .arena.duel.tgt-mode:not(.tgt-atk) .unit:not(.target):not(.picked),.arena.duel.tgt-atk .zone.foe .unit:not(.target),.arena.duel.tgt-atk .foe .unit:not(.target),.arena.duel.tgt-mode .shrine:not(.target){filter:brightness(.45) saturate(.6);transition:filter .25s}
 .arena.duel.tgt-mode .unit.target,.arena.duel.tgt-mode .shrine.target{filter:none;z-index:3}
-.arena.duel.tgt-mode .unit.target:before{border:3px solid #fff2a8!important;box-shadow:0 0 0 3px #ffd76a88,0 0 22px 6px #ffd76a!important;animation:tgtRing 1.1s ease-in-out infinite}
+/* カードの光は look.css（光の絵を敷く） */
 .arena.duel.tgt-mode .unit.target:after{content:'タップ';position:absolute;left:50%;bottom:-10px;transform:translateX(-50%);padding:1px 10px;border-radius:999px;background:#ffd76a;color:#2a1a00;font-size:11px;font-weight:800;z-index:4;pointer-events:none;white-space:nowrap}
 .arena.duel.tgt-mode .shrine.target .back{box-shadow:0 0 0 3px #ffd76a,0 0 18px #ffd76a!important}
-@keyframes tgtRing{50%{box-shadow:0 0 0 5px #ffd76aaa,0 0 30px 10px #ffd76a!important}}
 .arena.duel.atk-hint .unit.ready:after{content:'⚔ 攻撃できる';position:absolute;left:50%;bottom:-11px;transform:translateX(-50%);padding:1px 9px;border-radius:999px;background:linear-gradient(180deg,#ffe7a8,#e0a93c);color:#2a1a00;font-size:11px;font-weight:800;white-space:nowrap;z-index:4;pointer-events:none;box-shadow:0 2px 6px #000a}
-.arena.duel.atk-hint .unit.ready:before{border:2px solid #ffe7a8!important;box-shadow:0 0 12px 2px #ffd76acc!important}
 .arena.duel.atk-hint .unit.used,.arena.duel.atk-hint .unit.sick{filter:brightness(.62) saturate(.75);transition:filter .25s}
-.arena.duel.v2 .unit.fx-ready.is-hero:before,.arena.duel .unit.fx-ready.is-hero:before{border:2px solid #b9f0ff!important;box-shadow:0 0 0 2px #7fd8ff88,0 0 16px 4px #7fd8ffcc!important}
-.arena.duel .unit.fx-ready.is-hero,.arena.duel.atk-hint .unit.fx-ready.is-hero{filter:drop-shadow(0 0 8px #7fd8ff) drop-shadow(0 0 16px #b48cffaa);animation:fxReady 1.6s ease-in-out infinite}
 .side-tag{position:absolute;top:50%;transform:translateY(-50%);z-index:5;writing-mode:vertical-rl;text-orientation:upright;padding:8px 2px;border-radius:999px;font-size:11px;font-weight:800;letter-spacing:.12em;line-height:1;pointer-events:none;box-shadow:0 2px 8px #000b;white-space:nowrap}
 .side-tag.l{left:-12px;background:linear-gradient(180deg,#d6f6ff,#7fd8ff);color:#06243a;border:1px solid #fff}
 .side-tag.r{right:-12px;background:linear-gradient(180deg,#fff0c0,#e0a93c);color:#2a1a00;border:1px solid #fff6d8}
-@keyframes fxReady{50%{filter:drop-shadow(0 0 14px #b9f0ff) drop-shadow(0 0 28px #b48cff)}}
 @media (prefers-reduced-motion:reduce){.arena.duel .unit.fx-ready.is-hero{animation:none}.tgt-bar,.arena.duel.tgt-mode .unit.target:before{animation:none}}
 `;document.head.appendChild(st);
 })();
