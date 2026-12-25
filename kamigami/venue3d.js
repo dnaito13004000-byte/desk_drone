@@ -337,7 +337,7 @@ V3.strike=o=>cutScene(G=>{let a=G.U.get(o.node),b=o.unit?G.U.get(o.tgt):null;if(
    if(bk>0&&!(o.koMe&&hit2)){x=mix(x,A.x,bk);z=mix(z,A.z,bk);y=mix(y,.02,bk)+Math.sin(bk*Math.PI)*.5;pit*=1-bk;yaw*=1-bk}
    if(!(S2&&hit2)){G.pose(a,x,y,z,pit,yaw,Math.sin(t*9)*.012*wd);hl.quaternion.copy(a.o.quaternion);hl.position.copy(a.o.position);hl.position.y-=.03}hl.material.opacity=.95*up*(1-seg(t,t3+.1,t3+.5))*(S2&&hit2?0:1);
    if(ha){ha.rotation.x=-Math.PI/2;ha.position.set(B.x,.05,B.z);ha.material.opacity=.9*seg(t,.3,.5)}
-   if(t>=t2&&!this.s1){this.s1=1;SE.play('attack',{late:Math.max(0,.25-.30/(V3.spd||1))})}
+   if(t>=t2&&!this.s1){this.s1=1;SE.play(S?'dashK':'attack',{late:Math.max(0,.25-.30/(V3.spd||1))})}
    if(t>=t3&&!hit){hit=1;sfx(S?'ko':o.unit&&!o.dmg?'guard':'hit');/* 倒したときは「当たる＋砕ける」を1つにした音だけ */navigator.vibrate?.(o.ko?[30,30,50]:25);sk.fire(B.x,.35,B.z+d*B.h*.3,-d,o.ko?1.35:1);if(S)burst(S,b,-d)}
    let h=t-t3;fl.position.set(B.x,.4,B.z+d*B.h*.25);fw.position.copy(fl.position);fl.scale.setScalar(2.2+h*7);fw.scale.setScalar(1.4+h*5);fl.material.opacity=h>0?Math.max(0,1-h*2.6):0;fw.material.opacity=h>0?Math.max(0,1-h*5):0;
    rg.position.set(B.x,.014,B.z);rg.scale.setScalar(1.2+Math.max(0,h)*7);rg.material.opacity=h>0?Math.max(0,.9-h*1.7):0;sk.run(dt*(o.ko&&h>.08&&h<.6?.45:1),Math.max(0,1-h*1.1));

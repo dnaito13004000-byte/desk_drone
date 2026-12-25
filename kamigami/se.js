@@ -1,12 +1,12 @@
 // ==== 2026-12-24 効果音：sfx/se.mp3 の1本に全部の音が入っていて、[開始秒, 長さ] で切り出して鳴らす ====
 // 音源はすべてCC0（作り方と素材は tools/sfx/game.py、一覧は sfx/README.md）。音を足すときは game.py を回し、下の表と se.mp3 を差し替える
 (function(){
-const SPR={shLift:[0.28,0.53],shSplit:[0.8702,0.394],shBend:[1.3242,0.286],shRiffle:[1.6702,0.717],shPush:[2.4472,0.399],shFall:[2.906,0.693],shTwist:[3.6591,0.387],flip1:[4.1058,0.298],flip2:[4.4638,0.271],flip3:[4.7952,0.231],flip4:[5.0859,0.485],flip5:[5.6305,0.394],draw1:[6.0845,0.485],place1:[6.629,0.263],place2:[6.9522,0.265],land1:[7.2772,1.881],rise1:[9.2179,0.549],gather1:[9.8268,1.182],cast1:[11.0692,1.494],bless1:[12.6227,1.1],guard1:[13.7827,0.485],shrine1:[14.3273,1.517],charge1:[15.9043,1.154],evolve1:[17.1185,1.88],awaken1:[19.0587,3],press1:[22.1187,0.038],pick1:[22.2167,0.137],awakenP1:[22.4137,3],breakF1:[25.4737,1.325],summonUp1:[26.8591,2.06],summonHit1:[28.9791,1.614],dash1:[30.6531,0.922],hit1:[31.6351,0.602],hit2:[32.2966,0.66],hit3:[33.0166,0.719],hitS1:[33.7956,0.58],ko1:[34.4352,1.641]};
+const SPR={shLift:[0.28,0.53],shSplit:[0.8702,0.394],shBend:[1.3242,0.286],shRiffle:[1.6702,0.717],shPush:[2.4472,0.399],shFall:[2.906,0.693],shTwist:[3.6591,0.387],flip1:[4.1058,0.298],flip2:[4.4638,0.271],flip3:[4.7952,0.231],flip4:[5.0859,0.485],flip5:[5.6305,0.394],draw1:[6.0845,0.485],place1:[6.629,0.263],place2:[6.9522,0.265],land1:[7.2772,1.881],rise1:[9.2179,0.549],gather1:[9.8268,1.182],cast1:[11.0692,1.494],bless1:[12.6227,1.1],guard1:[13.7827,0.485],shrine1:[14.3273,1.517],charge1:[15.9043,1.154],evolve1:[17.1185,1.88],awaken1:[19.0587,3],press1:[22.1187,0.038],pick1:[22.2167,0.137],awakenP1:[22.4137,3],breakF1:[25.4737,1.325],summonUp1:[26.8591,2.06],summonHit1:[28.9791,1.604],dash1:[30.6434,1.009],hit1:[31.7119,0.823],hit2:[32.5953,0.809],hit3:[33.4644,0.811],hitS1:[34.3356,0.655],ko1:[35.0504,1.666],dashK1:[36.7762,0.913]};
 const V={};for(const k in SPR){let b=k.replace(/\d+$/,'');(V[b]=V[b]||[]).push(k)}
 // 昔の呼び名 → いまの音
 const AL={summon:'land',attack:'dash',break:'ko'};
 let raw=null,buf=null,off=0,loading=null,last={},live=new Set(),bus=null,seq={};
-const fetchRaw=()=>raw||(raw=fetch('sfx/se.mp3?v=4').then(r=>{if(!r.ok)throw 0;return r.arrayBuffer()}).catch(()=>{raw=null;return null}));
+const fetchRaw=()=>raw||(raw=fetch('sfx/se.mp3?v=5').then(r=>{if(!r.ok)throw 0;return r.arrayBuffer()}).catch(()=>{raw=null;return null}));
 // BGMは効果音が埋もれないよう少しだけ下げて混ぜる。シャッフル中はさらに下げる
 const BG=.42;
 // 音ごとの大きさ。よく鳴る小さい音はBGMに負けないよう持ち上げ、大きい音は控える

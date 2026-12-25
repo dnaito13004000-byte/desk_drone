@@ -60,8 +60,9 @@ out=[np.zeros((N(.05),2))];out[0][N(.02)]=.95;out.append(np.zeros((N(.25),2)));T
 def chosen():   # 効果音えらびで選ばれた音（god.py）：召喚B＝summonUp（浮いている間・終わりが着地）＋summonHit（着地）
     import god as G
     G.finish(G.smB());w=G.finish.w;up=G.finish(G.smB('up'),w)[:N(G.S0+.06)];z=N(.08);up[-z:]*=np.linspace(1,0,z)[:,None]
-    import battle as BT   # 攻撃と撃破（battle.py の B 重い打撃）：dash＝突っ込む、hit＝当たる（3種）、hitS＝反撃、ko＝当たって砕ける
-    return {'summonUp1':up,'summonHit1':G.finish(G.smB('hit'),w)[N(G.S0):],**BT.bank('B')}
+    import battle as BT   # 攻撃と撃破（battle.py）：dash＝突っ込む、hit＝当たる（3種）、hitS＝反撃、ko＝当たって砕ける
+    b=BT.bank('B');atk={**BT.bank('C'),'ko1':b['ko1'],'dashK1':b['dash1']}   # 選ばれた音：攻撃＝C、撃破＝B（dashK は撃破するときの突っ込む音）
+    return {'summonUp1':up,'summonHit1':G.finish(G.smB('hit'),w)[N(G.S0):],**atk}
 if __name__=='__main__':
     S['breakF1']=S.pop('break1');CH=chosen();[S.pop(k,None) for k in CH];S.update({k:(b,0) for k,b in CH.items()})
     F={}
