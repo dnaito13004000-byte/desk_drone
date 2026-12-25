@@ -289,7 +289,7 @@ function epUnlocked(ep){let i=EPISODES.indexOf(ep);return i<=0||!!epSave()[EPISO
 // 大ゴマは画面いっぱいに切り抜くので、端にセリフがある絵は寄せる側を決めておく
 const EP_FOCUS={ep12:'0% 50%',ep17:'100% 50%',ep18:'100% 50%'};
 // 絵を同じ名前で差し替えたら EP_VER を1つ上げる（端末に保存された古い絵を出さないため）
-const EP_VER=2;function epV(u){u=String(u);return /^story\/(ep|thumb)/.test(u)&&!u.includes('?')?u+'?v='+EP_VER:u}
+const EP_VER=3;function epV(u){u=String(u);return /^story\/(ep|thumb)/.test(u)&&!u.includes('?')?u+'?v='+EP_VER:u}
 const EP_CACHE={};
 function epLoad(src){src=String(src).split('#')[0];if(!EP_CACHE[src]){let i=new Image();i.decoding='async';i.src=epV(src);EP_CACHE[src]={img:i,ready:(i.decode?i.decode():new Promise(r=>{i.onload=i.onerror=r})).catch(()=>{})}}return EP_CACHE[src]}
 function epPreload(list){(list||[]).forEach(epLoad)}

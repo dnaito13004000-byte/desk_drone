@@ -35,4 +35,16 @@ for(const t of ['pointerdown','touchend'])document.addEventListener(t,()=>{if(!b
 // ボタンとカードを押した音
 document.addEventListener('click',e=>{let b=e.target.closest&&e.target.closest('button,[role=button],.spell,.unit');if(!b||b.disabled||!e.isTrusted)return;SE.play(b.matches('.spell,.unit')?'pick':'press')},{capture:true,passive:true});
 {const h=home;home=function(){SE.stop();return h.apply(this,arguments)}}
+// ---- 召喚ムービーの音：動画は無音のまま、取り出した音（sfx/summon/名前.mp3）を音楽と同じ仕組みで重ねる。音楽は止めない ----
+const MV={},mvUrl=v=>{let m=/video\/(\w+)_summon\.mp4(\?[^#]*)?/.exec(v&&(v.getAttribute('src')||v.src)||'');return m?'sfx/summon/'+m[1]+'.mp3'+(m[2]||''):null};
+function mvLoad(u){let ctx=bgmCtx();if(!ctx||!u)return Promise.resolve(null);return MV[u]||(MV[u]=fetch(u).then(r=>{if(!r.ok)throw 0;return r.arrayBuffer()}).then(ab=>new Promise((y,n)=>ctx.decodeAudioData(ab,y,n))).catch(()=>{delete MV[u];return null}))}
+window.movieSound=function(v){let u=mvUrl(v),s=soundCfg(),on=u&&!s.muted&&s.volume>0,q=null,over=false;
+ // 流している間、音楽が止められていたら鳴らし直す
+ let keep=setInterval(()=>{if(over||!v.isConnected){stop();return}if(document.hidden)return;try{if(bgm.ctx&&bgm.ctx.state!=='running')bgm.ctx.resume().catch(()=>{});if(bgm.mode==='battle'&&bgm.el&&bgm.el.paused&&!soundCfg().muted)bgmPlayBattle()}catch(e){}},250);
+ const stop=()=>{if(over)return;over=true;clearInterval(keep);if(q)try{let t=q.ctx.currentTime;q.g.gain.setTargetAtTime(0,t,.08);q.b.stop(t+.4)}catch(e){}};
+ const go=b=>{if(!b||over||q||v.paused||v.ended)return;let ctx=bgmCtx();if(!ctx)return;try{let at=v.currentTime||0;if(at>=b.duration)return;let g=ctx.createGain(),n=ctx.createBufferSource();g.gain.value=s.volume*.9;n.buffer=b;n.connect(g);g.connect(ctx.destination);n.start(ctx.currentTime,at);q={ctx,g,b:n};n.onended=()=>{try{g.disconnect()}catch(e){}}}catch(e){}};
+ if(on){let L=mvLoad(u),f=()=>L.then(go);if(!v.paused&&v.currentTime>0)f();else v.addEventListener('playing',f,{once:true})}
+ v.addEventListener('pause',stop,{once:true});return on?{stop}:null};
+// 動画の先読みに合わせて、音も先に読んでおく
+for(const n of ['srVideoEl','asuraVideoEl']){const f0=window[n];if(f0)window[n]=function(){let v=f0.apply(this,arguments);try{if(v&&!v.__mv&&bgm.ctx){v.__mv=1;mvLoad(mvUrl(v))}}catch(e){}return v}}
 })();

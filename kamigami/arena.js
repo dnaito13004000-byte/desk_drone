@@ -1303,8 +1303,8 @@ function playAsuraVideo(){return new Promise(res=>{let v=asuraVideoEl(),o=docume
  const stop=e=>{e.stopPropagation();e.preventDefault()};['click','pointerdown','touchstart'].forEach(t=>o.addEventListener(t,stop,{passive:false}));
  v.onended=fin;v.onerror=fin;try{v.currentTime=0}catch(e){}
  const start=withSound=>{if(!withSound){timers.push(setTimeout(()=>sfx('shrine'),0));timers.push(setTimeout(()=>{sfx('awaken');sfx('hit')},2120))}timers.push(setTimeout(fin,(isFinite(v.duration)&&v.duration?v.duration:7)*1000+1500))};
- let sc=soundCfg();v.muted=!!sc.muted||!(sc.volume>0);v.volume=Math.min(1,sc.volume||0);v.removeAttribute('muted');
- let p0=v.play();if(p0&&p0.then)p0.then(()=>start(!v.muted)).catch(()=>{v.muted=true;let p1=v.play();if(p1&&p1.then)p1.then(()=>start(false)).catch(()=>fin());else start(false)});else start(!v.muted)})}
+ // 動画は必ず無音で流す（音つきの動画を流すと、iPhoneで対戦の音楽が止まるため）。音は se.js の movieSound が音楽に重ねて鳴らす
+ v.muted=true;let snd=window.movieSound?movieSound(v):null,p0=v.play();if(p0&&p0.then)p0.then(()=>start(!!snd)).catch(()=>fin());else start(!!snd)})}
 {const au=ascendUI;ascendUI=async function(f){
  if(f&&f.id===0&&f.route==='asura'&&f.stage===1&&canAwaken(f)&&!(f===p&&busy)&&!calm()&&!window.__asuraPlaying){
   window.__asuraPlaying=true;let was=busy;busy=true;try{document.querySelectorAll('.ep-hint,.handzoom').forEach(x=>x.remove());render();await playAsuraVideo()}finally{busy=was;window.__asuraPlaying=false}
@@ -1327,8 +1327,8 @@ function playSrVideo(id){return new Promise(res=>{let v=srVideoEl(id),o=document
  const stop=e=>{e.stopPropagation();e.preventDefault()};['click','pointerdown','touchstart'].forEach(t=>o.addEventListener(t,stop,{passive:false}));
  v.onended=fin;v.onerror=fin;try{v.currentTime=0}catch(e){}
  const start=withSound=>{let pk=(SR_PEAK[id]||2)*1000;if(!withSound){timers.push(setTimeout(()=>sfx(SR_SFX0[id]||'awaken'),0));timers.push(setTimeout(()=>sfx('charge'),Math.max(0,pk-1000)));timers.push(setTimeout(()=>{sfx('awaken');sfx('hit')},pk))}timers.push(setTimeout(fin,(isFinite(v.duration)&&v.duration?v.duration:7)*1000+1500))};
- let sc=soundCfg();v.muted=!!sc.muted||!(sc.volume>0);v.volume=Math.min(1,sc.volume||0);v.removeAttribute('muted');
- let p0=v.play();if(p0&&p0.then)p0.then(()=>start(!v.muted)).catch(()=>{v.muted=true;let p1=v.play();if(p1&&p1.then)p1.then(()=>start(false)).catch(()=>fin());else start(false)});else start(!v.muted)})}
+ // 動画は必ず無音で流す（音つきの動画を流すと、iPhoneで対戦の音楽が止まるため）。音は se.js の movieSound が音楽に重ねて鳴らす
+ v.muted=true;let snd=window.movieSound?movieSound(v):null,p0=v.play();if(p0&&p0.then)p0.then(()=>start(!!snd)).catch(()=>fin());else start(!!snd)})}
 {const au=ascendUI;ascendUI=async function(f){
  if(f&&SR_VIDEO[f.id]&&!(isLite()&&!srStills(f.id).length)&&f.route!=='asura'&&f.stage===1&&canAwaken(f)&&!(f===p&&busy)&&!calm()&&!window.__noAwakenVideo&&!window.__asuraPlaying&&!window.__srPlaying){
   window.__srPlaying=true;let was=busy;busy=true;try{document.querySelectorAll('.ep-hint,.handzoom').forEach(x=>x.remove());render();await playSrVideo(f.id)}finally{busy=was;window.__srPlaying=false}
