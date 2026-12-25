@@ -1330,7 +1330,7 @@ function playSrVideo(id){return new Promise(res=>{let v=srVideoEl(id),o=document
  let sc=soundCfg();v.muted=!!sc.muted||!(sc.volume>0);v.volume=Math.min(1,sc.volume||0);v.removeAttribute('muted');
  let p0=v.play();if(p0&&p0.then)p0.then(()=>start(!v.muted)).catch(()=>{v.muted=true;let p1=v.play();if(p1&&p1.then)p1.then(()=>start(false)).catch(()=>fin());else start(false)});else start(!v.muted)})}
 {const au=ascendUI;ascendUI=async function(f){
- if(f&&SR_VIDEO[f.id]&&f.route!=='asura'&&f.stage===1&&canAwaken(f)&&!(f===p&&busy)&&!calm()&&!window.__noAwakenVideo&&!window.__asuraPlaying&&!window.__srPlaying){
+ if(f&&SR_VIDEO[f.id]&&!(isLite()&&!srStills(f.id).length)&&f.route!=='asura'&&f.stage===1&&canAwaken(f)&&!(f===p&&busy)&&!calm()&&!window.__noAwakenVideo&&!window.__asuraPlaying&&!window.__srPlaying){
   window.__srPlaying=true;let was=busy;busy=true;try{document.querySelectorAll('.ep-hint,.handzoom').forEach(x=>x.remove());render();await playSrVideo(f.id)}finally{busy=was;window.__srPlaying=false}
   let r;window.__noAwakenVideo=true;try{r=await au.apply(this,arguments)}finally{window.__noAwakenVideo=false}
   try{let h=heroOf(f),e=h&&document.getElementById('u'+h.uid);if(e){e.classList.remove('asura-flash');void e.offsetWidth;e.classList.add('asura-flash');setTimeout(()=>e.classList.remove('asura-flash'),900)}}catch(e){}
