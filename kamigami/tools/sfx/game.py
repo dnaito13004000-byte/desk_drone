@@ -41,20 +41,21 @@ OGm=OG+'04_magic_spells/';OGx=OG+'03_explosions_destruction/'
 S={'shLift':(shLift(),.55),'shSplit':(shSplit(),.72),'shBend':(shBend(),.42),'shRiffle':(shRiffle(),.95),'shPush':(shPush(),.85),'shFall':(shFall(),.88),'shTwist':(shTwist(),.62),
 **{f'flip{i+1}':(one(slide(k)),.62) for i,k in enumerate((4,5,6,7,8))},
 'draw1':(C.draw(),.70),'place1':(C.place(),.72),'place2':(layer(.5,(L(CA+'cardPlace3.ogg',.42,.75),0,.8),(L(IM+'impactWood_medium_002.ogg'),.03,.3)),.72),
-'land1':(layer(2.0,(L(IM+'impactMining_000.ogg'),0,.75),(L(SK+'cinematic-hits/cinematic-drum-big.wav'),0,.9),(L(CA+'cardPlace1.ogg',.14,.4),0,.5),(L(SK+'shimmers/shimmer-medium-sparkle.wav'),.05,.18)),.92),
+'land1':(layer(2.0,(L(IM+'impactMining_000.ogg'),0,.75),(L(SK+'cinematic-hits/cinematic-drum-big.wav'),0,.9),(L(CA+'cardPlace1.ogg',.14,.4),0,.5)),.92),
 'rise1':(one(L(SK+'whooshes/whoosh-medium-hard.wav')),.45),
-'gather1':(layer(1.25,(L(SK+'risers-and-fallers/riser-1s-soft.wav'),0,.7),(L(SK+'shimmers/shimmer-medium-soft.wav'),.1,.25)),.40),
+'gather1':(one(L(SK+'risers-and-fallers/riser-1s-soft.wav')),.40),
 'cast1':(layer(1.6,(L(OGm+'Healing Spell Impact 2_s08.wav',.40),0,.85),(L(OGm+'Ice Spell Impact 1_s06.wav',.42),0,.55)),.72),
-'bless1':(layer(1.3,(L(OGm+'Healing Spell Impact 9_s08.wav',.22),0,.8),(L(SK+'shimmers/shimmer-medium-bright.wav'),0,.35)),.62),
+'bless1':(layer(1.1,(lp(rate(L(OGm+'Healing Spell Impact 2_s08.wav',.40),.8),3200),0,.8),(L(SK+'whooshes/whoosh-medium-soft.wav'),0,.4)),.62),   # 風鈴に聞こえる音は使わない
 'dash1':(C.dash(),.62),'hit1':(C.hit(),.92),
 'hit2':(layer(.9,(L(IM+'impactPunch_heavy_002.ogg'),0,1),(L(IM+'impactPlate_medium_002.ogg'),0,.28),(L(SK+'impacts/impact-heavy-hard.wav'),0,.5)),.92),
-'guard1':(layer(.7,(L(IM+'impactPlate_heavy_001.ogg'),0,.8),(L(SK+'shimmers/shimmer-short-bright.wav'),.02,.4)),.62),
-'break1':(layer(1.7,*[(L(OGx+f'BreakGlass_0{i+1}_s01.wav'),t,g,q) for i,(t,g,q) in enumerate(((0,.8,-.4),(.11,.45,.5),(.25,.3,-.1)))],(L(IN+'glass_004.ogg'),.03,.22),(L(OGx+'explosion_crunch_001_48kHz_16bit_1.36s_5803a7f0_s04.wav'),0,.4)),.85),
+'guard1':(layer(.6,(lp(L(IM+'impactMining_002.ogg'),1600),0,.6),(L(IM+'impactSoft_medium_000.ogg'),0,.8)),.62),
+'break1':(layer(1.7,*[(L(OGx+f'BreakGlass_0{i+1}_s01.wav'),t,g,q) for i,(t,g,q) in enumerate(((0,.8,-.4),(.11,.45,.5),(.25,.3,-.1)))],(L(OGx+'explosion_crunch_001_48kHz_16bit_1.36s_5803a7f0_s04.wav'),0,.4)),.85),
 'shrine1':(C.shrine(),.95),
 'charge1':(one(L(SK+'risers-and-fallers/riser-1s-strong.wav',.05)),.60),
-'evolve1':(layer(1.9,(L(SK+'cinematic-hits/cinematic-drum-big.wav'),0,.7),(L(OGm+'Healing Spell Impact 1_s08.wav',.5),0,.6),(L(SK+'shimmers/shimmer-long-bright.wav'),0,.3)),.80),
-'awaken1':(layer(3.0,(L(SK+'cinematic-hits/cinematic-drum-massive.wav'),0,.95),(L(SK+'cinematic-hits/cinematic-thunder-big.wav'),0,.55),(L(OGm+'Healing Spell Impact 1_s08.wav',.5),0,.4),(L(SK+'shimmers/shimmer-long-sparkle.wav'),.03,.2)),.95),
-'press1':(C.press(),.34),'pick1':(one(rate(L(CA+'cardSlide2.ogg',.03,.2),1.15)),.38)}
+'evolve1':(layer(1.9,(L(SK+'cinematic-hits/cinematic-drum-big.wav'),0,.7),(L(OGm+'Healing Spell Impact 1_s08.wav',.5),0,.6)),.80),
+'awaken1':(layer(3.0,(L(SK+'cinematic-hits/cinematic-drum-massive.wav'),0,.95),(L(SK+'cinematic-hits/cinematic-thunder-big.wav'),0,.55),(L(OGm+'Healing Spell Impact 1_s08.wav',.5),0,.4)),.95),
+'press1':(C.press(),.34),'pick1':(one(rate(L(CA+'cardSlide2.ogg',.03,.2),1.15)),.38),
+'awakenP1':(layer(3.0,(L(SK+'cinematic-hits/cinematic-drum-massive.wav'),0,.95),(L(SK+'cinematic-hits/cinematic-thunder-big.wav'),0,.55),(L(OGm+'Healing Spell Impact 1_s08.wav',.5),0,.4),(L(SK+'shimmers/shimmer-long-sparkle.wav'),.03,.2)),.95)}
 out=[np.zeros((N(.05),2))];out[0][N(.02)]=.95;out.append(np.zeros((N(.25),2)));T0=N(.02);pos=N(.30);J={}
 if __name__=='__main__':
     F={}

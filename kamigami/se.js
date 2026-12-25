@@ -1,12 +1,12 @@
 // ==== 2026-12-24 効果音：sfx/se.mp3 の1本に全部の音が入っていて、[開始秒, 長さ] で切り出して鳴らす ====
 // 音源はすべてCC0（作り方と素材は tools/sfx/game.py、一覧は sfx/README.md）。音を足すときは game.py を回し、下の表と se.mp3 を差し替える
 (function(){
-const SPR={shLift:[0.28,0.53],shSplit:[0.8702,0.394],shBend:[1.3242,0.286],shRiffle:[1.6702,0.717],shPush:[2.4472,0.399],shFall:[2.906,0.693],shTwist:[3.6591,0.387],flip1:[4.1058,0.298],flip2:[4.4638,0.271],flip3:[4.7952,0.231],flip4:[5.0859,0.485],flip5:[5.6305,0.394],draw1:[6.0845,0.485],place1:[6.629,0.263],place2:[6.9522,0.265],land1:[7.2772,1.881],rise1:[9.2179,0.549],gather1:[9.8268,1.194],cast1:[11.0803,1.494],bless1:[12.6339,1.083],dash1:[13.7767,0.543],hit1:[14.3793,0.482],hit2:[14.9216,0.411],guard1:[15.393,0.511],break1:[15.9643,1.325],shrine1:[17.3497,1.517],charge1:[18.9267,1.154],evolve1:[20.1408,1.9],awaken1:[22.1008,3.0],press1:[25.1608,0.038],pick1:[25.2588,0.137]};
+const SPR={shLift:[0.28,0.53],shSplit:[0.8702,0.394],shBend:[1.3242,0.286],shRiffle:[1.6702,0.717],shPush:[2.4472,0.399],shFall:[2.906,0.693],shTwist:[3.6591,0.387],flip1:[4.1058,0.298],flip2:[4.4638,0.271],flip3:[4.7952,0.231],flip4:[5.0859,0.485],flip5:[5.6305,0.394],draw1:[6.0845,0.485],place1:[6.629,0.263],place2:[6.9522,0.265],land1:[7.2772,1.881],rise1:[9.2179,0.549],gather1:[9.8268,1.182],cast1:[11.0692,1.494],bless1:[12.6227,1.1],dash1:[13.7827,0.543],hit1:[14.3853,0.482],hit2:[14.9276,0.411],guard1:[15.399,0.485],break1:[15.9436,1.325],shrine1:[17.329,1.517],charge1:[18.906,1.154],evolve1:[20.1202,1.88],awaken1:[22.0604,3.0],press1:[25.1204,0.038],pick1:[25.2184,0.137],awakenP1:[25.4154,3.0]};
 const V={};for(const k in SPR){let b=k.replace(/\d+$/,'');(V[b]=V[b]||[]).push(k)}
 // 昔の呼び名 → いまの音
 const AL={summon:'land',attack:'dash'};
 let raw=null,buf=null,off=0,loading=null,last={},live=new Set(),bus=null,seq={};
-const fetchRaw=()=>raw||(raw=fetch('sfx/se.mp3?v=1').then(r=>{if(!r.ok)throw 0;return r.arrayBuffer()}).catch(()=>{raw=null;return null}));
+const fetchRaw=()=>raw||(raw=fetch('sfx/se.mp3?v=2').then(r=>{if(!r.ok)throw 0;return r.arrayBuffer()}).catch(()=>{raw=null;return null}));
 // BGMは効果音が埋もれないよう少しだけ下げて混ぜる。シャッフル中はさらに下げる
 const BG=.42;
 // 音ごとの大きさ。よく鳴る小さい音はBGMに負けないよう持ち上げ、大きい音は控える
@@ -19,7 +19,7 @@ function load(){if(buf||loading)return loading;let ctx=bgmCtx();if(!ctx)return n
 function out(ctx){if(bus&&bus.ctx===ctx)return bus.g;let g=ctx.createGain(),k=ctx.createDynamicsCompressor();k.threshold.value=-8;k.ratio.value=8;k.attack.value=.002;k.release.value=.12;g.connect(k);k.connect(ctx.destination);bus={ctx,g};return g}
 const SE=window.SE={
  // o:{v:音量, pan:左右, rate:高さ, late:予定より遅れた秒数（その分だけ途中から鳴らして、動きに合わせる）}
- play(key,o={}){if(!SFX_ON||typeof isLite==='function'&&isLite()||document.hidden)return;let s=soundCfg();key=AL[key]||key;let L=V[key];if(!L)return;
+ play(key,o={}){if(!SFX_ON||typeof isLite==='function'&&isLite()||document.hidden)return;let s=soundCfg();key=AL[key]||key;if(key==='awaken'&&!document.querySelector('.arena.duel'))key='awakenP';/* きらめき（風鈴のような音）は対戦の外だけ */let L=V[key];if(!L)return;
   if(SE.log)SE.log.push([key,o]);if(s.muted||!(s.volume>0))return;let n=performance.now();if(n-(last[key]||-99)<22&&!o.late&&o.pan==null)return;last[key]=n;
   if(!buf){load();return}let ctx=bgmCtx();if(!ctx)return;
   try{seq[key]=((seq[key]??Math.floor(Math.random()*L.length))+1)%L.length;let [a,d]=SPR[L[seq[key]]],r=(o.rate||1)*(L.length>1||key==='place'?1+(Math.random()-.5)*.08:1),lt=Math.max(0,o.late||0);if(lt>=d)return;
@@ -47,4 +47,17 @@ window.movieSound=function(v){let u=mvUrl(v),s=soundCfg(),on=u&&!s.muted&&s.volu
  v.addEventListener('pause',stop,{once:true});return on?{stop}:null};
 // 動画の先読みに合わせて、音も先に読んでおく
 for(const n of ['srVideoEl','asuraVideoEl']){const f0=window[n];if(f0)window[n]=function(){let v=f0.apply(this,arguments);try{if(v&&!v.__mv&&bgm.ctx){v.__mv=1;mvLoad(mvUrl(v))}}catch(e){}return v}}
+// ---- 対戦の音楽の見張り：覚醒ムービーのあとなどに端末が音楽を止めても、気づいて鳴らし直す ----
+// 「止まっている」だけでなく「鳴っているはずなのに音が出ていない」も、実際に出ている音の大きさで見分ける
+let an=null,anD=null,quiet=0,tries=0,lastPos=-1,still=0;
+setInterval(()=>{try{
+ let s=soundCfg(),lv=bgmLevel();if(!bgm.ctx||!bgm.gain||!bgm.gain.__duck||!bgmWanted()||s.muted||!(lv>0)){quiet=still=0;window.__bgmQuiet=false;return}
+ let ctx=bgm.ctx;if(ctx.state!=='running'){ctx.resume().catch(()=>{});window.__bgmQuiet=true;return}
+ let a=bgm.el;if(bgm.mode==='battle'&&a&&a.paused){bgmPlayBattle();return}
+ if(!an||an.context!==ctx){an=ctx.createAnalyser();an.fftSize=1024;anD=new Float32Array(1024)}
+ if(an.__src!==bgm.gain.__duck){bgm.gain.__duck.connect(an);an.__src=bgm.gain.__duck}
+ an.getFloatTimeDomainData(anD);let m=0;for(const x of anD)m=Math.max(m,Math.abs(x));m=m>2e-5?1:0;
+ if(bgm.mode==='battle'&&a){let t=a.currentTime;still=t===lastPos?still+1:0;lastPos=t}else still=0;
+ quiet=m<1?quiet+1:0;if(m>=1){tries=0;window.__bgmQuiet=false}
+ if((quiet>=5||still>=3)&&tries<4){quiet=still=0;tries++;window.__bgmQuiet=true;bgm.gain.gain.cancelScheduledValues(ctx.currentTime);bgmApply();SE.duck(1,.1);bgmRestart()}}catch(e){}},500);
 })();

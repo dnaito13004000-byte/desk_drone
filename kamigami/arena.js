@@ -1295,7 +1295,7 @@ bgmFinal=function(){};BGM_FILES.final=BGM_FILES.battle;bgmPreloadFinal=function(
 
 // ==== 2026-11-29 日月修羅神アスラの顕現：覚醒の瞬間に召喚エフェクト動画（約4.7秒・スキップ不可）====
 // 0秒＝鎖の千切れる音（神殿が割れる音を流用）／2秒＝重低音＋炎（覚醒の音＋打撃音を重ねて仮当て）。終わったら盤面のアスラが一瞬光る
-const ASURA_VIDEO='video/asura_summon.mp4?v=4';let asuraVid=null;
+const ASURA_VIDEO='video/asura_summon.mp4?v=5';let asuraVid=null;
 function asuraVideoEl(){if(asuraVid)return asuraVid;let v=document.createElement('video');v.src=ASURA_VIDEO;v.preload='auto';v.muted=true;v.playsInline=true;v.setAttribute('playsinline','');v.setAttribute('webkit-playsinline','');v.setAttribute('muted','');try{v.load()}catch(e){}asuraVid=v;return v}
 function playAsuraVideo(){return new Promise(res=>{let v=asuraVideoEl(),o=document.createElement('div');o.className='asura-video';o.setAttribute('role','dialog');o.setAttribute('aria-label','日月修羅神アスラ 顕現');
  o.appendChild(v);document.body.appendChild(o);let done=false,timers=[];
@@ -1314,7 +1314,7 @@ function playAsuraVideo(){return new Promise(res=>{let v=asuraVideoEl(),o=docume
  return au.apply(this,arguments)}}
 
 // ---- SR覚醒の召喚エフェクト動画（ライガ・コダマ・カグラ・ハヤテ・オボロ）。スキップなし。アスラは別実装（上）で、ここでは扱わない ----
-const SR_VIDEO={2:'video/raiga_summon.mp4?v=4',5:'video/kodama_summon.mp4?v=4',0:'video/kagura_summon.mp4?v=4',3:'video/hayate_summon.mp4?v=4',10:'video/oboro_summon.mp4?v=4',20:'video/zeus_summon.mp4?v=4',21:'video/poseidon_summon.mp4?v=4',22:'video/anubis_summon.mp4?v=4',23:'video/odin_summon.mp4?v=4'};
+const SR_VIDEO={2:'video/raiga_summon.mp4?v=5',5:'video/kodama_summon.mp4?v=5',0:'video/kagura_summon.mp4?v=5',3:'video/hayate_summon.mp4?v=5',10:'video/oboro_summon.mp4?v=5',20:'video/zeus_summon.mp4?v=5',21:'video/poseidon_summon.mp4?v=5',22:'video/anubis_summon.mp4?v=5',23:'video/odin_summon.mp4?v=5'};
 // 0秒の神ごとの効果音（専用音が来るまでの仮）：雷鳴→attack／地鳴り→shrine／爆炎→hit／水の渦→summon／不穏な低音→flip
 const SR_SFX0={2:'attack',5:'shrine',0:'hit',3:'summon',10:'flip',20:'attack',21:'summon',22:'flip',23:'shrine'};
 // 映像の見せ場（秒）：ここで覚醒の音を鳴らす。動画を差し替えたら合わせ直す
@@ -1779,7 +1779,7 @@ document.addEventListener('pointerdown',()=>{try{if(isPara())hsCheck()}catch(e){
 {let last=Date.now(),need=false;
  const should=()=>{try{return (bgm.mode==='battle'||bgm.mode==='final')&&!!document.querySelector('.arena.duel,.resultscreen')&&!(typeof isLite==='function'&&isLite())&&!soundCfg().muted}catch(e){return false}};
  // 鳴っている曲を、今の位置から鳴らし直す
- function restart(){let ctx=bgm.ctx;if(!ctx)return;
+ function bgmRestart(){let ctx=bgm.ctx;if(!ctx)return;
   if(bgm.mode==='battle'){let a=bgm.el||bgmElement();let pos=0;try{pos=a.currentTime||0}catch(e){}try{a.pause()}catch(e){}try{a.currentTime=pos}catch(e){}bgmPlayBattle()}
   else if(bgm.mode==='final'&&bgm.src&&bgm.src.buffer){let b=bgm.src.buffer,t0=bgm.srcT0,pos=0;try{pos=t0!=null?(ctx.currentTime-t0)%b.duration:0}catch(e){}
    try{bgm.src.onended=null;bgm.src.stop()}catch(e){}try{bgm.src.disconnect()}catch(e){}
@@ -1795,11 +1795,11 @@ document.addEventListener('pointerdown',()=>{try{if(isPara())hsCheck()}catch(e){
   else if(bgm.mode==='final'&&buf){try{let s=ctx.createBufferSource();s.buffer=buf;s.loop=true;s.connect(bgm.gain);s.start(ctx.currentTime,Math.max(0,fpos||0));bgm.src=s;bgm.srcT0=ctx.currentTime-(fpos||0)}catch(e){}}}
  function bgmRevive(byTap){if(!should())return;let ctx=bgm.ctx||bgmCtx();if(!ctx)return;
   let p0=ctx.state==='running'?Promise.resolve():ctx.resume().catch(()=>{});
-  p0.then(()=>{restart();if(byTap)setTimeout(()=>{if(should()&&bgm.ctx&&bgm.ctx.state!=='running')rebuild()},400)})}
+  p0.then(()=>{bgmRestart();if(byTap)setTimeout(()=>{if(should()&&bgm.ctx&&bgm.ctx.state!=='running')rebuild()},400)})}
  // タイマーが3秒以上止まっていたら「裏にいた」とみなす
  setInterval(()=>{let now=Date.now();if(now-last>3000){need=true;setTimeout(()=>bgmRevive(false),150)}last=now},1000);
  document.addEventListener('visibilitychange',()=>{if(document.hidden)need=true;else setTimeout(()=>bgmRevive(false),200)});
  window.addEventListener('pageshow',()=>{need=true;setTimeout(()=>bgmRevive(false),200)});
  // 次のタップ：戻ってきてから最初のタップ、または音が止まっているときは必ず鳴らし直す
- const tap=()=>{if(!should())return;let ctx=bgm.ctx,stuck=!ctx||ctx.state!=='running'||(bgm.mode==='battle'&&bgm.el&&bgm.el.paused);if(need||stuck){need=false;bgmRevive(true)}};
+ const tap=()=>{if(!should())return;let ctx=bgm.ctx,stuck=!ctx||ctx.state!=='running'||(bgm.mode==='battle'&&bgm.el&&bgm.el.paused);if(need||stuck||window.__bgmQuiet){need=false;window.__bgmQuiet=false;bgmRevive(true)}};
  ['pointerdown','touchend'].forEach(t=>document.addEventListener(t,tap,{capture:true,passive:true}))}
