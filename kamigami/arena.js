@@ -1793,13 +1793,13 @@ document.addEventListener('pointerdown',()=>{try{if(isPara())hsCheck()}catch(e){
   let ctx=bgmCtx();if(!ctx)return;
   if(bgm.mode==='battle'){let e=bgmElement();try{e.currentTime=pos}catch(er){}bgmPlayBattle()}
   else if(bgm.mode==='final'&&buf){try{let s=ctx.createBufferSource();s.buffer=buf;s.loop=true;s.connect(bgm.gain);s.start(ctx.currentTime,Math.max(0,fpos||0));bgm.src=s;bgm.srcT0=ctx.currentTime-(fpos||0)}catch(e){}}}
- function revive(byTap){if(!should())return;let ctx=bgm.ctx||bgmCtx();if(!ctx)return;
+ function bgmRevive(byTap){if(!should())return;let ctx=bgm.ctx||bgmCtx();if(!ctx)return;
   let p0=ctx.state==='running'?Promise.resolve():ctx.resume().catch(()=>{});
   p0.then(()=>{restart();if(byTap)setTimeout(()=>{if(should()&&bgm.ctx&&bgm.ctx.state!=='running')rebuild()},400)})}
  // タイマーが3秒以上止まっていたら「裏にいた」とみなす
- setInterval(()=>{let now=Date.now();if(now-last>3000){need=true;setTimeout(()=>revive(false),150)}last=now},1000);
- document.addEventListener('visibilitychange',()=>{if(document.hidden)need=true;else setTimeout(()=>revive(false),200)});
- window.addEventListener('pageshow',()=>{need=true;setTimeout(()=>revive(false),200)});
+ setInterval(()=>{let now=Date.now();if(now-last>3000){need=true;setTimeout(()=>bgmRevive(false),150)}last=now},1000);
+ document.addEventListener('visibilitychange',()=>{if(document.hidden)need=true;else setTimeout(()=>bgmRevive(false),200)});
+ window.addEventListener('pageshow',()=>{need=true;setTimeout(()=>bgmRevive(false),200)});
  // 次のタップ：戻ってきてから最初のタップ、または音が止まっているときは必ず鳴らし直す
- const tap=()=>{if(!should())return;let ctx=bgm.ctx,stuck=!ctx||ctx.state!=='running'||(bgm.mode==='battle'&&bgm.el&&bgm.el.paused);if(need||stuck){need=false;revive(true)}};
+ const tap=()=>{if(!should())return;let ctx=bgm.ctx,stuck=!ctx||ctx.state!=='running'||(bgm.mode==='battle'&&bgm.el&&bgm.el.paused);if(need||stuck){need=false;bgmRevive(true)}};
  ['pointerdown','touchend'].forEach(t=>document.addEventListener(t,tap,{capture:true,passive:true}))}
