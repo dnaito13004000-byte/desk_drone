@@ -652,7 +652,7 @@ function preloadBattleArt(){try{let keys=new Set();for(const f of [p,c])if(f){[.
 // ==== BGM（2026-11-28）：通常バトルBGM → 最終決戦BGM ====
 // 音源は dist/sfx/ の bgm-battle.mp3（通常バトル）と bgm-final.mp3（最終決戦）。音量・ミュートは効果音と共通の設定（save.sound）に従う
 // 最終決戦BGMは曲頭の一拍を落とさないよう、対戦開始時にデコードまで済ませておき、切替の瞬間に0秒から鳴らす（フェードなし）
-const BGM_FILES={battle:'sfx/bgm-burning.mp3',final:'sfx/bgm-final.mp3'};
+const BGM_FILES={battle:'sfx/bgm-resolve.mp3',final:'sfx/bgm-final.mp3'};
 const bgm={ctx:null,gain:null,el:null,elNode:null,elOk:false,buf:null,loading:null,src:null,mode:'',want:'',finalDone:false};
 function bgmLevel(){let s=soundCfg();return s.muted?0:Math.max(0,Math.min(1,s.volume))}
 function bgmCtx(){if(!bgm.ctx){let AC=window.AudioContext||window.webkitAudioContext;if(!AC)return null;try{bgm.ctx=new AC();bgm.gain=bgm.ctx.createGain();bgm.gain.gain.value=bgmLevel();bgm.gain.connect(bgm.ctx.destination)}catch(e){bgm.ctx=null;return null}}
@@ -1568,8 +1568,8 @@ function v2Info(ar){let zm=ar.querySelector('.zone.mine'),dock=ar.querySelector(
  if(v2sel<0)v2info.sel=null}
 {const vl=v2Layout;v2Layout=function(){let r=vl.apply(this,arguments);try{let ar=document.querySelector('.arena.duel.v2');if(ar)v2Info(ar)}catch(e){console.error(e)}return r}}
 // 拡大表示を閉じたら、手札の選択も解除（今までどおり）
-// ---- 対戦BGM：「Burning Spirit」（2026-12-25、内藤さんがSunoで作ったオリジナル曲）。曲を増やすとランダムになる ----
-const BGM_LIST=['sfx/bgm-burning.mp3'];
+// ---- 対戦BGM：「Burning Resolve」（2026-12-25、内藤さんがSunoで作ったオリジナル曲）。曲を増やすとランダムになる ----
+const BGM_LIST=['sfx/bgm-resolve.mp3'];
 {const bs=bgmBattleStart;bgmBattleStart=function(){let pick=BGM_LIST[Math.floor(Math.random()*BGM_LIST.length)];
  if(BGM_FILES.battle!==pick){BGM_FILES.battle=pick;BGM_FILES.final=pick;let a=bgm.el;if(a){try{a.pause()}catch(e){}if(a._load){if(a._src){try{a._src.stop()}catch(e){}a._src=null}a._buf=null;a._loading=null;a.currentTime=0}else{a.src=pick;try{a.load()}catch(e){}}}}
  return bs.apply(this,arguments)}}
