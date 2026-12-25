@@ -61,10 +61,11 @@ def chosen():   # 効果音えらびで選ばれた音（god.py）：召喚B＝s
     import god as G
     G.finish(G.smB());w=G.finish.w;up=G.finish(G.smB('up'),w)[:N(G.S0+.06)];z=N(.08);up[-z:]*=np.linspace(1,0,z)[:,None]
     import battle as BT   # 攻撃と撃破（battle.py）：dash＝突っ込む、hit＝当たる（3種）、hitS＝反撃、ko＝当たって砕ける
-    b=BT.bank('B');atk={**BT.bank('C'),'ko1':b['ko1'],'dashK1':b['dash1']}   # 選ばれた音：攻撃＝C、撃破＝B（dashK は撃破するときの突っ込む音）
+    import fin as FN   # 決着（fin.py の B 雷と爆発）：finUp＝ひびが走る1.45秒、finEnd＝砕け散る
+    b=BT.bank('B');atk={**BT.bank('C'),'ko1':b['ko1'],'dashK1':b['dash1'],**FN.bank('B')}   # 選ばれた音：攻撃＝C、撃破＝B（dashK は撃破するときの突っ込む音）
     return {'summonUp1':up,'summonHit1':G.finish(G.smB('hit'),w)[N(G.S0):],**atk}
 if __name__=='__main__':
-    S['breakF1']=S.pop('break1');CH=chosen();[S.pop(k,None) for k in CH];S.update({k:(b,0) for k,b in CH.items()})
+    S.pop('break1');CH=chosen();[S.pop(k,None) for k in CH];S.update({k:(b,0) for k,b in CH.items()})
     F={}
     for k,(b,pk) in S.items():
         if k in CH:F[k]=b;J[k]=[round((pos-T0)/SR,4),round(len(b)/SR,3)];out+=[b,np.zeros((N(.06),2))];pos+=len(b)+N(.06);continue
