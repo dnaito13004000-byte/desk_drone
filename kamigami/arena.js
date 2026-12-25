@@ -1295,15 +1295,16 @@ bgmFinal=function(){};BGM_FILES.final=BGM_FILES.battle;bgmPreloadFinal=function(
 
 // ==== 2026-11-29 日月修羅神アスラの顕現：覚醒の瞬間に召喚エフェクト動画（約4.7秒・スキップ不可）====
 // 0秒＝鎖の千切れる音（神殿が割れる音を流用）／2秒＝重低音＋炎（覚醒の音＋打撃音を重ねて仮当て）。終わったら盤面のアスラが一瞬光る
-const ASURA_VIDEO='video/asura_summon.mp4?v=3';let asuraVid=null;
+const ASURA_VIDEO='video/asura_summon.mp4?v=4';let asuraVid=null;
 function asuraVideoEl(){if(asuraVid)return asuraVid;let v=document.createElement('video');v.src=ASURA_VIDEO;v.preload='auto';v.muted=true;v.playsInline=true;v.setAttribute('playsinline','');v.setAttribute('webkit-playsinline','');v.setAttribute('muted','');try{v.load()}catch(e){}asuraVid=v;return v}
 function playAsuraVideo(){return new Promise(res=>{let v=asuraVideoEl(),o=document.createElement('div');o.className='asura-video';o.setAttribute('role','dialog');o.setAttribute('aria-label','日月修羅神アスラ 顕現');
  o.appendChild(v);document.body.appendChild(o);let done=false,timers=[];
  const fin=()=>{if(done)return;done=true;timers.forEach(clearTimeout);o.classList.add('out');setTimeout(()=>{try{v.pause()}catch(e){}o.remove();res()},300)};
  const stop=e=>{e.stopPropagation();e.preventDefault()};['click','pointerdown','touchstart'].forEach(t=>o.addEventListener(t,stop,{passive:false}));
  v.onended=fin;v.onerror=fin;try{v.currentTime=0}catch(e){}
- let p0=v.play();const start=()=>{timers.push(setTimeout(()=>sfx('shrine'),0));timers.push(setTimeout(()=>{sfx('awaken');sfx('hit')},2000));timers.push(setTimeout(fin,(isFinite(v.duration)&&v.duration?v.duration:4.8)*1000+1500))};
- if(p0&&p0.then)p0.then(start).catch(()=>{fin()});else start()})}
+ const start=withSound=>{if(!withSound){timers.push(setTimeout(()=>sfx('shrine'),0));timers.push(setTimeout(()=>{sfx('awaken');sfx('hit')},2120))}timers.push(setTimeout(fin,(isFinite(v.duration)&&v.duration?v.duration:7)*1000+1500))};
+ let sc=soundCfg();v.muted=!!sc.muted||!(sc.volume>0);v.volume=Math.min(1,sc.volume||0);v.removeAttribute('muted');
+ let p0=v.play();if(p0&&p0.then)p0.then(()=>start(!v.muted)).catch(()=>{v.muted=true;let p1=v.play();if(p1&&p1.then)p1.then(()=>start(false)).catch(()=>fin());else start(false)});else start(!v.muted)})}
 {const au=ascendUI;ascendUI=async function(f){
  if(f&&f.id===0&&f.route==='asura'&&f.stage===1&&canAwaken(f)&&!(f===p&&busy)&&!calm()&&!window.__asuraPlaying){
   window.__asuraPlaying=true;let was=busy;busy=true;try{document.querySelectorAll('.ep-hint,.handzoom').forEach(x=>x.remove());render();await playAsuraVideo()}finally{busy=was;window.__asuraPlaying=false}
@@ -1313,11 +1314,11 @@ function playAsuraVideo(){return new Promise(res=>{let v=asuraVideoEl(),o=docume
  return au.apply(this,arguments)}}
 
 // ---- SR覚醒の召喚エフェクト動画（ライガ・コダマ・カグラ・ハヤテ・オボロ）。スキップなし。アスラは別実装（上）で、ここでは扱わない ----
-const SR_VIDEO={2:'video/raiga_summon.mp4?v=3',5:'video/kodama_summon.mp4?v=3',0:'video/kagura_summon.mp4?v=3',3:'video/hayate_summon.mp4?v=3',10:'video/oboro_summon.mp4?v=3'};
+const SR_VIDEO={2:'video/raiga_summon.mp4?v=4',5:'video/kodama_summon.mp4?v=4',0:'video/kagura_summon.mp4?v=4',3:'video/hayate_summon.mp4?v=4',10:'video/oboro_summon.mp4?v=4',20:'video/zeus_summon.mp4?v=4',21:'video/poseidon_summon.mp4?v=4',22:'video/anubis_summon.mp4?v=4',23:'video/odin_summon.mp4?v=4'};
 // 0秒の神ごとの効果音（専用音が来るまでの仮）：雷鳴→attack／地鳴り→shrine／爆炎→hit／水の渦→summon／不穏な低音→flip
-const SR_SFX0={2:'attack',5:'shrine',0:'hit',3:'summon',10:'flip'};
+const SR_SFX0={2:'attack',5:'shrine',0:'hit',3:'summon',10:'flip',20:'attack',21:'summon',22:'flip',23:'shrine'};
 // 映像の見せ場（秒）：ここで覚醒の音を鳴らす。動画を差し替えたら合わせ直す
-const SR_PEAK={2:2.17,0:1.8,5:3.8,3:2.2,10:1.62};
+const SR_PEAK={2:1.75,0:1.83,5:1.96,3:2.25,10:1.67,20:3.4,21:4.05,22:4.56,23:3.75};
 const srVids={};
 function srVideoEl(id){if(srVids[id])return srVids[id];let src=SR_VIDEO[id];if(!src)return null;let v=document.createElement('video');v.src=src;v.preload='auto';v.muted=true;v.playsInline=true;v.setAttribute('playsinline','');v.setAttribute('webkit-playsinline','');v.setAttribute('muted','');try{v.load()}catch(e){}srVids[id]=v;return v}
 function playSrVideo(id){return new Promise(res=>{let v=srVideoEl(id),o=document.createElement('div');if(!v)return res(false);o.className='asura-video sr-video';o.setAttribute('role','dialog');o.setAttribute('aria-label',(names[id]||'')+' 覚醒');
@@ -1325,8 +1326,9 @@ function playSrVideo(id){return new Promise(res=>{let v=srVideoEl(id),o=document
  const fin=()=>{if(done)return;done=true;timers.forEach(clearTimeout);o.classList.add('out');setTimeout(()=>{try{v.pause()}catch(e){}o.remove();res(true)},300)};
  const stop=e=>{e.stopPropagation();e.preventDefault()};['click','pointerdown','touchstart'].forEach(t=>o.addEventListener(t,stop,{passive:false}));
  v.onended=fin;v.onerror=fin;try{v.currentTime=0}catch(e){}
- let p0=v.play();const start=()=>{let pk=(SR_PEAK[id]||2)*1000;timers.push(setTimeout(()=>sfx(SR_SFX0[id]||'awaken'),0));timers.push(setTimeout(()=>sfx('charge'),Math.max(0,pk-1000)));timers.push(setTimeout(()=>{sfx('awaken');sfx('hit')},pk));timers.push(setTimeout(fin,(isFinite(v.duration)&&v.duration?v.duration:5.6)*1000+1500))};
- if(p0&&p0.then)p0.then(start).catch(()=>{fin()});else start()})}
+ const start=withSound=>{let pk=(SR_PEAK[id]||2)*1000;if(!withSound){timers.push(setTimeout(()=>sfx(SR_SFX0[id]||'awaken'),0));timers.push(setTimeout(()=>sfx('charge'),Math.max(0,pk-1000)));timers.push(setTimeout(()=>{sfx('awaken');sfx('hit')},pk))}timers.push(setTimeout(fin,(isFinite(v.duration)&&v.duration?v.duration:7)*1000+1500))};
+ let sc=soundCfg();v.muted=!!sc.muted||!(sc.volume>0);v.volume=Math.min(1,sc.volume||0);v.removeAttribute('muted');
+ let p0=v.play();if(p0&&p0.then)p0.then(()=>start(!v.muted)).catch(()=>{v.muted=true;let p1=v.play();if(p1&&p1.then)p1.then(()=>start(false)).catch(()=>fin());else start(false)});else start(!v.muted)})}
 {const au=ascendUI;ascendUI=async function(f){
  if(f&&SR_VIDEO[f.id]&&f.route!=='asura'&&f.stage===1&&canAwaken(f)&&!(f===p&&busy)&&!calm()&&!window.__noAwakenVideo&&!window.__asuraPlaying&&!window.__srPlaying){
   window.__srPlaying=true;let was=busy;busy=true;try{document.querySelectorAll('.ep-hint,.handzoom').forEach(x=>x.remove());render();await playSrVideo(f.id)}finally{busy=was;window.__srPlaying=false}
