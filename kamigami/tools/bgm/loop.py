@@ -6,7 +6,7 @@ F,O,S,E=sys.argv[1],sys.argv[2],float(sys.argv[3]),float(sys.argv[4]);sr=44100
 x=np.frombuffer(subprocess.run(['ffmpeg','-v','error','-i',F,'-ac','2','-ar',str(sr),'-f','f32le','-'],capture_output=True,check=True).stdout,'f4').reshape(-1,2).astype(float)
 def snap(t,r=.12):   # t の近くで、いちばん音が立ち上がる瞬間
     h=64;a,b=int((t-r)*sr),int((t+r)*sr);m=np.abs(np.diff(x.mean(1)));e=np.array([m[i:i+512].mean()-m[max(0,i-512):i].mean() for i in range(max(512,a),b,h)]);return (max(512,a)+int(e.argmax())*h)/sr
-ONE=len(sys.argv)>5;s,e=snap(S),(E if ONE else snap(E));print('始まり',round(s,3),'区切り',round(e,3),'1周',round(e-s,2),'秒')
+ONE=len(sys.argv)>5;s,e=(S,E) if ONE else (snap(S),snap(E));print('始まり',round(s,3),'区切り',round(e,3),'1周',round(e-s,2),'秒')
 pre=int(.006*sr);i,j=int(s*sr)-pre,int(e*sr)-pre;body=x[i:j].copy();f=int(.22*sr)
 tail=x[j:j+f]*np.cos(np.linspace(0,np.pi/2,f))[:,None]**2      # 前の周の余韻を、冒頭の下にうすく残す
 join=body.copy();join[:f]+=tail*.7
