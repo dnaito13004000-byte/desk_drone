@@ -71,8 +71,8 @@ window.deckSelect=function(){
 {const dr=deckRender;deckRender=function(){
  let r=dr.apply(this,arguments);
  try{
-  if(!admin())document.querySelectorAll('.dk-hero').forEach((b,i)=>{
-   let id=SET_ALL.heroes[i];
+  if(!admin())document.querySelectorAll('.dk-hero').forEach(b=>{
+   let id=+b.dataset.id;
    if(id!=null&&!ownGod(id)){b.style.opacity='.38';b.style.filter='grayscale(1)'}
   });
  }catch(e){}
@@ -93,14 +93,13 @@ function starterDeckCards(id){
  [...A.slice(6),...S.slice(4)].forEach(k=>{if(deck.length<20)deck.push(k)});
  return deck.slice(0,20);
 }
-{const st0=starter;starter=function(){
+{const st0=starter;starter=window.starterEm=function(t){
  if(admin())return st0.apply(this,arguments);
  tag.textContent='';
  app.innerHTML='<div class="scene starter"><div class="sc-bg dim"></div><div class="sc-frame"></div>'
- +'<header class="sc-head"><span></span><b>スタートデッキ</b><span></span></header>'
- +'<div class="st-body"><p class="st-lead">ようこそ。最初の<b>スタンダードデッキ</b>を1つえらんでください。<br>'
- +'<small>主神とレアカード入りのデッキ20枚をまるごともらえます。ほかの主神はパックで当てていきましょう</small></p>'
- +'<div class="st-list">'+HERO_IDS.map(i=>{
+ +'<header class="sc-head">'+(t?'<button class="btn-back" onclick="starterEm()">‹ 紋章</button>':'<span></span>')+'<b>スタートデッキ</b><span></span></header>'
+ +'<div class="st-body">'+(t?emBar('starterEm',t):'<p class="st-lead">ようこそ。<br>好きな<b>紋章</b>を1つえらんでください。<br><small>主神とレアカード入りのデッキ20枚をまるごともらえます</small></p>'+emRing('starterEm',()=>true))
+ +(t?'<p class="em-ttl">'+t+'の主神<small>'+emOf(t).d+'</small></p>':'')+'<div class="st-list em">'+(t?emGods(t):[]).map(i=>{
    let d=starterDeckCards(i),r=d.filter(k=>cardRarity(k)==='R').length;
    return '<button class="st-god" onclick="starterDeckPick('+i+')">'+gcard(i,0,null,'mini')
     +'<span><small>'+GOD_CARDS[i].type+'</small>'+GOD_CARDS[i].name+'のデッキ'

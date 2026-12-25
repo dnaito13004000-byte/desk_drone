@@ -430,3 +430,23 @@ body.b3d .arena.duel.v2>.zone>.gods:has(>.attacking,>.ascending){z-index:60}
 .ls-item i{grid-row:1/3;font:900 20px "Shippori Mincho B1",serif;color:#ffd76a;text-align:center}.ls-item b{font-size:14px;line-height:1.3}.ls-item small{color:#cdbf9b;font-size:11px}.ls-item.lock{opacity:.5}
 .cm-splash .sp-cap{position:absolute;z-index:3;left:0;right:0;bottom:calc(52px + env(safe-area-inset-bottom));margin:0;padding:34px 20px 16px;text-align:center;color:#fff;font:800 19px/1.7 "Shippori Mincho B1",serif;text-shadow:0 2px 10px #000,0 0 3px #000;background:linear-gradient(#0000,#000b 45%,#0000);animation:spCap .9s 1.6s both}
 @keyframes spCap{from{opacity:0}to{opacity:1}}
+/* 紋章選び（emblem.js） */
+.em-ring{position:relative;width:min(94vw,420px,calc(100svh - 250px));min-width:300px;aspect-ratio:1/1.03;margin:2px auto 0}
+.em-ring svg{position:absolute;inset:0;width:100%;height:100%;fill:none;stroke:#e8c06040;stroke-width:.35}
+.em-b{position:absolute;width:33%;transform:translate(-50%,-50%);padding:0;border:0;background:none;color:#fff3d6;font:800 16px/1.3 var(--fx,"Shippori Mincho B1",serif);text-align:center;cursor:pointer;-webkit-tap-highlight-color:transparent}
+.em-b img{display:block;width:82%;height:auto;aspect-ratio:1;margin:0 auto 3px;border-radius:50%;box-shadow:0 0 0 1.5px color-mix(in srgb,var(--ec) 60%,#0000),0 0 22px color-mix(in srgb,var(--ec) 48%,#0000);transition:filter .15s,box-shadow .15s}
+.em-b:active img{filter:brightness(1.35);box-shadow:0 0 0 2.5px #ffe9a8,0 0 34px var(--ec)}
+.em-b b{display:block;text-shadow:0 1px 4px #000}.em-b small{display:block;font:600 11.5px/1.35 system-ui,sans-serif;color:#d9d2c2;white-space:nowrap;text-shadow:0 1px 3px #000}
+.em-b.none img{filter:grayscale(1) brightness(.5);box-shadow:none}.em-b.none b{color:#a9a69c}
+.em-b.p0{left:50%;top:17%}.em-b.p1{left:83.5%;top:42%}.em-b.p2{left:72%;top:81%}.em-b.p3{left:28%;top:81%}.em-b.p4{left:16.5%;top:42%}
+.em-bar{display:grid;grid-template-columns:repeat(5,1fr);gap:4px;max-width:520px;margin:10px auto 4px;padding:0 12px}
+.em-bar button{padding:4px 0 5px;border:0;border-bottom:2px solid transparent;background:none;color:#a9a69c;font:700 12px/1.3 var(--fx,"Shippori Mincho B1",serif);cursor:pointer;-webkit-tap-highlight-color:transparent}
+.em-bar img{display:block;width:min(100%,54px);aspect-ratio:1;margin:0 auto 3px;border-radius:50%;filter:grayscale(.75) brightness(.5)}
+.em-bar [aria-selected=true]{color:#fff3d6;border-color:var(--ec)}.em-bar [aria-selected=true] img{filter:none;box-shadow:0 0 0 1.5px var(--ec),0 0 16px var(--ec)}
+.em-ttl{max-width:560px;margin:10px auto 8px;padding:0 16px;display:flex;align-items:baseline;gap:10px;color:#fff3d6;font:800 21px/1.3 var(--fx,"Shippori Mincho B1",serif)}.em-ttl small{font:600 13px/1.4 system-ui,sans-serif;color:#d9d2c2}
+.dsl-grid.big{grid-template-columns:repeat(2,minmax(0,1fr));max-width:400px;gap:14px}
+.deckscreen .em-bar{margin:0 auto 8px;padding:0}
+.dk-heroes.em{grid-template-columns:repeat(auto-fill,minmax(82px,1fr))}
+.starter .em-ring{width:min(94vw,420px,calc(100svh - 240px))}
+.starter .st-list.em{grid-template-columns:repeat(2,minmax(0,1fr));max-width:400px;margin:0 auto}
+.starter .st-lead{text-wrap:balance}.em-ring{margin-bottom:22px}

@@ -8,9 +8,12 @@ function deckValid(d){if(!d||!GOD_CARDS[d.hero]||!Array.isArray(d.cards)||d.card
  let cnt={};for(const id of d.cards){let k=String(id);cnt[k]=(cnt[k]||0)+1;if(cnt[k]>DECK_MAX_SAME||cnt[k]>dkOwn(id)||!dkPlayable(id))return false}return true}
 function myDeckList(){return save.deck.cards.map(handKey)}
 function dkWhy(){let w=[];if(deckDraft.hero==null)w.push('主神が未選択です');let n=deckDraft.cards.length;if(n<DECK_SIZE)w.push('あと'+(DECK_SIZE-n)+'枚必要です');if(n>DECK_SIZE)w.push((n-DECK_SIZE)+'枚多いです');return w.join('／')}
-function deckEdit(){tag.textContent='';if(!deckDraft)deckDraft=save.deck?{hero:save.deck.hero,cards:[...save.deck.cards]}:{hero:null,cards:[]};deckRender()}
+function deckEdit(){tag.textContent='';dkEm=null;if(!deckDraft)deckDraft=save.deck?{hero:save.deck.hero,cards:[...save.deck.cards]}:{hero:null,cards:[]};deckRender()}
 function dkAdd(id){if(deckDraft.cards.length>=DECK_SIZE||dkIn(id)>=Math.min(DECK_MAX_SAME,dkOwn(id))||!dkPlayable(id))return;deckDraft.cards.push(id);deckRender(true)}
 function dkRemove(id){let i=deckDraft.cards.lastIndexOf(id);if(i>=0)deckDraft.cards.splice(i,1);deckRender(true)}
+// 編成画面で見ている紋章（色）。主神を押すまでは、デッキの主神は変わらない
+let dkEm=null;
+function dkEmblem(t){dkEm=t;deckRender(true)}
 function dkHero(id){deckDraft.hero=id;deckRender(true)}
 function dkAuto(){if(deckDraft.hero==null)return;deckDraft.cards=standardDeck(deckDraft.hero).map(k=>/^g\d+$/.test(k)?+k.slice(1):k);deckRender(true)}
 function dkClear(){deckDraft.cards=[];deckRender(true)}
@@ -26,8 +29,8 @@ function deckRender(keep){let y=keep?document.querySelector('.dk-scroll')?.scrol
  app.innerHTML='<div class="scene deckscreen"><div class="sc-bg dim"></div><div class="sc-frame"></div>'
  +'<header class="sc-head"><button class="btn-back" onclick="deckDraft=null;home()">‹ ホーム</button><b>デッキ編成</b><span class="dk-count'+(n===DECK_SIZE?' full':'')+'"><em>'+n+'</em>／'+DECK_SIZE+'枚</span></header>'
  +'<div class="dk-scroll">'
- +'<h2 class="al-set"><small>1</small>主神を選ぶ<span>'+(d.hero!=null?'<b class="dk-ok">決定：'+GOD_CARDS[d.hero].type+' '+GOD_CARDS[d.hero].name+'</b>':'<b class="dk-ng">未選択</b>')+'</span></h2>'
- +'<div class="dk-heroes">'+SET_ALL.heroes.map(h=>'<button class="dk-hero'+(d.hero===h?' on':'')+'" onclick="dkHero('+h+')">'+gcard(h,0,null,'mini')+'<span>'+GOD_CARDS[h].type+'</span></button>').join('')+'</div>'
+ +'<h2 class="al-set"><small>1</small>紋章と主神を選ぶ<span>'+(d.hero!=null?'<b class="dk-ok">決定：'+GOD_CARDS[d.hero].type+' '+GOD_CARDS[d.hero].name+'</b>':'<b class="dk-ng">未選択</b>')+'</span></h2>'
+ +emBar('dkEmblem',dkEm||hc)+(dkEm||hc?'<div class="dk-heroes em">'+emGods(dkEm||hc).map(h=>'<button class="dk-hero'+(d.hero===h?' on':'')+'" data-id="'+h+'" onclick="dkHero('+h+')">'+gcard(h,0,null,'mini')+'<span>'+GOD_CARDS[h].name+'</span></button>').join('')+'</div>':'<p class="al-empty">まず、上の紋章から色を選んでください</p>')
  +'<h2 class="al-set"><small>2</small>デッキ<span>'+n+' / '+DECK_SIZE+'枚 · タップで1枚外す</span></h2>'
  +'<div class="dk-deck">'+(deckRows||'<p class="al-empty">下のカード一覧からタップして入れてください（同じカードは2枚まで）</p>')+'</div>'
  +'<div class="dk-tools"><button class="btn-back" onclick="dkAuto()"'+(d.hero==null?' disabled':'')+'>おまかせで組む</button><button class="btn-back" onclick="dkClear()"'+(n?'':' disabled')+'>空にする</button></div>'
