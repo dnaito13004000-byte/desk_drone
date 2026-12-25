@@ -10,7 +10,7 @@ const fetchRaw=()=>raw||(raw=fetch('sfx/se.mp3?v=6').then(r=>{if(!r.ok)throw 0;r
 // BGMは効果音が埋もれないよう少しだけ下げて混ぜる。シャッフル中はさらに下げる
 const BG=.42;
 // 音ごとの大きさ。よく鳴る小さい音はBGMに負けないよう持ち上げ、大きい音は控える
-const GAIN={flip:1.7,pick:1.6,press:1.4,shSplit:1.3,place:1.3,draw:1.2,shBend:1.2,cast:.75,hitS:.7,shrine:.75,finEnd:1.1,evolve:.85};
+const GAIN={flip:1.7,pick:.8,press:.7,shSplit:1.3,place:1.3,draw:1.2,shBend:1.2,cast:.75,hitS:.7,shrine:.75,finEnd:1.1,evolve:.85};
 {const b0=bgmCtx;bgmCtx=function(){let ctx=b0.apply(this,arguments);if(ctx&&bgm.gain&&!bgm.gain.__duck){try{let d=ctx.createGain();d.gain.value=BG;bgm.gain.disconnect();bgm.gain.connect(d);d.connect(ctx.destination);bgm.gain.__duck=d}catch(e){}}return ctx}}
 function load(){if(buf||loading)return loading;let ctx=bgmCtx();if(!ctx)return null;
  return loading=fetchRaw().then(ab=>ab&&new Promise((y,n)=>ctx.decodeAudioData(ab.slice(0),y,n))).then(b=>{if(!b){loading=null;return}

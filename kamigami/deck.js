@@ -30,7 +30,7 @@ function deckRender(keep){let y=keep?document.querySelector('.dk-scroll')?.scrol
  +'<header class="sc-head"><button class="btn-back" onclick="deckDraft=null;home()">‹ ホーム</button><b>デッキ編成</b><span class="dk-count'+(n===DECK_SIZE?' full':'')+'"><em>'+n+'</em>／'+DECK_SIZE+'枚</span></header>'
  +'<div class="dk-scroll">'
  +'<h2 class="al-set"><small>1</small>紋章と主神を選ぶ<span>'+(d.hero!=null?'<b class="dk-ok">決定：'+GOD_CARDS[d.hero].type+' '+GOD_CARDS[d.hero].name+'</b>':'<b class="dk-ng">未選択</b>')+'</span></h2>'
- +emBar('dkEmblem',dkEm||hc)+(dkEm||hc?'<div class="dk-heroes em">'+emGods(dkEm||hc).map(h=>'<button class="dk-hero'+(d.hero===h?' on':'')+'" data-id="'+h+'" onclick="dkHero('+h+')">'+gcard(h,0,null,'mini')+'<span>'+GOD_CARDS[h].name+'</span></button>').join('')+'</div>':'<p class="al-empty">まず、上の紋章から色を選んでください</p>')
+ +emBar('dkEmblem',dkEm||hc)+(dkEm||hc?'<div class="dk-heroes em">'+emGods(dkEm||hc).map(h=>'<button class="dk-hero'+(d.hero===h?' on':'')+'" data-id="'+h+'" onclick="dkHero('+h+')">'+gcard(h,2,null,'mini')+'<span>'+GOD_CARDS[h].name+'</span></button>').join('')+'</div>':'<p class="al-empty">まず、上の紋章から色を選んでください</p>')
  +'<h2 class="al-set"><small>2</small>デッキ<span>'+n+' / '+DECK_SIZE+'枚 · タップで1枚外す</span></h2>'
  +'<div class="dk-deck">'+(deckRows||'<p class="al-empty">下のカード一覧からタップして入れてください（同じカードは2枚まで）</p>')+'</div>'
  +'<div class="dk-tools"><button class="btn-back" onclick="dkAuto()"'+(d.hero==null?' disabled':'')+'>おまかせで組む</button><button class="btn-back" onclick="dkClear()"'+(n?'':' disabled')+'>空にする</button></div>'

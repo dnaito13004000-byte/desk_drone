@@ -26,11 +26,11 @@ window.deckSelect=function(t){tag.textContent='';let F=window.__towerFloor,rk=wi
  let head=F!=null?'試練の塔 '+(F+1)+'階':ri?'ライバル対戦':'対戦する',L=t?emGods(t).sort((a,b)=>owns(b)-owns(a)):[],back=t?'deckSelect()':'window.__towerFloor=null;'+(ri?'rivalMenu()':F!=null?'towerMenu()':'home()');
  app.innerHTML='<div class="scene pl"><div class="sc-bg dim"></div><header class="sc-head"><button class="btn-back" onclick="'+back+'">‹ '+(t?'紋章':ri||F!=null?'もどる':'ホーム')+'</button><b>'+head+'</b><span></span></header>'
  +(t?emBar('deckSelect',t)+'<p class="em-ttl">'+t+'の主神<small>'+emOf(t).d+'</small></p><div class="dsl-grid big">'
- +L.map(id=>{let o=owns(id);return '<button class="dsl-god'+(o?'':' lock')+'" '+(o?'onclick="start('+id+')"':'aria-disabled="true"')+'>'+gcard(id,0,null,'',true)+'<span><b>'+GOD_CARDS[id].name+'</b><small>'+(o?stageOf(id,2).name:'パックで出会える')+'</small></span></button>'}).join('')+'</div>':''
+ +L.map(id=>{let o=owns(id);return '<button class="dsl-god'+(o?'':' lock')+'" '+(o?'onclick="start('+id+')"':'aria-disabled="true"')+'>'+gcard(id,2,null,'',true)+'<span><b>'+GOD_CARDS[id].name+'</b>'+(o?'':'<small>パックで出会える</small>')+'</span></button>'}).join('')+'</div>':''
  +(ri?'<div class="dsl-foe" style="--rc:'+ri.c+'"><img src="'+ri.art+'" alt=""><p><small>対戦相手'+(ri.lvName?'（'+ri.lvName+'）':'')+'</small><b>'+ri.name+'</b><span>'+GOD_CARDS[ri.id].type+'・'+GOD_CARDS[ri.id].name+'</span></p></div>':'')
  +'<h3 class="pl-h">紋章を選ぶ</h3>'+emRing('deckSelect',owns)
  +'<h3 class="pl-h">自分で組んだデッキ</h3>'
- +(my?'<button class="dsl-my" onclick="window.__myDeckNext=true;start('+save.deck.hero+')"><span class="dsl-art">'+gcard(save.deck.hero,0,null,'',true)+'</span><span><b>マイデッキ</b><small>'+GOD_CARDS[save.deck.hero].type+'・'+GOD_CARDS[save.deck.hero].name+'　20枚</small></span><em>対戦 ›</em></button>'
+ +(my?'<button class="dsl-my" onclick="window.__myDeckNext=true;start('+save.deck.hero+')"><span class="dsl-art">'+gcard(save.deck.hero,2,null,'',true)+'</span><span><b>マイデッキ</b><small>'+GOD_CARDS[save.deck.hero].type+'・'+GOD_CARDS[save.deck.hero].name+'　20枚</small></span><em>対戦 ›</em></button>'
   :'<button class="dsl-my none" onclick="deckEdit()"><span><b>マイデッキを組む</b><small>20枚そろえると、ここから使えます</small></span><em>編成 ›</em></button>')
  )+'</div>';fitCards(app)};
 {const cg=chooseGod;chooseGod=function(open=true){if(open===false)return cg.apply(this,arguments);deckSelect()}}

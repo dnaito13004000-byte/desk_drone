@@ -101,7 +101,7 @@ function starterDeckCards(id){
  +'<div class="st-body">'+(t?emBar('starterEm',t):'<p class="st-lead">ようこそ。<br>好きな<b>紋章</b>を1つえらんでください。<br><small>主神とレアカード入りのデッキ20枚をまるごともらえます</small></p>'+emRing('starterEm',()=>true))
  +(t?'<p class="em-ttl">'+t+'の主神<small>'+emOf(t).d+'</small></p>':'')+'<div class="st-list em">'+(t?emGods(t):[]).map(i=>{
    let d=starterDeckCards(i),r=d.filter(k=>cardRarity(k)==='R').length;
-   return '<button class="st-god" onclick="starterDeckPick('+i+')">'+gcard(i,0,null,'mini')
+   return '<button class="st-god" onclick="starterDeckPick('+i+')">'+gcard(i,2,null,'mini')
     +'<span><small>'+GOD_CARDS[i].type+'</small>'+GOD_CARDS[i].name+'のデッキ'
     +'<br><small>20枚・レア'+r+'枚入り</small></span></button>'}).join('')
  +'</div></div></div>';
