@@ -58,7 +58,7 @@ A('od-4','八脚の神馬','大地','R',5,4,6,'出たターンから攻撃でき
 S('od-s1','ルーンの刻印','大地','N',1,'1枚引く。このターンに自分の神力が増えていたら、もう1枚引く');
 S('od-s2','賢者の泉','大地','N',2,'山札の上3枚を見て1枚を手札に加え、残りを山札の下に置く');
 S('od-s3','神槍グングニル','大地','R',3,'敵1体に、自分の手札の枚数だけダメージ（最大5）');
-A('lk-1','いたずら火の小鬼','烈火','N',2,2,2,'登場したとき、幻影を1体出す');
+A('lk-1','いたずら火の小鬼','烈火','N',2,2,3,'登場したとき、幻影を1体出す');
 A('lk-2','世界を巻く大蛇の子','烈火','N',3,2,6,'自分のターン終了時、攻撃力+1（最大+3）');
 A('lk-3','冥府の娘','烈火','R',4,3,5,'味方のしもべが倒れるたび、敵の主神に1ダメージ');
 A('lk-4','鎖を断つ大狼','烈火','R',5,6,5,'攻撃した相手に、追加で2ダメージ');
@@ -88,6 +88,10 @@ const alive=f=>f.units.filter(u=>u.hp>0);
 const space=f=>f.units.filter(u=>u.hp>0).length<3;
 function token(f,n){for(let i=0;i<n&&space(f);i++){let u=mk(f,'lk-t');u.bornTurn=f.turns;u.haste=true;u.side=f.id;u.tok=1;f.units.push(u);cnt('ill'+f.id)}}
 function boltAmp(f){let n=f.units.filter(u=>u.id==='zs-2'&&u.hp>0).length;if(P2(f).amp)n+=P2(f).amp;return n}
+// ライガ（R・SR）：シールドを持つ味方が攻撃されたら、攻撃した敵に落雷。獅子王の2回目など「攻撃されたときの効果を受けない」攻撃には出ない
+{const rs=resolveStrike;resolveStrike=function(f,u,d,v){let g=v&&d&&(v.shield||0)>0&&heroOf(d)?heroFx(d).thunder||0:0,nm=g&&d.stage>=2?'天守':'雷壁';f.thunderHit=null;let r=rs.apply(this,arguments);
+ try{if(g&&!ending&&!f.pureHit&&u.hp>0&&f.units.includes(u)){let n=g+boltAmp(d),x=hurt(u,n);latest+='　'+nm+'の落雷：'+names[u.id]+'に'+x;f.thunderHit={n:x};cnt('thunder');settle(f,d)}}catch(e){console.error(e)}return r}}
+{const us=unitStatus;unitStatus=function(f,u){let t=us.apply(this,arguments);try{let g=f&&heroOf(f)&&heroFx(f).thunder;if(g&&u.shield>0)t.push('落雷の反撃：このカードを攻撃した敵に落雷'+g)}catch(e){}return t}}
 function pickFoe(f,n,heroOK=true){let d=foeOf(f),L=d.units.filter(u=>u.hp>0&&(heroOK||!u.hero));if(!L.length)return null;
  let kill=L.filter(u=>!u.hero&&u.hp<=n-(dmgCut(u)||0)-(u.shield||0)).sort((a,b)=>atkOf(b)-atkOf(a));if(kill.length)return kill[0];
  let m=L.filter(u=>!u.hero).sort((a,b)=>atkOf(b)*2-b.hp-(atkOf(a)*2-a.hp));if(m.length)return m[0];return L[0]}

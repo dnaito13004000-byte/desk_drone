@@ -18,7 +18,7 @@ const all=()=>[...p.units,...c.units];
 const doA=a=>{if(a.t==='m')charge(p,a.i);else if(a.t==='p')play(p,a.i,a.tu?all().find(x=>x.uid===a.tu):undefined);else{let u=p.units.find(x=>x.uid===a.u);resolveStrike(p,u,c,a.tu?c.units.find(x=>x.uid===a.tu):null)}
  p.broken=null;c.broken=null;pendingAsk=null};
 const snap=()=>structuredClone({p,c,e:ending}),back=s=>{let k=structuredClone(s);p=k.p;c=k.c;turn=p;ending=k.e};
-const SK=new Set(['uid','hitInfo','__enterUnit','overflowHit']);
+const SK=new Set(['uid','hitInfo','thunderHit','__enterUnit','overflowHit']);
 const hash=()=>JSON.stringify([p,c],(k,v)=>SK.has(k)?undefined:v);
 X.acts=()=>X.run(acts);
 X.solve=function(q,cap=5000){pzBuildQ(q);let memo=new Map(),n=0,over=false;

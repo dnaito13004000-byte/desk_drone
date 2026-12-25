@@ -213,6 +213,7 @@ async function strike(f,u,d,v){let node=document.getElementById('u'+u.uid),tgt=d
   await pause(230);sfx('shrine');hitCards.forEach(c=>breakCard(c,d===c_()));let cn=tgt.querySelector('.cnt b');if(cn)cn.textContent=d.shrines.length;pop('神殿 −'+lost,b.x,b.y+(d===p?-58:58),0,'shrine')}
  else if(ending){sfx('hit');burst(fxKind[u.id]||'spark',b.x,b.y);await hitstop(100);shake(6);pop('決着！',b.x,b.y,4,'shrine')}
  else{sfx('guard');burst('guard',b.x,b.y);await hitstop(70);shake(1);pop('守護',b.x,b.y-6,2,'guard')}
+ if(v&&f.thunderHit&&node.isConnected){let th=f.thunderHit.n,me=body(node,.5);f.thunderHit=null;await pause(cut?120:320);sfx('cast');burst('bolt',me.x,me.y);struck(node);pop(th?'−'+th:'軽減',me.x,body(node,.2).y,Math.max(1,th),th?'counter':'guard');drain(node,u);await pause(430)}
  if(!cut)await pause(170);if(subLog.length){if(!cut)node.animate([{transform:hit},{transform:'none'}],{duration:260,fill:'forwards'});await subFx()}
  if(window.focusOff)focusOff();if(!cut&&fly)CAM.calmDown(node);
  if(!cut)await node.animate(fly?[{transform:hit},{transform:fly.mid,offset:.45},{transform:fly.zero}]:[{transform:hit},{transform:'none'}],{duration:fly?690:260,easing:fly?'ease-in-out':'cubic-bezier(.2,.8,.3,1)',fill:'forwards'}).finished;
@@ -396,6 +397,7 @@ function healed(f){if(turn!==f)return;for(const u of f.units)if(u.id==='earth-2'
 function afterStrike(f,u,d,v,wasWeak){f.atkCount=(f.atkCount||0)+1;if(v&&v.hero&&!u.hero)f.heroHit=true;
  if(u.id==='mystic-2'&&v&&wasWeak>0)dmgHero(d,wasWeak,'逆夢の獏神');
  if(u.att===2)for(const x of f.units)if(x.id==='fire-2'&&x.hp>0)dmgHero(d,1,'双炉の鍛冶神');
+ if(u.id==='fire-7')dmgHero(d,1,'火達磨');
  if(u.id==='fire-1'&&u.hp>0){hurt(u,1);latest+='　火走りのイタチ神は自分に1ダメージ'}
  settle(d,f)}
 // ---- 相手（AI）：出せるしもべ → 役に立つ呪文の順。攻撃のあとにもう一度（二の太刀・火葬鐘・航跡を読む用）----
@@ -993,7 +995,7 @@ shrineCutName=function(){return '軽減'};
 {const b4=begin;begin=function(f){let r=b4.apply(this,arguments);for(const s of [p,c])if(s)for(const u of s.units)u.barrierN=0;return r}}
 // 身代わりで神殿が割れたら、神殿の盾もずらす
 {const sb=substitute;substitute=function(side){let n=side&&side.shrines?side.shrines.length:0,r=sb.apply(this,arguments);if(side&&side.shrineSh&&side.shrines.length<n)side.shrineSh.splice(0,n-side.shrines.length);return r}}
-// 雷壁は神力2、天守（SRライガ）は神力なし（2026-12-24 内藤さん指定）
+// 雷壁は神力2、天守（SRライガ）は神力なし。2026-12-25：天守はシールド1、結界はどの形態も神力2
 function wallCost(f){return f.stage>=2?0:2}
 // 自分のターン開始時の付け直し：雷壁（味方全員−1）／天守（味方全員と神殿すべて−2）
 {const ts3=turnStart;turnStart=function(f){let r=ts3.apply(this,arguments);if(!f||ending)return r;let x=heroFx(f);

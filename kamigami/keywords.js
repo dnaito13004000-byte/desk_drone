@@ -28,6 +28,7 @@ const T={
  'earth-6':'自分の神殿が割れたとき、神力を3回復。',
  'earth-7':'登場：神力を2回復。',
  'fire-1':'速攻。攻撃後、このしもべに1ダメージ。',
+ 'fire-7':'攻撃したとき、敵の主神に1ダメージ。',
  'fire-6':'断末魔：敵1体に2ダメージ。',
  'water-1':'呪文を使ったターン、すり抜け。',
  'water-2':'呪文を使ったターン、すり抜け。',
@@ -69,12 +70,16 @@ for(const k in T){let e=EXP_CARDS[k],c=CARD_TABLE[k];if(e){e.text=T[k];if(e.full
 // 主神
 const G=(id,st,t)=>{GOD_CARDS[id].stages[st].text=t};
 G(2,0,'結界（神力{cost}）：味方1体にシールド{barrier}');
-G(2,1,'雷壁：自分のターン開始時、神力2を払って味方全員にシールド{wall}（神力が2未満なら付けない）。結界（神力{cost}）：味方1体にシールド{barrier}');
-GOD_CARDS[2].stages[2].cost=0;   // SRライガの効果は、天守も結界も神力を使わない（2026-12-24）
-G(2,2,'天守：自分のターン開始時、味方全員にシールド{wall}。結界（1ターンに1回）：味方1体にシールド{barrier}。どちらも神力を使わない');
+// 2026-12-25 ライガは「守ってから反撃する」主神に：シールドを持つ味方が攻撃されたら、攻撃した敵に落雷（処理は pack2.js）。天守はシールド1、結界は神力2、SRは5/13
+{const S=GOD_CARDS[2].stages;S[1].fx.thunder=1;Object.assign(S[2],{atk:5,hp:13,cost:2});Object.assign(S[2].fx,{wall:1,thunder:2})}
+G(2,1,'雷壁：自分のターン開始時、神力2を払って味方全員にシールド{wall}。シールドを持つ味方を攻撃した敵に落雷{thunder}。結界（神力{cost}）：味方1体にシールド{barrier}');
+G(2,2,'天守：自分のターン開始時、味方全員にシールド{wall}。シールドを持つ味方を攻撃した敵に落雷{thunder}。結界（神力{cost}）：味方1体にシールド{barrier}');
+// 2026-12-25 カグラの体力+1（N 7／R 9／SR 11）。アスラルートはそのまま
+[7,9,11].forEach((h,i)=>GOD_CARDS[0].stages[i].hp=h);
 G(3,0,'水縛り（神力{cost}）：敵1体を足止め');
 G(3,1,'渦巻：自分のターン開始時、敵のしもべ1体を足止め');
 G(24,0,'化かし（神力{cost}）：幻影（攻撃力1・体力1、速攻）を1体出す');
+{const t=TERMS.find(t=>t[0]==='結界');if(t)t[1]='主神ライガの技（神力2）。味方1体にシールドを付ける。'}
 // 用語：名前の付いた効果を先頭にそろえる
 const set=(w,d,old)=>{let i=TERMS.findIndex(t=>t[0]===(old||w));if(i>=0)TERMS.splice(i,1);return [w,d]};
 const keep=w=>{let i=TERMS.findIndex(t=>t[0]===w);return i<0?null:TERMS.splice(i,1)[0]};
