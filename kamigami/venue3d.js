@@ -337,14 +337,14 @@ V3.strike=o=>cutScene(G=>{let a=G.U.get(o.node),b=o.unit?G.U.get(o.tgt):null;if(
    if(bk>0&&!(o.koMe&&hit2)){x=mix(x,A.x,bk);z=mix(z,A.z,bk);y=mix(y,.02,bk)+Math.sin(bk*Math.PI)*.5;pit*=1-bk;yaw*=1-bk}
    if(!(S2&&hit2)){G.pose(a,x,y,z,pit,yaw,Math.sin(t*9)*.012*wd);hl.quaternion.copy(a.o.quaternion);hl.position.copy(a.o.position);hl.position.y-=.03}hl.material.opacity=.95*up*(1-seg(t,t3+.1,t3+.5))*(S2&&hit2?0:1);
    if(ha){ha.rotation.x=-Math.PI/2;ha.position.set(B.x,.05,B.z);ha.material.opacity=.9*seg(t,.3,.5)}
-   if(t>=t2&&!this.s1){this.s1=1;sfx('attack')}
-   if(t>=t3&&!hit){hit=1;sfx(o.unit&&!o.dmg?'guard':'hit');if(S)sfx('break');navigator.vibrate?.(o.ko?[30,30,50]:25);sk.fire(B.x,.35,B.z+d*B.h*.3,-d,o.ko?1.35:1);if(S)burst(S,b,-d)}
+   if(t>=t2&&!this.s1){this.s1=1;SE.play('attack',{late:Math.max(0,.25-.30/(V3.spd||1))})}
+   if(t>=t3&&!hit){hit=1;sfx(S?'ko':o.unit&&!o.dmg?'guard':'hit');/* 倒したときは「当たる＋砕ける」を1つにした音だけ */navigator.vibrate?.(o.ko?[30,30,50]:25);sk.fire(B.x,.35,B.z+d*B.h*.3,-d,o.ko?1.35:1);if(S)burst(S,b,-d)}
    let h=t-t3;fl.position.set(B.x,.4,B.z+d*B.h*.25);fw.position.copy(fl.position);fl.scale.setScalar(2.2+h*7);fw.scale.setScalar(1.4+h*5);fl.material.opacity=h>0?Math.max(0,1-h*2.6):0;fw.material.opacity=h>0?Math.max(0,1-h*5):0;
    rg.position.set(B.x,.014,B.z);rg.scale.setScalar(1.2+Math.max(0,h)*7);rg.material.opacity=h>0?Math.max(0,.9-h*1.7):0;sk.run(dt*(o.ko&&h>.08&&h<.6?.45:1),Math.max(0,1-h*1.1));
    // 受ける札：押されて跳ね上がり、沈んで戻る（倒れるなら砕ける）
    if(b){if(S&&hit)fly(S,dt);else{let q=h>0?Math.sin(Math.PI*Math.min(1,h/.46)):0,q2=h>0?out(Math.min(1,h/.1))*(1-io(seg(h,.12,.55))):0;G.pose(b,B.x,.02+q*.42,B.z-d*q2*.35,-d*.62*q2,0,q2*.08*sg)}
     if(dm){let o1=h>0?1-seg(h,.75,1):0;dm.at(B.x,.85+Math.min(.5,Math.max(0,h)*1.6),B.z-.1,o1,h>0?mix(1.7,1,out(seg(h,0,.16))):1)}}
-   if(o.cd){let g=t-cdT;if(g>=0&&!hit2){hit2=1;sfx('hit',.8);if(S2)sfx('break');sk2.fire(x,y+.1,z,d,.7);if(S2)burst(S2,a,d)}sk2.run(dt,Math.max(0,1-g*1.5));if(S2&&hit2)fly(S2,dt);cdt.at(S2?ex:x,(S2?.6:y)+.75,z,g>0?1-seg(g,.6,.8):0,g>0?mix(1.5,1,out(seg(g,0,.14))):1)}
+   if(o.cd){let g=t-cdT;if(g>=0&&!hit2){hit2=1;S2?sfx('ko',S?.6:.9):sfx('hitS',S?.6:1);/* 反撃は軽い音にして、攻撃や撃破の音を隠さない */sk2.fire(x,y+.1,z,d,.7);if(S2)burst(S2,a,d)}sk2.run(dt,Math.max(0,1-g*1.5));if(S2&&hit2)fly(S2,dt);cdt.at(S2?ex:x,(S2?.6:y)+.75,z,g>0?1-seg(g,.6,.8):0,g>0?mix(1.5,1,out(seg(g,0,.14))):1)}
    if(kt){let tk=t-(S?t3:cdT)-.12;kt.at(S?B.x:ex,.1,S?B.z+(o.mine?.5:.8):ez+.6,tk>0?1-seg(tk,1.05,1.25):0,tk>0?mix(2.1,1,out(seg(tk,0,.18))):1)}
   }}});
 // しもべの登場：低いカメラの前に札が立ち、卓へ叩きつけられる
@@ -381,7 +381,7 @@ V3.cast=async o=>{if(!canCut())return false;let face=null;if(o.img){let t=await 
     // 対象へ飛んで、当たる
     hits.forEach((q,i)=>{let a=t1+q.dl,z1=t2+q.dl,B=q.u.q,at=s=>{let k=Math.pow(Math.max(0,Math.min(1,(s-a)/(z1-a))),1.5);return [mix(C[0],B.x,k),mix(C[1],.25,k)+Math.sin(k*Math.PI)*.9,mix(C[2],B.z,k)]},live=t>a&&t<z1;
      q.ball.position.set(...at(t));q.ball.material.opacity=live?1:0;q.tail.forEach((g,j)=>{g.position.set(...at(t-.022*(j+1)));g.material.opacity=live?.7-.12*j:0});
-     let g=t-z1;if(g>=0&&!q.hit){q.hit=1;if(!landed||q.kind==='dmg'){landed=1;sfx(q.kind==='dmg'||q.kind==='gone'?'hit':q.kind==='down'||q.kind==='bind'?'guard':'bless');if(q.S)sfx('break')}q.sk.fire(B.x,.2,B.z,0,q.kind==='dmg'?1:.75);if(q.S){let S=q.S;q.u.o.visible=q.u.o.userData.sd.visible=false;S.t=0;S.L.forEach(w=>{w.o.visible=true;w.o.position.copy(w.l).applyQuaternion(q.u.o.quaternion).add(q.u.o.position);w.o.quaternion.copy(q.u.o.quaternion);w.v=new T.Vector3(w.l.x*2.2+K.rnd(-.7,.7),K.rnd(1.2,3.6),-w.l.y*2.2+K.rnd(-.6,.6));w.w=new T.Vector3(K.rnd(-6,6),K.rnd(-6,6),K.rnd(-5,5))})}}
+     let g=t-z1;if(g>=0&&!q.hit){q.hit=1;if(!landed||q.kind==='dmg'){landed=1;sfx(q.S?'ko':q.kind==='dmg'||q.kind==='gone'?'hit':q.kind==='down'||q.kind==='bind'?'guard':'bless')}q.sk.fire(B.x,.2,B.z,0,q.kind==='dmg'?1:.75);if(q.S){let S=q.S;q.u.o.visible=q.u.o.userData.sd.visible=false;S.t=0;S.L.forEach(w=>{w.o.visible=true;w.o.position.copy(w.l).applyQuaternion(q.u.o.quaternion).add(q.u.o.position);w.o.quaternion.copy(q.u.o.quaternion);w.v=new T.Vector3(w.l.x*2.2+K.rnd(-.7,.7),K.rnd(1.2,3.6),-w.l.y*2.2+K.rnd(-.6,.6));w.w=new T.Vector3(K.rnd(-6,6),K.rnd(-6,6),K.rnd(-5,5))})}}
      q.sk.run(dt,g>0?Math.max(0,1-g*1.3):0);q.fl.position.set(B.x,.35,B.z);q.fl.scale.setScalar(2+Math.max(0,g)*6);q.fl.material.opacity=g>0?Math.max(0,.9-g*2.8):0;q.rg.position.set(B.x,.014,B.z);q.rg.scale.setScalar(1.3+Math.max(0,g)*5);q.rg.material.opacity=g>0?Math.max(0,.9-g*1.6):0;
      if(q.pl){q.pl.position.set(B.x,2,B.z);q.pl.material.opacity=g>0?.75*out(seg(g,0,.12))*(1-seg(g,.25,.75)):0}
      if(q.S&&q.hit){let S=q.S;S.t+=dt;let k=dt*(S.t<.1?1:S.t<.5?.25:.9);S.L.forEach(w=>{w.v.y-=5.5*k;w.o.position.addScaledVector(w.v,k);w.o.rotation.x+=w.w.x*k;w.o.rotation.y+=w.w.y*k;w.o.rotation.z+=w.w.z*k});S.m.opacity=1-seg(S.t,.5,.85)}
