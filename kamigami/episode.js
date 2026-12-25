@@ -286,8 +286,12 @@ const epByKey=k=>EPISODES.find(e=>e.key===k);
 function epSave(){let s=storySave();if(!s.ep)s.ep={};return s.ep}
 function epUnlocked(ep){let i=EPISODES.indexOf(ep);return i<=0||!!epSave()[EPISODES[i-1].key]}
 // ---- 画像の先読み（コマ送り・大ゴマで読み込まない）----
+// 大ゴマは画面いっぱいに切り抜くので、端にセリフがある絵は寄せる側を決めておく
+const EP_FOCUS={ep12:'0% 50%',ep17:'100% 50%',ep18:'100% 50%'};
+// 絵を同じ名前で差し替えたら EP_VER を1つ上げる（端末に保存された古い絵を出さないため）
+const EP_VER=2;function epV(u){u=String(u);return /^story\/(ep|thumb)/.test(u)&&!u.includes('?')?u+'?v='+EP_VER:u}
 const EP_CACHE={};
-function epLoad(src){src=String(src).split('#')[0];if(!EP_CACHE[src]){let i=new Image();i.decoding='async';i.src=src;EP_CACHE[src]={img:i,ready:(i.decode?i.decode():new Promise(r=>{i.onload=i.onerror=r})).catch(()=>{})}}return EP_CACHE[src]}
+function epLoad(src){src=String(src).split('#')[0];if(!EP_CACHE[src]){let i=new Image();i.decoding='async';i.src=epV(src);EP_CACHE[src]={img:i,ready:(i.decode?i.decode():new Promise(r=>{i.onload=i.onerror=r})).catch(()=>{})}}return EP_CACHE[src]}
 function epPreload(list){(list||[]).forEach(epLoad)}
 // ---- 四コマ（1コマずつ）----
 let EPV=null,EPCUR=null;
@@ -328,11 +332,12 @@ function epSplash(list,hold){hold=hold||2800;const DIS=2000;return new Promise(r
  const next=()=>{clearTimeout(tm);if(i>=list.length){o.classList.add('out');setTimeout(()=>{o.remove();res()},700);return}
   let src=list[i++],c=epLoad(src);c.ready.then(()=>{let st=o.querySelector('.sp-stage');
    let fr=document.createElement('div');fr.className='sp-frame';let im=c.img.cloneNode();im.alt='';fr.appendChild(im);
+   let fc=EP_FOCUS[(/story\/(ep\d+)\/big/.exec(src)||[])[1]];if(fc)im.style.objectPosition=im.style.transformOrigin=fc;
    // 横長の大ゴマを縦画面で出すときは、高さいっぱいに広げて左→右へゆっくり流す（全体が見えるように）
    // 画面いっぱいに絵だけを出す（はみ出した分は切る）。1枚ごとに動かし方を変える
    let ar=(c.img.naturalWidth||1)/(c.img.naturalHeight||1),va=innerWidth/innerHeight,pan=ar>va*1.6,k=i-1;
    const MOVES=pan?['spPanL','spPanR']:['spZoomOut','spZoomIn','spDriftL','spDriftR','spRise'];
-   let mv=MOVES[(k+(window.__spSeed||0))%MOVES.length];
+   let mv=MOVES[(k+(window.__spSeed||0))%MOVES.length];if(fc&&!pan)mv='spZoomOut';
    fr.classList.add('fill');fr.style.setProperty('--mv',mv);fr.style.setProperty('--pt',(DIS+(pan?hold+600:hold)+400)+'ms');
    st.appendChild(fr);[...st.children].slice(0,-1).forEach(x=>{x.classList.add('leave');setTimeout(()=>x.remove(),DIS+100)});
    t0=Date.now();tm=setTimeout(next,DIS+(pan?hold+600:hold))})};
@@ -393,7 +398,7 @@ function epHint(html,key){if(!html||!window.__epBattle||ending)return;if(key){if
 storyMenu=function(){EPV=null;window.__ep=null;window.__storyBattle=null;window.__epBattle=null;tag.textContent='';let e=epSave();
  app.innerHTML='<div class="scene storymenu"><div class="sc-bg dim"></div><div class="sc-frame"></div><header class="sc-head"><button class="btn-back" onclick="home()">‹ ホーム</button><b>ストーリー</b><span>'+EPISODES.filter(x=>e[x.key]).length+' / '+EPISODES.length+'話</span></header>'
   +'<div class="sm-body">'+EPISODES.map(x=>{let done=!!e[x.key],open=epUnlocked(x),st=done?'clear':open?'open':'lock';
-   return '<button class="sm-ch ep '+st+'" '+(open?'onclick="epOpen(\''+x.key+'\')"':'disabled')+' style="background-image:linear-gradient(90deg,#05070fd9 0%,#05070f80 34%,#05070f00 60%),url('+(x.thumb||x.intro[0])+')"><small>'+x.no+'</small><b>'+x.title+'</b><em>'+(done?'クリア済み（もう一度読む）':open?'読む':'前の話をクリアすると開く')+'</em></button>'}).join('')
+   return '<button class="sm-ch ep '+st+'" '+(open?'onclick="epOpen(\''+x.key+'\')"':'disabled')+' style="background-image:linear-gradient(90deg,#05070fd9 0%,#05070f80 34%,#05070f00 60%),url('+epV(x.thumb||x.intro[0])+')"><small>'+x.no+'</small><b>'+x.title+'</b><em>'+(done?'クリア済み（もう一度読む）':open?'読む':'前の話をクリアすると開く')+'</em></button>'}).join('')
   +'<p class="sm-note">つづきの話は準備中です。</p></div></div>'}
 // 2026-12-03 ストーリー一覧：横長のサムネを縦に並べ、縦スクロールで選ぶ（1話ずつゆとりを持って）。最初は「次に読む話」が見える位置に
 {const sm=storyMenu;storyMenu=function(){let r=sm.apply(this,arguments);try{let e=epSave(),body=document.querySelector('.storymenu .sm-body');if(!body)return r;
@@ -401,7 +406,7 @@ storyMenu=function(){EPV=null;window.__ep=null;window.__storyBattle=null;window.
  body.classList.add('ep-vlist');
  body.innerHTML='<div class="ep-vtrack" id="epTrack">'+EPISODES.map((x,i)=>{let done=!!e[x.key],open=epUnlocked(x),st=done?'clear':open?'open':'lock';
    return '<button class="ep-row '+st+(i===cur?' next':'')+'" data-i="'+i+'" '+(open?'onclick="epOpen(\''+x.key+'\')"':'disabled')+'>'
-   +'<span class="ep-thumb"><img src="'+(x.thumb||x.intro[0])+'" alt="" loading="'+(Math.abs(i-cur)<3?'eager':'lazy')+'"></span>'
+   +'<span class="ep-thumb"><img src="'+epV(x.thumb||x.intro[0])+'" alt="" loading="'+(Math.abs(i-cur)<3?'eager':'lazy')+'"></span>'
    +'<span class="ep-cap"><small>'+x.no+'</small><b>'+x.title+'</b><em>'+(done?'クリア済み・もう一度読む':open?'読む ›':'🔒 前の話をクリアすると開く')+'</em></span></button>'}).join('')
   +'<p class="sm-note">つづきの話は準備中です。</p></div>';
  let T=body.querySelector('#epTrack'),c=T.children[cur];
@@ -529,8 +534,8 @@ function epPreloadBig(o){if(!o)return;epPreload(o.images||[]);if(o.video&&!EP_VI
 
 // 原稿（まとめ画像）から位置で切り出した要素を作る：'画像#x,y,幅,高さ,全体の幅'。# が無ければ普通の画像
 function epCropEl(src,cls){let m=/^(.*)#(\d+),(\d+),(\d+),(\d+)(?:,(\d+))?$/.exec(src);let i=new Image();i.alt='';i.decoding='async';
- if(!m){i.src=src;if(cls)i.classList.add(cls);return i}
- let[,u,x,y,w,h,W]=m;x=+x;y=+y;w=+w;h=+h;W=+(W||0);i.src=u;let box=document.createElement('div');box.className='cm-crop'+(cls?' '+cls:'');box.style.aspectRatio=w+'/'+h;box.style.setProperty('--ar',w/h);
+ if(!m){i.src=epV(src);if(cls)i.classList.add(cls);return i}
+ let[,u,x,y,w,h,W]=m;x=+x;y=+y;w=+w;h=+h;W=+(W||0);i.src=epV(u);let box=document.createElement('div');box.className='cm-crop'+(cls?' '+cls:'');box.style.aspectRatio=w+'/'+h;box.style.setProperty('--ar',w/h);
  const fit=()=>{let WW=W||i.naturalWidth;if(!WW)return;i.style.width=(WW/w*100)+'%';i.style.marginLeft=(-x/w*100)+'%';i.style.marginTop=(-y/w*100)+'%'};
  if(W)fit();else i.addEventListener('load',fit,{once:true});box.appendChild(i);return box}
 // 第10話：ライガが一度攻撃したあと、ハヤテ（相手の主神）の最初の攻撃が決まった瞬間、ダメージの前にMUSE演出 → 終わったら（スキップでも）その攻撃を1回だけ処理

@@ -59,7 +59,7 @@ function tutAskSay(s){let q=TUT.el&&TUT.el.querySelector('.tut-txt p');if(!q)ret
 function tutTick(){if(!TUT)return;if(ending){tutEnd(false);return}let s=TUT_STEPS[TUT.i];tutRing();tutAskSay(s);TUT.t=(TUT.t||0)+1;if(TUT.t>45){let hb=TUT.el.querySelector('.tut-help');if(hb)hb.hidden=false}if(s.wait&&s.wait())tutNext()}
 function tutNext(){if(!TUT)return;let s=TUT_STEPS[TUT.i];if(s.last){tutEnd(false);return}TUT.i++;
  // 先回りして済んでいる操作は飛ばす
- while(TUT_STEPS[TUT.i]&&TUT_STEPS[TUT.i].wait&&!TUT_STEPS[TUT.i].noNext&&TUT_STEPS[TUT.i].wait())TUT.i++;tutDraw()}
+ while(TUT_STEPS[TUT.i]&&TUT_STEPS[TUT.i].wait&&!TUT_STEPS[TUT.i].noNext&&TUT_STEPS[TUT.i].wait())TUT.i++;if(TUT.i>=TUT_STEPS.length){TUT.i=TUT_STEPS.length-1;tutEnd(false);return}/* 最後の手順まで終わったら、そのまま誘導を閉じる */tutDraw()}
 async function tutAuto(){if(!TUT||busy)return;let i0=TUT.i,s=TUT_STEPS[i0];if(!s.auto)return;try{busy=false;await s.auto()}catch(e){console.warn(e)}busy=false;render();if(!TUT||TUT.i!==i0)return;if(s.wait&&s.wait())tutNext();else{TUT.i++;tutDraw()}}
 function tutEnd(skip){if(!TUT)return;clearInterval(TUT.timer);tutGuardOff();document.querySelectorAll('.tut-glow').forEach(e=>e.classList.remove('tut-glow'));TUT.el&&TUT.el.remove();TUT.ring&&TUT.ring.remove();TUT=null;save.tutorialDone=true;persist();
  if(skip&&!ending){latest='チュートリアルをスキップしました。このまま練習バトルを続けられます。';render()}}

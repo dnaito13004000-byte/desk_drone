@@ -1316,6 +1316,8 @@ function playAsuraVideo(){return new Promise(res=>{let v=asuraVideoEl(),o=docume
 const SR_VIDEO={2:'video/raiga_summon.mp4?v=3',5:'video/kodama_summon.mp4?v=3',0:'video/kagura_summon.mp4?v=3',3:'video/hayate_summon.mp4?v=3',10:'video/oboro_summon.mp4?v=3'};
 // 0秒の神ごとの効果音（専用音が来るまでの仮）：雷鳴→attack／地鳴り→shrine／爆炎→hit／水の渦→summon／不穏な低音→flip
 const SR_SFX0={2:'attack',5:'shrine',0:'hit',3:'summon',10:'flip'};
+// 映像の見せ場（秒）：ここで覚醒の音を鳴らす。動画を差し替えたら合わせ直す
+const SR_PEAK={2:2.17,0:1.8,5:3.8,3:2.2,10:1.62};
 const srVids={};
 function srVideoEl(id){if(srVids[id])return srVids[id];let src=SR_VIDEO[id];if(!src)return null;let v=document.createElement('video');v.src=src;v.preload='auto';v.muted=true;v.playsInline=true;v.setAttribute('playsinline','');v.setAttribute('webkit-playsinline','');v.setAttribute('muted','');try{v.load()}catch(e){}srVids[id]=v;return v}
 function playSrVideo(id){return new Promise(res=>{let v=srVideoEl(id),o=document.createElement('div');if(!v)return res(false);o.className='asura-video sr-video';o.setAttribute('role','dialog');o.setAttribute('aria-label',(names[id]||'')+' 覚醒');
@@ -1323,7 +1325,7 @@ function playSrVideo(id){return new Promise(res=>{let v=srVideoEl(id),o=document
  const fin=()=>{if(done)return;done=true;timers.forEach(clearTimeout);o.classList.add('out');setTimeout(()=>{try{v.pause()}catch(e){}o.remove();res(true)},300)};
  const stop=e=>{e.stopPropagation();e.preventDefault()};['click','pointerdown','touchstart'].forEach(t=>o.addEventListener(t,stop,{passive:false}));
  v.onended=fin;v.onerror=fin;try{v.currentTime=0}catch(e){}
- let p0=v.play();const start=()=>{timers.push(setTimeout(()=>sfx(SR_SFX0[id]||'awaken'),0));timers.push(setTimeout(()=>{sfx('awaken');sfx('hit')},2000));timers.push(setTimeout(fin,(isFinite(v.duration)&&v.duration?v.duration:5.6)*1000+1500))};
+ let p0=v.play();const start=()=>{let pk=(SR_PEAK[id]||2)*1000;timers.push(setTimeout(()=>sfx(SR_SFX0[id]||'awaken'),0));timers.push(setTimeout(()=>sfx('charge'),Math.max(0,pk-1000)));timers.push(setTimeout(()=>{sfx('awaken');sfx('hit')},pk));timers.push(setTimeout(fin,(isFinite(v.duration)&&v.duration?v.duration:5.6)*1000+1500))};
  if(p0&&p0.then)p0.then(start).catch(()=>{fin()});else start()})}
 {const au=ascendUI;ascendUI=async function(f){
  if(f&&SR_VIDEO[f.id]&&f.route!=='asura'&&f.stage===1&&canAwaken(f)&&!(f===p&&busy)&&!calm()&&!window.__noAwakenVideo&&!window.__asuraPlaying&&!window.__srPlaying){
