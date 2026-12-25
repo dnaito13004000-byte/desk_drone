@@ -433,7 +433,7 @@ function sickOf(f,u){return u.bornTurn!=null&&u.bornTurn>=(f.turns||0)&&!hasteOf
 function freeLegal(f,k){f.mp+=costOf(k);let ok=legal(f,k);f.mp-=costOf(k);return ok}
 function freeWhy(f,k){f.mp+=costOf(k);let w=whyNot(f,k);f.mp-=costOf(k);return w}
 async function freeUse(f,k,t){let before=snap();f.hand.push(k);let i=f.hand.length-1;f.mp+=costOf(k);let ok=play(f,i,t);
- if(!ok){f.mp-=costOf(k);return false}latest='破殿解放！ '+latest;render();await diffFx(before);render();return true}
+ if(!ok){f.mp-=costOf(k);return false}latest='破殿解放！ '+latest;render();if(isSum(k)){await summonCut(f,before);if(!document.querySelector('.arena.duel'))return true}await diffFx(before);render();return true}
 function breachBox(f,k){let o=document.createElement('div');o.className='handzoom breach';o.setAttribute('role','dialog');o.setAttribute('aria-label','破殿解放 '+cardLabel(k));
  let mine=f===p,full=isSum(k)?cardFull(sumId(k)):cardFull(k);
  o.innerHTML='<div class="hz-in"><p class="breach-head"><b>破殿解放</b><small>'+(mine?'自分':'相手')+'の神殿が割れた</small></p><div class="hz-card">'+ucard(k,{})+'<i class="curtain" aria-hidden="true"></i></div><div class="hz-text"><p class="hz-kind">'+(isSum(k)?'しもべ':'呪文')+' ／ '+(colorOf(isSum(k)?sumId(k):k)||'色なし')+' ／ コスト'+(k==='scroll'?'X':costOf(k))+'</p><p class="hz-eff">'+full+'</p></div><div class="hz-acts"></div></div>';
