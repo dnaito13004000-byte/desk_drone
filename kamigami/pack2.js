@@ -6,22 +6,23 @@ const T=window.__P2T||{};const V=(k,d)=>T[k]!=null?T[k]:d;
 const NEW=[20,21,22,23,24];
 const PACK1={no:1,name:'雷鳴の社',heroes:[...SET_ALL.heroes],allies:[...SET_ALL.allies],spells:[...SET_ALL.spells]};
 const st=(rank,name,atk,hp,skill,cost,fx,text)=>({rank,name,atk,hp,skill,cost,fx,text});
+// 2026-12-25 能力が控えめだった3柱（ゼウス・ポセイドン・オーディン）：技を神力1にして強め、攻撃力・体力を下げた
 GOD_CARDS[20]={key:'zeus',name:'ゼウス',type:'天象',pack:2,stages:[
- st('N','幼神ゼウス',V('z0a',3),V('z0h',8),'雷霆',2,{p2:'zeus',bolt0:V('zb0',2)},'雷霆（神力{cost}）：敵1体に落雷{bolt0}'),
- st('R','雷雲解放ゼウス',V('z1a',4),V('z1h',10),'雷霆',2,{p2:'zeus',bolt0:V('zb1',2),killDraw:1},'雷霆（神力{cost}）：敵1体に落雷{bolt0}。落雷で敵のしもべを倒したら1枚引く'),
- st('SR','万雷天神ゼウス',V('z2a',5),V('z2h',13),'万雷',2,{p2:'zeus',bolt0:V('zb2',3),killDraw:1,chain:1,amp:V('zamp',0)},'万雷（神力{cost}）：敵1体に落雷{bolt0}、さらに別の敵1体に落雷{chain}。落雷で敵のしもべを倒したら1枚引く')]};
+ st('N','幼神ゼウス',V('z0a',3),V('z0h',7),'雷霆',1,{p2:'zeus',bolt0:V('zb0',1)},'雷霆（神力{cost}）：敵1体に落雷{bolt0}'),
+ st('R','雷雲解放ゼウス',V('z1a',3),V('z1h',9),'雷霆',1,{p2:'zeus',bolt0:V('zb1',2),killDraw:1},'雷霆（神力{cost}）：敵1体に落雷{bolt0}。落雷で敵のしもべを倒したら1枚引く'),
+ st('SR','万雷天神ゼウス',V('z2a',4),V('z2h',10),'万雷',1,{p2:'zeus',bolt0:V('zb2',3),killDraw:1,chain:2,amp:V('zamp',0)},'万雷（神力{cost}）：敵1体に落雷{bolt0}、さらに別の敵1体に落雷{chain}。落雷で敵のしもべを倒したら1枚引く')]};
 GOD_CARDS[21]={key:'poseidon',name:'ポセイドン',type:'奔流',pack:2,stages:[
- st('N','幼神ポセイドン',V('p0a',3),V('p0h',8),'津波',2,{p2:'pos',cap:V('pc0',2)},'津波（神力{cost}）：敵のしもべすべてに、このターン自分が使った呪文の数だけダメージ（最大{cap}）'),
- st('R','大波解放ポセイドン',V('p1a',4),V('p1h',11),'津波',2,{p2:'pos',cap:V('pc1',3),spHeal:1},'津波（神力{cost}）：敵のしもべすべてに、このターン自分が使った呪文の数だけダメージ（最大{cap}）。呪文を使うたび、このカードの体力を1回復する'),
- st('SR','深海震神ポセイドン',V('p2a',5),V('p2h',14),'津波',2,{p2:'pos',cap:V('pc2',4),spDmg:1},'津波（神力{cost}）：敵のしもべすべてに、このターン自分が使った呪文の数だけダメージ（最大{cap}）。呪文を使うたび、敵1体に1ダメージ')]};
+ st('N','幼神ポセイドン',V('p0a',3),V('p0h',8),'津波',1,{p2:'pos',cap:V('pc0',2)},'津波（神力{cost}）：敵のしもべすべてに、このターン自分が使った呪文の数だけダメージ（最大{cap}）'),
+ st('R','大波解放ポセイドン',V('p1a',4),V('p1h',11),'津波',1,{p2:'pos',cap:V('pc1',3),spHeal:1,spDmg:1},'津波（神力{cost}）：敵のしもべすべてに、このターン自分が使った呪文の数だけダメージ（最大{cap}）。呪文を使うたび、敵1体に1ダメージを与え、このカードの体力を1回復する'),
+ st('SR','深海震神ポセイドン',V('p2a',5),V('p2h',13),'津波',1,{p2:'pos',cap:V('pc2',4),spDmg:2},'津波（神力{cost}）：敵のしもべすべてに、このターン自分が使った呪文の数だけダメージ（最大{cap}）。呪文を使うたび、敵1体に1ダメージを{spDmg}回')]};
 GOD_CARDS[22]={key:'anubis',name:'アヌビス',type:'神秘',pack:2,stages:[
  st('N','幼神アヌビス',V('a0a',2),V('a0h',8),'審判',2,{p2:'anu'},'審判（神力{cost}）：体力が自分の魂の数以下の、敵のしもべ1体を破壊する'),
  st('R','天秤解放アヌビス',V('a1a',3),V('a1h',10),'審判',2,{p2:'anu',soulDraw:1},'審判（神力{cost}）：体力が自分の魂の数以下の、敵のしもべ1体を破壊する。自分のターン開始時、魂が3以上なら1枚引く'),
  st('SR','冥界審判神アヌビス',V('a2a',5),V('a2h',13),'審判',2,{p2:'anu',soulDraw:1,judgeSoul:1,revive:1},'審判（神力{cost}）：体力が自分の魂の数以下の、敵のしもべ1体を破壊し、魂+1。破壊できる相手がいないときは、魂を3使って墓地のしもべ1体を場に戻す。自分のターン開始時、魂が3以上なら1枚引く')]};
 GOD_CARDS[23]={key:'odin',name:'オーディン',type:'大地',pack:2,stages:[
- st('N','幼神オーディン',V('o0a',3),V('o0h',10),'知恵の泉',2,{p2:'odin',drawN:1},'知恵の泉（神力{cost}）：1枚引く'),
- st('R','ルーン解放オーディン',V('o1a',4),V('o1h',13),'知恵の泉',2,{p2:'odin',drawN:1,handAtk:2},'知恵の泉（神力{cost}）：1枚引く。手札が5枚以上なら、このカードの攻撃力+{handAtk}'),
- st('SR','全知神オーディン',V('o2a',5),V('o2h',16),'知恵の泉',2,{p2:'odin',drawN:2,lowDraw:1},'知恵の泉（神力{cost}）：2枚引く。自分のターン開始時、手札が3枚以下なら1枚引く')]};
+ st('N','幼神オーディン',V('o0a',3),V('o0h',9),'知恵の泉',1,{p2:'odin',drawN:1},'知恵の泉（神力{cost}）：1枚引く'),
+ st('R','ルーン解放オーディン',V('o1a',3),V('o1h',12),'知恵の泉',1,{p2:'odin',drawN:1,handAtk:2},'知恵の泉（神力{cost}）：1枚引く。手札が5枚以上なら、このカードの攻撃力+{handAtk}'),
+ st('SR','全知神オーディン',V('o2a',4),V('o2h',12),'知恵の泉',1,{p2:'odin',drawN:2,lowDraw:1,spear:3},'神槍：このカードが攻撃したとき、手札が5枚以上なら、敵1体に{spear}ダメージ。知恵の泉（神力{cost}）：2枚引く。自分のターン開始時、手札が3枚以下なら1枚引く')]};
 GOD_CARDS[24]={key:'loki',name:'ロキ',type:'烈火',pack:2,stages:[
  st('N','幼神ロキ',V('l0a',3),V('l0h',8),'化かし',V('lc0',1),{p2:'loki'},'化かし（神力{cost}）：幻影（攻撃力1・体力1、出たターンから攻撃できる）を1体出す'),
  st('R','変幻解放ロキ',V('l1a',4),V('l1h',10),'化かし',V('lc0',1),{p2:'loki',illPing:1},'化かし（神力{cost}）：幻影を1体出す。自分の幻影が倒れたとき、敵1体に1ダメージ'),
@@ -92,6 +93,10 @@ function boltAmp(f){let n=f.units.filter(u=>u.id==='zs-2'&&u.hp>0).length;if(P2(
 {const rs=resolveStrike;resolveStrike=function(f,u,d,v){let g=v&&d&&(v.shield||0)>0&&heroOf(d)?heroFx(d).thunder||0:0,nm=g&&d.stage>=2?'天守':'雷壁';f.thunderHit=null;let r=rs.apply(this,arguments);
  try{if(g&&!ending&&!f.pureHit&&u.hp>0&&f.units.includes(u)){let n=g+boltAmp(d),x=hurt(u,n);latest+='　'+nm+'の落雷：'+names[u.id]+'に'+x;f.thunderHit={n:x};cnt('thunder');settle(f,d)}}catch(e){console.error(e)}return r}}
 {const us=unitStatus;unitStatus=function(f,u){let t=us.apply(this,arguments);try{let g=f&&heroOf(f)&&heroFx(f).thunder;if(g&&u.shield>0)t.push('落雷の反撃：このカードを攻撃した敵に落雷'+g)}catch(e){}return t}}
+// 神槍（オーディンSR）：攻撃したとき、手札が5枚以上なら敵1体に3ダメージ。倒せるしもべ→（神殿が残る間は）攻撃力の高いしもべ→主神 の順にねらう
+{const rs=resolveStrike;resolveStrike=function(f,u,d,v){f.spearHit=null;let r=rs.apply(this,arguments);
+ try{let n=u.hero&&!ending&&f.units.includes(u)?P2(f).spear||0:0;if(n&&f.hand.length>=5){let L=d.units.filter(x=>x.hp>0),M=L.filter(x=>!x.hero).sort((a,b)=>atkOf(b)-atkOf(a)),t=M.find(x=>x.hp<=n-(x.shield||0)&&!x.ward)||(d.shrines.length?M[0]:null)||heroOf(d);
+  if(t&&t.hp>0){let sh=d.shrines.length,x=hurt(t,n);latest+='　神槍：'+names[t.id]+'に'+x+'ダメージ';cnt('spear');let uid=t.uid;settle(d,f);f.spearHit={uid,n:x,sh:sh-d.shrines.length}}}}catch(e){console.error(e)}return r}}
 function pickFoe(f,n,heroOK=true){let d=foeOf(f),L=d.units.filter(u=>u.hp>0&&(heroOK||!u.hero));if(!L.length)return null;
  let kill=L.filter(u=>!u.hero&&u.hp<=n-(dmgCut(u)||0)-(u.shield||0)).sort((a,b)=>atkOf(b)-atkOf(a));if(kill.length)return kill[0];
  let m=L.filter(u=>!u.hero).sort((a,b)=>atkOf(b)*2-b.hp-(atkOf(a)*2-a.hp));if(m.length)return m[0];return L[0]}
@@ -131,7 +136,7 @@ let tkey=0;{const b0=begin;begin=function(f){tkey++;return b0.apply(this,argumen
  }catch(e){console.error(e)}return as.apply(this,arguments)}}
 // ---- 呪文を使ったとき ----
 {const pl=play;play=function(f,i,t){let k=f.hand[i],r=pl.apply(this,arguments);try{if(r===true&&!isSum(k)){let d=foeOf(f); let x=P2(f);if(x.spHeal){let h=heroOf(f);if(h)h.hp=Math.min(h.max,h.hp+1)}
- if(x.spDmg)bolt(f,pickFoe(f,1),1-boltAmp(f),'海神');
+ for(let j=0;j<(x.spDmg||0)&&!ending;j++){bolt(f,pickFoe(f,1),1-boltAmp(f),'海神');settle(d,f)}
  for(const u of f.units)if(u.id==='ps-3'&&u.hp>0)bolt(f,pickFoe(f,1),1-boltAmp(f),'大渦');
  settle(d,f)}}catch(e){console.error(e)}return r}}
 // ---- 倒れたとき（settle の前後で比べる）----

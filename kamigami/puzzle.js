@@ -11,7 +11,7 @@ const PZ=window.PZ_LIST=[
  {"key":"p03","lv":1,"title":"雷の通り道","hint":"しもべを倒したとき、槍はもう一度光る。","first":"「神槍ケラウノス」を「瀬渡りのカワセミ神」に使う","me":{"id":2,"st":1,"mp":4,"mx":4,"u":[["sky-1"]],"h":["zs-s3","zs-s1"],"d":["zs-3","sky-3","draw"],"g":[]},"foe":{"id":3,"st":2,"sh":0,"hp":9,"u":[["water-2"]]}},
  {"key":"p04","lv":1,"title":"波がさらう","hint":"神力がひとつ足りない。手札にいらない1枚はないか。","first":"「水面抜き」を神力に置く","me":{"id":3,"st":1,"mp":2,"mx":2,"u":[["water-1"]],"h":["water-4","ps-s3","ps-s1"],"d":["water-2","water-8","ps-s3"],"g":[]},"foe":{"id":24,"st":2,"sh":0,"hp":7,"u":[["fire-7"]]}},
  {"key":"p06","lv":1,"title":"潮の満ち引き","hint":"倒せない相手は、場にいなければいい。","first":"「潮騒の祈り」を神力に置く","me":{"id":3,"st":0,"mp":3,"mx":3,"u":[["water-6"]],"h":["ps-s1","water-8","ps-s2"],"d":["water-6","water-5","ps-s1"],"g":[]},"foe":{"id":3,"st":2,"sh":1,"hp":6,"u":[["water-6"]]}},
- {"key":"p05","lv":2,"title":"槍の先にあるもの","hint":"槍で倒しきれる相手を、見きわめる。","first":"「雲を駆ける天馬」を神力に置く","me":{"id":2,"st":0,"mp":2,"mx":2,"u":[["sky-6"],["sky-1"]],"h":["zs-s3","zs-3","zs-3","zs-s1"],"d":["sky-1","sky-4","sky-4"],"g":[]},"foe":{"id":23,"st":0,"sh":0,"hp":10,"u":[["earth-7"]]}},
+ {"key":"p05","lv":2,"title":"槍の先にあるもの","hint":"槍で倒しきれる相手を、見きわめる。","first":"「雲を駆ける天馬」を神力に置く","me":{"id":2,"st":0,"mp":2,"mx":2,"u":[["sky-6"],["sky-1"]],"h":["zs-s3","zs-3","zs-3","zs-s1"],"d":["sky-1","sky-4","sky-4"],"g":[]},"foe":{"id":23,"st":1,"sh":0,"hp":10,"u":[["earth-7"]]}},
  {"key":"p07","lv":2,"title":"二度の業火","hint":"1回で焼ききれない相手も、2回なら。味方の攻撃が終わってから。","first":"「嘘つきの舌」を神力に置く","me":{"id":0,"st":2,"mp":5,"mx":5,"u":[["fire-1"]],"h":["lk-s3","lk-s2","lk-s3"],"d":["fire-1","lk-3","fire-4"],"g":[]},"foe":{"id":5,"st":0,"sh":2,"u":[["earth-7"],["earth-1"]],"hp":7}},
  {"key":"p08","lv":2,"title":"角王に、すべてを","hint":"足し算を2つ重ねられるのは、誰か。","first":"「岩盤返し」を「古根の角王」に使う","me":{"id":5,"st":1,"mp":2,"mx":2,"u":[["earth-2"],["earth-7"]],"h":["earth-3","od-4"],"d":["od-4","earth-5","earth-3"],"g":[]},"foe":{"id":3,"st":0,"sh":1,"hp":3,"u":[["ps-3"]]}},
  {"key":"p09","lv":2,"title":"幻も数のうち","hint":"業火は味方も焼く。働き終えた味方なら惜しくない。","first":"「火走りのイタチ神」で「爆炎の剣神」を攻撃する","me":{"id":0,"st":0,"mp":6,"mx":6,"u":[["fire-1"],["fire-7"]],"h":["lk-1","lk-s3"],"d":["fire-2","fire-4","lk-3"],"g":[]},"foe":{"id":24,"st":0,"sh":0,"hp":6,"u":[["fire-6"],["lk-2"]]}},
@@ -37,7 +37,7 @@ window.pzBuild=function(q){
 const done=()=>save.puzzle||{},open=i=>i<3||Object.keys(done()).length>=i-2||!!done()[PZ[i].key];   // 3問ずつ先まで選べる
 window.puzzleMenu=function(){pzShown=false;pzOff();tag.textContent='';let D=done(),n=PZ.filter(q=>D[q.key]).length;
  app.innerHTML='<div class="scene pl"><div class="sc-bg dim"></div><header class="sc-head"><button class="btn-back" onclick="home()">‹ ホーム</button><b>詰め神</b><span></span></header>'
- +'<p class="pl-lead">このターンだけで、相手の主神を倒そう<br><small>'+n+' / '+PZ.length+' 問クリア・初回クリアで神の欠片 +3<br>割れた神殿の札は出てきません</small></p><div class="pz-list">'
+ +'<p class="pl-lead">このターンだけで、相手の主神を倒そう<br><small>'+n+' / '+PZ.length+' 問クリア・初回クリアで神の欠片 +3<br>割れた神殿の札は出てきません・主神の技は使えません</small></p><div class="pz-list">'
  +PZ.map((q,i)=>{let o=open(i),d=D[q.key];return '<button class="pz-item'+(d?' done':'')+(o?'':' lock')+'" '+(o?'onclick="puzzleStart('+i+')"':'aria-disabled="true"')+'><span class="pz-art">'+gcard(q.me.id,q.me.st||0,null,'',true)+'</span><span class="pz-t"><small>第'+(i+1)+'問　<i class="lv">'+'◆'.repeat(q.lv)+'<s>'+'◆'.repeat(3-q.lv)+'</s></i></small><b>'+q.title+'</b></span><span class="pz-s">'+(d?'詰み':o?'挑戦 ›':'まだ')+'</span></button>'}).join('')+'</div></div>';fitCards(app)};
 function pzOff(){window.__puzzle=null;document.body.classList.remove('pz');document.querySelectorAll('.pz-bar,.pz-pop').forEach(x=>x.remove())}
 let hintN=0,pzShown=false;   // pzShown：クリア画面を出したあとの描き直しで、通常の結果画面に戻さない
@@ -67,5 +67,7 @@ function fail(){let i=cur(),h=heroOf(c);pop2(i,'詰めきれなかった','相�
  +(first?'<div class="rs-reward"><p>初回クリア</p><span class="rw">'+SHARD+'神の欠片 +3</span></div>':'')
  +'<div class="rs-actions">'+(nx?'<button class="btn-gold-s" onclick="puzzleStart('+(i+1)+')">次の問題へ</button>':'')+'<button class="'+(nx?'btn-navy':'btn-gold-s')+'" onclick="puzzleMenu()">問題を選ぶ</button><button class="btn-navy" onclick="home()">ホーム</button></div></div></div>'}}
 {const h=home;home=function(){pzShown=false;pzOff();return h.apply(this,arguments)}}
+// 詰め神は、主神の技を使わずに解く問題（技を押せると、出題と違う抜け道ができる）
+{const cs=canSkill;canSkill=function(f){return window.__puzzle?false:cs.apply(this,arguments)}}
 {const st=start;start=function(){pzShown=false;if(window.__puzzle&&window.__epBattle!=='pz')pzOff();return st.apply(this,arguments)}}
 })();

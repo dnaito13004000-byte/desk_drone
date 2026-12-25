@@ -192,7 +192,7 @@ async function strike(f,u,d,v){let node=document.getElementById('u'+u.uid),tgt=d
  resolveStrike(f,u,d,v);
  if(!node||!tgt||calm()){subLog=[];render();await shrineReveal(f,u,d);await shrineReveal(d,u,f);return}
  let say=document.querySelector('.duel .say');if(say)say.textContent=latest;
- let lost=v?0:was.sh-d.shrines.length,cards=[...tgt.querySelectorAll('.back')],hitCards=v?[]:cards.slice(cards.length-lost),aimEl=v?tgt:(hitCards[hitCards.length-1]||tgt.querySelector('.keep')||tgt);
+ let lost=v?0:was.sh-d.shrines.length-(f.spearHit?f.spearHit.sh:0),cards=[...tgt.querySelectorAll('.back')],hitCards=v?[]:cards.slice(cards.length-lost),aimEl=v?tgt:(hitCards[hitCards.length-1]||tgt.querySelector('.keep')||tgt);
  let a=feet(node),b=v?feet(tgt):body(aimEl),dead=[[v,tgt,node],[u,node,null]].find(q=>q[0]&&q[0].hero&&q[0].hp<=0),fin=!!(ending&&dead&&window.V3&&V3.finale&&V3.canCut()),go3=fin||!!(window.V3&&V3.wantStrike&&V3.wantStrike(!!v&&(v.hp<=0||u.hp<=0))),fly0=!!(window.CAM&&CAM.on()),line=go3||fly0?{remove(){}}:aim(a,b,f===p,elemColor(u),node);if(window.focusAim)focusAim(u,v);tgt.classList.add('aimed');node.classList.add('attacking');await pause(go3||fly0?60:380);
  let from=body(node,.5),to=v?body(tgt,.5):b,k=v?.62:.5,dx=(to.x-from.x)*k,dy=(to.y-from.y)*k,back='translate('+(-dx*.14)+'px,'+(-dy*.14)+'px) scale(.95)',hit='translate('+dx+'px,'+dy+'px) scale(1.08)',fly=window.CAM&&CAM.on()?CAM.path(dx,dy):null;if(fly){back=fly.back;hit=fly.hit}
  // 立体のカメラで見せられるときは、突っ込みから反撃までをそちらで見せる（venue3d.js）
@@ -214,6 +214,7 @@ async function strike(f,u,d,v){let node=document.getElementById('u'+u.uid),tgt=d
  else if(ending){sfx('hit');burst(fxKind[u.id]||'spark',b.x,b.y);await hitstop(100);shake(6);pop('決着！',b.x,b.y,4,'shrine')}
  else{sfx('guard');burst('guard',b.x,b.y);await hitstop(70);shake(1);pop('守護',b.x,b.y-6,2,'guard')}
  if(v&&f.thunderHit&&node.isConnected){let th=f.thunderHit.n,me=body(node,.5);f.thunderHit=null;await pause(cut?120:320);sfx('cast');burst('bolt',me.x,me.y);struck(node);pop(th?'−'+th:'軽減',me.x,body(node,.2).y,Math.max(1,th),th?'counter':'guard');drain(node,u);await pause(430)}
+ if(f.spearHit){let q=f.spearHit,e=document.getElementById('u'+q.uid);f.spearHit=null;if(e&&e.isConnected){let me=body(e,.5),g=d.units.find(z=>z.uid===q.uid);await pause(cut?120:v?300:650);sfx("hitS");burst('spark',me.x,me.y);struck(e);pop(q.n?'−'+q.n:'軽減',me.x,body(e,.2).y,Math.max(1,q.n),q.n?'':'guard');if(g)drain(e,g);else e.classList.add('ko');await pause(430)}}
  if(!cut)await pause(170);if(subLog.length){if(!cut)node.animate([{transform:hit},{transform:'none'}],{duration:260,fill:'forwards'});await subFx()}
  if(window.focusOff)focusOff();if(!cut&&fly)CAM.calmDown(node);
  if(!cut)await node.animate(fly?[{transform:hit},{transform:fly.mid,offset:.45},{transform:fly.zero}]:[{transform:hit},{transform:'none'}],{duration:fly?690:260,easing:fly?'ease-in-out':'cubic-bezier(.2,.8,.3,1)',fill:'forwards'}).finished;
