@@ -40,8 +40,10 @@ S0=2.0   # 召喚：札が立ってから卓に着くまで
 def smA():
     m=M(4.6);d=DR();m.add(rate(d,1.25),.05,.30);m.add(rate(d,1.15),.70,.38);m.add(rate(d,1.08),1.25,.48);m.add(lp(rise(L(SK+'reverse-cymbal-crash.wav',1.1),1.95),6000),.05,.30)
     m.hit(d,S0,1);m.add(L(F('qubodupImpactStone.flac')),S0,.7);m.add(L(RB+'rock_falling_01.ogg'),S0+.12,.30,.4);m.add(fade(L(F('gongHit_f.wav'),0,2.4),1.8),S0,.30);return m.b
-def smB():
-    m=M(4.4);w=L(F('fireball-01'));m.hit(L(mr('ignite')),.45,.4);m.hit(w,1.45,.6)
+def smB(part=''):   # 採用（2026-12-25）。ゲームでは「浮いている間」と「着地」に分け、着地の瞬間に合わせて鳴らす
+    m=M(4.4)
+    if part!='hit':m.hit(L(mr('ignite')),.45,.4);m.hit(L(F('fireball-01')),1.45,.6)
+    if part=='up':return m.b
     m.add(fade(L(LG,0,2.2),1.2),S0,.95);m.add(SLAM(),S0,.8);m.add(L(F('impactcrunch04'),.2),S0,.35);return m.b
 def smC():
     m=M(4.6);r=L(SK+'cinematic-dramatic-film-riser.wav');m.hit(r,S0-.03,.6);m.hit(L(SK+'sliding-trailer-whoosh.wav'),S0-.12,.4)
@@ -58,12 +60,12 @@ def evC():
     m=M(5.0);m.hit(L(SK+'reverse-cymbal-crash.wav'),E0-.02,.45);m.hit(L(SK+'cinematic-dramatic-film-riser.wav'),E0-.02,.5)
     m.hit(L(SK+'cinematic-braam.wav'),E0+.13,.75);m.hit(L(SK+'aggressive-braam.wav'),E0+.1,.45);m.add(L('fs/sounds/barty-motion-graphics/impact/fs524817.ogg'),E0,1.1);m.add(fade(L(SK+'warm-crash-cymbal.wav',0,2.8),1.8),E0,.40);return m.b
 S={'ko_A':koA,'ko_B':koB,'ko_C':koC,'shrine_A':shA,'shrine_B':shB,'shrine_C':shC,'summon_A':smA,'summon_B':smB,'summon_C':smC,'evolve_A':evA,'evolve_B':evB,'evolve_C':evC}
-def finish(b):
+def finish(b,ref=None):
     # スマホの小さなスピーカーでも聞こえるよう、低音だけの部分に倍音を足し、少し響かせて音量をそろえる
     b=np.stack([b[:,c]+.35*hp(np.tanh(lp(b[:,c],170)*3.2),170) for c in(0,1)],1);b=reverb(b,1.1,.10)
     e=np.abs(b).max(1);end=np.nonzero(e>e.max()*.004)[0][-1];b=b[:end+1];z=min(len(b),N(.25));b[-z:]*=np.linspace(1,0,z)[:,None]
-    h=N(.05);w=np.sqrt(np.convolve((np.stack([hp(b[:,c],180) for c in(0,1)],1)**2).mean(1),np.ones(h)/h,'same').max());b=b/w*.30
-    return np.tanh(b*1.05)*.93
+    h=N(.05);w=ref or np.sqrt(np.convolve((np.stack([hp(b[:,c],180) for c in(0,1)],1)**2).mean(1),np.ones(h)/h,'same').max());b=b/w*.30
+    finish.w=w;return np.tanh(b*1.05)*.93
 if __name__=='__main__':
     out=sys.argv[1];R={}
     for k,f in S.items():

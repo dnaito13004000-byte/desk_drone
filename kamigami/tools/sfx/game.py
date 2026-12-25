@@ -57,9 +57,15 @@ S={'shLift':(shLift(),.55),'shSplit':(shSplit(),.72),'shBend':(shBend(),.42),'sh
 'press1':(C.press(),.34),'pick1':(one(rate(L(CA+'cardSlide2.ogg',.03,.2),1.15)),.38),
 'awakenP1':(layer(3.0,(L(SK+'cinematic-hits/cinematic-drum-massive.wav'),0,.95),(L(SK+'cinematic-hits/cinematic-thunder-big.wav'),0,.55),(L(OGm+'Healing Spell Impact 1_s08.wav',.5),0,.4),(L(SK+'shimmers/shimmer-long-sparkle.wav'),.03,.2)),.95)}
 out=[np.zeros((N(.05),2))];out[0][N(.02)]=.95;out.append(np.zeros((N(.25),2)));T0=N(.02);pos=N(.30);J={}
+def chosen():   # 効果音えらびで選ばれた音（god.py）：召喚B＝summonUp（浮いている間・終わりが着地）＋summonHit（着地）、撃破B＝break
+    import god as G
+    G.finish(G.smB());w=G.finish.w;up=G.finish(G.smB('up'),w)[:N(G.S0+.06)];z=N(.08);up[-z:]*=np.linspace(1,0,z)[:,None]
+    return {'summonUp1':up,'summonHit1':G.finish(G.smB('hit'),w)[N(G.S0):],'break1':G.finish(G.koB())}
 if __name__=='__main__':
+    S['breakF1']=S.pop('break1');CH=chosen();S.update({k:(b,0) for k,b in CH.items()})
     F={}
     for k,(b,pk) in S.items():
+        if k in CH:F[k]=b;J[k]=[round((pos-T0)/SR,4),round(len(b)/SR,3)];out+=[b,np.zeros((N(.06),2))];pos+=len(b)+N(.06);continue
         b=phone(b) if k[0:2]!='sh' or k=='shrine1' else b
         e=np.abs(b).max(1);end=np.nonzero(e>e.max()*.004)[0][-1]+N(.02);b=b[:end].copy();z=min(len(b),N(.06));b[-z:]*=np.linspace(1,0,z)[:,None];b=np.tanh(b/np.abs(b).max()*1.15)/np.tanh(1.15)*pk
         F[k]=b;J[k]=[round((pos-T0)/SR,4),round(len(b)/SR,3)];out+=[b,np.zeros((N(.06),2))];pos+=len(b)+N(.06)

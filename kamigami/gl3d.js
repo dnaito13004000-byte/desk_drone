@@ -214,11 +214,13 @@ async function awaken3d(id){let [n,c1,c2]=AW[id];await load();if(!T)return;rende
    else{if(!sf){sf=true;try{sfx('awaken')}catch(e){}o.classList.add('on')}fl.style.opacity=clamp(1-b2/.5);fg.material.color.setScalar(1);bg.material.color.setScalar(.35+.65*q);rim.material.opacity=.5*clamp(1.4-b2);wash.material.opacity=.4;
     ray2.forEach((m,i)=>{m.material.opacity=.42*clamp(b2/.3)*(.6+.4*Math.sin(t*2.2+i*2))});sp.material.opacity=clamp(1-b2);sp.step(p=>{p.r+=dt*9*p.v;p.x=Math.cos(p.a)*p.r;p.y=cy+Math.sin(p.a)*p.r});up.material.opacity=.9;up.step(p=>{p.y+=p.v*dt;if(p.y>6)p.y=-5})}
    if(t>3.5)end();return true},{dpr:1.5})})}
+// 覚醒ムービー（SR_VIDEO）がある主神は、そちらだけを流す。3Dの覚醒は、ムービーがない主神（いまはロキ）だけ
+const movie=id=>{try{return !!SR_VIDEO[id]}catch(e){return false}};
 {const au=ascendUI;ascendUI=async function(f){
- if(f&&AW[f.id]&&f.stage===1&&canAwaken(f)&&!(f===p&&busy)&&can()&&!window.__aw3){window.__aw3=true;let was=busy;busy=true;
+ if(f&&AW[f.id]&&!movie(f.id)&&f.stage===1&&canAwaken(f)&&!(f===p&&busy)&&can()&&!window.__aw3){window.__aw3=true;let was=busy;busy=true;
   try{document.querySelectorAll('.ep-hint,.handzoom,.tapview').forEach(x=>x.remove());render();await awaken3d(f.id)}catch(e){console.error(e);stop();document.querySelectorAll('.g3-awk').forEach(x=>x.remove())}finally{busy=was;window.__aw3=false}}
  return au.apply(this,arguments)}}
-{const st=start;start=function(){let r=st.apply(this,arguments);try{if(can())[p,c].forEach(q=>{if(q&&AW[q.id])['f','b'].forEach(k=>{new Image().src='art/aw-'+AW[q.id][0]+'-'+k+'.webp'})})}catch(e){}return r}}
+{const st=start;start=function(){let r=st.apply(this,arguments);try{if(can())[p,c].forEach(q=>{if(q&&AW[q.id]&&!movie(q.id))['f','b'].forEach(k=>{new Image().src='art/aw-'+AW[q.id][0]+'-'+k+'.webp'})})}catch(e){}return r}}
 // 画面を移ったら、残った3Dを片づける
 // ホームに戻ったら、3Dで使った絵をメモリから下ろす（次に使うとき読み直す）
 function free(){for(const k in TX){try{TX[k].dispose()}catch(e){}if(/\.(webp|png|jpg)/.test(k))delete TX[k]}}

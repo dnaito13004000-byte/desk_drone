@@ -135,7 +135,7 @@ function setVolume(v){let s=soundCfg();s.volume=Math.max(0,Math.min(1,v/100));if
 function toggleMute(){let s=soundCfg();s.muted=!s.muted;persist();render();if(!s.muted)sfx('hit')}
 function soundPanel(){let s=soundCfg(),v=Math.round(s.volume*100);return '<div class="soundpanel" role="dialog" aria-label="音の設定（BGM・効果音）"><b>音（BGM・効果音）</b><label>音量 <output>'+v+'</output><input type="range" min="0" max="100" step="5" value="'+v+'" oninput="setVolume(this.value)" onchange="sfx(\'hit\')"></label>'+btn(s.muted?'ミュート中（タップで解除）':'ミュートする','toggleMute()','',s.muted?'gold':'')+(typeof isLite==='function'?btn(isLite()?'軽量化モード：ON（タップでOFF）':'軽量化モード：OFF（タップでON）','setLite(!isLite());render()','',isLite()?'gold':'')+(isLite()?'<small class="lite-note">軽量化モード中は、音・召喚動画・常時アニメーションを止めています</small>':''):'')+btn('閉じる','soundOpen=false;render()')+'</div>'}
 // ---- 覚醒ムービー：dist/video/ に置いた神ごとの召喚エフェクト動画を全画面で再生。無い神は従来の覚醒演出 ----
-const AWAKEN_VIDEO={2:'video/awaken-thunder.mp4',1:'video/awaken-water.mp4',5:'video/awaken-forest.mp4',6:'video/awaken-rock.mp4'};
+const AWAKEN_VIDEO={};
 function playAwakenVideo(id){let src=AWAKEN_VIDEO[id];if(!src||calm())return Promise.resolve(false);
  return new Promise(done=>{let o=document.createElement('div'),v=document.createElement('video'),s=soundCfg(),started=false,fin=false,timer;
   o.className='awakenvideo';o.setAttribute('role','dialog');o.setAttribute('aria-label',names[id]+'の覚醒ムービー（タップでスキップ）');

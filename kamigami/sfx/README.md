@@ -13,6 +13,7 @@
 | lentikula | Basic Spell Impacts / Druid Spell Impacts / Healing Spell Impacts | https://lentikula.itch.io |
 | CoMiGo | Bleeps and Bloops | https://comigo.itch.io/bleeps-n-bloops |
 | Wyzowl | SFX Kit | https://github.com/wyzowl/sfx-kit |
+| rubberduck / Julien Matthey / Nooskewl / OpenGameArt の各作者 | 召喚（雷・炎）・撃破（爆発）の素材。`tools/sfx/god.py` に一覧 | https://github.com/zuujis-cc0 （OpenGameArtのCC0音源の写し） |
 
 ## BGM（2026-11-28 追加）
 | 場面 | ファイル名 | 鳴るタイミング |
