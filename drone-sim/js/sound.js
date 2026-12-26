@@ -1,0 +1,21 @@
+// 音はすべてその場で合成する（録音素材は使わない）
+export const Sound=(()=>{let x,out,M,am={},vol=.7,on=false;
+  const noise=()=>{const b=x.createBuffer(1,x.sampleRate*3,x.sampleRate),d=b.getChannelData(0);let p=0;for(let i=0;i<d.length;i++){const w=Math.random()*2-1;p=.97*p+.03*w;d[i]=w*.5+p*3}const s=x.createBufferSource();s.buffer=b;s.loop=true;s.start(0,Math.random()*2);return s};
+  const chain=(s,...f)=>{let c=s;for(const[t,fr,q,g]of f){const n=x.createBiquadFilter();n.type=t;n.frequency.value=fr;n.Q.value=q;if(g)n.gain.value=g;c.connect(n);c=n}return c};
+  const gain=(c,v,to)=>{const g=x.createGain();g.gain.value=v;c.connect(g);g.connect(to||out);return g};
+  function start(){if(x){x.resume();return}try{x=new(window.AudioContext||window.webkitAudioContext)()}catch{return}
+    const cp=x.createDynamicsCompressor();out=x.createGain();out.gain.value=0;out.connect(cp);cp.connect(x.destination);
+    const bus=x.createGain(),lp=x.createBiquadFilter();lp.type='lowpass';lp.frequency.value=9000;bus.connect(lp);const mg=gain(lp,0);M={mg,lp,o:[]};
+    for(let i=0;i<4;i++)for(const[h,v,t]of[[1,.16,'sawtooth'],[2,.1,'triangle'],[4.02,.045,'sawtooth']]){const o=x.createOscillator();o.type=t;o.frequency.value=200;const g=x.createGain();g.gain.value=v;o.connect(g);g.connect(bus);o.start();M.o.push([o,h,1+(i-1.5)*.013])}
+    M.hiss=gain(chain(noise(),['bandpass',2600,.6]),.22,bus);M.hf=gain(chain(noise(),['highpass',5200,.5]),.05,bus);
+    M.wind=gain(chain(noise(),['lowpass',420,.4]),0);M.whis=gain(chain(noise(),['bandpass',1100,1.4]),0);
+    am.birds=gain(chain(noise(),['lowpass',600,.3]),0);am.river=gain(chain(noise(),['bandpass',700,.35]),0);am.rain=gain(chain(noise(),['highpass',1300,.3]),0);am.sea=gain(chain(noise(),['lowpass',520,.4]),0);am.crowd=gain(chain(noise(),['bandpass',480,.8]),0);
+    const hl=chain(noise(),['lowpass',150,1]);const hg=x.createGain();hl.connect(hg);const lf=x.createOscillator();lf.type='sawtooth';lf.frequency.value=17;const lg=x.createGain();lg.gain.value=.6;lf.connect(lg);lg.connect(hg.gain);lf.start();am.heli=gain(hg,0);M.rum=gain(chain(noise(),['lowpass',95,.8]),0);M.rum2=gain(chain(noise(),['bandpass',380,.5]),0);chirp()}
+  function chirp(){setTimeout(()=>{if(x&&on&&S.kind==='birds'&&x.state==='running'){const t=x.currentTime,n=2+Math.random()*4|0,f=2600+Math.random()*1800;for(let i=0;i<n;i++){const o=x.createOscillator(),g=x.createGain(),a=t+i*.13;o.frequency.setValueAtTime(f,a);o.frequency.exponentialRampToValueAtTime(f*(.75+Math.random()*.6),a+.08);g.gain.setValueAtTime(0,a);g.gain.linearRampToValueAtTime(.018,a+.015);g.gain.linearRampToValueAtTime(0,a+.1);o.connect(g);g.connect(out);o.start(a);o.stop(a+.12)}}chirp()},1500+Math.random()*4500)}
+  const S={kind:'',start,volume(v){vol=v},
+    ring(){if(!x)return;for(const o0 of[0,.5])for(const f of[1320,1660]){const o=x.createOscillator(),g=x.createGain(),a=x.currentTime+o0;o.frequency.value=f;g.gain.setValueAtTime(0,a);g.gain.linearRampToValueAtTime(.05,a+.02);g.gain.setValueAtTime(.05,a+.32);g.gain.linearRampToValueAtTime(0,a+.36);o.connect(g);g.connect(out);o.start(a);o.stop(a+.4)}},
+    update({pitch=1,rumble=0,flying,spin=0,load=1,dist=99,speed=0,windV=0,inside=false,kind="",heli=0,t=0}){if(!x)return;on=flying;S.kind=kind;const T=x.currentTime,k=(p,v,s=.06)=>p.setTargetAtTime(v,T,s);k(out.gain,flying?vol:0,.2);const f=pitch*(148+92*Math.sqrt(Math.max(.05,load)))*spin;for(const[o,h,d]of M.o)k(o.frequency,Math.max(20,f*h*d*(1+.006*Math.sin(t*(5+h)+d*90))),.04);
+      const att=inside?.34:1/(1+dist*.13);k(M.mg.gain,spin*att*(.5+.35*load)*.6);k(M.lp.frequency,inside?3200:Math.max(700,11000/(1+dist*.05)));const w=inside?speed:windV;k(M.wind.gain,Math.min(1.3,w*w*.0032+windV*.03));k(M.whis.gain,Math.min(.25,Math.max(0,w-7)*.012));
+      for(const a of['birds','river','rain','sea','crowd'])k(am[a].gain,a===kind?({birds:.05,river:.12,rain:.2,sea:.3*(.65+.35*Math.sin(t*.55)),crowd:.1})[a]*(inside&&a!=='rain'?.45:1):0,.4);k(M.rum.gain,rumble*3.2,.1);k(M.rum2.gain,rumble*.7,.1);k(am.heli.gain,heli?Math.min(2.6,170/(20+heli)):0,.1)},
+    hit(){if(!x)return;const n=noise(),g=gain(chain(n,['lowpass',900,.7]),0),t=x.currentTime;g.gain.setValueAtTime(1.6,t);g.gain.exponentialRampToValueAtTime(.001,t+.5);n.stop(t+.6)}};
+  return S})();
