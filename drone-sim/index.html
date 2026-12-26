@@ -344,11 +344,11 @@ html:not(.phone) #tl{top:68px}html:not(.phone) #tl b{font-size:17px}
 /* 結果 */
 #r-list li:nth-child(odd){background:#ffffff08}#r-list li{padding:8px 10px}#r-list span:first-child{color:var(--mute);font-variant-numeric:tabular-nums;min-width:38px}
 </style>
-<style>#boot{margin:auto;padding:24px;max-width:560px;font-size:17px;line-height:1.7}#boot b{display:block;font-size:22px;line-height:1.4;margin-bottom:6px}</style>
+<style>#boot{margin:auto;padding:24px;max-width:560px;font-size:17px;line-height:1.7}#boot strong{display:block;font-size:22px;line-height:1.4;margin-bottom:6px}</style>
 <script>
 /* 読み込み中と、3D表示に対応していないときの案内 */
 (function(){var t=document.getElementById('tiles'),b=document.createElement('p');b.id='boot';b.setAttribute('role','status');b.textContent='読み込んでいます。';t.appendChild(b);
-var ng=function(h,s){if(!document.getElementById('boot'))return;b.innerHTML='<b></b>';b.firstChild.textContent=h;b.appendChild(document.createTextNode(s))};
+var ng=function(h,s){if(!document.getElementById('boot'))return;b.innerHTML='<strong></strong>';b.firstChild.textContent=h;b.appendChild(document.createTextNode(s))};
 var ok=false;try{var c=document.createElement('canvas').getContext('webgl2');ok=!!c;var x=c&&c.getExtension('WEBGL_lose_context');if(x)x.loseContext()}catch(e){}
 if(!ok)return ng('この画面では3D表示が使えません','パソコンはChromeかEdge、iPhoneはSafari、AndroidはChromeの最新版で開いてください。LINEなどのアプリの中で開いているときは、メニューから「ブラウザで開く」を選びます。');
 setTimeout(function(){ng('読み込みに時間がかかっています','電波のよい場所で、ページを読み込み直してください。')},30000)})();
