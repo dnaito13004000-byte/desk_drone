@@ -847,7 +847,7 @@ bounce=function(d,t){d.units=d.units.filter(x=>x!==t);d.hand.push(handKey(t.id))
 // 速攻・攻撃回数・すり抜け
 hasteOf=function(f,u){if(u.haste)return true;if(u.hero)return !!heroFx(f).haste;return u.id==='fire-1'||u.id==='water-7'};
 maxAttacks=function(f,u){return (fxOf(f,u).attacks||1)+(u&&u.extraAtt||0)};
-t_pierce=function(f,u){return !!u&&((u.id==='water-2'&&(f.spells||0)>0)||u.id==='water-6'||(u.id==='water-1'&&(f.spells||0)>0)||!!u.pierce)};
+t_pierce=function(f,u){return !!u&&((u.id==='water-2'&&(f.ctrl||0)>0)||u.id==='water-6'||(u.id==='water-1'&&(f.spells||0)>0)||!!u.pierce)};
 // 自分の神殿が割れたとき：不動の山神＝神力3回復
 shrineLost=function(side){for(const u of side.units)if(u.id==='earth-6'&&u.hp>0)gainMana(side,3,'不動の山神')};
 // 攻撃のあと：雨神シズク・飛沫神＝攻撃した敵を足止め（次の相手のターンは攻撃できない）／石臼の荒神＝神力1回復（双炉・イタチは変更なし）

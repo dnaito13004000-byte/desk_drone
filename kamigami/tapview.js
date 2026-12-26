@@ -95,14 +95,13 @@ setInterval(()=>{let o=document.querySelector('.tapview');if(o&&(ending||!docume
  {const te=turnEndFx;turnEndFx=function(f){if(!live()||!f)return te.apply(this,arguments);let A=snapAll(),hp=snap(),r=te.apply(this,arguments);
   try{let L=describe(A,snapAll(),f);if(L.length){toast(f,'ターン終了時の効果',L);try{diffFx(hp)}catch(e){}}}catch(e){}return r}}
  // 自分のしもべの「敵1体」を選ぶ登場時効果（天翔ける神鷲・歌で惑わす海の魔女・深淵の大海獣）は、自分で対象を選ぶ（相手側は今までどおり自動）
- const PICK={'zs-1':{t:'落雷1を落とす敵を選ぶ',hero:true},'ps-2':{t:'次の相手のターンに攻撃できなくする敵のしもべを選ぶ',hero:false,ok:x=>!x.bindNext},'ps-4':{t:'手札に戻す敵のしもべを選ぶ',hero:false}};
+ const PICK={'zs-1':{t:'落雷1を落とす敵を選ぶ',hero:true},'ps-4':{t:'手札に戻す敵のしもべを選ぶ',hero:false}};
  {const oe=onEnter;onEnter=function(f,u){let P=u&&PICK[u.id];if(!P||!f||autoSide(f)||!live())return oe.apply(this,arguments);
   let d=foeOf(f),L=d.units.filter(x=>x.hp>0&&(P.hero||!x.hero)&&(!P.ok||P.ok(x)));if(L.length<=1)return oe.apply(this,arguments);
   let id=u.id;u.id='__pending';let r;try{r=oe.apply(this,arguments)}finally{u.id=id}
   runAsk(async()=>{let t=await askChoice(cardLabel(id)+'（登場時）',P.t,L.map(unitOpt));t=t||L[0];if(!t||!d.units.includes(t))return;let before=snap();
    if(id==='zs-1'){let n=1+f.units.filter(x=>x.id==='zs-2'&&x.hp>0).length,x=hurt(t,n);latest+='　神鷲：'+names[t.id]+'に'+x}
-   else if(id==='ps-2')bindFoe(f,t);
-   else if(id==='ps-4'){d.units=d.units.filter(x=>x!==t);if(!(EXP_CARDS[t.id]&&EXP_CARDS[t.id].token))d.hand.push(handKey(t.id))}
+   else if(id==='ps-4'){f.ctrl=(f.ctrl||0)+1;d.units=d.units.filter(x=>x!==t);if(!(EXP_CARDS[t.id]&&EXP_CARDS[t.id].token))d.hand.push(handKey(t.id))}
    try{settle(d,f)}catch(e){}render();try{await diffFx(before)}catch(e){}});return r}}
  // 対象を選ぶ場面：上に大きな案内、選べる神を強く光らせ、選べないものを暗く
  let bar=null;

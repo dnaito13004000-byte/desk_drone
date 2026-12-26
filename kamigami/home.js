@@ -241,7 +241,7 @@ function starterPick(i){let o=document.createElement('div');o.className='handzoo
 // ==== 長押しで詳細（デッキ編成・図鑑）／詳細を閉じても元のスクロール位置に戻る（2026-11-26）====
 // タップ＝今までどおり（編成の追加・削除、図鑑の拡大）、長押し0.4秒＝詳細を見るだけ（編成は変わらない）
 (function(){let t=null,sx=0,sy=0,fired=false,tgt=null;
- const SEL='.dk-cell,.dk-row,.dk-hero,.al-cell,.al-gods button';
+ const SEL='.dk-cell,.dk-wc,.dk-hero,.al-cell,.al-gods button';
  function argsOf(el){let m=/\((.*)\)/.exec(el.getAttribute('onclick')||'');if(!m)return null;return m[1].split(',').map(x=>x.trim().replace(/^'(.*)'$/,'$1').replace(/^"(.*)"$/,'$1'))}
  function open(el){let oc=el.getAttribute('onclick')||'',a=argsOf(el);if(!a||a[0]==='')return;
   if(/godDetail|dkHero/.test(oc)){godDetail(+a[0],a[1]!=null&&a[1]!==''?+a[1]:0);return}
