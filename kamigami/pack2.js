@@ -37,7 +37,7 @@ A('zs-3','雲を駆ける天馬','天象','R',4,3,5,'出たターンから攻撃
 A('zs-4','百腕の巨神','天象','R',5,4,8,'自分のターン終了時、ランダムな敵1体に落雷1を2回');
 S('zs-s1','雷霆の一閃','天象','N',1,'敵1体に落雷2');
 S('zs-s2','天空の玉座','天象','N',2,'味方全員にシールド（次に受けるダメージ−1）。自分の主神が天象なら1枚引く');
-S('zs-s3','神槍ケラウノス','天象','R',3,'敵のしもべ1体に4ダメージ。倒したら、敵の主神に2ダメージ');
+S('zs-s3','神槍ケラウノス','天象','R',3,'敵のしもべ1体に落雷4。倒したら、敵の主神に2ダメージ');
 A('ps-1','波間を跳ねる海馬','奔流','N',2,2,3,'自分が呪文を使ったターン、攻撃力+2');
 A('ps-2','歌で惑わす海の魔女','奔流','N',3,2,4,'敵を足止めするか手札に戻したターン、攻撃力+2');
 A('ps-3','渦を呑む大渦の魔物','奔流','R',4,2,6,'自分が呪文を使うたび、敵1体に1ダメージ');
@@ -165,13 +165,13 @@ const foeAny=f=>foeOf(f).units.filter(u=>u.hp>0);
 Object.assign(SP,{
  'zs-s1':{tgt:'foe',run:(f,t)=>bolt(f,t,2,'雷霆の一閃'),ai:f=>pickFoe(f,2+boltAmp(f))},
  'zs-s2':{run:f=>{for(const u of f.units)if(u.hp>0)addBarrier(u,'zs',1);if(GOD_CARDS[f.id]&&GOD_CARDS[f.id].type==='天象')drawN(f,1)},ai:f=>foeOf(f).units.some(u=>atkOf(u)>0)&&mates(f).length?'none':null},
- 'zs-s3':{tgt:'foeMate',run:(f,t)=>{let x=hurt(t,4+boltAmp(f));if(t.hp<=0)dmgHero(foeOf(f),2,'ケラウノス')},ai:f=>{let L=mates(foeOf(f)).sort((a,b)=>((a.hp<=4)?-100:0)-atkOf(a)-(((b.hp<=4)?-100:0)-atkOf(b)));return L[0]||null}},
+ 'zs-s3':{tgt:'foeMate',run:(f,t)=>{bolt(f,t,4,'神槍ケラウノスの落雷');if(t.hp<=0)dmgHero(foeOf(f),2,'ケラウノス')},ai:f=>{let N=4+boltAmp(f),L=mates(foeOf(f)).sort((a,b)=>((a.hp<=N)?-100:0)-atkOf(a)-(((b.hp<=N)?-100:0)-atkOf(b)));return L[0]||null}},
  'ps-s1':{can:f=>f.deck.length>0,run:f=>{let pre=(f.spells||0)>0;drawN(f,1);if(pre)gainMana(f,1,'潮騒の祈り')},ai:f=>'none'},
  'ps-s2':{tgt:'foe',run:(f,t)=>{hurt(t,(f.spells||0)>0?3:2)},ai:f=>pickFoe(f,(f.spells||0)>0?3:2)},
  'ps-s3':{run:f=>{let d=foeOf(f);for(const u of mates(d))hurt(u,1);settle(d,f);let t=mates(d).sort((a,b)=>threat(b)-threat(a))[0];if(t){f.ctrl=(f.ctrl||0)+1;d.units=d.units.filter(x=>x!==t);if(!t.tok)d.hand.push(handKey(t.id))}},ai:f=>mates(foeOf(f)).length?'none':null},
- 'an-s1':{can:f=>graveA(f).length>0,run:f=>{let k=graveA(f).sort((a,b)=>cardCost(b)-cardCost(a))[0];f.grave.splice(f.grave.lastIndexOf(k),1);f.hand.push(k);soul(f,1)},ai:f=>'none'},
- 'an-s2':{tgt:'foeMate',can:f=>(f.souls||0)>=1,run:(f,t)=>hurt(t,Math.min(5,f.souls||0)),ai:f=>{let n=Math.min(5,f.souls||0),L=mates(foeOf(f)).filter(u=>u.hp<=n).sort((a,b)=>atkOf(b)-atkOf(a));return L[0]||(n>=3?mates(foeOf(f)).sort((a,b)=>atkOf(b)-atkOf(a))[0]:null)||null}},
- 'an-s3':{can:f=>(f.souls||0)>=3,run:f=>{soul(f,-3);drawN(f,2);let L=graveA(f);if(L.length){let k=L.sort((a,b)=>cardCost(b)-cardCost(a))[0];f.grave.splice(f.grave.lastIndexOf(k),1);f.hand.push(k)}},ai:f=>'none'},
+ 'an-s1':{can:f=>graveA(f).length>0,why:'自分の墓地にしもべがいるときだけ使える',run:f=>{let k=graveA(f).sort((a,b)=>cardCost(b)-cardCost(a))[0];f.grave.splice(f.grave.lastIndexOf(k),1);f.hand.push(k);soul(f,1)},ai:f=>'none'},
+ 'an-s2':{tgt:'foeMate',can:f=>(f.souls||0)>=1,why:'魂が1以上のときに使える',run:(f,t)=>hurt(t,Math.min(5,f.souls||0)),ai:f=>{let n=Math.min(5,f.souls||0),L=mates(foeOf(f)).filter(u=>u.hp<=n).sort((a,b)=>atkOf(b)-atkOf(a));return L[0]||(n>=3?mates(foeOf(f)).sort((a,b)=>atkOf(b)-atkOf(a))[0]:null)||null}},
+ 'an-s3':{can:f=>(f.souls||0)>=3,why:'魂が3以上のときに使える',run:f=>{soul(f,-3);drawN(f,2);let L=graveA(f);if(L.length){let k=L.sort((a,b)=>cardCost(b)-cardCost(a))[0];f.grave.splice(f.grave.lastIndexOf(k),1);f.hand.push(k)}},ai:f=>'none'},
  'od-s1':{can:f=>f.deck.length>0,run:f=>{drawN(f,f.manaUp?2:1)},ai:f=>'none'},
  'od-s2':{can:f=>f.deck.length>0,run:f=>{let top=f.deck.slice(-3);if(!top.length)return;let best=top.slice().sort((a,b)=>cardCost(b)*(isSum(b)?1.2:1)-cardCost(a)*(isSum(a)?1.2:1))[0];let i=f.deck.lastIndexOf(best);f.deck.splice(i,1);f.hand.push(best);let rest=f.deck.splice(-Math.min(2,f.deck.length));f.deck.unshift(...rest)},ai:f=>'none'},
  'od-s3':{tgt:'foe',run:(f,t)=>hurt(t,Math.min(V('gungMax',5),f.hand.length)),ai:f=>{let n=Math.min(V('gungMax',5),f.hand.length-1);if(n<2)return null;return pickFoe(f,n)}},

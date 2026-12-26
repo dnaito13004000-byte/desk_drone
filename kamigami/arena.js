@@ -854,6 +854,7 @@ shrineLost=function(side){for(const u of side.units)if(u.id==='earth-6'&&u.hp>0)
 afterStrike=function(f,u,d,v){f.atkCount=(f.atkCount||0)+1;if(v&&v.hero&&!u.hero)f.heroHit=true;
  if((u.id===1||u.id==='water-7')&&v&&v.hp>0&&d.units.includes(v)){bindFoe(f,v);latest+='　'+names[v.id]+'を足止め（次の相手のターンは攻撃できない）'}
  if(u.id==='earth-1')gainMana(f,1,'石臼の荒神');
+ if(u.id==='fire-7')dmgHero(d,1,'火達磨');
  if(u.att===2)for(const x of f.units)if(x.id==='fire-2'&&x.hp>0)dmgHero(d,1,'双炉の鍛冶神');
  if(u.id==='fire-1'&&u.hp>0){hurt(u,1);latest+='　火走りのイタチ神は自分に1ダメージ'}
  settle(d,f)};
