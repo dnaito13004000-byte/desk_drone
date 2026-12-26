@@ -14,7 +14,8 @@ import {SITES,SITE_ORDER} from './sites.js';
 import {pipeScene} from './pipe.js';
 import {storeScene} from './store.js';
 import {tightRun} from './tight.js';
-SC.sar=sarScene;{const old=SC.real;SC.real=(ms,...a)=>siteId(ms)?siteScene(ms,...a):old(ms,...a)}SC.tight=(ms,E,opt,prog)=>(ms==='store'?storeScene:pipeScene)(opt,prog);const isTight=()=>opt.mode==='tight',isReal=()=>opt.mode==='real',isSite=()=>isReal()&&!!siteId(ms),site=()=>SITES[siteId(ms)],lazy=()=>isSar()||isReal()||isTight();
+import {makeAero} from './aero.js';
+SC.sar=sarScene;{const old=SC.real;SC.real=(ms,...a)=>siteId(ms)?siteScene(ms,...a):old(ms,...a)}SC.tight=(ms,E,opt,prog)=>ms==='store'?storeScene(opt,prog):pipeScene(+ms.slice(1)/100,opt,prog);const isTight=()=>opt.mode==='tight',isReal=()=>opt.mode==='real',isSite=()=>isReal()&&!!siteId(ms),site=()=>SITES[siteId(ms)],lazy=()=>isSar()||isReal()||isTight();
 const $=i=>document.getElementById(i),{PI,sin,cos,abs,min,max,hypot,atan2,exp,sqrt}=Math;
 /* 画面：スマホは常に横向きで使う。縦に持っているときは画面ごと90度回す */
 const coarse=matchMedia('(pointer:coarse)').matches,phone=/[?&]phone/.test(location.search)||(coarse&&min(window.screen.width,window.screen.height)<600),touchUI=phone||coarse;
@@ -26,7 +27,7 @@ const LS={get(k,d){try{return JSON.parse(localStorage.getItem('dsim-'+k))??d}cat
 
 /* ───────── 入力：送信機・ゲームパッド・キーボード ───────── */
 const FN=['thr','yaw','pit','rol'],FNJ={thr:'スロットル',yaw:'ラダー（旋回）',pit:'エレベーター（前後）',rol:'エルロン（左右）'};
-const opt=Object.assign({stick:'2',fm:'gps',wind:'2',sens:'1',sky:'auto',free:'0',voice:'1',snd:'0.7',q:'auto',vw:'auto',intro:'1',city:'1',sh:'72',hitm:'real',tp:'3',ts:'0.75',pip:'1',sw:'0',lv:'1',mode:'exam',mi:{}},LS.get('opt',{}));
+const opt=Object.assign({stick:'2',fm:'gps',wind:'2',sens:'1',sky:'auto',free:'0',voice:'1',snd:'0.7',q:'auto',vw:'auto',intro:'1',tfm:'angle',air:'0',aero:'1',city:'1',sh:'72',hitm:'real',tp:'3',ts:'0.75',pip:'1',sw:'0',lv:'1',mode:'exam',mi:{}},LS.get('opt',{}));
 if(!['s','m','l'].includes(opt.ac))opt.ac='m';if(!['exam','real','tight'].includes(opt.mode))opt.mode='real'; // ドローンショー・空撮・架空地域の災害は、いまは表に出していない
 const maps=LS.get('maps',{});
 const keys={},touch={l:null,r:null};
@@ -73,11 +74,11 @@ const kst={lx:0,ly:0,rx:0,ry:0};
 function sticks(dt){
   const o={thr:0,yaw:0,pit:0,rol:0,gim:0},p=pad();
   if(p){const m=mapOf(p);for(const f of FN)o[f]=readAx(p,m[f]);o.gim=readAx(p,m.gim)}
-  const k=c=>keys[c]?1:0,tg={lx:k('KeyD')-k('KeyA'),ly:k('KeyW')-k('KeyS'),rx:k('ArrowRight')-k('ArrowLeft'),ry:k('ArrowUp')-k('ArrowDown')};
+  const kq=isTight()?.36:1,k=c=>keys[c]?kq:0,tg={lx:k('KeyD')-k('KeyA'),ly:k('KeyW')-k('KeyS'),rx:k('ArrowRight')-k('ArrowLeft'),ry:k('ArrowUp')-k('ArrowDown')};
   if(touch.l)[tg.lx,tg.ly]=touch.l;if(touch.r)[tg.rx,tg.ry]=touch.r;
   let any=0;for(const a in kst){kst[a]+=clamp(tg[a]-kst[a],-5*dt,5*dt);if(abs(kst[a])<.01)kst[a]=0;any+=abs(kst[a])}
   if(any){const m2=opt.stick==='2';o.yaw=kst.lx||o.yaw;o.rol=kst.rx||o.rol;o[m2?'thr':'pit']=kst.ly||o[m2?'thr':'pit'];o[m2?'pit':'thr']=kst.ry||o[m2?'pit':'thr']}
-  o.gim+=k('KeyE')-k('KeyQ');return o}
+  o.gim+=(k('KeyE')-k('KeyQ'))/kq;return globalThis.__sim?.pilot?{...o,...__sim.pilot(dt)}:o}
 
 /* DJI送信機の直結（DUML）。スティック値の問い合わせだけを送る。公開解析プロジェクト（MIT）の仕様に基づく */
 const tab=(poly)=>Array.from({length:256},(_,i)=>{let c=i;for(let n=0;n<8;n++)c=c&1?(c>>1)^poly:c>>1;return c});
@@ -149,7 +150,7 @@ let sayT=0;
 const yomi=t=>t.replace(/要救助者(?=\d)/g,'ヨウキュウジョシャ、').replace(/要救助者/g,'ヨウキュウジョシャ');
 const say=(a,b='',warn=false,v=true)=>{$('say1').textContent=a;$('say2').textContent=b;$('say').className=warn?'warn':'';$('say').hidden=!a;clearTimeout(sayT);if(a&&phone&&(opt.mode==='sar'||opt.mode==='real'||opt.mode==='show'||ms==='free'))sayT=setTimeout(()=>{$('say').hidden=true},6000);if(v&&a&&opt.voice==='1'&&flying)try{speechSynthesis.cancel();const u=new SpeechSynthesisUtterance(yomi(a));u.lang='ja-JP';u.rate=1.1;speechSynthesis.speak(u)}catch{}};
 const LG=()=>S.leg??.12;
-function resetDrone(){const[x,,z]=S.start;d.p.set(x,S.ground(x,z)+LG(),z);d.v.set(0,0,0);d.yaw=S.yaw;d.q.setFromEuler(eul.set(0,d.yaw,0,'YXZ'));d.land=true;d.crash=false;d.lock=null;d.ly=null;d.gim=S.near?0:-10;d.gt=null;d.imp=0}
+function resetDrone(){const[x,,z]=S.start;d.p.set(x,S.ground(x,z)+LG(),z);d.v.set(0,0,0);d.yaw=S.yaw;d.q.setFromEuler(eul.set(0,d.yaw,0,'YXZ'));d.land=true;d.crash=false;d.lock=null;d.ly=null;d.crT=0;d.gim=S.near?0:-10;d.gt=null;d.imp=0;if(S.near){if(!d.tf){d.f0=d.fa;d.tf=1}d.fa=0}else if(d.tf){d.fa=d.f0;d.tf=0}S.aero?.reset(d)}
 function crash(why){if(d.crash)return;d.crash=true;d.why=why;run?.crash?.(why)}
 const ex0=(v,e=.45)=>v*(1-e)+v*v*v*e;
 /* 指で操作するときの控えめな倍率。撮影では特にゆっくり動かす */
@@ -160,12 +161,16 @@ const sm={thr:0,yaw:0,pit:0,rol:0,gim:0};
 function soften(s,dt){if(!film()||fm==='acro')return s;const k=1-exp(-dt/(touchUI&&!pad()?.3:.14));for(const a in sm){sm[a]+=((s[a]||0)-sm[a])*k;if(abs(sm[a])<.004)sm[a]=0}return{...s,...sm}}
 // ゆれの設定。0は画面のゆれを抑える（風で流される力は残す）
 const calm=()=>opt.sw!=='1';const pp=new V3(),pq=new THREE.Quaternion();
-// 狭い場所：壁との距離を見て、触れたら跳ね返る。近づくと気流が乱れて引き寄せられる
-const gn=new V3(),BR=.13;
-function walls(dt){const p=d.p,s=S.near(p.x,p.y,p.z);if(s>.7)return;const e=.03;gn.set(S.near(p.x+e,p.y,p.z)-S.near(p.x-e,p.y,p.z),S.near(p.x,p.y+e,p.z)-S.near(p.x,p.y-e,p.z),S.near(p.x,p.y,p.z+e)-S.near(p.x,p.y,p.z-e));const l=gn.length();if(l<1e-5)return;gn.divideScalar(l);
-  if(!d.land){const k=clamp(1-(s-BR)/.42,0,1);d.v.addScaledVector(gn,-k*k*(gn.y<-.5?1.1:.6)*dt);if(!calm()||k>.4){d.v.x+=sin(simT*13)*k*.5*dt;d.v.z+=sin(simT*11+1)*k*.5*dt;d.v.y+=sin(simT*17+2)*k*.6*dt}}
-  if(s<BR){p.addScaledVector(gn,BR-s);const vn=d.v.dot(gn);if(vn<0){if(-vn>3.1)return crash('強く当たって、機体が壊れました');d.v.addScaledVector(gn,-vn*1.4);d.v.multiplyScalar(.82);d.lock=null;d.ly=null;if(-vn>.22){run?.touch?.(-vn);if(fm!=='acro')d.yaw+=(Math.random()-.5)*.12*min(1,-vn);if(-vn>.5)Sound.tap?.(min(1,-vn/2))}}}}
-function step(dt,s){pp.copy(d.p);pq.copy(d.q);const K=tk(),ex=v=>ex0(v,K<1?.68:.45);
+// 姿勢が機体に固定されたカメラで飛ぶモード（アクロと、狭い場所のアングル）
+const man=()=>fm==='acro'||fm==='angle';
+/* 狭い場所：4つのプロペラと空気の流れで動く（aero.js） */
+const HK={touch:v=>{run?.touch?.(v);if(v>.35)Sound.tap?.(min(1,v/2))},crash:w=>crash(w)};
+// 墜落したあと：壁の内側で転がり、床か水面で止まる
+function tightFall(dt){d.crT=(d.crT||0)+dt;const w=S.water(d.p.x,d.p.z),fl=w?S.wyAt(d.p.x,d.p.z)+.012:S.ground(d.p.x,d.p.z)+.05;d.v.y-=9.8*dt;d.v.multiplyScalar(exp(-dt*(d.p.y<fl+.02?6:.6)));d.p.addScaledVector(d.v,dt);const N=S.near(d.p.x,d.p.y,d.p.z);if(N<.1){const E=.02;tmp.set(S.near(d.p.x+E,d.p.y,d.p.z)-S.near(d.p.x-E,d.p.y,d.p.z),S.near(d.p.x,d.p.y+E,d.p.z)-S.near(d.p.x,d.p.y-E,d.p.z),S.near(d.p.x,d.p.y,d.p.z+E)-S.near(d.p.x,d.p.y,d.p.z-E));if(tmp.lengthSq()>1e-9){tmp.normalize();d.p.addScaledVector(tmp,(.1-N)*.5);const v=d.v.dot(tmp);if(v<0)d.v.addScaledVector(tmp,-1.3*v)}}
+  const o=S.aero.om;if(d.p.y<fl){d.p.y=fl;d.v.y=abs(d.v.y)>.6?-.25*d.v.y:0;o.multiplyScalar(exp(-dt*9))}else o.multiplyScalar(exp(-dt*.8));const a=min(o.length(),9);if(a>.01)d.q.multiply(tq.setFromAxisAngle(tmp.copy(o).normalize(),a*dt)).normalize()}
+function tight(dt,s){simT+=0;if(d.land){d.v.set(0,0,0);S.aero.om.set(0,0,0);d.p.y=S.ground(d.p.x,d.p.z)+LG();d.q.slerp(tq.setFromEuler(eul.set(0,d.yaw,0,'YXZ')),min(1,dt*8));S.aero.yaw=d.yaw;if(s.thr>.06)d.land=false;else{for(let i=0;i<4;i++)S.aero.T[i]=.5;return}}
+  d.sag=run?.sag||1;S.aero.step(dt,d,s,fm==='acro'?'acro':'angle',{sens:+opt.sens,aero:+opt.aero},HK);const lim=S.lim||330;d.p.x=clamp(d.p.x,-lim,lim);d.p.z=clamp(d.p.z,-lim,lim);if(d.p.y>S.ceil){d.p.y=S.ceil;d.v.y=min(0,d.v.y)}}
+function step(dt,s){pp.copy(d.p);pq.copy(d.q);if(S.aero)return d.crash?tightFall(dt):tight(dt,s);const K=tk(),ex=v=>ex0(v,K<1?.68:.45);
   const w0=run?.w0?run.w0():S.near?0:+opt.wind,g=calm()?1+.3*sin(simT*.35):1+.35*sin(simT*.7)+.25*sin(simT*1.9+1),a=.6+.35*sin(simT*.11);wind.set(cos(a)*w0*g,0,sin(a)*w0*g);if(w0&&S.ex)wind.multiplyScalar(.45);
   const gy=S.ground(d.p.x,d.p.z),wet=S.water(d.p.x,d.p.z),sens=+opt.sens;
   if(d.crash){d.v.y-=9.8*dt;d.v.multiplyScalar(1-dt);d.p.addScaledVector(d.v,dt);if(d.p.y<gy+.08){d.p.y=gy+.08;d.v.multiplyScalar(0)}else d.q.multiply(tq.setFromEuler(eul.set(4*dt,2*dt,5*dt)));return}
@@ -183,16 +188,16 @@ function step(dt,s){pp.copy(d.p);pq.copy(d.q);const K=tk(),ex=v=>ex0(v,K<1?.68:.
       if(run?.av){tx=run.av[0];tz=run.av[2];d.lock=null}
       const ax=(tx-d.v.x)*A.acc+A.dg*(d.v.x-wind.x),az=(tz-d.v.z)*A.acc+A.dg*(d.v.z-wind.z),m=.62;
       pa=clamp(Math.atan((ax*f[0]+az*f[1])/9.81),-m,m);ra=clamp(Math.atan((ax*r[0]+az*r[1])/9.81),-m,m)}
-    else{const m=(S.ex?11:S.near?9:27)*D*min(1.3,sens)*(K<1?max(.35,K):1);pa=P*m;ra=Q*m;d.lock=null}
+    else{const m=(S.ex?11:27)*D*min(1.3,sens)*(K<1?max(.35,K):1);pa=P*m;ra=Q*m;d.lock=null}
     const gu=calm()?0:(S.ex?.25:acf().gu)*min(1,w0/6);pa+=gu*.035*(sin(simT*3.1)+sin(simT*7.3+1)*.6);ra+=gu*.035*(sin(simT*2.7+2)+sin(simT*6.1)*.6);d.q.slerp(tq.setFromEuler(eul.set(-pa,d.yaw,-ra,'YXZ')),1-exp(-(S.ex?9:acf().lag)*dt));up.set(0,1,0).applyQuaternion(d.q);
     let vy=(K<1?max(.4,K):1)*ex0(s.thr,.3)*(s.thr>0?(S.ex?2.2:acf().up):(S.ex?1.6:acf().dn))*sens;if(!s.thr&&abs(d.v.y)<.4){d.ly??=d.p.y;vy=clamp((d.ly-d.p.y)*1.5,-1,1)}else d.ly=null;
     if(run?.av){vy=run.av[1];d.ly=null}if(d.p.y-gy<1.2&&vy<-.55&&!wet)vy=-.55;
     const ay=clamp((vy-d.v.y)*4,-7,8)+(d.p.y-gy<.7&&!wet&&!calm()?sin(simT*9)*.25*(1-(d.p.y-gy)/.7):0);d.load=1+ay/14+hypot(pa,ra)*.7;d.v.y+=ay*dt;const k=9.81/max(.4,up.y);
     const dg=acf().dg;d.v.x+=(up.x*k-dg*(d.v.x-wind.x))*dt;d.v.z+=(up.z*k-dg*(d.v.z-wind.z))*dt}
-  d.p.addScaledVector(d.v,dt);if(S.near)walls(dt);
+  d.p.addScaledVector(d.v,dt);
   const lim=S.lim||330;if(abs(d.p.x)>lim||abs(d.p.z)>lim){d.p.x=clamp(d.p.x,-lim,lim);d.p.z=clamp(d.p.z,-lim,lim)}{const cl=S.ceil||200;if(d.p.y>gy+cl)d.p.y=gy+cl}
   const g2=S.ground(d.p.x,d.p.z),sea=wet?(S.wyAt?S.wyAt(d.p.x,d.p.z):S.wy??-.6):-1e9;
-  if(d.p.y<=max(g2+LG(),sea+(S.near?.05:0))){up.set(0,1,0).applyQuaternion(d.q);d.imp=-d.v.y;
+  if(d.p.y<=max(g2+LG(),sea)){up.set(0,1,0).applyQuaternion(d.q);d.imp=-d.v.y;
     if(wet)crash('着水しました');else if(d.v.y<-2.6||up.y<.7||hypot(d.v.x,d.v.z)>4)crash('地面に衝突しました');else{d.land=true;d.p.y=g2+LG();if(s.thr>.1)d.land=false}}
   for(const c of S.col){if(d.p.y<c.a||d.p.y>c.b+.15)continue;const x=d.p.x-c.x,z=d.p.z-c.z;const hit=c.r?hypot(x,z)<c.r+.2:abs(x)<c.w+.1&&abs(z)<c.d+.1;if(!hit)continue;
     if(d.v.length()>2.2){crash('障害物に衝突しました');break}
@@ -202,7 +207,7 @@ function step(dt,s){pp.copy(d.p);pq.copy(d.q);const K=tk(),ex=v=>ex0(v,K<1?.68:.
 let rid=0;const later=(f,t)=>{const r=rid;setTimeout(()=>rid===r&&f(),t)};
 /* ───────── 課題の進行 ───────── */
 const hAng=()=>[-sin(d.yaw),-cos(d.yaw)];
-const camDir=o=>{if(fm==='acro')return o.set(0,sin(d.fa*D),-cos(d.fa*D)).applyQuaternion(d.q);const g=d.gim*D;return o.set(-sin(d.yaw)*cos(g),sin(g),-cos(d.yaw)*cos(g))};
+const camDir=o=>{if(man())return o.set(0,sin(d.fa*D),-cos(d.fa*D)).applyQuaternion(d.q);const g=d.gim*D;return o.set(-sin(d.yaw)*cos(g),sin(g),-cos(d.yaw)*cos(g))};
 function examRun(){
   const E=S.ex,r={t:0,score:100,log:[],i:-1,st:0,go:false};
   const ded=(n,w)=>{r.score-=n;r.log.push([r.t,w,-n]);say(w,`${n}点減点`,true)};
@@ -336,7 +341,7 @@ const MODES={
  sar:{n:'災害',ph:'sar',lead:'九州7県の災害を想定',note:'',ms:ORDER.map(k=>[k,KY[k].n+'　'+KY[k].ev,KY[k].small])},
  show:{n:'ドローンショー',ph:'show',lead:'600機の夜空へ',note:'600機の架空のショーです。実際のショー空域への進入は、重大な事故と違反につながります。',ms:[['dive','FPVで突っ込む','編隊に飛び込むとどうなるか。接触したときの落ち方まで確かめる'],['orbit','外側から空撮する','背景の夜景とどれだけ重なるかを、高さや場所ごとに確かめる'],['seat','観客席から見る','飛ばさずに会場からショーを眺める']]},
  real:{n:'災害対策',ph:'real',lead:'九州7県の地形で、災害のあとを調べる',note:'',ms:[...SITE_ORDER.map(k=>['now-'+k,KY[k].n+'　'+SITES[k].area,SITES[k].lead])]},
- tight:{n:'狭い場所',ph:'tight',lead:'下水道管や建物の中を、超小型機で調べる',note:'場所、建物、被害はすべて架空です。実際の事故や、被災された方を示すものではありません。実際に飛ばすときは、管理者や消防の許可と、ガスの確認が必要です。',ms:[['pipe','下水道管の点検','道路の下の太い管を奥まで飛び、傷みを6か所見つける。電波は届きにくく、足元は水'],['store','地震のあとの大型店','天井が落ちた店内に入り、取り残された人と建物の被害を本部へ伝える']]},
+ tight:{n:'狭い場所',ph:'tight',lead:'下水道管や建物の中を、手動の超小型機で',note:'場所、建物、被害はすべて架空です。実際の事故や、被災された方を示すものではありません。実際に飛ばすときは、管理者や消防の許可と、ガスの確認が必要です。',ms:[['p250','下水道管 250cm','直径250センチ、奥まで約110メートル。管の中では一番広く、ここから始めるのがおすすめ'],['p160','下水道管 160cm','直径160センチ、奥まで約80メートル。吹き返しがはっきり返ってくる'],['p80','下水道管 80cm','直径80センチ、奥まで約50メートル。左右のすき間は30センチほどしかない'],['store','地震のあとの大型店','天井が落ちた店内に入り、取り残された人と建物の被害を本部へ伝える']]},
  air:{n:'空撮',ph:'air',lead:'夕暮れの岬と灯台',note:'架空の岬と灯台です。',ms:[['circle','ノーズインサークル','灯台を画面の中心に置いたまま一周する。採点あり'],['pull','引きの空撮','灯台を中心に捉えたまま、後ろへ下がりながら上昇する。採点あり']]}};
 
 /* ───────── 画面の流れ：ホーム → 課題選び → 飛行 ───────── */
@@ -360,7 +365,7 @@ async function load(){
   const pr=(v,t)=>{if(me===loading){$('ld-b').style.width=v*100+'%';$('ld-t').textContent=t}};pr(.02,'準備しています');
   if(S){S.scene.remove(drone);disposeScene(S);S=null}skey='';applyQ();resize(vw(),vh(),phone&&isSite()&&site().lots?.8:1);await pause();
   try{const n=await SC[opt.mode](ms,EX[opt.mode==='exam'?ms:'s2'],opt,(v,t)=>pr(v,t));if(me!==loading){disposeScene(n);return false}
-    S=n;S.tmpObj=[];cam.near=S.near0||.1;cam.far=S.near0?400:5000;cam.updateProjectionMatrix();setAC();drone.traverse(o=>{if(o.isMesh)o.castShadow=!S.still&&!drone.disc.includes(o)});S.scene.add(drone);skey=key;T0=20;if(S.setCity){S.H=+opt.sh;S.setCity(+opt.city)}resetDrone();pr(1,'まもなく始まります');await pause();snap=true;advance(.016,0);show('load',false);return true}
+    S=n;S.tmpObj=[];if(S.flow){S.aero=makeAero(S);S.aero.init();await pause()}cam.near=S.near0||.1;cam.far=S.near0?400:5000;cam.updateProjectionMatrix();setAC();drone.traverse(o=>{if(o.isMesh)o.castShadow=!S.still&&!drone.disc.includes(o)});S.scene.add(drone);skey=key;T0=20;if(S.setCity){S.H=+opt.sh;S.setCity(+opt.city)}resetDrone();pr(1,'まもなく始まります');await pause();snap=true;advance(.016,0);show('load',false);return true}
   catch(e){console.error(e);$('ld-t').textContent='読み込みに失敗しました：'+e.message;return false}}
 function openMode(m){opt.mode=m;ms=opt.mi[m]||MODES[m].ms[0][0];if(!MODES[m].ms.some(x=>x[0]===ms))ms=MODES[m].ms[0][0];drawPick();go2('pick');if(lazy()){show('load',false);return Promise.resolve(true)}return load()}
 // 国家資格のコース図（真上から見た形）
@@ -371,27 +376,27 @@ function drawPick(){const M=MODES[opt.mode],V=isSar()?KY[ms]:isSite()?site():nul
   if(isSar())$('pk-ev').innerHTML=`<b>${V.n}　${V.ev}</b>${V.small}。${V.from}（${V.day}）を想定した架空の地域です。`;else if(isSite())$('pk-ev').innerHTML=`<b>${KY[siteId(ms)].n}　${V.area}</b>${V.lead}。${phone?'過去の災害をもとにした想定です。':'過去の災害の記録をもとに、実際の地形の上に作った架空の想定です。'}`;else if(isReal())$('pk-ev').innerHTML='<b>大分県　復旧工事中の谷</b>豪雨のあと、工事が始まったころの谷です。6か所を空から確かめます。';else if(isTight()){const m=M.ms.find(m=>m[0]===ms);$('pk-ev').innerHTML=`<b>${m[1]}</b>${m[2]}`}
   $('p-n').textContent=M.n;$('p-note').textContent=isTight()&&phone?'場所、建物、被害はすべて架空です。実際に飛ばすときは、管理者や消防の許可と、ガスの確認が必要です。':isReal()&&phone?'被害の広がり、家、人の位置は、記録をもとにした想定です。':isReal()?'地形は実際の標高、地面の色は空中写真がもとです。被害の広がり、壊れた家、人の位置は想定で、実際の地区や被災された方を示すものではありません。':M.note;if(isReal()){const l=document.createElement('a');l.href='https://maps.gsi.go.jp/development/ichiran.html';l.target='_blank';l.rel='noopener';l.textContent='出典：国土地理院（地理院タイルを加工して作成）';l.style.cssText='display:block;color:inherit;margin-top:'+(phone?0:6)+'px';$('p-note').append(l)}
   document.body.dataset.m=opt.mode;$('p-ms').innerHTML=isReal()?[...SITE_ORDER.map(k=>['now-'+k,KY[k].n.replace('県',''),KY[k].tag])].map(([k,n,t])=>`<button data-k="${k}" aria-pressed="${k===ms}" style="background-image:url('${asset('ph_s_'+k.slice(4)+'.webp')}')"><span><b>${n}</b><small>${t}</small></span></button>`).join(''):isSar()?ORDER.map(k=>`<button data-k="${k}" aria-pressed="${k===ms}"><b>${KY[k].n.replace('県','')}</b><small>${KY[k].tag}</small></button>`).join(''):isTight()?M.ms.map(m=>`<button data-k="${m[0]}" aria-pressed="${m[0]===ms}" style="background-image:url('${asset('ph_t_'+m[0]+'.webp')}')"><span><b>${m[1]}</b></span></button>`).join(''):M.ms.map(m=>`<button data-k="${m[0]}" aria-pressed="${m[0]===ms}">${CRS[m[0]]||''}<span><b>${m[1]}</b><small>${m[2]}</small></span></button>`).join('');
-  const e=opt.mode==='exam';show('l-sky',opt.mode==='sar'||isSite());show('l-fm',!e&&ms!=='seat');show('l-wind',ms!=='seat'&&!isTight());fmTx();show('l-lv',isSar());show('l-intro',isSar()||isSite());for(const k of['l-city','l-sh'])show(k,opt.mode==='show');show('l-hitm',ms==='dive');drawAC();syncOpt()}
+  const e=opt.mode==='exam';show('l-sky',opt.mode==='sar'||isSite());show('l-fm',!e&&ms!=='seat');show('l-wind',ms!=='seat'&&!isTight());show('l-fm',!$('l-fm').hidden&&!isTight());show('l-tfm',isTight());show('l-lv',isSar());show('l-intro',isSar()||isSite());for(const k of['l-city','l-sh'])show(k,opt.mode==='show');show('l-hitm',ms==='dive');drawAC();syncOpt()}
 function drawAC(){const s=isSite();show('b-ac',s);txt('b-ac',(phone?'機体：':'')+AC[opt.ac].n);show('l-ac',s);show('l-rec',s);$('ac-l').innerHTML=['s','m','l'].map(k=>`<button data-k="${k}" aria-pressed="${k===opt.ac}"><img src="${asset('ac_'+k+'.webp')}" alt=""><b>${AC[k].n}</b><i>${AC[k].like}</i>${AC[k].sp.map(t=>`<small>${t}</small>`).join('')}</button>`).join('')}
-const FMN=()=>isTight()?{gps:'位置の補助あり',atti:'補助なし',acro:'マニュアル'}:{gps:'GPS',atti:'ATTI',acro:'マニュアル'},fmTx=()=>{const n=FMN();for(const o of $('o-fm').options)o.textContent=n[o.value]};
-const SEL=['lv','pip','sw','intro','city','sh','hitm','ts','vw','stick','fm','wind','sens','sky','voice','snd','q'];
+const FMN=()=>isTight()?{angle:'アングル',acro:'アクロ'}:{gps:'GPS',atti:'ATTI',acro:'マニュアル'};
+const SEL=['tfm','air','aero','lv','pip','sw','intro','city','sh','hitm','ts','vw','stick','fm','wind','sens','sky','voice','snd','q'];
 function syncOpt(){for(const k of SEL)$('o-'+k).value=opt[k];LS.set('opt',opt)}
 if(!opt.v7){opt.v7=1;opt.sky='auto'}if(!opt.v8){opt.v8=1;opt.ts='0.75';opt.sens='1'}
 let intro=null;const CAP=[null,['市が災害対策本部を設置','被害の範囲が分からないため、まず空から確認します',8],['庁舎屋上のドローンポートが発進','自動飛行で現場へ向かい、映像を本部へ送ります',12],['災害協定の協定先へ出動を要請','市の依頼による捜索・救助は、航空法の特例の対象になり得ます',26],['協定先のドローンチームが現場に到着','有人ヘリとの調整と空域の確認を終え、捜索を始めます',68]];
 function endIntro(){if(!intro)return;intro=null;(S?.film||S?.intro)?.end();show('cine',false);cam.up.set(0,1,0);try{speechSynthesis.cancel()}catch{}}
 function start(skip){skip=skip===true;if(lazy()&&$('load').hidden&&skey!==keyOf()){Sound.start();if(phone)try{const u=new SpeechSynthesisUtterance('');u.volume=0;speechSynthesis.speak(u)}catch{}load().then(ok=>ok&&start(skip));return}endIntro();if(!S||!$('load').hidden)return;document.activeElement?.blur();Sound.start();if(phone)try{const u=new SpeechSynthesisUtterance('');u.volume=0;speechSynthesis.speak(u)}catch{}rid++;show('result',false);show('rp',false);go2('fly');
   if(S.course&&S.ex!==EX[ms])S.course(EX[ms]);for(const o of S.tmpObj)S.scene.remove(o);S.tmpObj.length=0;S.drill=drill()||isSite()&&!isFree();S.reset?.();setAC();resetDrone();replay=null;rec=[];recT=0;simT=0;thermal=false;flying=true;spin=0;acc=0;snap=true;
-  fm=opt.mode==='exam'&&!isFree()?EX[ms].fm:opt.fm;view=opt.mode==='exam'?'pilot':ms==='seat'?'seat':fm==='acro'||opt.mode==='air'||opt.mode==='show'||isReal()||isTight()||find()?'fpv':'chase';if(opt.mode==='air')d.gim=-5;if(isReal())d.gim=-15;if(isTight())d.gim=0;seat={y:0,p:.4};if(opt.mode==='show')T0=0;
+  fm=isTight()?opt.tfm:opt.mode==='exam'&&!isFree()?EX[ms].fm:opt.fm;view=opt.mode==='exam'?'pilot':ms==='seat'?'seat':fm==='acro'||opt.mode==='air'||opt.mode==='show'||isReal()||isTight()||find()?'fpv':'chase';if(opt.mode==='air')d.gim=-5;if(isReal())d.gim=-15;if(isTight())d.gim=0;seat={y:0,p:.4};if(opt.mode==='show')T0=0;
   if(opt.mode==='show'){S.H=+opt.sh;S.setCity(+opt.city);LENS=1;lens=0;if(ms!=='seat'){goSpot(1);if(ms==='dive')d.gim=0}}else{LENS=1;lens=0}
   $('log').innerHTML='';say('');show('hud',true);if(!skip&&(find()||isSite()&&!isFree())&&opt.intro==='1'&&(S.film||S.intro)){intro={t:0,s:-1};(S.film||S.intro).begin();show('hud',false);show('cine',true);$('call').className='';return}begin()}
 function begin(){shake=0;pilotLook();tilt=false;tView=null;tUI();show('b-tl',ms!=='seat');const TX={S,d,say,label,opt,wind,camDir,setFm,later,result,crash,free:isFree(),live:r=>run===r,shake:v=>shake=v,get view(){return view},get replay(){return replay}};run=isTight()?tightRun(TX):opt.mode==='exam'?isFree()?freeRun():examRun():opt.mode==='sar'||isSite()?drill()||isSite()&&!isFree()?drillRun({S,d,say,label,V3,opt,wind,camDir,setFm,later,result,crash,live:r=>run===r,shake:v=>shake=v,bt:acf().bt,get zoom(){return isSite()&&view==='fpv'&&fm!=='acro'?1/zf():1},get view(){return view},get replay(){return replay}}):isSite()?realRun(true):sarRun(opt.free==='1'):opt.mode==='show'?showRun():isReal()?realRun(isFree()):airRun();
-  $('h-name').textContent=missionName();show('map',lazy());show('b-th',canTh());show('b-mk',lazy());show('b-sw',lazy());txt('g-windl',isTight()?S.gas?'ガス':'すき間 m':'風 m/s');$('g-wind').classList.remove('lo');show('b-fm',(opt.mode!=='exam'||isFree())&&ms!=='seat');show('b-cam',ms!=='seat');for(const i of['gauge','sl','sr'])$(i).style.display=ms==='seat'?'none':'';const ob=ms==='orbit';show('ov',ob);show('ovc',ob);show('b-sp',ob);show('b-ov',ob);show('b-ln',film()&&ms!=='seat'&&ms!=='dive'||isSite());show('b-ts',touchUI&&!phone&&!S.ex&&ms!=='seat');if(phone&&ob)show('b-fm',false);lblB();const dr=!!run.drill;for(const i of['b-rh','g-batw','g-lnkw'])show(i,dr&&(i!=='b-rh'||!isTight()));show('b-rp',!dr);show('rep',false);show('vl',false);$('b-mk').firstChild.textContent=isReal()&&!isSite()||S.V?.pts?'観測を報告':'発見を報告';if(dr&&!run.free){const r=run;preflight(o=>{if(run===r)r.pre(o)},r.pf)}}
+  $('h-name').textContent=missionName();show('map',lazy());show('b-th',canTh());show('b-mk',lazy());show('b-sw',lazy());txt('g-windl',isTight()?S.gas?'ガス':'すき間 cm':'風 m/s');show('b-af',isTight());airUI();{const k=document.querySelector('#b-fm kbd');if(k)k.textContent=isTight()?'1–2':'1–3'}$('g-wind').classList.remove('lo');show('b-fm',(opt.mode!=='exam'||isFree())&&ms!=='seat');show('b-cam',ms!=='seat');for(const i of['gauge','sl','sr'])$(i).style.display=ms==='seat'?'none':'';const ob=ms==='orbit';show('ov',ob);show('ovc',ob);show('b-sp',ob);show('b-ov',ob);show('b-ln',film()&&ms!=='seat'&&ms!=='dive'||isSite());show('b-ts',touchUI&&!phone&&!S.ex&&ms!=='seat');if(phone&&ob)show('b-fm',false);lblB();const dr=!!run.drill;for(const i of['b-rh','g-batw','g-lnkw'])show(i,dr&&(i!=='b-rh'||!isTight()));show('b-rp',!dr);show('rep',false);show('vl',false);$('b-mk').firstChild.textContent=isReal()&&!isSite()||S.V?.pts?'観測を報告':'発見を報告';if(dr&&!run.free){const r=run;preflight(o=>{if(run===r)r.pre(o)},r.pf)}}
 // チルトモード：前後のスティックをカメラの上下に回す。マニュアルでは機体の操作を残し、目盛りだけで動かす
 let tilt=false,tView=null;const canTh=()=>isSar()||isSite()||!!S?.thOk;
-const tR=()=>fm==='acro'?[0,60]:S?.near?[-60,90]:[-90,20],tA=()=>fm==='acro'?d.fa:d.gim,setA=v=>{const[a,b]=tR();v=clamp(v,a,b);if(fm==='acro')d.fa=v;else d.gim=v};
-function setTilt(v=!tilt){if(ms==='seat'||!flying||replay)v=false;if(v===tilt)return;tilt=v;d.gt=null;if(v){tView=view;view='fpv'}else if(tView){view=tView;tView=null}snap=true;tUI();if(v)say('チルトモード',fm==='acro'?'目盛りでFPVカメラの角度を変えます。スティックはそのまま操縦に使います':`${opt.stick==='2'?'右':'左'}スティックの上下でカメラが動きます。機体は前後に進みません`,false,false)}
-function tUI(){show('tlt',tilt);if(phone)tilt?$('act').append($('b-tl')):$('b-cam').after($('b-tl'));$('b-tl').setAttribute('aria-pressed',tilt);const[a,b]=tR(),L=fm==='acro'?[[60,'60°'],[25,'25°'],[0,'正面']]:S?.near?[[90,'真上'],[45,'斜め上'],[0,'正面'],[-45,'斜め下']]:[[0,'正面'],[-45,'斜め下'],[-90,'真下']];$('tl-p').innerHTML=L.map(([v,n])=>`<button data-v="${v}" style="top:${(b-v)/(b-a)*100}%">${n}</button>`).join('')}
-function tTick(s,dt){s={...s};if(tilt&&fm!=='acro'){s.gim=clamp((s.gim||0)+s.pit,-1,1);s.pit=0}if(s.gim)d.gt=null;if(d.gt!=null){const e=d.gt-tA(),m=70*dt;setA(tA()+clamp(e,-m,m));if(abs(e)<=m)d.gt=null}else if(s.gim)setA(tA()+s.gim*(film()?28:45)*LENS*dt);
+const tR=()=>S?.near?[-60,90]:fm==='acro'?[0,60]:[-90,20],tA=()=>man()?d.fa:d.gim,setA=v=>{const[a,b]=tR();v=clamp(v,a,b);if(man())d.fa=v;else d.gim=v};
+function setTilt(v=!tilt){if(ms==='seat'||!flying||replay)v=false;if(v===tilt)return;tilt=v;d.gt=null;if(v){tView=view;view='fpv'}else if(tView){view=tView;tView=null}snap=true;tUI();if(v)say('チルトモード',man()?'目盛りでFPVカメラの角度を変えます。スティックはそのまま操縦に使います':`${opt.stick==='2'?'右':'左'}スティックの上下でカメラが動きます。機体は前後に進みません`,false,false)}
+function tUI(){show('tlt',tilt);if(phone)tilt?$('act').append($('b-tl')):$('b-cam').after($('b-tl'));$('b-tl').setAttribute('aria-pressed',tilt);const[a,b]=tR(),L=S?.near?[[90,'真上'],[45,'斜め上'],[0,'正面'],[-45,'斜め下']]:fm==='acro'?[[60,'60°'],[25,'25°'],[0,'正面']]:[[0,'正面'],[-45,'斜め下'],[-90,'真下']];$('tl-p').innerHTML=L.map(([v,n])=>`<button data-v="${v}" style="top:${(b-v)/(b-a)*100}%">${n}</button>`).join('')}
+function tTick(s,dt){s={...s};if(tilt&&!man()){s.gim=clamp((s.gim||0)+s.pit,-1,1);s.pit=0}if(s.gim)d.gt=null;if(d.gt!=null){const e=d.gt-tA(),m=70*dt;setA(tA()+clamp(e,-m,m));if(abs(e)<=m)d.gt=null}else if(s.gim)setA(tA()+s.gim*(film()?28:45)*LENS*dt);
   if(tilt){const[a,b]=tR();$('tl-k').style.top=(b-tA())/(b-a)*100+'%';txt('tl-k',Math.round(tA())+'°')}return s}
 let lens=0;const zf=()=>{const z=acf().z;return z[0]/z[lens%z.length]},setLens=n=>{if(isSite()){lens=n%acf().z.length;LENS=max(.09,zf())}else{lens=n%3;LENS=max(.3,LN[lens][1])}snap=true;lblB()};const LN=[['24mm',1],['48mm',.5],['70mm',.343]],lblB=()=>{txt('b-ln',isSite()?'ズーム '+acf().z[lens%acf().z.length]+'mm':'レンズ '+LN[lens][0]);txt('b-ts','感度 '+(TS.find(t=>t[0]===opt.ts)||TS[2])[1]);txt('b-sp','位置 '+SPOT[spotI][0]);txt('b-ov',ovOn?'丸を消す':'丸を出す')}
 const back=()=>{if(replay)return endReplay();if(!$('cfg').hidden)return closeCfg();if(!$('set').hidden)return show('set',false);if(!$('rec').hidden)return show('rec',false);if(!$('acp').hidden)return show('acp',false);if(screen==='fly'){go2('pick');resetDrone();snap=true}else if(screen==='pick'){loading++;show('load',false);go2('home')}};
@@ -408,6 +413,12 @@ function pip(){const on=pipOn(),e=$('pip');if(e.hidden===on)show('pip',on);if(!o
   if(pW){pc.position.set(-11,12,13);pc.lookAt(0,0,-.6)}else{pc.position.set(p.x-4.6,p.y*.55+5.4,p.z+4.4);pc.lookAt(p.x,p.y*.55,p.z)}
   pG.position.set(p.x,g,p.z);pG.rotation.y=d.yaw;pG.l.scale.y=max(.01,p.y-g);const v=drone.visible,nv=nav.visible;drone.visible=true;nav.visible=false;S.scene.add(pG);
   inset(S,pc,(e.offsetLeft+b.offsetLeft)/vw(),1-(e.offsetTop+b.offsetTop+b.offsetHeight)/vh(),b.offsetWidth/vw(),b.offsetHeight/vh(),fresh);S.scene.remove(pG);drone.visible=v;nav.visible=nv}
+// 機体にかかる空気の力：真上から見た機体と、4つのプロペラの揚力の増減、横へ押される向き
+const afS={g:[1,1,1,1],p:new V3()};
+function airPanel(){for(let i=0;i<4;i++)afS.g[i]+=(S.aero.g[i]-afS.g[i])*.14;afS.p.lerp(S.aero.push,.14);const c=$('afc'),x=c.getContext('2d'),A=S.aero,w=c.width,h=c.height,X=w*.5,Y=h*.47,a=h*.235;x.clearRect(0,0,w,h);x.lineWidth=2;x.textAlign='center';x.textBaseline='middle';
+  for(const[i,sx,sz]of[[0,-1,-1],[1,1,-1],[2,-1,1],[3,1,1]]){const g=(afS.g[i]-1)*100,k=clamp(abs(g)/14,0,1),px=X+sx*a,py=Y+sz*a;x.fillStyle=g>=0?`rgba(70,170,255,${.12+k*.6})`:`rgba(255,96,40,${.12+k*.6})`;x.strokeStyle='#ffffffb0';x.beginPath();x.arc(px,py,a*.84,0,7);x.fill();x.stroke();x.fillStyle='#fff';x.font=`800 ${Math.round(h*.105)}px sans-serif`;x.fillText(abs(g)<.5?'0':(g>=0?'+':'−')+Math.abs(g).toFixed(0),px,py)}
+  x.fillStyle='#fff';x.beginPath();x.moveTo(X,Y-a*2.02);x.lineTo(X+8,Y-a*1.72);x.lineTo(X-8,Y-a*1.72);x.fill();const pu=afS.p,m=hypot(pu.x,pu.z),L=min(a*2.1,m/.3*a*2.1);if(L>7){const ux=pu.x/m,uz=pu.z/m,ex=X+ux*L,ey=Y+uz*L;x.strokeStyle='#ffd23c';x.lineWidth=7;x.lineCap='round';x.beginPath();x.moveTo(X,Y);x.lineTo(ex-ux*12,ey-uz*12);x.stroke();x.fillStyle='#ffd23c';x.beginPath();x.moveTo(ex,ey);x.lineTo(ex-ux*18-uz*11,ey-uz*18+ux*11);x.lineTo(ex-ux*18+uz*11,ey-uz*18-ux*11);x.fill()}
+  txt('af-l',(pu.y>=0?'上へ ':'下へ ')+Math.abs(pu.y/.3/9.81*100).toFixed(0)+'%　横へ '+(m/.3/9.81*100).toFixed(0)+'%')}
 // パイロット目線：画面をなぞると自由に見回せる。機体が動き出すか「機体を見る」を押すと、また機体を追う
 const pl={on:false,y:0,p:0,f:0,said:0,drag:false,t:0,k:0,q:new THREE.Quaternion()},pilotLook=()=>{if(pl.on){pl.q.copy(cam.quaternion);pl.k=1}pl.on=false;show('b-lk',false)};
 // プロポのボタンやスイッチに触ったとき
@@ -419,14 +430,14 @@ function touchCtl(p,e){if(!flying||replay||!$('set').hidden||!$('pf').hidden||ms
   if(S.ex&&view!=='pilot'){pilotLook();if(tilt){tView=null;setTilt(false)}view='pilot';snap=true}else if(!S.ex)view==='chase'&&!S.near?(view='fpv',swapView()):swapView()}
 const swapView=()=>{if(!flying||replay||ms==='seat')return;pilotLook();if(tilt){tView=null;setTilt(false)}view=view==='fpv'?S.near?'chase':'pilot':'fpv';snap=true};
 const nextView=()=>{if(ms==='seat')return;pilotLook();if(tilt){tView=null;setTilt(false)}const o=S.near?['fpv','chase']:['fpv','chase','pilot'];view=o[(o.indexOf(view)+1)%o.length];snap=true;if(view==='pilot'&&!S.ex&&!pl.said){pl.said=1;say('パイロット目線',touchUI?'画面をなぞると見回せます':'マウスのドラッグで見回せます',false,false)}};
-const cp=new V3(),look=new V3(),hv=new V3();
+const cp=new V3(),look=new V3(),hv=new V3(),cq=new THREE.Quaternion();
 // 狭い場所の背後からの視点：カメラが壁や水の中に入らないように、機体のほうへ寄せる
 function hug(p){hv.copy(cp).sub(p);const L=hv.length();hv.divideScalar(L);let t=.1;for(let i=0;i<14&&t<L;i++){tmp.copy(p).addScaledVector(hv,t);const s=S.near(tmp.x,tmp.y,tmp.z)-.09;if(s<.01)break;t+=max(.02,s)}cp.copy(p).addScaledVector(hv,min(t,L));if(S.water(cp.x,cp.z))cp.y=max(cp.y,S.wyAt(cp.x,cp.z)+.1)}
 function setCam(dt,now){
   let fov=70;const p=drone.position,mode=replay?replay.cam:view;
   if(!flying){const L=S.look,a=now*.12;cam.position.set(L.p[0]+sin(a)*L.a[0],L.p[1]+sin(a*.7+1)*L.a[1],L.p[2]+cos(a*.9)*L.a[2]);cam.lookAt(...L.t);const w=vw()>640?min(560,vw()*.42):0;cam.setViewOffset(vw(),vh(),-w/2,0,vw(),vh());cam.fov=48;cam.updateProjectionMatrix();return}
   if(cam.view){cam.clearViewOffset();cam.updateProjectionMatrix()}
-  if(mode==='fpv'){const f=replay?replay.f:null,q=drone.quaternion,ac=f?f[8]:fm==='acro',g=(f?f[7]:d.gim)*D;fw.set(0,0,-1).applyQuaternion(q);if(ac||!calm())tmp.set(0,acf().cam[1],-acf().cam[0]).applyQuaternion(q);else{tmp.set(fw.x,0,fw.z).normalize().multiplyScalar(acf().cam[0]);tmp.y=acf().cam[1]}cam.position.copy(p).add(tmp);if(ac){cam.quaternion.copy(q).multiply(tq.setFromEuler(eul.set((f?f[7]:d.fa)*D,0,0)));fov=94}else{const j=calm()?0:.0009*(1+wind.length()*.12)*(isSite()?zf():1);cam.quaternion.setFromEuler(eul.set(g+sin(now*17)*j,atan2(-fw.x,-fw.z)+sin(now*13+2)*j,sin(now*3.1)*j*2,'YXZ'));fov=S.fpvFov||55}}
+  if(mode==='fpv'){const f=replay?replay.f:null,q=drone.quaternion,ac=f?f[8]:man(),g=(f?f[7]:d.gim)*D;fw.set(0,0,-1).applyQuaternion(q);if(ac||!calm())tmp.set(0,acf().cam[1],-acf().cam[0]).applyQuaternion(q);else{tmp.set(fw.x,0,fw.z).normalize().multiplyScalar(acf().cam[0]);tmp.y=acf().cam[1]}cam.position.copy(p).add(tmp);if(ac){if(S.near&&calm()&&!f){snap?cq.copy(q):cq.slerp(q,1-exp(-dt*15))}else cq.copy(q);cam.quaternion.copy(cq).multiply(tq.setFromEuler(eul.set((f?f[7]:d.fa)*D,0,0)));fov=S.near?S.fpvFov:94}else{const j=calm()?0:.0009*(1+wind.length()*.12)*(isSite()?zf():1);cam.quaternion.setFromEuler(eul.set(g+sin(now*17)*j,atan2(-fw.x,-fw.z)+sin(now*13+2)*j,sin(now*3.1)*j*2,'YXZ'));fov=S.fpvFov||55}}
   else if(mode==='seat'){cam.position.set(3.2,1.68,75);cam.quaternion.setFromEuler(eul.set(seat.p+(calm()?0:sin(now*.7)*.002),seat.y+(calm()?0:sin(now*.5)*.003),0,'YXZ'));fov=50}
   else if(mode==='pilot'){cam.position.set(...S.pilot);if(!calm())cam.position.y+=sin(now*1.1)*.006;const l=p.distanceTo(cam.position);look.lerp(p,snap?1:1-exp(-6*dt));if(S.ex)tmp.set(look.x*.6,look.y*.5+.35,look.z*.4);else tmp.copy(look);const F=S.ex?64:clamp(2*atan2(max(4,l*.085),l)/D,7,52);if(pl.on&&!replay){pl.t=pl.drag?0:pl.t+dt;if(pl.t>.7&&!d.land&&d.v.length()>.7)pilotLook()}if(snap)pl.k=0;if(pl.on&&!replay)cam.quaternion.setFromEuler(eul.set(pl.p,pl.y,0,'YXZ'));else{cam.lookAt(tmp);if(pl.k>0){pl.k=max(0,pl.k-dt/.6);const u=1-pl.k;tq.copy(cam.quaternion);cam.quaternion.copy(pl.q).slerp(tq,u*u*(3-2*u))}}const G=pl.on&&!replay?64:F;if(snap||!pl.f)pl.f=G;fov=pl.f+=(G-pl.f)*(1-exp(-7*dt));if(abs(G-fov)<.05)fov=pl.f=G}
   else{fw.set(0,0,-1).applyQuaternion(drone.quaternion);fw.y=0;fw.normalize();const k=S.ex?1.5:acf().ch;cp.copy(p).addScaledVector(fw,-k).add(tmp.set(0,k*.36,0));cp.y=max(cp.y,S.ground(cp.x,cp.z)+(S.near?.08:.3));if(S.near)hug(p);snap?cam.position.copy(cp):cam.position.lerp(cp,1-exp(-8*dt));cam.lookAt(tmp.copy(p).addScaledVector(fw,2.2));fov=62}
@@ -434,13 +445,13 @@ function setCam(dt,now){
 function render(now){if(globalThis.__sim?.noDraw)return;
   const c=flying?drone.position:tmp.set(S.look.t[0],S.look.t[1],S.look.t[2]).lerp(cam.position,.35),agl=max(0,c.y-S.ground(c.x,c.z)),inside=flying&&(replay?replay.cam:view)==='fpv';
   if(S.still)shadowFocus(S,S.shC,S.shE);else shadowFocus(S,cp.copy(c).setY(c.y-agl*.5),S.ex?(flying?26:44):flying?clamp(48+agl*1.5,48,170):110);drone.visible=!inside&&!(flying&&ms==='seat');
-  draw(S,{thermal:thOn()&&+opt.tp,dist:inside&&(replay?replay.f?.[8]:fm==='acro')?.32:inside?S.near?.09:.03:0,rain:S.lens&&inside?1:0,t:now});pip()}
+  draw(S,{thermal:thOn()&&+opt.tp,dist:!inside?0:S.near?.09:(replay?replay.f?.[8]:fm==='acro')?.32:.03,rain:S.lens&&inside?1:0,t:now});pip()}
 function drawStick(c,x,y){const g=c.getContext('2d'),w=c.width;g.clearRect(0,0,w,w);g.lineWidth=3;g.strokeStyle='#ffffffb0';g.fillStyle='#0a0d0e80';g.beginPath();g.arc(w/2,w/2,w/2-5,0,7);g.fill();g.stroke();g.lineWidth=2;g.strokeStyle='#ffffff45';g.beginPath();g.moveTo(w/2,16);g.lineTo(w/2,w-16);g.moveTo(16,w/2);g.lineTo(w-16,w/2);g.stroke();const a=w/2+x*w*.33,b=w/2-y*w*.33;g.strokeStyle='#ff5a2c';g.lineWidth=7;g.beginPath();g.moveTo(w/2,w/2);g.lineTo(a,b);g.stroke();g.fillStyle='#fff';g.beginPath();g.arc(a,b,17,0,7);g.fill()}
 const showSt=(s,a,b)=>{const m=opt.stick==='2';drawStick(a,s.yaw,m?s.thr:s.pit);drawStick(b,s.rol,m?s.pit:s.thr)};
 const txt=(i,v)=>{const e=$(i);if(e.textContent!==v)e.textContent=v};
 function hud(s){
   const g=S.ground(d.p.x,d.p.z),w=S.water(d.p.x,d.p.z);
-  txt('g-alt',max(0,d.p.y-LG()-(w?(S.wyAt?S.wyAt(d.p.x,d.p.z):S.wy??-.7):g)).toFixed(1));txt('g-spd',d.v.length().toFixed(1));txt('g-dst',(S.dist?S.dist(d.p.x,d.p.y,d.p.z):hypot(d.p.x-S.pilot[0],d.p.z-S.pilot[2])).toFixed(0));txt('g-gim',Math.round(fm==='acro'?d.fa:d.gim)+'°');
+  txt('g-alt',max(0,d.p.y-LG()-(w?(S.wyAt?S.wyAt(d.p.x,d.p.z):S.wy??-.7):g)).toFixed(1));txt('g-spd',d.v.length().toFixed(1));txt('g-dst',(S.dist?S.dist(d.p.x,d.p.y,d.p.z):hypot(d.p.x-S.pilot[0],d.p.z-S.pilot[2])).toFixed(0));txt('g-gim',Math.round(man()?d.fa:d.gim)+'°');
   const wa=wrap(atan2(wind.x,-wind.z)+(view==='pilot'?0:d.yaw)),ar='↑↗→↘↓↙←↖'[(Math.round(wa/(PI/4))+8)%8];if(!S.near)txt('g-wind',wind.length()>.3?ar+wind.length().toFixed(0):'0');
   txt('h-mode',ms==='seat'?'観客席':FMN()[fm]+'　'+VJ[view]+(isSite()&&view==='fpv'&&lens&&fm!=='acro'?' '+acf().z[lens%acf().z.length]+'mm':'')+(thOn()?'　赤外線':''));{const t='視点 '+({fpv:'機体',chase:'背後',pilot:'パイロット'})[view],n=$('b-cam').firstChild;if(ms!=='seat'&&n.nodeValue!==t)n.nodeValue=t;const w=view==='fpv'?S.near?'背後から見る':'目視にする':'カメラにする',x=$('b-sw').firstChild;if(x.nodeValue!==w)x.nodeValue=w;const th=thOn();if($('b-pl').hidden===th)show('b-pl',th);if(th){const y=$('b-pl').firstChild,n='配色 '+tpN();if(y.nodeValue!==n)y.nodeValue=n}}run.hud?.();txt('h-lab',run.lab);txt('h-score',String(run.val()));txt('h-time',(run.sub?.()?run.sub()+'　':'')+clock(run.time()));
   show('cross',view==='fpv');if(d.crash&&!run.done&&!run.crashed){run.crashed=1;say(d.why,touchUI?'「リセット」でやり直せます':'「リセット」かRキーでやり直せます',true)}if(d.crash&&!run.snd){run.snd=1;Sound.hit()}
@@ -488,19 +499,22 @@ function advance(dt,now){
     if(run.slow>0){run.slow-=dt;dt*=.22}
     const s0=sticks(dt),s=tTick(soften(s0,dt),dt);
     if(ms!=='seat'){acc+=dt;while(acc>1/120){acc-=1/120;simT+=1/120;step(1/120,s)}}
+    if(S.aero&&!d.crash)S.aero.fluid(dt,d);if(S.aero&&opt.air==='1')airPanel();
     run.tick(dt);{const u=ms==='seat'||pp.distanceToSquared(d.p)>1?1:clamp(acc*120,0,1);drone.position.copy(pp).lerp(d.p,u);drone.position.y-=.02;drone.quaternion.copy(pq).slerp(d.q,u)}
-    if(!d.land||rec.length)if((recT+=dt)>=1/30){recT%=1/30;if(!run.done||rec.length<60){rec.push([...d.p.toArray(),...d.q.toArray(),fm==='acro'?d.fa:d.gim,fm==='acro']);if(rec.length>5400)rec.shift()}}
+    if(!d.land||rec.length)if((recT+=dt)>=1/30){recT%=1/30;if(!run.done||rec.length<60){rec.push([...d.p.toArray(),...d.q.toArray(),man()?d.fa:d.gim,man()]);if(rec.length>5400)rec.shift()}}
     hud(s0)}
   else if(!flying){drone.position.copy(d.p);drone.position.y-=.02;drone.quaternion.copy(d.q)}
   const sp=flying&&!d.crash?(d.land?.55:1):0;spin+=clamp(sp-spin,-dt*1.6,dt*1.2);drone.rot.forEach((b,i)=>{b.rotation.y+=(i%3?1:-1)*dt*spin*95;b.visible=spin<.35||i<0;drone.disc[i].visible=spin>.2;drone.disc[i].rotation.z+=dt*21*(i%3?1:-1);drone.disc[i].material.opacity=clamp(spin*1.3,0,1)});
-  eul.setFromQuaternion(drone.quaternion,'YXZ');{const f=replay?.f,ac=f?f[8]:fm==='acro';drone.gim.rotation.x=(f?.[7]??(ac?d.fa:d.gim))*D-(ac?0:eul.x)}
+  eul.setFromQuaternion(drone.quaternion,'YXZ');{const f=replay?.f,ac=f?f[8]:man();drone.gim.rotation.x=(f?.[7]??(ac?d.fa:d.gim))*D-(ac?0:eul.x)}
   if(!wind.x&&+opt.wind)wind.set(+opt.wind*.8,0,+opt.wind*.5);U.wind.value.set(wind.x*.16,wind.z*.16);
   S.tick(dt,opt.mode==='show'&&flying&&ms!=='seat'?T0+5:T0,wind);setCam(dt,now);if(flying&&ms==='orbit'&&!replay)ovHud(dt);
   if(S.spot){S.spot.visible=flying;S.spot.intensity=(thOn()?0:1050)*clamp((d.p.y-S.ground(d.p.x,d.p.z)+2)/26,.1,1);S.spot.position.copy(drone.position);camDir(fw);S.spot.target.position.copy(drone.position).addScaledVector(fw,20);S.spot.target.updateMatrixWorld()}
-  if(S.lamp){S.thm=thOn();S.chase=flying&&(replay?replay.cam:view)==='chase';camDir(fw);if(replay)fw.set(0,0,-1).applyQuaternion(drone.quaternion);if(flying)S.lamp(dt,drone.position,drone.position,fw,!d.crash,lampS!==S);else{fw.set(0,0,-1).applyQuaternion(cam.quaternion);S.lamp(dt,cam.position,cam.position,fw,true,true)}lampS=flying?S:null}
+  if(S.lamp){S.thm=thOn();S.chase=flying&&(replay?replay.cam:view)==='chase';camDir(fw);if(replay)fw.set(0,0,-1).applyQuaternion(drone.quaternion);if(flying)S.lamp(dt,drone.position,drone.position,fw,!!replay||!d.crash||d.crT<1.6,lampS!==S);else{fw.set(0,0,-1).applyQuaternion(cam.quaternion);S.lamp(dt,cam.position,cam.position,fw,true,true)}lampS=flying?S:null}
   const v=replay?replay.cam:view;Sound.update({pitch:isSite()||isTight()?acf().pit:1,flying:flying&&$('set').hidden&&$('cfg').hidden,spin:ms==='seat'?0:spin,load:d.load||1,dist:cam.position.distanceTo(drone.position),speed:replay?6:d.v.length(),windV:wind.length(),inside:v==='fpv',kind:S.amb,rumble:shake*.8,heli:S.heli?.visible?S.heli.position.distanceTo(cam.position):0,t:T0});
   render(now)}
-const setFm=m=>{if(S?.ex&&!isFree())return;fm=m;d.lock=d.ly=d.gt=null;if(tilt)tUI()},cycleFm=()=>setFm({gps:'atti',atti:'acro',acro:'gps'}[fm]);
+const setFm=m=>{if(S?.ex&&!isFree())return;if(isTight()){m=m==='acro'?'acro':'angle';if(S.aero)S.aero.yaw=d.yaw}fm=m;d.lock=d.ly=d.gt=null;if(tilt)tUI()},cycleFm=()=>setFm({angle:'acro',gps:'atti',atti:'acro',acro:isTight()?'angle':'gps'}[fm]);
+// 空気の流れの表示
+const setAir=(v=opt.air!=='1')=>{if(!isTight())return;opt.air=v?'1':'0';LS.set('opt',opt);$('o-air').value=opt.air;airUI()},airUI=()=>{const v=isTight()&&opt.air==='1';S?.aero?.setShow(v);show('afp',v&&flying);$('b-af').setAttribute('aria-pressed',v)};
 const setTh=()=>{if(!canTh())return;if(view!=='fpv'&&!replay&&flying){if(view==='pilot')swapView();else{view='fpv';snap=true}thermal=true}else thermal=!thermal};
 // 赤外線の配色
 const TP=[['3','レインボー'],['2','アイアン'],['1','白黒']],tpN=()=>(TP.find(t=>t[0]===opt.tp)||TP[0])[1],nextTp=()=>{if(!thOn())return;opt.tp=TP[(TP.findIndex(t=>t[0]===opt.tp)+1)%TP.length][0];LS.set('opt',opt)};
@@ -512,21 +526,21 @@ addEventListener('keydown',e=>{if(e.target.matches?.('select,input')||e.ctrlKey|
   if(e.code==='Escape'){back();return}if(!$('pf').hidden)return;if(!$('cfg').hidden){keys[e.code]=1;return}
   if(intro){if(e.code==='Space'||e.code==='Enter'){e.preventDefault();intro.t=1e3}return}if(!flying||!$('result').hidden||!$('set').hidden)return;if(/^(Arrow|Space)/.test(e.code)&&!replay)e.preventDefault();if(e.repeat)return;keys[e.code]=1;if(replay)return;
   if(run?.rep&&/^Digit[123]$/.test(e.code))return run.answer(+e.code[5]-1);if(e.code==='KeyH')return run?.rth?.();
-  ({KeyC:nextView,KeyX:swapView,KeyP:nextTp,KeyF:pilotLook,KeyZ:()=>{if(isSite()||film())setLens(lens+1)},KeyG:()=>setTilt(),KeyR:()=>start(true),Digit1:()=>setFm('gps'),Digit2:()=>setFm('atti'),Digit3:()=>setFm('acro'),KeyV:startReplay,KeyT:setTh,Space:()=>run.mark?.()})[e.code]?.()});
+  ({KeyC:nextView,KeyX:swapView,KeyP:nextTp,KeyF:pilotLook,KeyZ:()=>{if(isSite()||film())setLens(lens+1)},KeyG:()=>setTilt(),KeyR:()=>start(true),Digit1:()=>setFm('gps'),Digit2:()=>setFm(isTight()?'acro':'atti'),KeyB:()=>setAir(),Digit3:()=>setFm('acro'),KeyV:startReplay,KeyT:setTh,Space:()=>run.mark?.()})[e.code]?.()});
 addEventListener('keyup',e=>{keys[e.code]=0});addEventListener('blur',()=>{for(const k in keys)keys[k]=0});
-$('tiles').innerHTML=['exam','real','tight'].map(k=>[k,MODES[k]]).map(([k,v])=>`<button data-k="${k}" style="background-image:url('${asset(k==='real'?'ph_s_oita.webp':k==='tight'?'ph_t_pipe.webp':'ph_'+k+'.webp')}')"><span><b>${v.n}</b>${v.lead}</span></button>`).join('');
+$('tiles').innerHTML=['exam','real','tight'].map(k=>[k,MODES[k]]).map(([k,v])=>`<button data-k="${k}" style="background-image:url('${asset(k==='real'?'ph_s_oita.webp':k==='tight'?'ph_t_p160.webp':'ph_'+k+'.webp')}')"><span><b>${v.n}</b>${v.lead}</span></button>`).join('');
 $('tiles').onclick=e=>{const b=e.target.closest('button');if(b)openMode(b.dataset.k)};
 $('p-ms').onclick=e=>{const b=e.target.closest('button');if(!b)return;ms=opt.mi[opt.mode]=b.dataset.k;drawPick();if(S?.course&&$('load').hidden)load()};
-for(const k of SEL)$('o-'+k).onchange=e=>{opt[k]=e.target.value;LS.set('opt',opt);if(S&&opt.mode==='show'&&(k==='city'||k==='sh')){S.H=+opt.sh;S.setCity(+opt.city)}if(k==='snd')Sound.volume(+opt.snd);if(lazy()&&!flying)return;if((k==='sky'||k==='q')&&screen!=='home')load().then(()=>{if(flying)start(true)})};
+for(const k of SEL)$('o-'+k).onchange=e=>{opt[k]=e.target.value;LS.set('opt',opt);if(S&&opt.mode==='show'&&(k==='city'||k==='sh')){S.H=+opt.sh;S.setCity(+opt.city)}if(k==='snd')Sound.volume(+opt.snd);if(lazy()&&!flying)return;if(k==='air')airUI();if((k==='sky'||k==='q')&&screen!=='home')load().then(()=>{if(flying)start(true)})};
 $('start').onclick=()=>{opt.free='0';start()};$('free').onclick=()=>{if(!$('load').hidden)return;opt.free='1';if(opt.mode==='show'||opt.mode==='air'||isReal()&&!isSite())ms='free';start()};$('r-again').onclick=()=>start(true);$('c-skip').onclick=()=>{if(intro)intro.t=1e3};$('r-menu').onclick=()=>{go2('pick');resetDrone()};$('r-replay').onclick=startReplay;
 document.querySelectorAll('[data-back]').forEach(b=>b.onclick=()=>{b.blur();back()});
-const hb=(i,f)=>$(i).onclick=e=>{e.currentTarget.blur();f()};if(phone){const g=$('mn-g');for(const i of['b-cam','b-ln','b-tl','b-fm','b-th','b-rh','b-sp','b-ov','b-rp'])g.append($(i));g.append($('b-rs'),document.querySelector('#bar [data-set]'))}
+const hb=(i,f)=>$(i).onclick=e=>{e.currentTarget.blur();f()};if(phone){const g=$('mn-g');for(const i of['b-af','b-cam','b-ln','b-tl','b-fm','b-th','b-rh','b-sp','b-ov','b-rp'])g.append($(i));g.append($('b-rs'),document.querySelector('#bar [data-set]'))}
 if(phone)$('hud').append($('b-mn'));
 if(!phone)for(const[i,b,t]of[['l-ac','b-ac','機体'],['l-rec','b-rec','参考にした災害']]){const e=document.createElement('div');e.className='lab';e.id=i;e.textContent=t;if(b==='b-rec')$(b).textContent='読む';e.append($(b));$('p-op').append(e)}else for(const i of['l-ac','l-rec']){const e=document.createElement('i');e.id=i;e.hidden=true;$('p-op').append(e)}
 const menu=v=>{show('mn',v);$('b-mn').setAttribute('aria-expanded',v)};$('b-mn').onclick=e=>{e.currentTarget.blur();menu($('mn').hidden)};show('b-mn',phone);menu(false);
 addEventListener('click',e=>{if(!$('mn').hidden&&!e.target.closest('#b-mn')&&!e.target.closest('#b-ts,#b-ln,#b-sp,#b-fm,#b-ov'))menu(false)});addEventListener('pointerdown',e=>{if(!$('mn').hidden&&!e.target.closest('#mn,#b-mn'))menu(false)},true);
 $('b-ac').onclick=()=>{show('acp',true);$('ac-l').querySelector('[aria-pressed=true]').focus({preventScroll:true})};$('ac-l').onclick=e=>{const b=e.target.closest('button');if(!b)return;opt.ac=b.dataset.k;LS.set('opt',opt);drawAC();show('acp',false)};$('ac-c').onclick=()=>show('acp',false);
-hb('b-rs',()=>start(true));hb('b-ln',()=>setLens(lens+1));hb('b-ts',()=>{opt.ts=TS[(TS.findIndex(t=>t[0]===opt.ts)+1)%TS.length][0];LS.set('opt',opt);$('o-ts').value=opt.ts;lblB()});hb('b-sp',()=>{goSpot((spotI+1)%SPOT.length);lblB()});hb('b-ov',()=>{ovOn=!ovOn;ovT=0;lblB()});hb('b-rp',startReplay);hb('b-cam',nextView);hb('b-sw',swapView);hb('b-pl',nextTp);hb('b-lk',pilotLook);hb('b-rh',()=>run?.rth?.());hb('pip',()=>{pW=!pW;pN=0;txt('pip-t',pW?'コース全体':'機体のまわり')});hb('b-tl',()=>setTilt());$('tl-p').onclick=e=>{const b=e.target.closest('button');if(b){d.gt=+b.dataset.v;b.blur()}};{let y0=null;const c=$('tl-t');c.onpointerdown=e=>{e.preventDefault();c.setPointerCapture(e.pointerId);y0=[e.clientX,e.clientY,tA()]};c.onpointermove=e=>{if(!y0)return;const[a,b]=tR(),[,y]=loc(e.clientX-y0[0],e.clientY-y0[1]);d.gt=null;setA(y0[2]-y/c.offsetHeight*(b-a))};c.onpointerup=c.onpointercancel=()=>y0=null}hb('b-fm',cycleFm);hb('b-th',setTh);hb('b-mk',()=>run?.mark?.());
+hb('b-af',()=>setAir());hb('b-rs',()=>start(true));hb('b-ln',()=>setLens(lens+1));hb('b-ts',()=>{opt.ts=TS[(TS.findIndex(t=>t[0]===opt.ts)+1)%TS.length][0];LS.set('opt',opt);$('o-ts').value=opt.ts;lblB()});hb('b-sp',()=>{goSpot((spotI+1)%SPOT.length);lblB()});hb('b-ov',()=>{ovOn=!ovOn;ovT=0;lblB()});hb('b-rp',startReplay);hb('b-cam',nextView);hb('b-sw',swapView);hb('b-pl',nextTp);hb('b-lk',pilotLook);hb('b-rh',()=>run?.rth?.());hb('pip',()=>{pW=!pW;pN=0;txt('pip-t',pW?'コース全体':'機体のまわり')});hb('b-tl',()=>setTilt());$('tl-p').onclick=e=>{const b=e.target.closest('button');if(b){d.gt=+b.dataset.v;b.blur()}};{let y0=null;const c=$('tl-t');c.onpointerdown=e=>{e.preventDefault();c.setPointerCapture(e.pointerId);y0=[e.clientX,e.clientY,tA()]};c.onpointermove=e=>{if(!y0)return;const[a,b]=tR(),[,y]=loc(e.clientX-y0[0],e.clientY-y0[1]);d.gt=null;setA(y0[2]-y/c.offsetHeight*(b-a))};c.onpointerup=c.onpointercancel=()=>y0=null}hb('b-fm',cycleFm);hb('b-th',setTh);hb('b-mk',()=>run?.mark?.());
 const openRec=()=>{const K=isSite()?KY[siteId(ms)]:KY[ms],V=isSite()?{...K,...site(),n:K.n}:K;$('rec-t').textContent=V.from;$('rec-d').textContent=`参考にした災害　${V.day}`;$('rec-l').replaceChildren(...V.facts.map(t=>Object.assign(document.createElement('li'),{textContent:t})));$('rec-k').textContent=V.look;$('rec-n').textContent=isSite()?'訓練の場面は、この記録を参考にした架空の想定です。地形は実際の標高データ、地面の色は空中写真がもとですが、被害の広がり、壊れた家、人の位置は、実際の地区、建物、被災された方を示すものではありません。':'訓練の場面は、災害の特徴だけを取り入れた架空の地域です。実際の地形、建物、被災された方を再現したものではありません。出動の流れは、今の体制で同じ災害が起きた場合の想定です。';$('rec-s').replaceChildren(...V.src.map(([t,u])=>Object.assign(document.createElement('a'),{textContent:t,href:u,target:'_blank',rel:'noopener'})));show('rec',true)};$('b-rec').onclick=openRec;$('rec-c').onclick=()=>show('rec',false);
 document.querySelectorAll('[data-set]').forEach(b=>b.onclick=()=>{b.blur();syncOpt();show('set',true)});$('s-close').onclick=()=>show('set',false);
 $('txbtn').onclick=$('s-tx').onclick=()=>{show('set',false);show('cfg',true);msg('')};$('c-close').onclick=closeCfg;
@@ -545,5 +559,5 @@ for(const t of['gesturestart','contextmenu','dblclick'])document.addEventListene
 $('cv').addEventListener('webglcontextlost',e=>{e.preventDefault();flying=false;show('load',true);$('ld-t').textContent='端末の描画メモリが足りなくなりました。ページを開き直して、設定の画質を「軽さ優先」にしてください。'});
 if(touchUI)for(const e of document.querySelectorAll('[data-t]'))e.textContent=e.dataset.t;
 Sound.volume(+opt.snd);syncOpt();applyQ();resize(vw(),vh(),1);go2('home');
-globalThis.__sim={cfgTick,cam,d,advance,start,openMode,opt,back,startReplay,get run(){return run},get S(){return S},get drone(){return drone},get intro(){return intro},set introT(v){intro.t=v},goSpot,overlap,tk,set ms(v){ms=opt.mi[opt.mode]=v},set view(v){view=v;snap=true},set thermal(v){thermal=v},duml,djiPad,cam,R,Q,setTilt,setFm,yomi,get tilt(){return tilt}};
+globalThis.__sim={setAir,set fm(v){setFm(v)},get fm(){return fm},cfgTick,cam,d,advance,start,openMode,opt,back,startReplay,get run(){return run},get S(){return S},get drone(){return drone},get intro(){return intro},set introT(v){intro.t=v},goSpot,overlap,tk,set ms(v){ms=opt.mi[opt.mode]=v},set view(v){view=v;snap=true},set thermal(v){thermal=v},duml,djiPad,cam,R,Q,setTilt,setFm,yomi,get tilt(){return tilt}};
 if(!/[?&]still/.test(location.search))requestAnimationFrame(frame);

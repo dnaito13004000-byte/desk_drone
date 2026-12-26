@@ -25,11 +25,11 @@ vW=(modelMatrix*q).xyz;${vm}}`);
   const f=new V3(),r=new V3(),u=new V3(),q=new V3();
   S.ray=(o,d,m=14)=>{let t=.05;for(let i=0;i<26&&t<m;i++){q.copy(o).addScaledVector(d,t);const s=S.near(q.x,q.y,q.z);if(s<.03)break;t+=max(.05,s)}return min(t,m)};
   /** o=カメラの位置、dr=機体の位置、dir=向き */
-  S.lamp=(dt,o,dr,dir,on,snap)=>{S.uTh.value+=((S.thm?1:0)-S.uTh.value)*(snap?1:min(1,dt*12));const I=on&&!S.thm?(S.lampK?26:9):0;f.copy(dir).normalize();r.crossVectors(f,abs(f.y)>.95?q.set(1,0,0):q.set(0,1,0)).normalize();u.crossVectors(r,f);
+  S.lamp=(dt,o,dr,dir,on,snap)=>{S.uTh.value+=((S.thm?1:0)-S.uTh.value)*(snap?1:min(1,dt*12));const I=on&&!S.thm?(S.lampI||26):0;f.copy(dir).normalize();r.crossVectors(f,abs(f.y)>.95?q.set(1,0,0):q.set(0,1,0)).normalize();u.crossVectors(r,f);
     sp.position.copy(dr).addScaledVector(f,.06).addScaledVector(u,.03);sp.target.position.copy(sp.position).addScaledVector(f,5);sp.target.updateMatrixWorld();sp.intensity=I;if(S.chase)fl.position.copy(dr).addScaledVector(f,-.32).setY(dr.y+.3);else fl.position.copy(dr).addScaledVector(f,.1);fl.intensity=I*(S.chase?.016:.05);S.uL.value.copy(sp.position);S.uDx.value.copy(f);S.uLi.value=I;
     // 明るさの自動調整：正面と、少し外側の5方向の距離から決める
     let e=0;const g=new V3();for(const[a,b,w]of[[0,0,.34],[.36,0,.12],[-.36,0,.12],[.85,0,.09],[-.85,0,.09],[0,.3,.12],[0,-.3,.12]]){g.copy(f).addScaledVector(r,a).addScaledVector(u,b).normalize();const l=S.ray(o,g);q.copy(o).addScaledVector(g,l*.92);e+=w*(I*.085/(l*l+.12)+S.day(q.x,q.y,q.z)*(S.dayK||.75))}
-    const X=clamp(S.thm?1:.17/(e+.02),.075,2.6);S.exp=snap||!isFinite(S.exp)?X:S.exp*exp(clamp(Math.log(X/S.exp),-1,1)*min(1,dt*(X<S.exp?5:2.2)));for(const k of S.lit||[])k.material.color.setScalar(.75/S.exp)};
+    const X=clamp(S.thm?1:.17/(e+.02),.06,2.6);S.exp=snap||!isFinite(S.exp)?X:S.exp*exp(clamp(Math.log(X/S.exp),-1,1)*min(1,dt*(X<S.exp?5:2.2)));for(const k of S.lit||[])k.material.color.setScalar(.75/S.exp)};
   return S}
 
 /* 空中のほこり、水滴、砂。ライトの当たった所だけ光る */
@@ -52,7 +52,7 @@ export function spray(S,P,{n=90,size=.006,c=[.7,.75,.78],len=.03,g:G=9.8,sp=.3,k
   const M=new THREE.Mesh(g,m);M.frustumCulled=false;M.renderOrder=4;M.k=kk;S.scene.add(M);return M}
 
 /* ── 出発前の点検と判断 ── */
-const CK={guard:['プロペラを囲む保護枠','4か所とも割れなし','右前にひび割れ','予備の枠に交換しました'],bat:['機体の電池','98%、膨らみなし','58%、膨らみなし','充電済みの電池に交換しました'],tx:['送信機の電池','84%','17%','充電済みの送信機に替えました'],led:['機体のライト','左右とも点灯','左が点滅','予備機と入れ替えました'],lens:['位置を保つためのセンサー','汚れなし','泥はね','拭き取って、映像を確認しました'],card:['記録カード','空き118GB','空き0.4GB','空のカードに入れ替えました'],
+const CK={guard:['プロペラを囲む保護枠','4か所とも割れなし','右前にひび割れ','予備の枠に交換しました'],bat:['機体の電池','98%、膨らみなし','58%、膨らみなし','充電済みの電池に交換しました'],tx:['送信機の電池','84%','17%','充電済みの送信機に替えました'],led:['機体のライト','左右とも点灯','左が点滅','予備機と入れ替えました'],lens:['水平の基準（傾きのセンサー）','ずれ 0.1度','ずれ 3.8度','平らな所で合わせ直しました'],card:['記録カード','空き118GB','空き0.4GB','空のカードに入れ替えました'],
   gas:['可燃性ガス','検知なし','検知あり','ガスの元を止めて換気し、検知なしを確認しました'],air:['酸素と硫化水素','20.9%、0ppm','17.4%、14ppm','換気して、基準に戻るまで待ちました'],ok:['管理者の許可','区間と時間を確認済み','書類がまだ届いていない','管理者に連絡して、確認しました'],
   ok2:['消防の指揮本部の了解','範囲と時間を確認済み','連絡がまだ届いていない','本部に連絡して、了解を確認しました'],plan:['店内の図面','柱の番号まで確認済み','2階の図面が開いている','1階の図面に替えました'],net:['中継アンテナ','受信できる','受信できない','つなぎ直して、受信を確認しました']};
 export const PF={
@@ -66,15 +66,15 @@ export function tightRun(X){
   const{S,d,say,label}=X,pipe=S.tight==='pipe',free=X.free,G=S.goal,base=S.start,L=15*60,U1='か所',r={t:0,log:[],n:0,bad:0,marks:[],drill:true,free,bat:100,lnk:100,vid:1,air:0,av:null,hit:0,gas:0,pf:PF[S.tight]},P={find:0,rep:0,repM:0,pre:0,preM:0,ev:0,evM:0,ret:0};
   let need=5,warned=0,low=0,tk=0,vEnd=0,ev=0,evT=0,q=null,left=false,flew=0,swap=0,lastHit=-9,gasT=0,gasN=0;const tmp=new V3(),dir=new V3();
   const home=()=>hypot(d.p.x-base[0],d.p.z-base[2]),spd=()=>d.v.length(),add=(t,v)=>r.log.push([r.t,t,v]),dist=()=>S.dist(d.p.x,d.p.y,d.p.z),gap=()=>S.near(d.p.x,d.p.y,d.p.z);
-  const hello=()=>say(free?'自由に飛んでください':pipe?'管の傷みを6か所探してください':'店の中を6か所調べてください',free?'採点はありません。壁や天井に近づくと、機体が引き寄せられます':pipe?'天井も見ます。カメラは真上まで向きます。水には触れないでください':'取り残された人が4組、建物の被害が2か所です。場所は柱の番号で伝えます');
+  const hello=()=>say(free?'自由に飛んでください':pipe?'管の傷みを6か所探してください':'店の中を6か所調べてください',free?'高さも位置も、自分の操作で保ちます。吹き返した風が機体に返ってきます':pipe?'高さも位置も、自分の操作で保ちます。水には触れないでください':'取り残された人が4組、建物の被害が2か所です。場所は柱の番号で伝えます');
   r.pre=o=>{P.pre=o.got;P.preM=o.max;X.later(()=>X.live(r)&&hello(),300)};if(free)X.later(()=>X.live(r)&&hello(),500);
-  const end=(t,why)=>{if(r.done)return;r.done=true;hide();if(free)return;const soft=max(0,12-r.hit*1.5);
-    const C=[['発見',P.find,36,pipe?'正面だけでなく、天井と左右の壁を順に照らします。':'赤外線で大まかに探し、ライトの映像で確かめます。'],['報告の正確さ',P.rep,18,pipe?'奥を向いて真上を12時とし、時計の位置で伝えます。':'近くの柱の番号を先に読んでから、近づきます。'],['点検と判断',P.pre,P.preM,'出発前は、表示の数字を一つずつ読んで確かめます。'],['急な変化への対応',P.ev,P.evM,'まず止まる。次に、まわりの物から離れます。'],['壁に当たらない飛び方',soft,12,'スティックは小さく動かし、止まってから向きを変えます。'],['帰還と電池',P.ret,14,'帰りに必要な電池に、20%の余裕を足して戻り始めます。']].filter(c=>c[2]),m=C.reduce((a,c)=>a+c[2],0),s=clamp(round(C.reduce((a,c)=>a+c[1],0)/m*100)-r.bad*3,0,100),w=C.slice().sort((a,b)=>a[1]/a[2]-b[1]/b[2])[0];
+  const end=(t,why)=>{if(r.done)return;r.done=true;hide();if(free)return;const soft=max(0,12-r.hit*(pipe&&S.dia<1?.5:.8));
+    const C=[['発見',P.find,36,pipe?'正面だけでなく、天井と左右の壁を順に照らします。':'赤外線で大まかに探し、ライトの映像で確かめます。'],['報告の正確さ',P.rep,18,pipe?'奥を向いて真上を12時とし、時計の位置で伝えます。':'近くの柱の番号を先に読んでから、近づきます。'],['点検と判断',P.pre,P.preM,'出発前は、表示の数字を一つずつ読んで確かめます。'],['急な変化への対応',P.ev,P.evM,'まず止まる。次に、まわりの物から離れます。'],['壁に当たらない飛び方',soft,12,'壁と天井のそばは引き寄せられます。まん中より少し下を、ゆっくり進み続けます。'],['帰還と電池',P.ret,14,'帰りに必要な電池に、20%の余裕を足して戻り始めます。']].filter(c=>c[2]),m=C.reduce((a,c)=>a+c[2],0),s=clamp(round(C.reduce((a,c)=>a+c[1],0)/m*100)-r.bad*3,0,100),w=C.slice().sort((a,b)=>a[1]/a[2]-b[1]/b[2])[0];
     r.score=s;r.parts=C;const top=C.map(c=>[null,c[0],`${round(c[1])}/${c[2]}`]);if(r.bad)top.push([null,`誤報 ${r.bad}件`,`−${r.bad*3}`]);if(r.hit)top.push([null,'壁や物に当たった回数',r.hit+'回']);
     X.later(()=>X.result(t,s+'点',(why?why+'。':'')+(w[1]/w[2]>.95?'大きな課題はありません。':`次の課題は「${w[0]}」です。${w[3]}`),[...top,...r.log,...G.filter(p=>!p.f).map(p=>[r.t,'未確認：'+p.at,''])]),1200)};
   r.crash=w=>{P.ret=0;add(w,'墜落');end('機体を失いました',w)};
   // 壁との接触
-  r.touch=v=>{if(r.t-lastHit<.7)return;lastHit=r.t;r.hit++;if(!free&&(r.hit===1||r.hit%4===0))say('機体が触れました','保護枠があるので飛べますが、強く当たると落ちます。スティックを小さく動かしてください',true)};
+  r.touch=v=>{if(r.t-lastHit<.8)return;lastHit=r.t;r.hit++;if(!free&&(r.hit===1||r.hit%6===0))say('機体が触れました','保護枠があるので飛べますが、強く当たると落ちます。壁ぎわは吹き返しで引き寄せられます',true)};
 
   /* 報告 */
   const hide=()=>{q=null;r.rep=false;$('rep').hidden=true},ask=()=>{const c=q.Q[q.i];$('rep-t').textContent=c[0];const o=c[2]||mix(c[1]);$('rep-o').replaceChildren(...o.map((t,i)=>{const b=document.createElement('button');b.className='btn';b.textContent=t;b.onclick=()=>r.answer(i);return b}));q.o=o;$('rep').hidden=false;r.rep=true};
@@ -89,23 +89,23 @@ export function tightRun(X){
     b.f=true;r.n++;P.find+=6;r.marks.push([b.p.x,b.p.z]);if(free){mark(b);return say(b.at,b.tip||'')}say(b.say||`${b.at}を確認しました`,'その場で止まり、本部の質問に答えてください');q={p:b,Q:b.Q(),i:0,ok:0,ng:[]};ask()};
 
   const grade=(ok,w,a,c)=>{P.evM+=4;if(ok)P.ev+=4;add(w,ok?'良好':'要改善');say(a,c,!ok)};
-  const EV=[{when:()=>dist()>12&&r.air>14||r.air>50,go(){vEnd=9;this.bad=0;say('映像が途切れました','落ち着いて対応してください',true)},tick(u,dt){if(u>2.2&&spd()>.7)this.bad+=dt;if(u<7)return;vEnd=0;grade(this.bad<1,'映像が途切れたときの対応',this.bad<1?'映像が戻りました。止まって待てました':'映像が戻りました',this.bad<1?'見えないあいだは動かさないのが基本です':'狭い場所で映像がないまま動かすと、壁に当たります。まず止まります');return true}},
-    pipe?{when:()=>dist()>60,go(){this.a=this.n=0;say('水かさが増えています','上流で雨が降っています。水面から50センチ以上離れてください',true)},tick(u,dt){S.rise=u<16?u/16:1;if(u>8){this.n+=dt;if(d.p.y-S.wl<.5)this.a+=dt}if(u<30)return;grade(this.a<2,'増水への対応',this.a<2?'水面から離れて飛べています':'水面に近づきすぎていました',this.a<2?'水位はまだ高いままです。長居をせずに進めます':'水しぶきや流木で、機体を失うことがあります');return true}}
-    :{when:()=>r.air>70,go(){this.a=this.n=0;say('余震です。その場で止まってください','まわりの物から50センチ以上離れて、揺れが収まるのを待ちます',true);this.h=r.hit},tick(u,dt){const k=u<11?(1-u/11)*(.6+.4*sin(u*9)):0;X.shake(k);S.quake=k;if(u>4&&u<11){this.n+=dt;if(spd()>.8||gap()<.42)this.a+=dt}if(u<14)return;const ok=this.a<2.4;grade(ok,'余震への対応',ok?'揺れが収まりました。調査を続けてください':'揺れが収まりました',ok?'ぶら下がった物が増えています。来た道も、もう一度見て進みます':'揺れているあいだは、進まずに広い所で待ちます');return true}}];
+  const EV=[{when:()=>dist()>12&&r.air>14||r.air>50,go(){vEnd=9;this.bad=0;this.h=r.hit;say('映像が乱れています','進むのをやめ、機体を水平に保ってください',true)},tick(u,dt){if(u>1.5&&spd()>1.1)this.bad+=dt;if(u<5)return;vEnd=0;const ok=this.bad<1&&r.hit-this.h<2;grade(ok,'映像が乱れたときの対応',ok?'映像が戻りました。落ち着いて保てました':'映像が戻りました',ok?'見えにくいあいだは、進まないのが基本です':'見えないまま進むと、壁に当たります。まず進むのをやめます');return true}},
+    pipe?{when:()=>dist()>60,go(){this.a=this.n=0;say('水かさが増えています',`上流で雨が降っています。水面から${S.mg}センチ以上離れてください`,true)},tick(u,dt){S.rise=u<16?u/16:1;if(u>8){this.n+=dt;if(d.p.y-S.wl<S.mg/100)this.a+=dt}if(u<30)return;grade(this.a<2,'増水への対応',this.a<2?'水面から離れて飛べています':'水面に近づきすぎていました',this.a<2?'水位はまだ高いままです。長居をせずに進めます':'水しぶきや流木で、機体を失うことがあります');return true}}
+    :{when:()=>r.air>70,go(){this.a=this.n=0;say('余震です。その場で止まってください','まわりの物から50センチ以上離れて、揺れが収まるのを待ちます',true);this.h=r.hit},tick(u,dt){const k=u<11?(1-u/11)*(.6+.4*sin(u*9)):0;X.shake(k);S.quake=k;if(u>4&&u<11){this.n+=dt;if(spd()>1.2||gap()<.3)this.a+=dt}if(u<14)return;const ok=this.a<2.4;grade(ok,'余震への対応',ok?'揺れが収まりました。調査を続けてください':'揺れが収まりました',ok?'ぶら下がった物が増えています。来た道も、もう一度見て進みます':'揺れているあいだは、進まずに広い所で待ちます');return true}}];
   r.w0=()=>pipe?.35:.12;
   r.tick=dt=>{if(r.done)return;r.t+=dt;if(!free&&r.t>L)return end('時間切れです');
-    if((tk-=dt)<0){tk=.25;r.lnk+=(S.link(d.p.x,d.p.y,d.p.z)-r.lnk)*.5;need=dist()/1.3*.19+3;r.gas=S.gas?S.gas(d.p.x,d.p.y,d.p.z):0}
+    if((tk-=dt)<0){tk=.25;r.lnk+=(S.link(d.p.x,d.p.y,d.p.z)-r.lnk)*.5;need=dist()/.9*.17+3;r.gas=S.gas?S.gas(d.p.x,d.p.y,d.p.z):0}
     if(free){r.lnk=max(r.lnk,40);if(!d.land)r.air+=dt;return}
-    r.vid=vEnd?0:clamp((r.lnk-8)/14,0,1);
+    r.vid=vEnd?.22+.34*Math.sin(r.t*7)*Math.sin(r.t*3.1+1)+.1*Math.random():clamp((r.lnk-8)/14,0,1);
     if(r.gas>4){gasT+=dt;if(gasT>.4&&!gasN){gasN=1;say('ガスの検知器が反応しました','機体が火元になるおそれがあります。来たほうへ戻ってください',true)}if(r.gas>12&&gasN<2){gasN=2;P.evM+=4;add('ガスのある場所へ進んだ','要改善');say('危険です。すぐに離れてください','ガスを見つけたら進まず、場所だけを本部へ伝えます',true)}}else{if(gasN===1&&gasT>0&&r.gas<1.5){gasN=3;P.evM+=4;P.ev+=4;add('ガスを検知して離れた','良好');say('良い判断です','ガスのある場所を、本部が消防へ伝えました')}gasT=r.gas>1.5?gasT:0}
     if(d.land){if(home()<2.4&&flew>8){if(!left){left=true;r.atBase=true;const b=r.bat;P.ret=6+(b>=20?8:b>=10?4:0);if(r.n===6){add(`出発した場所に帰還、電池の残り${round(b)}%`,b>=20?'良好':'余裕不足');return end('任務完了')}add(`途中で帰還、電池の残り${round(b)}%`,b>=20?'良好':'余裕不足');swap=5;say('出発した場所に戻りました','電池を交換しています。続けるなら、そのまま待ってください')}
         if(swap>0&&(swap-=dt)<=0){r.bat=100;warned=low=0;flew=0;left=false;say('電池を交換しました','離陸して調査を続けてください')}}if(low&&!r.atBase)return end('戻れませんでした','電池を残して戻る判断が遅れました');r.av=null;return}
     flew+=dt;if(flew>3){left=false;r.atBase=false}swap=0;r.air+=dt;r.bat=max(0,r.bat-dt*(.15+.012*spd()**2+.03*max(0,d.v.y)));
     if(!warned&&r.bat<need+20){warned=1;say('戻り始める電池残量です',`残り${round(r.bat)}%。帰りに約${round(need)}%かかり、余裕を20%見ています`,true)}
-    if(!low&&r.bat<5){low=1;say('電池がわずかです。機体が降りていきます','戻り始めるのが遅れました',true);add('電池不足で降下','要改善')}if(low)r.av=[0,-.5,0];
+    if(!low&&r.bat<5){low=1;say('電池がわずかです。機体が降りていきます','戻り始めるのが遅れました',true);add('電池不足で降下','要改善')}r.sag=low?.93:1;
     if(r.bat<=0)return X.crash('電池が切れて落下しました');
     if(r.lnk<34&&!vEnd&&!(r.lw>r.t)){r.lw=r.t+30;say('電波が弱くなっています',pipe?'曲がりと距離で弱くなります。映像が乱れたら、手前へ戻ってください':'壁や棚の陰で弱くなります。映像が乱れたら、来た道を戻ってください',true)}
     {const e=EV.find(e=>e.on);if(e){evT+=dt;if(e.tick(evT,dt)){e.on=0;ev++}}else if(r.n<6&&EV[ev]&&!q&&EV[ev].when()){EV[ev].on=1;evT=0;EV[ev].go()}}};
-  r.hud=()=>{const b=$('g-bat'),k=$('g-lnk');b.textContent=free?'—':round(r.bat)+'%';b.classList.toggle('lo',!free&&r.bat<need+20);k.textContent=['×','弱','中','強'][r.lnk<10?0:r.lnk<36?1:r.lnk<65?2:3];k.classList.toggle('lo',r.lnk<36);const g=gap(),e=$('g-wind'),a=pipe?(g>2?'—':g.toFixed(1)):round(r.gas)+'%';if(e.textContent!==a)e.textContent=a;e.classList.toggle('lo',pipe?g<.35:r.gas>4);
+  r.hud=()=>{const b=$('g-bat'),k=$('g-lnk');b.textContent=free?'—':round(r.bat)+'%';b.classList.toggle('lo',!free&&r.bat<need+20);k.textContent=['×','弱','中','強'][r.lnk<10?0:r.lnk<36?1:r.lnk<65?2:3];k.classList.toggle('lo',r.lnk<36);const g=gap(),e=$('g-wind'),a=pipe?(g>2?'—':String(max(0,round((g-.115)*100)))):round(r.gas)+'%';if(e.textContent!==a)e.textContent=a;e.classList.toggle('lo',pipe?g<.2:r.gas>4);
     const v=X.view==='fpv'&&!X.replay?1-r.vid:0;$('vl').style.opacity=v;$('vl').hidden=v<.02;const t=r.atBase&&!free?'調査を終える':'発見を報告';if(r.mt!==t){r.mt=t;$('b-mk').firstChild.textContent=t}};
   r.lab=free?'飛行時間':'報告';r.val=()=>free?'':r.n+'/6'+U1;r.time=()=>free?r.t:L-r.t;r.dbg={P,get need(){return need},get q(){return q},get ev(){return ev}};return r}

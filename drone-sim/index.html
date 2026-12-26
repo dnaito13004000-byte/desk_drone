@@ -93,6 +93,7 @@ select{display:block;width:100%;min-height:44px;font-size:16px;margin-top:2px;pa
     <label id="l-sh">編隊の高さ<select id="o-sh"><option value="50">50m</option><option value="72">72m</option><option value="100">100m</option></select></label>
     <label id="l-hitm">接触したら<select id="o-hitm"><option value="real">墜落する</option><option value="go">飛び続ける</option></select></label>
     <label id="l-fm">飛行モード<select id="o-fm"><option value="gps">GPS</option><option value="atti">ATTI</option><option value="acro">マニュアル</option></select></label>
+    <label id="l-tfm" hidden>飛行モード<select id="o-tfm"><option value="angle">アングル</option><option value="acro">アクロ</option></select></label>
     <label id="l-wind">風<select id="o-wind"><option value="0">なし</option><option value="2">弱い 2m/s</option><option value="5">やや強い 5m/s</option><option value="9">強い 9m/s</option></select></label>
   </div>
   <div id="p-go"><button class="btn main" id="start">飛ばす</button><button class="btn" id="free">フリーフライト</button></div>
@@ -126,7 +127,7 @@ select{display:block;width:100%;min-height:44px;font-size:16px;margin-top:2px;pa
 #cross{top:50%;left:50%;width:40px;height:40px;margin:-20px}
 #cross::before,#cross::after{content:"";position:absolute;background:#ffffffd0;box-shadow:0 0 2px #000a}#cross::before{left:19px;top:0;width:2px;height:40px;clip-path:polygon(0 0,100% 0,100% 32%,0 32%,0 68%,100% 68%,100% 100%,0 100%)}#cross::after{top:19px;left:0;height:2px;width:40px;clip-path:polygon(0 0,32% 0,32% 100%,0 100%,0 0,68% 0,100% 0,100% 100%,68% 100%,68% 0)}
 @container (max-width:1500px){#bar [data-full]{display:none}}
-@container (max-width:1080px){#say{top:66px;width:calc(100% - 420px)}}
+@container (max-width:1170px){#say{top:66px;width:calc(100% - 420px)}}
 @container (max-width:760px){#say{top:120px;width:calc(100% - 24px)}#log{display:none}#gauge{bottom:146px;gap:10px}#gauge b{font-size:18px;min-width:44px}#act{bottom:210px}#map{width:110px;height:110px}kbd{display:none}#tl{max-width:55%}}
 </style>
 <div id="hud" hidden>
@@ -139,8 +140,9 @@ select{display:block;width:100%;min-height:44px;font-size:16px;margin-top:2px;pa
   <div id="gauge"><span><b id="g-alt"></b>高度 m</span><span><b id="g-spd"></b>速度 m/s</span><span><b id="g-dst"></b>距離 m</span><span id="g-batw" hidden><b id="g-bat"></b>電池</span><span id="g-lnkw" hidden><b id="g-lnk"></b>電波</span><span><b id="g-gim"></b>カメラ角</span><span><b id="g-wind"></b><i id="g-windl">風 m/s</i></span></div>
   <canvas id="sr" class="stk" width="232" height="232" aria-label="右スティック"></canvas>
   <div id="tlt" hidden><div id="tl-p"></div><div id="tl-t" role="slider" aria-label="カメラの上下角"><i></i><b id="tl-k"></b></div></div>
+  <div id="afp" hidden><b>空気から受ける力</b><canvas id="afc" width="260" height="232" aria-label="機体が空気から受ける力"></canvas><span id="af-l"></span><i></i><span class="k"><span>おそい</span><span>8m/s</span></span></div>
   <div id="rep" hidden role="group" aria-labelledby="rep-t"><b id="rep-t"></b><div id="rep-o"></div></div>
-  <div id="act"><button class="btn main" id="b-mk">発見を報告<kbd>Space</kbd></button><button class="btn" id="b-sw" hidden>目視にする<kbd>X</kbd></button><button class="btn" id="b-pl" hidden>配色<kbd>P</kbd></button><button class="btn" id="b-lk" hidden>機体を見る<kbd>F</kbd></button><button class="btn" id="b-rh" hidden>自動帰還<kbd>H</kbd></button><button class="btn" id="b-th">赤外線<kbd>T</kbd></button><button class="btn" id="b-fm">飛行モード<kbd>1–3</kbd></button><button class="btn" id="b-sp"></button><button class="btn" id="b-ln"></button><button class="btn" id="b-ov"></button><button class="btn" id="b-ts"></button><button class="btn" id="b-tl" aria-pressed="false">チルト<kbd>G</kbd></button><button class="btn" id="b-cam">視点<kbd>C</kbd></button><button class="btn" id="b-rp">リプレイ<kbd>V</kbd></button></div>
+  <div id="act"><button class="btn main" id="b-mk">発見を報告<kbd>Space</kbd></button><button class="btn" id="b-sw" hidden>目視にする<kbd>X</kbd></button><button class="btn" id="b-pl" hidden>配色<kbd>P</kbd></button><button class="btn" id="b-lk" hidden>機体を見る<kbd>F</kbd></button><button class="btn" id="b-rh" hidden>自動帰還<kbd>H</kbd></button><button class="btn" id="b-th">赤外線<kbd>T</kbd></button><button class="btn" id="b-af" aria-pressed="false" hidden>気流<kbd>B</kbd></button><button class="btn" id="b-fm">飛行モード<kbd>1–3</kbd></button><button class="btn" id="b-sp"></button><button class="btn" id="b-ln"></button><button class="btn" id="b-ov"></button><button class="btn" id="b-ts"></button><button class="btn" id="b-tl" aria-pressed="false">チルト<kbd>G</kbd></button><button class="btn" id="b-cam">視点<kbd>C</kbd></button><button class="btn" id="b-rp">リプレイ<kbd>V</kbd></button></div>
 </div>
 
 <style>
@@ -264,6 +266,8 @@ body:is([data-m=sar],[data-m=real]) #p-ms b{font-size:17px}body:is([data-m=sar],
   <h2 id="s-title">設定</h2>
   <div class="g2">
     <label>スティックモード<select id="o-stick"><option value="2">モード2（左で上下）</option><option value="1">モード1（右で上下）</option></select></label>
+    <label>空気の流れ（狭い場所）<select id="o-air"><option value="0">見せない</option><option value="1">見せる</option></select></label>
+    <label>空気の影響（狭い場所）<select id="o-aero"><option value="1">計算どおり</option><option value="0.5">半分</option><option value="0">なし</option></select></label>
     <label>反応の鋭さ<select id="o-sens"><option value="0.6">おだやか</option><option value="1">ふつう</option><option value="1.6">スポーツ</option></select></label>
     <label>指での感度（災害対策）<select id="o-ts"><option value="0.28">とてもおだやか</option><option value="0.45">おだやか</option><option value="0.75">ふつう</option><option value="1.1">きびきび</option></select></label>
     <label>見える広さ<select id="o-vw"><option value="auto">自動</option><option value="1">標準</option><option value="1.25">広い</option><option value="1.6">とても広い</option></select></label>
@@ -343,8 +347,8 @@ html:not(.phone) #tl{top:68px}html:not(.phone) #tl b{font-size:17px}
 #c-x{max-width:min(720px,calc(100cqw - 290px))}.phone #c-x{max-width:calc(100cqw - 250px - var(--sl) - var(--sr))}#c-t,#c-s,#say b,#say small,#pk-ev{text-wrap:balance;word-break:auto-phrase}
 /* 結果 */
 #r-list li:nth-child(odd){background:#ffffff08}#r-list li{padding:8px 10px}#r-list span:first-child{color:var(--mute);font-variant-numeric:tabular-nums;min-width:38px}
-body[data-m=tight] #p-ms#p-ms{grid-template-columns:1fr 1fr}body[data-m=tight] #p-ms#p-ms button#p-ms,body[data-m=tight] #p-ms#p-ms button{grid-column:auto;min-height:120px}body[data-m=tight] #p-ms#p-ms b{font-size:18px}#gauge i{font-style:normal}#g-wind.lo{color:#ff8d68}
-.phone body[data-m=tight] #pick h2{display:none}.phone body[data-m=tight] #pk-ev{display:block!important;font-size:13px;line-height:1.4;margin:6px 0}.phone body[data-m=tight] #pk-ev b{font-size:16px}.phone body[data-m=tight] #p-ms#p-ms{flex:none}.phone body[data-m=tight] #p-ms#p-ms button{min-height:84px}.phone body[data-m=tight] #p-note{display:block!important;font-size:12px;line-height:1.45;margin:8px 0 0}
+body[data-m=tight] #p-ms#p-ms{grid-template-columns:1fr 1fr}body[data-m=tight] #p-ms#p-ms button#p-ms,body[data-m=tight] #p-ms#p-ms button{grid-column:auto;min-height:120px}body[data-m=tight] #p-ms#p-ms b{font-size:18px}.phone body[data-m=tight] #p-ms#p-ms button{min-height:min(74px,calc(50vh - 137px));padding:4px 8px}.phone.rot body[data-m=tight] #p-ms#p-ms button{min-height:min(74px,calc(50vw - 137px))}.phone body[data-m=tight] #p-ms#p-ms b{font-size:16px}.phone body[data-m=tight] #l-tfm{display:grid;grid-template-columns:auto 1fr;align-items:center;gap:12px;margin-top:8px}#gauge i{font-style:normal}#hud #afp{left:20px;top:122px;width:152px;background:var(--panel);padding:8px 11px 9px;border-radius:3px;text-shadow:none;font-size:13px;line-height:1.35;text-align:center}#afp[hidden],#hud:has(#rep:not([hidden])) #afp{display:none}#afp b{display:block}#afc{width:130px;height:116px;display:block;margin:2px auto 0}#afp i{display:block;height:6px;margin:7px 0 2px;background:linear-gradient(90deg,#0d2b9e,#088cf0 25%,#c0f2c0 55%,#ff9e14 80%,#ff2a10)}#afp .k{display:flex;justify-content:space-between;font-size:12px}#af-l{font-weight:700;font-variant-numeric:tabular-nums}#hud:has(#afp:not([hidden])) #log{display:none}.phone #hud #afp{left:calc(12px + var(--sl));top:calc(97px + var(--st));width:auto;padding:3px 8px 1px}.phone #afp b,.phone #afp i,.phone #afp .k,.phone #af-l{display:none}.phone #afc{width:81px;height:72px;margin:0 auto}#g-wind.lo{color:#ff8d68}
+.phone body[data-m=tight] #pick h2{display:none}.phone body[data-m=tight] #pk-ev{display:block!important;font-size:13px;line-height:1.4;margin:6px 0}.phone body[data-m=tight] #pk-ev b{font-size:16px}.phone body[data-m=tight] #p-ms#p-ms{flex:none}.phone body[data-m=tight] #p-note{display:block!important;font-size:12px;line-height:1.45;margin:8px 0 0}
 </style>
 <style>#boot{margin:auto;padding:24px;max-width:560px;font-size:17px;line-height:1.7}#boot strong{display:block;font-size:22px;line-height:1.4;margin-bottom:6px}</style>
 <script>

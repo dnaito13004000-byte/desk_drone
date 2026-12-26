@@ -161,7 +161,7 @@ export async function storeScene(opt,prog){
 
   /* 進み方と報告に使う値 */
   const hall=(x,z)=>x>13.6&&z<-8;S.ground=()=>0;S.water=()=>false;S.dist=(x,y,z)=>hypot(x,z-18.2)*1.12+(hall(x,z)?4:0);S.link=(x,y,z)=>clamp(103-hypot(x-0,z-22)*1.15-(hall(x,z)?24:0)-(z<-10&&x<8?14:0)-(abs(x)>5&&z<13?8:0)-(y<.7?5:0),12,100);const GC=[-20.6,-12.4];S.gas=(x,y,z)=>min(40,34*exp(-(((x-GC[0])**2+(z-GC[1])**2)/13)));
-  S.start=[0,0.03,18.2];S.yaw=0;S.pilot=[1,1.7,23.6];S.lim=60;S.ceil=6.3;S.maxV=2.6;S.leg=.07;S.amb='';S.shC=new V3(0,1,1);S.shE=28;S.fpvFov=78;S.bloom=.075;S.mapK=.28;
+  S.start=[0,0.03,18.2];S.yaw=0;S.pilot=[1,1.7,23.6];S.lim=60;S.ceil=6.3;S.leg=.055;S.far=.94;{const n=ph?24:28,h=ph?.1:.09;S.flow={n:[n,n,n],h,fix:[null,null,null],free:(x,y,z)=>min(S.near(x,y,z),y),frame:p=>({l:p.x,s:p.z,tx:0,tz:1,rx:1,rz:0}),world:(x,y,z)=>[x,y,z]}}S.amb='';S.shC=new V3(0,1,1);S.shE=28;S.fpvFov=78;S.bloom=.075;S.mapK=.28;
   S.reset=()=>{for(const p of S.goal)p.f=false;S.lit=[];S.quake=0;S.swg=0};S.quake=0;S.swg=0;let ps=0;
   S.tick=(dt,t)=>{for(const[q,P]of S.act)if(q.g.position.distanceToSquared(cam.position)<900)q.pose(P,t);S.swg+=(abs(S.quake)-S.swg)*min(1,dt*(S.quake?6:.5));if((ps^=1)||S.swg>.02)S.hgM(t*(1+S.swg*2.2),S.swg);S.fallD.position.set(cam.position.x,0,cam.position.z);S.fallD.k.value=max(0,S.swg-.05)*2.2;S.fallD.visible=S.swg>.06;for(const o of S.glow)o.material.color.setScalar(clamp(.95/S.exp,.5,2.2))};
 
