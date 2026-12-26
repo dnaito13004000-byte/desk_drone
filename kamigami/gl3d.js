@@ -91,25 +91,40 @@ G3.prep=draw=>can()?load().then(()=>{try{if(draw&&T&&!cur&&document.querySelecto
 let warmed=false;function warm(){if(warmed)return;warmed=true;let s=new T.Scene(),c=new T.PerspectiveCamera(32,1,.1,60);c.position.z=8;lights(s);s.add(new T.PointLight(0xffb84a,1,7),glow(0xffffff,1),temple().grp,points(2,0xffffff,.1,()=>({x:0,y:0,z:0})));R.setSize(8,8);R.compile(s,c);R.render(s,c)}
 
 // ==================== 2. パック開封 ====================
-// 平らなパック（2026-12-26：膨らみと強い照りをやめて、表紙の絵をそのまま見せる）
+// 厚みのあるパック（2026-12-26）：表の面は平らなまま一定の厚みがあり、ふちだけ丸く落ちる。上下のギザギザは薄い
+const PKD=.3,PKR=.13;
+function packGeo(w,h,seal,sg){let cut=(L,r0,r1,n)=>{let a=[];for(let i=0;i<=8;i++)a.push(r0*(1-Math.cos(i/8*Math.PI/2)));for(let i=1;i<n;i++)a.push(r0+(L-r0-r1)*i/n);for(let i=8;i>=0;i--)a.push(L-r1*(1-Math.cos(i/8*Math.PI/2)));return a};
+ let rt=.24,X=cut(w,PKR,PKR,6),Y=[0,seal*.5,...cut(h-seal,rt,rt,8).map(y=>y+seal)],P=[],U=[],I=[],nx=X.length,q=(d,r)=>{let t=Math.min(1,Math.max(0,d/r));return Math.sqrt(1-(1-t)*(1-t))};
+ for(const y of Y)for(const x of X){let z=y<=seal?0:q(Math.min(x,w-x),PKR)*q(Math.min(y-seal,h-y),rt)*PKD;P.push(x-w/2,y-h/2,(z+.002)*sg);U.push(x/w,y/h)}
+ for(let j=0;j<Y.length-1;j++)for(let i=0;i<nx-1;i++){let a=j*nx+i,b=a+1,c=a+nx,d=c+1;sg>0?I.push(a,b,d,a,d,c):I.push(a,d,b,a,c,d)}
+ let g=new T.BufferGeometry();g.setAttribute('position',new T.Float32BufferAttribute(P,3));g.setAttribute('uv',new T.Float32BufferAttribute(U,2));g.setIndex(I);g.computeVertexNormals();{let n=g.attributes.normal;for(let j=0;j<3;j++)for(let i=0;i<nx;i++)n.setXYZ(j*nx+i,0,0,sg)}g.setAttribute('color',new T.Float32BufferAttribute(new Float32Array(P.length).fill(1),3));return g}
+// ふちの明暗：左上から光が当たった濃淡を、傾きに合わせて付ける（表の平らな面は絵の色のまま）
+const pkFace=z=>{let t=clamp((Math.abs(z)-.2)/.5);return t*t*(3-2*t)}; // 1＝表の面、0＝側面（絵を引き伸ばさず無地にする）
+function packShade(m,e){let n=m.geometry.attributes.normal,c=m.geometry.attributes.color,v=new T.Vector3();for(let i=0;i<n.count;i++){v.fromBufferAttribute(n,i).applyEuler(e);let s=1+1.25*(-.42*v.x+.5*v.y+.76*v.z-.76);s=Math.max(.34,Math.min(1.35,s))*pkFace(n.getZ(i));c.setXYZ(i,s,s,s)}c.needsUpdate=true}
+// 側面は藍色の無地。左から当たる光で面の向きが分かるようにする
+function packRim(m,e){let n=m.geometry.attributes.normal,c=m.geometry.attributes.color,v=new T.Vector3();for(let i=0;i<n.count;i++){let k=1-pkFace(n.getZ(i));v.fromBufferAttribute(n,i).applyEuler(e);let l=.3+Math.max(0,-v.x)*.75+Math.max(0,v.y)*.45+Math.max(0,v.x)*.22,h=Math.pow(Math.max(0,-v.x*.72+v.z*.69),14)*.3;c.setXYZ(i,k*(.2*l+h),k*(.155*l+h*.9),k*(.5*l+h*.95))}c.needsUpdate=true}
 async function pack3d(w){let img=w.querySelector('.pk-body img');if(!img||w.classList.contains('empty'))return;await load();if(!T||!w.isConnected)return;
  let src=img.getAttribute('src'),[tb,tt,tc]=await Promise.all([texReady(src),texReady('art/pack3d-top.webp?v=2'),texReady('cards/card_back.webp')]);if(!tb||!tt||!w.isConnected||w.classList.contains('torn'))return;
  let s=new T.Scene(),cam=new T.PerspectiveCamera(26,1,.1,60);lights(s,.75);renderer();
  let W=3,HB=W*1485/1080,HT=W*130/1080,g=new T.Group();s.add(g);
  for(const m of [tb,tt]){m.anisotropy=R.capabilities.getMaxAnisotropy();m.needsUpdate=true}
  let foil=(m,c)=>new T.MeshBasicMaterial({map:m,color:c||0xffffff,alphaTest:.5,toneMapped:false});
- let pg=new T.PlaneGeometry(W,HB),fr=new T.Mesh(pg,foil(tb)),bk=new T.Mesh(pg,foil(tb,0x3a3470));bk.rotation.y=Math.PI;bk.position.z=-.03;fr.position.y=bk.position.y=-HT/2;g.add(fr,bk);
+ let sl=HB*120/1485,fr=new T.Mesh(packGeo(W,HB,sl,1),foil(tb)),bk=new T.Mesh(packGeo(W,HB,sl,-1),foil(tb));for(const m of [fr,bk])m.material.vertexColors=true;
+ let rim=[fr,bk].map((m,i)=>{let q=new T.Mesh(packGeo(W,HB,sl,i?-1:1),new T.MeshBasicMaterial({vertexColors:true,transparent:true,blending:T.AdditiveBlending,depthWrite:false,toneMapped:false,polygonOffset:true,polygonOffsetFactor:-2,polygonOffsetUnits:-2}));m.add(q);return q});
+ let sd=new T.Mesh(new T.PlaneGeometry(W*1.42,(HB+HT)*1.26),new T.MeshBasicMaterial({map:canvasTex('pkshadow',256,384,(x)=>{x.filter='blur(16px)';x.fillStyle='#04021a';x.fillRect(44,44,168,296)}),transparent:true,opacity:.75,depthWrite:false,toneMapped:false}));sd.position.set(.26,-.26,-2.4);sd.scale.setScalar(1.14);sd.renderOrder=-1;s.add(sd);
+ const lit=()=>{packShade(fr,g.rotation);packRim(rim[0],g.rotation);if(torn<0){packShade(bk,g.rotation);packRim(rim[1],g.rotation)}else sd.material.opacity*=.9};
+ fr.position.y=bk.position.y=-HT/2;g.add(fr,bk);
  // 傾けたときだけ、うすい光の筋が表紙の上を通る
  let gc=document.createElement('canvas');gc.width=512;gc.height=8;{let x=gc.getContext('2d'),q=x.createLinearGradient(0,0,512,0);q.addColorStop(.3,'#0000');q.addColorStop(.5,'#ffffff');q.addColorStop(.7,'#0000');x.fillStyle='#000';x.fillRect(0,0,512,8);x.fillStyle=q;x.fillRect(0,0,512,8)}
- let gt=new T.CanvasTexture(gc);gt.wrapS=T.ClampToEdgeWrapping;let gl=new T.Mesh(new T.PlaneGeometry(W,HB*.92),new T.MeshBasicMaterial({map:gt,transparent:true,opacity:.09,blending:T.AdditiveBlending,depthWrite:false,toneMapped:false}));gl.position.z=.01;fr.add(gl);gt.center.set(.5,.5);gt.rotation=.32;
+ let gt=new T.CanvasTexture(gc);gt.wrapS=T.ClampToEdgeWrapping;let gl=new T.Mesh(new T.PlaneGeometry(W-PKR*2,HB-sl-.5),new T.MeshBasicMaterial({map:gt,transparent:true,opacity:.09,blending:T.AdditiveBlending,depthWrite:false,toneMapped:false}));gl.position.set(0,sl/2,PKD+.02);fr.add(gl);gt.center.set(.5,.5);gt.rotation=.32;
  let tg=new T.PlaneGeometry(W,HT,48,3),tp=new T.Mesh(tg,foil(tt)),base=tg.attributes.position.array.slice();tp.material.side=T.DoubleSide;tp.position.y=HB/2-.004;g.add(tp);
  // 中のカードと光（封を切ると出てくる）
  let cards=[];if(tc)for(let i=0;i<5;i++){let m=new T.Mesh(new T.PlaneGeometry(W*.78,W*.78*1.5),new T.MeshBasicMaterial({map:tc,transparent:true,opacity:0}));m.position.set(0,-.35,-.05+i*.02);g.add(m);cards.push(m)}
  let beam=[];for(let i=0;i<7;i++){let m=new T.Mesh(new T.PlaneGeometry(1.1,5.4),new T.MeshBasicMaterial({map:ray(),color:i%2?0xffe29a:0xfff8df,transparent:true,opacity:0,blending:T.AdditiveBlending,depthWrite:false,side:T.DoubleSide}));m.position.set((i-3)*.4,HB/2+1.7,.1);m.rotation.z=-(i-3)*.12;m.scale.y=-1;g.add(m);beam.push(m)}
  let fl=glow(0xfff0c0,1,0);fl.position.set(0,HB/2,.5);g.add(fl);let sp=points(80,0xffdf8a,.13,()=>({x:rnd(-1.3,1.3),y:HB/2-.2,z:rnd(-.1,.3),vx:rnd(-1.6,1.6),vy:rnd(2.5,7),vz:rnd(-.3,2.4)}));sp.material.opacity=0;g.add(sp);
- let K=1.7,rx=0,ry=0,torn=-1,cut=w.querySelector('.cut'),pk=0;cam.position.z=(HB+HT)*K/2/Math.tan(cam.fov*Math.PI/360);
+ let K=1.7,rx=5,ry=17,torn=-1,cut=w.querySelector('.cut'),pk=0;cam.position.z=(HB+HT)*K/2/Math.tan(cam.fov*Math.PI/360);
  play(w,s,cam,(t,dt)=>{let cs=w.style,vx=parseFloat(cs.getPropertyValue('--rx'))||0,vy=parseFloat(cs.getPropertyValue('--ry'))||0,drag=w.classList.contains('dragging'),f=1-Math.pow(drag?.0001:.02,dt);
-  let ix=drag?0:Math.sin(t*.8)*4,iy=drag?0:Math.sin(t*.62)*13;rx+=((-vx*1.7+ix)-rx)*f;ry+=((vy*2.3+iy)-ry)*f;g.rotation.set(rx*Math.PI/180,ry*Math.PI/180,0);gt.offset.x=-ry/26;
+  let ix=(drag?0:Math.sin(t*.8)*3)+5,iy=(drag?0:Math.sin(t*.62)*9)+17;rx+=((-vx*1.7+ix)-rx)*f;ry+=((vy*2.3+iy)-ry)*f;g.rotation.set(rx*Math.PI/180,ry*Math.PI/180,0);gt.offset.x=-ry/26;lit();
   if(torn<0&&w.classList.contains('torn'))torn=t;
   let k=torn<0?(parseFloat(cut.style.width)||0)/100:1;pk+=(k-pk)*(1-Math.pow(.0001,dt));
   let a=tg.attributes.position;for(let i=0;i<a.count;i++){let x=base[i*3],y=base[i*3+1],u=x/W+.5,q=Math.max(0,pk*1.05-u);a.setXYZ(i,x+q*q*.9,y+q*q*1.5+q*.12,q*1.15*Math.sin(Math.min(2.4,q*3.2)))}if(pk>.002){a.needsUpdate=true;tg.computeVertexNormals()}
