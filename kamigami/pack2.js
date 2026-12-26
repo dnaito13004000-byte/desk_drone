@@ -233,7 +233,7 @@ addEventListener('DOMContentLoaded',()=>{
   document.querySelectorAll('.al-set small').forEach(x=>{if(x.textContent==='雷鳴の社')x.textContent='第1弾・第2弾'})}catch(e){}};
  new MutationObserver(fix).observe(document.getElementById('app')||document.body,{childList:true,subtree:true});
  {const pk=pack;pack=function(){let r=packSwap(()=>pk.apply(this,arguments));try{let sc=document.querySelector('.packscreen');if(!sc)return r;let n=packNo(),P=window.PACKS[n-1];
-  sc.classList.add('hastabs');sc.classList.toggle('pk2',n===2);if(n===2){let bi=sc.querySelector('.pk-body img');if(bi)bi.src='art/pack3d-body-2.webp'}let hb=sc.querySelector('.sc-head b');
+  sc.classList.add('hastabs');sc.classList.toggle('pk2',n===2);if(n===2){let bi=sc.querySelector('.pk-body img');if(bi)bi.src='art/pack3d-body-2.webp?v=2'}let hb=sc.querySelector('.sc-head b');
   let w=sc.querySelector('#wrapper');if(w)w.setAttribute('aria-label',P.name+'のパック。上のギザギザを横になぞるか、タップして開封');
   let tabs=document.createElement('div');tabs.className='pk-tabs';tabs.setAttribute('role','tablist');
   tabs.innerHTML=window.PACKS.map(q=>'<button role="tab" aria-selected="'+(q.no===n)+'" class="'+(q.no===n?'on':'')+'" onclick="pickPack('+q.no+')"><small>第'+q.no+'弾</small>'+q.name+'</button>').join('');

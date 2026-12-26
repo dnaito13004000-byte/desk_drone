@@ -326,7 +326,7 @@ body:has(.scene){background:#05080f;overflow:hidden}
 .tpack .pk-body{position:relative;flex:1;background:none;border:0;border-radius:0;overflow:hidden;box-shadow:none}
 .tpack .pk-body:before{display:none}
 /* ホロ：パックの形（透明部分を除く）にだけ乗せる */
-.tpack .p3d-holo,.tpack .p3d-glare{position:absolute;inset:0;pointer-events:none;-webkit-mask:url(art/pack3d-body.webp) center/100% 100% no-repeat;mask:url(art/pack3d-body.webp) center/100% 100% no-repeat}
+.tpack .p3d-holo,.tpack .p3d-glare{position:absolute;inset:0;pointer-events:none;-webkit-mask:url(art/pack3d-body.webp?v=2) center/100% 100% no-repeat;mask:url(art/pack3d-body.webp?v=2) center/100% 100% no-repeat}
 .tpack .p3d-holo{background:linear-gradient(115deg,transparent 20%,#ff6ad566 32%,#6ae4ff66 40%,#fff6a866 48%,#9b7bff55 56%,transparent 70%);background-size:220% 220%;background-position:calc(50% + var(--hp,0%)) 50%;mix-blend-mode:color-dodge;opacity:.55}
 .tpack .p3d-glare{background:radial-gradient(circle at var(--gx,50%) var(--gy,40%),#ffffffaa 0,#ffffff33 14%,transparent 38%);mix-blend-mode:overlay;opacity:.9}
 .tpack .pk-sheen,.tpack .pk-title{display:none}

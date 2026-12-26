@@ -91,13 +91,17 @@ G3.prep=draw=>can()?load().then(()=>{try{if(draw&&T&&!cur&&document.querySelecto
 let warmed=false;function warm(){if(warmed)return;warmed=true;let s=new T.Scene(),c=new T.PerspectiveCamera(32,1,.1,60);c.position.z=8;lights(s);s.add(new T.PointLight(0xffb84a,1,7),glow(0xffffff,1),temple().grp,points(2,0xffffff,.1,()=>({x:0,y:0,z:0})));R.setSize(8,8);R.compile(s,c);R.render(s,c)}
 
 // ==================== 2. パック開封 ====================
-function packGeo(w,h,front){let g=new T.PlaneGeometry(w,h,24,34),a=g.attributes.position;for(let i=0;i<a.count;i++){let x=a.getX(i)/(w/2),y=a.getY(i)/(h/2),e=(1-Math.pow(Math.abs(x),3.2))*(1-Math.pow(Math.abs(y),5)),wr=Math.sin(x*21)*.02*Math.pow(Math.abs(y),6)+Math.sin((x+y*.6)*9)*.012*(1-e);a.setZ(i,(front?1:-1)*(e*.34+.012)+wr)}g.computeVertexNormals();if(!front){let ix=g.index.array;for(let i=0;i<ix.length;i+=3){let q=ix[i];ix[i]=ix[i+1];ix[i+1]=q}g.computeVertexNormals()}return g}
+// 平らなパック（2026-12-26：膨らみと強い照りをやめて、表紙の絵をそのまま見せる）
 async function pack3d(w){let img=w.querySelector('.pk-body img');if(!img||w.classList.contains('empty'))return;await load();if(!T||!w.isConnected)return;
- let src=img.getAttribute('src'),[tb,tt,tc]=await Promise.all([texReady(src),texReady('art/pack3d-top.webp'),texReady('cards/card_back.webp')]);if(!tb||!tt||!w.isConnected||w.classList.contains('torn'))return;
+ let src=img.getAttribute('src'),[tb,tt,tc]=await Promise.all([texReady(src),texReady('art/pack3d-top.webp?v=2'),texReady('cards/card_back.webp')]);if(!tb||!tt||!w.isConnected||w.classList.contains('torn'))return;
  let s=new T.Scene(),cam=new T.PerspectiveCamera(26,1,.1,60);lights(s,.75);renderer();
- let W=3,HB=W*844/614,HT=W*74/614,g=new T.Group();s.add(g);
- let foil=m=>new T.MeshStandardMaterial({map:m,emissiveMap:m,emissive:0xffffff,emissiveIntensity:.34,metalness:.5,roughness:.26,envMap:env,envMapIntensity:1.15,alphaTest:.5});
- let fr=new T.Mesh(packGeo(W,HB,true),foil(tb)),bkM=foil(tb);bkM.color.set(0x6f66b8);bkM.emissiveIntensity=.08;let bk=new T.Mesh(packGeo(W,HB,false),bkM);fr.position.y=bk.position.y=-HT/2;g.add(fr,bk);
+ let W=3,HB=W*1485/1080,HT=W*130/1080,g=new T.Group();s.add(g);
+ for(const m of [tb,tt]){m.anisotropy=R.capabilities.getMaxAnisotropy();m.needsUpdate=true}
+ let foil=(m,c)=>new T.MeshBasicMaterial({map:m,color:c||0xffffff,alphaTest:.5,toneMapped:false});
+ let pg=new T.PlaneGeometry(W,HB),fr=new T.Mesh(pg,foil(tb)),bk=new T.Mesh(pg,foil(tb,0x3a3470));bk.rotation.y=Math.PI;bk.position.z=-.03;fr.position.y=bk.position.y=-HT/2;g.add(fr,bk);
+ // 傾けたときだけ、うすい光の筋が表紙の上を通る
+ let gc=document.createElement('canvas');gc.width=512;gc.height=8;{let x=gc.getContext('2d'),q=x.createLinearGradient(0,0,512,0);q.addColorStop(.3,'#0000');q.addColorStop(.5,'#ffffff');q.addColorStop(.7,'#0000');x.fillStyle='#000';x.fillRect(0,0,512,8);x.fillStyle=q;x.fillRect(0,0,512,8)}
+ let gt=new T.CanvasTexture(gc);gt.wrapS=T.ClampToEdgeWrapping;let gl=new T.Mesh(new T.PlaneGeometry(W,HB*.92),new T.MeshBasicMaterial({map:gt,transparent:true,opacity:.09,blending:T.AdditiveBlending,depthWrite:false,toneMapped:false}));gl.position.z=.01;fr.add(gl);gt.center.set(.5,.5);gt.rotation=.32;
  let tg=new T.PlaneGeometry(W,HT,48,3),tp=new T.Mesh(tg,foil(tt)),base=tg.attributes.position.array.slice();tp.material.side=T.DoubleSide;tp.position.y=HB/2-.004;g.add(tp);
  // 中のカードと光（封を切ると出てくる）
  let cards=[];if(tc)for(let i=0;i<5;i++){let m=new T.Mesh(new T.PlaneGeometry(W*.78,W*.78*1.5),new T.MeshBasicMaterial({map:tc,transparent:true,opacity:0}));m.position.set(0,-.35,-.05+i*.02);g.add(m);cards.push(m)}
@@ -105,14 +109,14 @@ async function pack3d(w){let img=w.querySelector('.pk-body img');if(!img||w.clas
  let fl=glow(0xfff0c0,1,0);fl.position.set(0,HB/2,.5);g.add(fl);let sp=points(80,0xffdf8a,.13,()=>({x:rnd(-1.3,1.3),y:HB/2-.2,z:rnd(-.1,.3),vx:rnd(-1.6,1.6),vy:rnd(2.5,7),vz:rnd(-.3,2.4)}));sp.material.opacity=0;g.add(sp);
  let K=1.7,rx=0,ry=0,torn=-1,cut=w.querySelector('.cut'),pk=0;cam.position.z=(HB+HT)*K/2/Math.tan(cam.fov*Math.PI/360);
  play(w,s,cam,(t,dt)=>{let cs=w.style,vx=parseFloat(cs.getPropertyValue('--rx'))||0,vy=parseFloat(cs.getPropertyValue('--ry'))||0,drag=w.classList.contains('dragging'),f=1-Math.pow(drag?.0001:.02,dt);
-  let ix=drag?0:Math.sin(t*.8)*4,iy=drag?0:Math.sin(t*.62)*13;rx+=((-vx*1.7+ix)-rx)*f;ry+=((vy*2.3+iy)-ry)*f;g.rotation.set(rx*Math.PI/180,ry*Math.PI/180,0);
+  let ix=drag?0:Math.sin(t*.8)*4,iy=drag?0:Math.sin(t*.62)*13;rx+=((-vx*1.7+ix)-rx)*f;ry+=((vy*2.3+iy)-ry)*f;g.rotation.set(rx*Math.PI/180,ry*Math.PI/180,0);gt.offset.x=-ry/26;
   if(torn<0&&w.classList.contains('torn'))torn=t;
   let k=torn<0?(parseFloat(cut.style.width)||0)/100:1;pk+=(k-pk)*(1-Math.pow(.0001,dt));
   let a=tg.attributes.position;for(let i=0;i<a.count;i++){let x=base[i*3],y=base[i*3+1],u=x/W+.5,q=Math.max(0,pk*1.05-u);a.setXYZ(i,x+q*q*.9,y+q*q*1.5+q*.12,q*1.15*Math.sin(Math.min(2.4,q*3.2)))}if(pk>.002){a.needsUpdate=true;tg.computeVertexNormals()}
   if(torn>=0){let b=t-torn;tp.position.set(b*2.2,HB/2+b*2.4-b*b*1.2,b*2.2);tp.rotation.set(b*3,b*1.5,-b*4);
    beam.forEach((m,i)=>{m.material.opacity=.85*clamp(b/.16)*(.65+.35*Math.sin(t*5+i*1.9))});fl.material.opacity=clamp(b/.12);fl.scale.setScalar(2+b*7);sp.material.opacity=1;sp.step(q=>{q.x+=q.vx*dt;q.y+=q.vy*dt;q.z+=q.vz*dt;q.vy-=3.4*dt});
    let e=ease((b-.1)/.65);cards.forEach((m,i)=>{m.material.opacity=clamp((b-.08)/.1);m.position.set((i-2)*.34*e,-.35+3.0*e-Math.abs(i-2)*.1*e,-.05+i*.02+Math.max(0,e-.7)*.9);m.rotation.z=-(i-2)*.13*e});
-   let dn=ease((b-.35)/.5);fr.position.y=bk.position.y=-HT/2-dn*.9}},{css:'position:absolute;left:50%;top:50%;translate:-50% -50%;pointer-events:none;max-width:none',w:w.clientWidth*K,h:w.clientHeight*K,dpr:1.25,fps:()=>w.classList.contains('dragging')||torn>=0||Math.abs(pk)>.01?0:30});
+   let dn=ease((b-.35)/.5);fr.position.y=bk.position.y=-HT/2-dn*.9}},{css:'position:absolute;left:50%;top:50%;translate:-50% -50%;pointer-events:none;max-width:none',w:w.clientWidth*K,h:w.clientHeight*K,dpr:3,fps:()=>w.classList.contains('dragging')||torn>=0||Math.abs(pk)>.01?0:30});
  w.classList.add('g3on')}
 {const pk=window.pack||pack;window.pack=pack=function(){let r=pk.apply(this,arguments);try{let w=document.getElementById('wrapper');if(w&&can())setTimeout(()=>pack3d(w).catch(e=>{console.error(e);w.classList.remove('g3on')}),0)}catch(e){}return r}}
 // 主神が出たとき：カードのうしろに光の輪と粒（SRは専用の動画演出があるので付けない）

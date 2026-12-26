@@ -158,3 +158,5 @@ body .tapview .tv-btns .tv-more,body .tapview .tv-btns .tv-close{background:var(
 }
 .handzoom.confirm .hz-card :is(.cardbox,.gc){width:100%!important;max-width:none}
 .revealscreen .res-actions .btn-gold-s{letter-spacing:.02em;padding-inline:8px;white-space:nowrap;font-size:17px}
+/* パック：平らな表紙。光の重ねは、立体が使えない端末でもごく薄く */
+.tpack{aspect-ratio:1080/1615}.tpack .p3d-holo{opacity:.12}.tpack .p3d-glare{opacity:.25}

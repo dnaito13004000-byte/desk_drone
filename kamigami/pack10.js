@@ -127,9 +127,9 @@ function take10(x){let hero=isHeroX(x),isNew=hero?!ownForm(x[0],heroForm(x)):!sa
 
 // 10パックを1つずつちぎって開ける演出（SR入りのパックは虹色に光る）。タップで早送り
 function tear10(res,pn){return new Promise(done=>{if(lite()){done();return}
- let body=pn===2?'art/pack3d-body-2.webp':'art/pack3d-body.webp',o=document.createElement('div');o.className='p10open';o.setAttribute('role','dialog');o.setAttribute('aria-label','10パック開封中');
+ let body=pn===2?'art/pack3d-body-2.webp?v=2':'art/pack3d-body.webp?v=2',o=document.createElement('div');o.className='p10open';o.setAttribute('role','dialog');o.setAttribute('aria-label','10パック開封中');
  o.innerHTML='<div class="p10h">10パック開封　<b id="p10n">0</b> / 10</div><div class="p10packs">'+res.map((pk,i)=>{let sr=pk.some(([x])=>isSR(x)),hr=pk.find(([x])=>isHeroX(x));
-  return '<div class="mp wait'+(sr?' sr':'')+'" data-i="'+i+'"><i class="burst"></i><img class="mb" src="'+body+'" alt=""><img class="mt" src="art/pack3d-top.webp" alt=""><span class="got">'+(sr?'SR!':(hr&&heroForm(hr[0])==='R'?'主神R':'5枚'))+'</span></div>'}).join('')+'</div><div class="p10skip">タップで早送り</div>';
+  return '<div class="mp wait'+(sr?' sr':'')+'" data-i="'+i+'"><i class="burst"></i><img class="mb" src="'+body+'" alt=""><img class="mt" src="art/pack3d-top.webp?v=2" alt=""><span class="got">'+(sr?'SR!':(hr&&heroForm(hr[0])==='R'?'主神R':'5枚'))+'</span></div>'}).join('')+'</div><div class="p10skip">タップで早送り</div>';
  document.body.appendChild(o);let fast=false;o.onclick=()=>{fast=true};
  let ms=[...o.querySelectorAll('.mp')],k=0;
  const step=()=>{if(k>=ms.length){setTimeout(()=>{o.animate([{opacity:1},{opacity:0}],{duration:250,fill:'forwards'}).finished.then(()=>{o.remove();done()})},fast?100:500);return}
