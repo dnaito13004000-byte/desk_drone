@@ -161,7 +161,9 @@ export async function pipeScene(dia,opt,prog){size(dia);
   const nearL=(l,y,s)=>{let a=min(RAD-hypot(l-off(s),y),s+1.6,END+2*k-s);if(abs(s-HC)<4*g)a=max(a,HR*.98-hypot(s-HC,l-hc[0],y-hc[1]));if(s>HC-7*k)a=min(a,(y-heap(s,l-off(s)))*.8);if(s<2)a=max(a,min(SH-hypot(l,s-SC0),TOP+3-y));if(abs(s-P3)<2)a=min(a,cap([l,y,s],r0,r1,.42*g));return a};
   S.near=(x,y,z)=>{const[s,l]=loc(x,z);return nearL(l,y,s)};
   // 空気の計算に渡す形：管に沿った向きのます目
-  {const n=ph?(dia<1?18:dia<2?22:24):(dia<1?22:dia<2?26:30),nz=ph?24:30,h=(dia+.001)/(n-2);S.flow={n:[n,n,nz],h,fix:[-n*h/2,-n*h/2,null],free:(l,y,s)=>min(nearL(l,y,s),s<.3&&s<SC0+.1?y-PL:y-S.wl),frame:p=>{const[s,l]=loc(p.x,p.z),[,,ax,az]=at(s);return{l,s,tx:ax,tz:az,rx:-az,rz:ax}},world:(l,y,s)=>put(s,l,y),plug:s=>s>1.2}}
+  {const n=ph?(dia<1?18:dia<2?22:24):(dia<1?22:dia<2?26:30),nz=ph?24:30,h=(dia+.001)/(n-2);S.flow={n:[n,n,nz],h,fix:[-n*h/2,-n*h/2,null],free:(l,y,s)=>min(nearL(l,y,s),s<.3&&s<SC0+.1?y-PL:y-S.wl),frame:p=>{const[s,l]=loc(p.x,p.z),[,,ax,az]=at(s);return{l,s,tx:ax,tz:az,rx:-az,rz:ax}},world:(l,y,s)=>put(s,l,y),plug:s=>s>1.2,
+    // 細い丸い管では、壁を上った風がまん中へ下りてきて、管の上でも浮く力が増えない（空調管での測定）。粗います目では弱く出るので補う
+    rc:(l,y,s)=>{const q=clamp((.23/dia-.10)/.18,0,1),u=(l-off(s))/(.42*RAD),v=clamp((y/RAD+.7)/.6,0,1);return s<1.2?0:-q*exp(-u*u)*(.055+.03*clamp(y/RAD,0,1))*v*v*(3-2*v)}}}
   const onPl=(x,z)=>{const f=(x-C0[0])*tx+(z-C0[1])*tz;return f<-.12&&hypot(x-C0[0],z-C0[1])<SH};
   S.ground=(x,z)=>{if(onPl(x,z))return PL;const[s,l]=loc(x,z);return s>HC-7*k&&abs(l-off(s))<RAD?heap(s,l-off(s)):-RAD};S.water=(x,z)=>!onPl(x,z)&&S.ground(x,z)<S.wl;S.wyAt=()=>S.wl;
   S.dist=(x,y,z)=>max(0,loc(x,z)[0]);S.link=(x,y,z)=>{const s=max(0,loc(x,z)[0])/L;return clamp(101-s*.33-(s>30?min(20,s-30)*.75:0)-(s>76?min(26,s-76)*.55:0),12,100)};

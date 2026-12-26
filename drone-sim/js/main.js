@@ -341,7 +341,7 @@ const MODES={
  sar:{n:'災害',ph:'sar',lead:'九州7県の災害を想定',note:'',ms:ORDER.map(k=>[k,KY[k].n+'　'+KY[k].ev,KY[k].small])},
  show:{n:'ドローンショー',ph:'show',lead:'600機の夜空へ',note:'600機の架空のショーです。実際のショー空域への進入は、重大な事故と違反につながります。',ms:[['dive','FPVで突っ込む','編隊に飛び込むとどうなるか。接触したときの落ち方まで確かめる'],['orbit','外側から空撮する','背景の夜景とどれだけ重なるかを、高さや場所ごとに確かめる'],['seat','観客席から見る','飛ばさずに会場からショーを眺める']]},
  real:{n:'災害対策',ph:'real',lead:'九州7県の地形で、災害のあとを調べる',note:'',ms:[...SITE_ORDER.map(k=>['now-'+k,KY[k].n+'　'+SITES[k].area,SITES[k].lead])]},
- tight:{n:'狭い場所',ph:'tight',lead:'下水道管や建物の中を、手動の超小型機で',note:'場所、建物、被害はすべて架空です。実際の事故や、被災された方を示すものではありません。実際に飛ばすときは、管理者や消防の許可と、ガスの確認が必要です。',ms:[['p250','下水道管 250cm','直径250センチ、奥まで約110メートル。管の中では一番広く、ここから始めるのがおすすめ'],['p160','下水道管 160cm','直径160センチ、奥まで約80メートル。吹き返しがはっきり返ってくる'],['p80','下水道管 80cm','直径80センチ、奥まで約50メートル。左右のすき間は30センチほどしかない'],['store','地震のあとの大型店','天井が落ちた店内に入り、取り残された人と建物の被害を本部へ伝える']]},
+ tight:{n:'狭い場所',ph:'tight',lead:'下水道管や建物の中を、手動の超小型機で',note:'場所、建物、被害はすべて架空です。実際の事故や、被災された方を示すものではありません。実際に飛ばすときは、管理者や消防の許可と、ガスの確認が必要です。',ms:[['p250','下水道管 250cm','直径250センチ、奥まで約110メートル。管の中では一番広く、ここから始めるのがおすすめ'],['p160','下水道管 160cm','直径160センチ、奥まで約80メートル。吹き返しがはっきり返ってくる'],['p80','下水道管 80cm','直径80センチ、奥まで約50メートル。左右のすき間は30センチほどしかない'],['store','爆発のあとの大型店','地震のあとの爆発で吹き飛んだ正面入り口から入り、取り残された人と建物の被害を本部へ伝える']]},
  air:{n:'空撮',ph:'air',lead:'夕暮れの岬と灯台',note:'架空の岬と灯台です。',ms:[['circle','ノーズインサークル','灯台を画面の中心に置いたまま一周する。採点あり'],['pull','引きの空撮','灯台を中心に捉えたまま、後ろへ下がりながら上昇する。採点あり']]}};
 
 /* ───────── 画面の流れ：ホーム → 課題選び → 飛行 ───────── */
@@ -418,7 +418,7 @@ const afS={g:[1,1,1,1],p:new V3()};
 function airPanel(){for(let i=0;i<4;i++)afS.g[i]+=(S.aero.g[i]-afS.g[i])*.14;afS.p.lerp(S.aero.push,.14);const c=$('afc'),x=c.getContext('2d'),A=S.aero,w=c.width,h=c.height,X=w*.5,Y=h*.47,a=h*.235;x.clearRect(0,0,w,h);x.lineWidth=2;x.textAlign='center';x.textBaseline='middle';
   for(const[i,sx,sz]of[[0,-1,-1],[1,1,-1],[2,-1,1],[3,1,1]]){const g=(afS.g[i]-1)*100,k=clamp(abs(g)/14,0,1),px=X+sx*a,py=Y+sz*a;x.fillStyle=g>=0?`rgba(70,170,255,${.12+k*.6})`:`rgba(255,96,40,${.12+k*.6})`;x.strokeStyle='#ffffffb0';x.beginPath();x.arc(px,py,a*.84,0,7);x.fill();x.stroke();x.fillStyle='#fff';x.font=`800 ${Math.round(h*.105)}px sans-serif`;x.fillText(abs(g)<.5?'0':(g>=0?'+':'−')+Math.abs(g).toFixed(0),px,py)}
   x.fillStyle='#fff';x.beginPath();x.moveTo(X,Y-a*2.02);x.lineTo(X+8,Y-a*1.72);x.lineTo(X-8,Y-a*1.72);x.fill();const pu=afS.p,m=hypot(pu.x,pu.z),L=min(a*2.1,m/.3*a*2.1);if(L>7){const ux=pu.x/m,uz=pu.z/m,ex=X+ux*L,ey=Y+uz*L;x.strokeStyle='#ffd23c';x.lineWidth=7;x.lineCap='round';x.beginPath();x.moveTo(X,Y);x.lineTo(ex-ux*12,ey-uz*12);x.stroke();x.fillStyle='#ffd23c';x.beginPath();x.moveTo(ex,ey);x.lineTo(ex-ux*18-uz*11,ey-uz*18+ux*11);x.lineTo(ex-ux*18+uz*11,ey-uz*18-ux*11);x.fill()}
-  txt('af-l',(pu.y>=0?'上へ ':'下へ ')+Math.abs(pu.y/.3/9.81*100).toFixed(0)+'%　横へ '+(m/.3/9.81*100).toFixed(0)+'%')}
+  txt('af-l',A.stk>.4?A.lid>.75?'天井に張りつき':A.lid>.35?'斜め上に張りつき':'壁に張りつき':(pu.y>=0?'上へ ':'下へ ')+Math.abs(pu.y/.3/9.81*100).toFixed(0)+'%　横へ '+(m/.3/9.81*100).toFixed(0)+'%')}
 // パイロット目線：画面をなぞると自由に見回せる。機体が動き出すか「機体を見る」を押すと、また機体を追う
 const pl={on:false,y:0,p:0,f:0,said:0,drag:false,t:0,k:0,q:new THREE.Quaternion()},pilotLook=()=>{if(pl.on){pl.q.copy(cam.quaternion);pl.k=1}pl.on=false;show('b-lk',false)};
 // プロポのボタンやスイッチに触ったとき

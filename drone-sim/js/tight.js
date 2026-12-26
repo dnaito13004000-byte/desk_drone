@@ -25,7 +25,7 @@ vW=(modelMatrix*q).xyz;${vm}}`);
   const f=new V3(),r=new V3(),u=new V3(),q=new V3();
   S.ray=(o,d,m=14)=>{let t=.05;for(let i=0;i<26&&t<m;i++){q.copy(o).addScaledVector(d,t);const s=S.near(q.x,q.y,q.z);if(s<.03)break;t+=max(.05,s)}return min(t,m)};
   /** o=カメラの位置、dr=機体の位置、dir=向き */
-  S.lamp=(dt,o,dr,dir,on,snap)=>{S.uTh.value+=((S.thm?1:0)-S.uTh.value)*(snap?1:min(1,dt*12));const I=on&&!S.thm?(S.lampI||26):0;f.copy(dir).normalize();r.crossVectors(f,abs(f.y)>.95?q.set(1,0,0):q.set(0,1,0)).normalize();u.crossVectors(r,f);
+  S.lamp=(dt,o,dr,dir,on,snap)=>{S.uTh.value+=((S.thm?1:0)-S.uTh.value)*(snap?1:min(1,dt*12));const I=on&&!S.thm?(S.lampI||26)*(1-.92*sst(.45,.8,S.day(dr.x,dr.y,dr.z))):0;f.copy(dir).normalize();r.crossVectors(f,abs(f.y)>.95?q.set(1,0,0):q.set(0,1,0)).normalize();u.crossVectors(r,f);
     sp.position.copy(dr).addScaledVector(f,.06).addScaledVector(u,.03);sp.target.position.copy(sp.position).addScaledVector(f,5);sp.target.updateMatrixWorld();sp.intensity=I;if(S.chase)fl.position.copy(dr).addScaledVector(f,-.32).setY(dr.y+.3);else fl.position.copy(dr).addScaledVector(f,.1);fl.intensity=I*(S.chase?.016:.05);S.uL.value.copy(sp.position);S.uDx.value.copy(f);S.uLi.value=I;
     // 明るさの自動調整：正面と、少し外側の5方向の距離から決める
     let e=0;const g=new V3();for(const[a,b,w]of[[0,0,.34],[.36,0,.12],[-.36,0,.12],[.85,0,.09],[-.85,0,.09],[0,.3,.12],[0,-.3,.12]]){g.copy(f).addScaledVector(r,a).addScaledVector(u,b).normalize();const l=S.ray(o,g);q.copy(o).addScaledVector(g,l*.92);e+=w*(I*.085/(l*l+.12)+S.day(q.x,q.y,q.z)*(S.dayK||.75))}
@@ -58,13 +58,13 @@ const CK={guard:['プロペラを囲む保護枠','4か所とも割れなし','�
 export const PF={
  pipe:{check:['guard','bat','tx','led','lens','card','gas','air','ok','net'].map(k=>CK[k]),judge:[['上流で強い雨が降りました。管の水位は、ふだんより40cm高いままです。',['水位が下がるまで待つ','水面から離して飛ばす','短い時間だけ飛ばす'],'管の水は急に増えます。50分後、水位はふだんの高さに戻りました。'],['立坑の下で、可燃性ガスの検知器が鳴っています。',['換気して、検知なしを確かめるまで待つ','ガスより高い所を飛ばす','すばやく通り抜ける'],'モーターや電池が火元になるおそれがあります。換気して、検知なしになりました。'],['空気の測定は基準内。水位はふだんどおりで、管理者の許可も出ています。',['飛ばす','念のため1日待つ','人が先に入って確かめる'],'条件はそろっています。人が入る前に機体で確かめるのが、この点検の目的です。']],
   fuel:['いちばん奥までの片道で、電池を25%使う見込みです。残り何%で戻り始めますか。',['50%','35%','25%'],'帰りの25%に、予定外への余裕を足して考えます。管の中では、途中で降りられません。']},
- store:{check:['guard','bat','tx','led','lens','card','gas','ok2','plan','net'].map(k=>CK[k]),judge:[['店の中でガスのにおいがするという通報が、消防に入っています。',['ガスを止めて、検知なしを確かめるまで待つ','ライトを消して飛ばす','においのしない入口から飛ばす'],'モーターや電池が火元になるおそれがあります。元栓を閉めて換気し、検知なしになりました。'],['3分前に震度4の余震がありました。建物の点検は、まだ終わっていません。',['機体だけを入れて確かめる','人が先に入って確かめる','今日は中止する'],'崩れるおそれがある場所へは、人より先に機体を入れます。操縦者は建物の外にいます。'],['消防の指揮本部から、店の1階を調べる了解が出ました。ガスの検知はありません。',['飛ばす','念のため1時間待つ','自分の判断で2階から始める'],'条件はそろっています。決められた範囲を、確実に調べます。']],
+ store:{check:['guard','bat','tx','led','lens','card','gas','ok2','plan','net'].map(k=>CK[k]),judge:[['爆発のあとも、店の中でガスのにおいがするという通報が、消防に入っています。',['ガスを止めて、検知なしを確かめるまで待つ','ライトを消して飛ばす','においのしない入口から飛ばす'],'モーターや電池が火元になるおそれがあります。元栓を閉めて換気し、検知なしになりました。'],['3分前に震度4の余震がありました。建物の点検は、まだ終わっていません。',['機体だけを入れて確かめる','人が先に入って確かめる','今日は中止する'],'崩れるおそれがある場所へは、人より先に機体を入れます。操縦者は建物の外にいます。'],['消防の指揮本部から、店の1階を調べる了解が出ました。ガスの検知はありません。',['飛ばす','念のため1時間待つ','自分の判断で2階から始める'],'条件はそろっています。決められた範囲を、確実に調べます。']],
   fuel:['店の奥までの片道で、電池を25%使う見込みです。残り何%で戻り始めますか。',['50%','35%','25%'],'帰りの25%に、遠回りや予定外への余裕を足して考えます。来た道がふさがることもあります。']}};
 
 /* ── 任務の進行。Xはmain.jsの部品 ── */
 export function tightRun(X){
   const{S,d,say,label}=X,pipe=S.tight==='pipe',free=X.free,G=S.goal,base=S.start,L=15*60,U1='か所',r={t:0,log:[],n:0,bad:0,marks:[],drill:true,free,bat:100,lnk:100,vid:1,air:0,av:null,hit:0,gas:0,pf:PF[S.tight]},P={find:0,rep:0,repM:0,pre:0,preM:0,ev:0,evM:0,ret:0};
-  let need=5,warned=0,low=0,tk=0,vEnd=0,ev=0,evT=0,q=null,left=false,flew=0,swap=0,lastHit=-9,gasT=0,gasN=0;const tmp=new V3(),dir=new V3();
+  let need=5,warned=0,low=0,tk=0,vEnd=0,ev=0,evT=0,q=null,left=false,flew=0,swap=0,lastHit=-9,gasT=0,gasN=0,hint=0,hintN=0,hintT=0,gate=0;const tmp=new V3(),dir=new V3();
   const home=()=>hypot(d.p.x-base[0],d.p.z-base[2]),spd=()=>d.v.length(),add=(t,v)=>r.log.push([r.t,t,v]),dist=()=>S.dist(d.p.x,d.p.y,d.p.z),gap=()=>S.near(d.p.x,d.p.y,d.p.z);
   const hello=()=>say(free?'自由に飛んでください':pipe?'管の傷みを6か所探してください':'店の中を6か所調べてください',free?'高さも位置も、自分の操作で保ちます。吹き返した風が機体に返ってきます':pipe?'高さも位置も、自分の操作で保ちます。水には触れないでください':'取り残された人が4組、建物の被害が2か所です。場所は柱の番号で伝えます');
   r.pre=o=>{P.pre=o.got;P.preM=o.max;X.later(()=>X.live(r)&&hello(),300)};if(free)X.later(()=>X.live(r)&&hello(),500);
@@ -89,12 +89,15 @@ export function tightRun(X){
     b.f=true;r.n++;P.find+=6;r.marks.push([b.p.x,b.p.z]);if(free){mark(b);return say(b.at,b.tip||'')}say(b.say||`${b.at}を確認しました`,'その場で止まり、本部の質問に答えてください');q={p:b,Q:b.Q(),i:0,ok:0,ng:[]};ask()};
 
   const grade=(ok,w,a,c)=>{P.evM+=4;if(ok)P.ev+=4;add(w,ok?'良好':'要改善');say(a,c,!ok)};
-  const EV=[{when:()=>dist()>12&&r.air>14||r.air>50,go(){vEnd=9;this.bad=0;this.h=r.hit;say('映像が乱れています','進むのをやめ、機体を水平に保ってください',true)},tick(u,dt){if(u>1.5&&spd()>1.1)this.bad+=dt;if(u<5)return;vEnd=0;const ok=this.bad<1&&r.hit-this.h<2;grade(ok,'映像が乱れたときの対応',ok?'映像が戻りました。落ち着いて保てました':'映像が戻りました',ok?'見えにくいあいだは、進まないのが基本です':'見えないまま進むと、壁に当たります。まず進むのをやめます');return true}},
+  const EV=[{when:()=>dist()>(pipe?12:21)&&r.air>14||r.air>(pipe?50:75),go(){vEnd=9;this.bad=0;this.h=r.hit;say('映像が乱れています','進むのをやめ、機体を水平に保ってください',true)},tick(u,dt){if(u>1.5&&spd()>1.1)this.bad+=dt;if(u<5)return;vEnd=0;const ok=this.bad<1&&r.hit-this.h<2;grade(ok,'映像が乱れたときの対応',ok?'映像が戻りました。落ち着いて保てました':'映像が戻りました',ok?'見えにくいあいだは、進まないのが基本です':'見えないまま進むと、壁に当たります。まず進むのをやめます');return true}},
     pipe?{when:()=>dist()>60,go(){this.a=this.n=0;say('水かさが増えています',`上流で雨が降っています。水面から${S.mg}センチ以上離れてください`,true)},tick(u,dt){S.rise=u<16?u/16:1;if(u>8){this.n+=dt;if(d.p.y-S.wl<S.mg/100)this.a+=dt}if(u<30)return;grade(this.a<2,'増水への対応',this.a<2?'水面から離れて飛べています':'水面に近づきすぎていました',this.a<2?'水位はまだ高いままです。長居をせずに進めます':'水しぶきや流木で、機体を失うことがあります');return true}}
-    :{when:()=>r.air>70,go(){this.a=this.n=0;say('余震です。その場で止まってください','まわりの物から50センチ以上離れて、揺れが収まるのを待ちます',true);this.h=r.hit},tick(u,dt){const k=u<11?(1-u/11)*(.6+.4*sin(u*9)):0;X.shake(k);S.quake=k;if(u>4&&u<11){this.n+=dt;if(spd()>1.2||gap()<.3)this.a+=dt}if(u<14)return;const ok=this.a<2.4;grade(ok,'余震への対応',ok?'揺れが収まりました。調査を続けてください':'揺れが収まりました',ok?'ぶら下がった物が増えています。来た道も、もう一度見て進みます':'揺れているあいだは、進まずに広い所で待ちます');return true}}];
+    :{when:()=>r.air>85,go(){this.a=this.n=0;say('余震です。その場で止まってください','まわりの物から50センチ以上離れて、揺れが収まるのを待ちます',true);this.h=r.hit},tick(u,dt){const k=u<11?(1-u/11)*(.6+.4*sin(u*9)):0;X.shake(k);S.quake=k;if(u>4&&u<11){this.n+=dt;if(spd()>1.2||gap()<.3)this.a+=dt}if(u<14)return;const ok=this.a<2.4;grade(ok,'余震への対応',ok?'揺れが収まりました。調査を続けてください':'揺れが収まりました',ok?'ぶら下がった物が増えています。来た道も、もう一度見て進みます':'揺れているあいだは、進まずに広い所で待ちます');return true}}];
   r.w0=()=>pipe?.35:.12;
   r.tick=dt=>{if(r.done)return;r.t+=dt;if(!free&&r.t>L)return end('時間切れです');
     if((tk-=dt)<0){tk=.25;r.lnk+=(S.link(d.p.x,d.p.y,d.p.z)-r.lnk)*.5;need=dist()/.9*.17+3;r.gas=S.gas?S.gas(d.p.x,d.p.y,d.p.z):0}
+    if(!pipe&&!gate&&d.p.z<22.4&&!d.land){gate=1;say('入り口の上に注意してください','垂れた庇と看板の下では止まらず、右寄りの広い所を通り抜けます')}
+    // 壁や天井への張りつき
+    {const A=S.aero;if(A&&A.stk>1&&!hint&&hintN<4&&!q&&!EV.some(e=>e.on)&&r.t>hintT){hint=1;hintN++;const k=A.lid;k>.75?say('天井に張りついています','スロットルを少しずつ下げて離します。離れると浮く力が急に減るので、すぐ支えてください',true):k>.35?say('斜め上に張りついています','スロットルを少し下げ、壁と反対へ少し傾けて離れてください',true):say('壁に張りついています','壁と反対へ少し傾け、前へ進みながら離れてください',true)}else if(hint&&A.stk===0&&A.gap>.09){hint=0;hintT=r.t+15;say('離れました',pipe?'流れがいちばん弱いのは、まん中より少し下です':'壁や天井から50センチほど離れると、落ち着きます')}}
     if(free){r.lnk=max(r.lnk,40);if(!d.land)r.air+=dt;return}
     r.vid=vEnd?.22+.34*Math.sin(r.t*7)*Math.sin(r.t*3.1+1)+.1*Math.random():clamp((r.lnk-8)/14,0,1);
     if(r.gas>4){gasT+=dt;if(gasT>.4&&!gasN){gasN=1;say('ガスの検知器が反応しました','機体が火元になるおそれがあります。来たほうへ戻ってください',true)}if(r.gas>12&&gasN<2){gasN=2;P.evM+=4;add('ガスのある場所へ進んだ','要改善');say('危険です。すぐに離れてください','ガスを見つけたら進まず、場所だけを本部へ伝えます',true)}}else{if(gasN===1&&gasT>0&&r.gas<1.5){gasN=3;P.evM+=4;P.ev+=4;add('ガスを検知して離れた','良好');say('良い判断です','ガスのある場所を、本部が消防へ伝えました')}gasT=r.gas>1.5?gasT:0}

@@ -12,7 +12,7 @@ const PT=CP.map(([x,z])=>new V3(x,.004,z));PT.push(new V3(0,.034,0));for(const x
 
 export function makeAero(S){
   const F=S.flow,ph=Q.level==='phone',air=new Air(F.n[0],F.n[1],F.n[2],F.h);air.vc=16;let w0=2,r0=0,sl=0,sa=0,ready=false,tA=0,wl0=1e9,bt=0,ms=0;
-  const A={air,w0:()=>w0,om:new V3(),T:[W/4,W/4,W/4,W/4],I:new V3(),g:[1,1,1,1],push:new V3(),ns:new Float32Array(12),v:RP.map(()=>new V3()),ax:[0,0,0,0],yaw:0,tt:0,tp:1,k:1,inn:false,cost:()=>ms,show:false};
+  const A={air,w0:()=>w0,om:new V3(),T:[W/4,W/4,W/4,W/4],I:new V3(),g:[1,1,1,1],push:new V3(),ns:new Float32Array(12),v:RP.map(()=>new V3()),ax:[0,0,0,0],rc:[0,0,0,0],yaw:0,tt:0,tp:1,k:1,inn:false,cost:()=>ms,show:false};
   const n=new V3(),q=new THREE.Quaternion(),qi=new THREE.Quaternion(),e=new THREE.Euler(),t=new V3(),r=new V3(),f=new V3(),tq=new V3(),vv=new V3(),P=new V3(),N=new V3(),rate=new V3(),L=[0,0,0],s0=[0,0,0],s1=[0,0,0];
   let sd=7;const rnd=()=>{let s=0;for(let i=0;i<4;i++){sd=(sd*48271)%2147483647;s+=sd/2147483647}return(s-2)*1.732};
   /* 何もない場所で浮いたときの流れを先に計算し、差を取る基準にする */
@@ -23,7 +23,7 @@ export function makeAero(S){
   A.init=()=>{cal();ready=false};
   const free=(x,y,z)=>F.free(x,y,z);
   const place=c=>{const h=F.h,o=air.o;for(let i=0;i<3;i++)o[i]=F.fix[i]!=null?F.fix[i]:(round(c[i]/h)-floor(F.n[i]/2)+(F.up&&i===1?-1:0))*h;air.clear();air.fill(free);wl0=S.wl??0;ready=true};
-  A.reset=d=>{A.om.set(0,0,0);A.I.set(0,0,0);A.T.fill(W*.03);A.g.fill(1);A.push.set(0,0,0);A.ns.fill(0);A.ax.fill(0);for(const v of A.v)v.set(0,0,0);A.yaw=d.yaw;A.tt=0;A.tp=Math.random()*6.28;ready=false;A.flip=0;A.inn=false};
+  A.reset=d=>{A.om.set(0,0,0);A.I.set(0,0,0);A.T.fill(W*.03);A.g.fill(1);A.push.set(0,0,0);A.ns.fill(0);A.ax.fill(0);for(const v of A.v)v.set(0,0,0);A.yaw=d.yaw;A.stk=0;A.gap=9;A.lid=0;A.tt=0;A.tp=Math.random()*6.28;ready=false;A.flip=0;A.inn=false};
   /** 流れを進める。fは座標の向き（管は管に沿った向き） */
   A.fluid=(dt,d)=>{tA=min(tA+dt,2/60+1e-3);if(tA<1/60-1e-4)return;const two=tA>=2/60-1e-4&&ms<6;tick(d);if(two)tick(d);tA=two?max(0,tA-2/60):max(0,min(tA-1/60,1/60-2e-4))};
   const tick=d=>{const t0=performance.now(),fr=F.frame(d.p),h=F.h,o=air.o;const c=[fr.l,d.p.y,fr.s];if(!ready)place(c);
@@ -31,7 +31,7 @@ export function makeAero(S){
     if(S.wl!=null&&abs(S.wl-wl0)>h*.35){wl0=S.wl;air.fill(free)}
     n.set(0,1,0).applyQuaternion(d.q);const nl=[n.x*fr.rx+n.z*fr.rz,n.y,n.x*fr.tx+n.z*fr.tz],R=[];
     for(let i=0;i<4;i++){r.copy(RP[i]).applyQuaternion(d.q);const p=[c[0]+r.x*fr.rx+r.z*fr.rz,c[1]+r.y,c[2]+r.x*fr.tx+r.z*fr.tz];R.push({p,n:nl,T:max(.02,A.T[i]*A.g[i]),v:VI*sqrt(max(.05,A.T[i]/(W/4))),R:CR.R})}
-    air.plug=F.plug?.(c[2]);air.step(1/60,R);let inn=0;for(let i=0;i<4;i++){const p=R[i].p,x=(p[0]-o[0])/h,y=(p[1]-o[1])/h,z=(p[2]-o[2])/h;if(x<1.5||y<1.2||z<1.5||x>F.n[0]-1.5||y>F.n[1]-1.7||z>F.n[2]-1.5){A.v[i].multiplyScalar(.8);A.ax[i]*=.8;continue}inn++;air.avg([p[0]+nl[0]*h*.6,p[1]+nl[1]*h*.6,p[2]+nl[2]*h*.6],s0);air.avg(p,s1);
+    air.plug=F.plug?.(c[2]);air.step(1/60,R);let inn=0;for(let i=0;i<4;i++){const p=R[i].p;A.rc[i]=F.rc?F.rc(p[0],p[1],p[2]):0;const x=(p[0]-o[0])/h,y=(p[1]-o[1])/h,z=(p[2]-o[2])/h;if(x<1.5||y<1.2||z<1.5||x>F.n[0]-1.5||y>F.n[1]-1.7||z>F.n[2]-1.5){A.v[i].multiplyScalar(.8);A.ax[i]*=.8;continue}inn++;air.avg([p[0]+nl[0]*h*.6,p[1]+nl[1]*h*.6,p[2]+nl[2]*h*.6],s0);air.avg(p,s1);
       const ax=-(s0[0]*nl[0]+s0[1]*nl[1]+s0[2]*nl[2])-w0*sqrt(max(0,A.T[i]/(W/4))),d1=s1[0]*nl[0]+s1[1]*nl[1]+s1[2]*nl[2],ri=r0*.7071*sqrt(max(0,A.T[i]/(W/4)))/(CR.a*1.0),ux=R[i].p[0]-c[0],uz=R[i].p[2]-c[2],a=s1[0]-d1*nl[0]+ux*ri,b=s1[1]-d1*nl[1],g=s1[2]-d1*nl[2]+uz*ri;A.ax[i]+=(cut(ax,sa)-A.ax[i])*.6;t.set(a*fr.rx+g*fr.tx,b,a*fr.rz+g*fr.tz);{const e=t.length();if(e>1e-6)t.multiplyScalar(max(0,e-sl)/e)}A.v[i].lerp(t,.6)}A.inn=inn>0;if(A.show)trace(1/60,fr,c);ms+=(performance.now()-t0-ms)*.05};
 
   /** 機体を1コマ進める。s=スティック、fm=angle/acro、o={sens,K} */
@@ -47,15 +47,17 @@ export function makeAero(S){
     // 空気の力
     f.set(0,0,0);tq.set(0,clamp(tq.y,-.03,.03),0);A.push.set(0,0,0);const gy=S.ground(d.p.x,d.p.z),wet=S.water(d.p.x,d.p.z),fl=wet?S.wyAt(d.p.x,d.p.z):gy,ro=exp(-dt/.07),si=sqrt(1-ro*ro);
     // 壁・天井・床から離れるほど、吹き返しは届かなくなる
-    const near=S.near(d.p.x,d.p.y,d.p.z),far=near>=(S.far||9)?9:near,bd=min(far,max(0,d.p.y-fl)),u0=clamp((bd-.5)/.62,0,1);A.k+=((1-u0*u0*(3-2*u0))-A.k)*min(1,dt*6);const K=A.k*o.aero;
+    const near=S.near(d.p.x,d.p.y,d.p.z),far=near>=(S.far||9)?9:near,bd=min(far,max(0,d.p.y-fl)),u0=clamp((bd-.5)/.62,0,1);A.k+=((1-u0*u0*(3-2*u0))-A.k)*min(1,dt*6);const K=A.k*o.aero;if(near<.34){const E=.03;N.set(S.near(d.p.x+E,d.p.y,d.p.z)-S.near(d.p.x-E,d.p.y,d.p.z),S.near(d.p.x,d.p.y+E,d.p.z)-S.near(d.p.x,d.p.y-E,d.p.z),S.near(d.p.x,d.p.y,d.p.z+E)-S.near(d.p.x,d.p.y,d.p.z-E));if(N.lengthSq()>1e-9)N.normalize();else N.set(0,0,0)}else N.set(0,0,0);const lid=near<.2?max(0,-N.y)**2:0,rcK=K/(1+(hypot(d.v.x,d.v.z)/.7)**2);A.nr=near;A.lid=-N.y;
     for(let i=0;i<4;i++){const p=RP[i];r.copy(A.om).cross(p).add(vv);t.copy(A.v[i]).applyQuaternion(qi); // 機体から見た、回転による速さと空気の速さ
       const ur=hypot(t.x,t.z)+abs(A.ax[i]);for(let k=0;k<3;k++)A.ns[i*3+k]=A.ns[i*3+k]*ro+si*rnd();const tb=.32*ur*K; // 細かい乱れ：まわりの流れが速いほど大きい
       const va=r.y+(A.ax[i]+tb*A.ns[i*3])*K;P.copy(p).applyQuaternion(d.q);const z=max(.035,d.p.y+P.y-fl),ge=n.y>.5&&z<.5?1/(1-min(.24,(CR.R*2/(4*z))**2))-1:0; // 地面・水面の上でふえる揚力（チーズマン・ベネットの式）
-      const g=clamp((1-CR.beta*va/VI)*(1+ge*o.aero),.35,1.6);A.g[i]=g;const T=A.T[i]*g,kd=CR.m/4*CR.kh*sqrt(clamp(sum/W,.05,2.6)),ux=(t.x*K+tb*A.ns[i*3+1])-r.x,uz=(t.z*K+tb*A.ns[i*3+2])-r.z,qd=1+.25*hypot(ux,uz)/2;const fx=kd*ux*qd,fz=kd*uz*qd;
+      let ce=0;if(lid>.05){const h=max(.15,S.near(d.p.x+P.x,d.p.y+P.y,d.p.z+P.z)/CR.R);ce=max(0,min(.5,.5*sqrt(1+1/(8*h*h))-.5)-.10)*lid} // 天井との間がごく狭いとき：吸いこむ空気が足りず、揚力が急に増える（シャオらの式）
+      const g=clamp((1-CR.beta*va/VI)*(1+(ge+ce)*o.aero)+A.rc[i]*rcK,.35,1.7);A.g[i]=g;const T=A.T[i]*g,kd=CR.m/4*CR.kh*sqrt(clamp(sum/W,.05,2.6)),ux=(t.x*K+tb*A.ns[i*3+1])-r.x,uz=(t.z*K+tb*A.ns[i*3+2])-r.z,qd=1+.25*hypot(ux,uz)/2;const fx=kd*ux*qd,fz=kd*uz*qd;
       f.x+=fx;f.y+=T;f.z+=fz;tq.x+=-p.z*T+CR.lip*fz;tq.z+=p.x*T-CR.lip*fx;A.push.x+=kd*(t.x*K);A.push.z+=kd*(t.z*K);A.push.y+=A.T[i]*(g-1)}
     f.y-=CR.m*.12*vv.y*(1+abs(vv.y));
     // 壁のすぐそば：すき間の流れが速くなり、壁へ引かれる
-    if(near<.34){const E=.03;N.set(S.near(d.p.x+E,d.p.y,d.p.z)-S.near(d.p.x-E,d.p.y,d.p.z),S.near(d.p.x,d.p.y+E,d.p.z)-S.near(d.p.x,d.p.y-E,d.p.z),S.near(d.p.x,d.p.y,d.p.z+E)-S.near(d.p.x,d.p.y,d.p.z-E));if(N.lengthSq()>1e-9){N.normalize();t.copy(N).applyQuaternion(qi);const sup=hypot(t.x,t.z)*.115+abs(t.y)*.03,w=.045*W*exp(-max(0,near-sup)/.05)*o.aero*(sum/W);f.addScaledVector(t,-w);A.push.addScaledVector(t,-w)}}
+    A.gap=9;if(near<.34){if(N.lengthSq()>1e-9){t.copy(N).applyQuaternion(qi);const sup=hypot(t.x,t.z)*.115+abs(t.y)*.03;A.gap=near-sup;const w=.045*W*exp(-max(0,near-sup)/.05)*o.aero*(sum/W);f.addScaledVector(t,-w);A.push.addScaledVector(t,-w)}}
+    A.stk=A.gap<.035&&o.aero&&!d.land?A.stk+dt:max(0,A.stk-dt*2.5);
     f.applyQuaternion(d.q);d.v.addScaledVector(f,dt/CR.m);d.v.y-=G*dt;A.om.x+=tq.x/J[0]*dt;A.om.y+=tq.y/J[1]*dt;A.om.z+=tq.z/J[2]*dt;
     d.load=sum/W;const a=A.om,w=a.length();if(w>25)a.multiplyScalar(25/w);if(w>1e-6){q.setFromAxisAngle(t.copy(a).normalize(),min(w,25)*dt);d.q.multiply(q).normalize()}d.p.addScaledVector(d.v,dt);
     f.set(0,0,-1).applyQuaternion(d.q);if(hypot(f.x,f.z)>.15)d.yaw=Math.atan2(-f.x,-f.z);
