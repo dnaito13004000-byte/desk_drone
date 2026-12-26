@@ -92,9 +92,9 @@ let warmed=false;function warm(){if(warmed)return;warmed=true;let s=new T.Scene(
 
 // ==================== 2. パック開封 ====================
 // 厚みのあるパック（2026-12-26）：表の面は平らなまま一定の厚みがあり、ふちだけ丸く落ちる。上下のギザギザは薄い
-const PKD=.3,PKR=.13;
+const PKD=.1,PKR=.07;
 function packGeo(w,h,seal,sg){let cut=(L,r0,r1,n)=>{let a=[];for(let i=0;i<=8;i++)a.push(r0*(1-Math.cos(i/8*Math.PI/2)));for(let i=1;i<n;i++)a.push(r0+(L-r0-r1)*i/n);for(let i=8;i>=0;i--)a.push(L-r1*(1-Math.cos(i/8*Math.PI/2)));return a};
- let rt=.24,X=cut(w,PKR,PKR,6),Y=[0,seal*.5,...cut(h-seal,rt,rt,8).map(y=>y+seal)],P=[],U=[],I=[],nx=X.length,q=(d,r)=>{let t=Math.min(1,Math.max(0,d/r));return Math.sqrt(1-(1-t)*(1-t))};
+ let rt=.12,X=cut(w,PKR,PKR,6),Y=[0,seal*.5,...cut(h-seal,rt,rt,8).map(y=>y+seal)],P=[],U=[],I=[],nx=X.length,q=(d,r)=>{let t=Math.min(1,Math.max(0,d/r));return Math.sqrt(1-(1-t)*(1-t))};
  for(const y of Y)for(const x of X){let z=y<=seal?0:q(Math.min(x,w-x),PKR)*q(Math.min(y-seal,h-y),rt)*PKD;P.push(x-w/2,y-h/2,(z+.002)*sg);U.push(x/w,y/h)}
  for(let j=0;j<Y.length-1;j++)for(let i=0;i<nx-1;i++){let a=j*nx+i,b=a+1,c=a+nx,d=c+1;sg>0?I.push(a,b,d,a,d,c):I.push(a,d,b,a,c,d)}
  let g=new T.BufferGeometry();g.setAttribute('position',new T.Float32BufferAttribute(P,3));g.setAttribute('uv',new T.Float32BufferAttribute(U,2));g.setIndex(I);g.computeVertexNormals();{let n=g.attributes.normal;for(let j=0;j<3;j++)for(let i=0;i<nx;i++)n.setXYZ(j*nx+i,0,0,sg)}g.setAttribute('color',new T.Float32BufferAttribute(new Float32Array(P.length).fill(1),3));return g}
