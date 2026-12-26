@@ -160,3 +160,8 @@ body .tapview .tv-btns .tv-more,body .tapview .tv-btns .tv-close{background:var(
 .revealscreen .res-actions .btn-gold-s{letter-spacing:.02em;padding-inline:8px;white-space:nowrap;font-size:17px}
 /* パック：平らな表紙。光の重ねは、立体が使えない端末でもごく薄く */
 .tpack{aspect-ratio:1080/1615}.tpack .p3d-holo{opacity:.12}.tpack .p3d-glare{opacity:.25}
+/* 設定：合言葉の入力 */
+.dev-in{display:grid;grid-template-columns:1fr auto;gap:8px;margin-top:8px}.dev-in input{min-width:0;min-height:46px;padding:0 12px;border:1px solid var(--u-line);border-radius:8px;background:var(--u-ink);color:#fff;font:600 16px/1 var(--u-go)}.dev-in button{min-height:46px;padding:0 18px;border:1px solid var(--u-gold);border-radius:8px;background:var(--u-gold2);color:#1b1a4a;font:800 15px/1 var(--u-min)}
+/* SNSアプリの中で開いた人への案内 */
+.inapp{position:fixed;left:12px;right:12px;bottom:max(84px,calc(env(safe-area-inset-bottom) + 78px));z-index:9000;max-width:440px;margin:auto;padding:16px;border:1px solid var(--u-gold);border-radius:10px;background:var(--u-ink2);color:var(--u-cream);font:500 14px/1.6 var(--u-go);box-shadow:0 12px 36px #000c}
+.inapp b{display:block;margin-bottom:4px;font:800 17px/1.4 var(--u-min);color:var(--u-gold2)}.inapp p{margin:0 0 12px}.inapp div{display:grid;grid-template-columns:1fr 1fr;gap:8px}.inapp button{min-height:46px;border:1px solid var(--u-line);border-radius:8px;background:var(--u-ink);color:var(--u-cream);font:700 15px/1.2 var(--u-min)}.inapp button.g{background:var(--u-gold2);color:#1b1a4a;border-color:var(--u-gold)}

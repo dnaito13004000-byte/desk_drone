@@ -133,7 +133,7 @@ document.addEventListener('click',e=>{try{if(!document.body.classList.contains('
  {const rd=render;render=function(){let r=rd.apply(this,arguments);try{if(st){if(cards().length!==st.n)end();else if(st.i>=0){paint();tip(st.i);if(st.lock){let a=st.armed;st.armed=null;let k=L()?(window.__lvK||1):1;drag(st.dx*k,st.dy*k)}}}}catch(e){}return r}}
 }
 // 調査用：URLに ?dbg を付けると、タッチした場所と、その下にある部品の名前を画面に出す
-if(/[?&]dbg/.test(location.search)){let box=document.createElement('div');box.style.cssText='position:fixed;left:4px;bottom:4px;z-index:9999;max-width:70vw;padding:4px 8px;background:#000c;color:#0f0;font:11px/1.3 monospace;pointer-events:none;white-space:pre-wrap';
+if(/[?&]dbg/.test(location.search)&&devOK()){let box=document.createElement('div');box.style.cssText='position:fixed;left:4px;bottom:4px;z-index:9999;max-width:70vw;padding:4px 8px;background:#000c;color:#0f0;font:11px/1.3 monospace;pointer-events:none;white-space:pre-wrap';
  addEventListener('load',()=>document.body.appendChild(box));
  for(const t of ['touchstart','pointerdown','click'])document.addEventListener(t,e=>{let x=e.touches?e.touches[0].clientX:e.clientX,y=e.touches?e.touches[0].clientY:e.clientY,el=document.elementFromPoint(x,y);
   box.textContent=t+' '+Math.round(x)+','+Math.round(y)+'\n target: '+(e.target&&e.target.className||e.target.tagName)+'\n under: '+(el?(el.tagName+'.'+el.className):'none')+'\n lv3:'+document.body.classList.contains('lv3on')+' k='+(window.__lvK||0).toFixed(2)+' busy='+(typeof busy!=='undefined'?busy:'?')+'\n'+box.textContent.split('\n').slice(0,8).join('\n')},true)}

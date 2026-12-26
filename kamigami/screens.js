@@ -66,7 +66,10 @@ window.playMenu=function(){document.querySelectorAll('.pmenu').forEach(x=>x.remo
 const ls=(k,v)=>{try{if(v===undefined)return localStorage.getItem(k);localStorage.setItem(k,v)}catch(e){return null}};
 // 音楽と効果音を別々に調節する。s.volume＝効果音とボイス、s.bgm＝音楽（まだ決めていなければ同じ値）
 {const lv=bgmLevel;bgmLevel=function(){let s=soundCfg();return s.muted?0:Math.max(0,Math.min(1,s.bgm==null?s.volume:s.bgm))}}
-let sheet=null,tap=0;
+let sheet=null,tap=0,devMsg='';
+const DEV_H='a557b5199e72bf0683252a507068799a0a38437d776549ffb2b2f7b01137b6a1';
+async function devTry(t){try{let e=new TextEncoder(),k=await crypto.subtle.importKey('raw',e.encode(t.trim().toLowerCase()),'PBKDF2',false,['deriveBits']),b=await crypto.subtle.deriveBits({name:'PBKDF2',hash:'SHA-256',salt:e.encode('kamigami-dev-v1'),iterations:300000},k,256);
+ if([...new Uint8Array(b)].map(x=>x.toString(16).padStart(2,'0')).join('')===DEV_H){ls('kamigami-dev','1');devMsg=''}else devMsg='合言葉がちがいます'}catch(e){devMsg='この画面では確かめられませんでした'}re()}
 const row=(ttl,sub,ctl)=>'<div class="ux-row"><p><b>'+ttl+'</b>'+(sub?'<small>'+sub+'</small>':'')+'</p>'+ctl+'</div>';
 const sw=(k,on,lb)=>'<button class="ux-sw'+(on?' on':'')+'" role="switch" aria-checked="'+on+'" aria-label="'+lb+'" data-k="'+k+'"><i></i></button>';
 const seg=(k,cur,L)=>'<div class="ux-seg" role="radiogroup">'+L.map(([v,t])=>'<button role="radio" aria-checked="'+(v===cur)+'" data-k="'+k+'" data-v="'+v+'">'+t+'</button>').join('')+'</div>';
@@ -77,9 +80,10 @@ function body(){let s=soundCfg(),lite=isLite(),v=Math.round(s.volume*100),b=Math
  h+='<section><h3>演出</h3>'+row('軽量化モード','発熱と電池の減りを抑えます。音・動画・立体の演出を止めます',sw('lite',lite,'軽量化モード'))
   +(lite?'':row('立体の演出','会場と攻撃を立体で見せます',sw('d3',d3,'立体の演出'))+(d3?'<div class="ux-row col"><p><b>演出の量</b></p>'+seg('amt',V3.full()?'full':'calm',[['calm','ひかえめ'],['full','たっぷり']])+'</div><div class="ux-row col"><p><b>攻撃のカメラ</b></p>'+seg('cam',V3.acam(),[['off','なし'],['ko','とどめだけ'],['all','いつも']])+'</div>':''))+'</section>';
  h+='<section><h3>そのほか</h3>'+(duel?'':nav('how','遊び方・用語集'))+nav('credit','音源について')+'</section>';
- if(isAdmin()||tap>=5)h+='<section><h3>開発用</h3>'+row('管理者モード','全カード所持・全話開放の確認用。記録はプレイヤー用と別です。切り替えると読み込み直します',sw('admin',isAdmin(),'管理者モード'))
-  +(isAdmin()?row('パラくんモード','',sw('para',isPara(),'パラくんモード'))+row('ハシモモード','',sw('hashimo',isHashimo(),'ハシモモード')):'')+'</section>';
- return h+'<button class="ux-ver" data-k="ver">神々の一手　2026.12.25</button>'}
+ if(tap>=5&&!devOK())h+='<section><h3>確認用</h3><div class="ux-row col"><p><b>合言葉</b><small>'+(devMsg||'開発の確認に使います')+'</small></p><div class="dev-in"><input type="password" class="dev-key" autocomplete="off" autocapitalize="off" aria-label="合言葉"><button data-k="devgo">開く</button></div></div></section>';
+ if(isAdmin()||(tap>=5&&devOK()))h+='<section><h3>開発用</h3>'+row('管理者モード','全カード所持・全話開放の確認用。記録はプレイヤー用と別です。切り替えると読み込み直します',sw('admin',isAdmin(),'管理者モード'))
+  +(isAdmin()&&!PUBLIC_SITE?row('パラくんモード','',sw('para',isPara(),'パラくんモード'))+row('ハシモモード','',sw('hashimo',isHashimo(),'ハシモモード')):'')+'</section>';
+ return h+'<button class="ux-ver" data-k="ver">神々の一手　2026.12.26</button>'}
 const re=()=>{if(!sheet)return;let q=sheet.querySelector('.ux-body'),y=q.scrollTop;q.innerHTML=body();q.scrollTop=y};
 const draw=()=>{if(document.querySelector('.arena.duel')&&!ending)render()};
 function act(k,v){let s=soundCfg();
@@ -91,6 +95,7 @@ function act(k,v){let s=soundCfg();
  else if(k==='how'){close();howto();return}
  else if(k==='credit'){let c=sheet.querySelector('.ux-credit');if(c){c.remove();return}sheet.querySelector('[data-k=credit]').insertAdjacentHTML('afterend','<p class="ux-note ux-credit">効果音：Kenney、lentikula、CoMiGo、Wyzowl（いずれもCC0）</p>');return}
  else if(k==='ver'){tap++;if(tap!==5)return}
+ else if(k==='devgo'){let i=sheet.querySelector('.dev-key');if(i&&i.value)devTry(i.value);return}
  else if(k==='admin'){setAdmin(!isAdmin());return}
  else if(k==='para'){let n=!isPara();setPara(n);if(n)setHashimo(false)}else if(k==='hashimo'){let n=!isHashimo();setHashimo(n);if(n)setPara(false)}
  re()}
@@ -101,10 +106,20 @@ settingsOpen=function(){close();let duel=!!document.querySelector('.arena.duel')
  sheet.innerHTML='<header><button class="ux-back"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M15 5l-7 7 7 7" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"/></svg>'+(duel?'対戦へ':'ホーム')+'</button><b>設定</b><span></span></header><div class="ux-body">'+body()+'</div>';
  sheet.querySelector('.ux-back').onclick=close;for(const t of ['pointerdown','pointerup','touchstart','touchend'])sheet.addEventListener(t,e=>e.stopPropagation(),{passive:true});
  sheet.addEventListener('click',e=>{e.stopPropagation();let b=e.target.closest('button[data-k]');if(b)act(b.dataset.k,b.dataset.v)});
- sheet.addEventListener('input',e=>{let i=e.target,k=i.dataset.k,s=soundCfg(),x=i.value/100;i.style.setProperty('--v',i.value+'%');i.nextElementSibling.textContent=i.value;if(s.bgm==null)s.bgm=s.volume;if(k==='bgm')s.bgm=x;else s.volume=x;bgmApply()});
+ sheet.addEventListener('input',e=>{let i=e.target,k=i.dataset.k,s=soundCfg(),x=i.value/100;if(!k)return;i.style.setProperty('--v',i.value+'%');i.nextElementSibling.textContent=i.value;if(s.bgm==null)s.bgm=s.volume;if(k==='bgm')s.bgm=x;else s.volume=x;bgmApply()});
  sheet.addEventListener('change',e=>{if(!e.target.dataset.k)return;persist();if(e.target.dataset.k==='se')sfx('hit')});
  document.addEventListener('keydown',esc);document.body.appendChild(sheet)};
 // 対戦中のメニューの「音量」も、同じ設定画面を開く
 soundPanel=function(){soundOpen=false;setTimeout(()=>{if(!sheet)settingsOpen()},0);return ''};
 {const h=home;home=function(){close();return h.apply(this,arguments)}}
 })();
+
+// ==== 2026-12-26 SNSアプリの中のブラウザで開いた人への案内（記録がSafariやChromeと別になるため）====
+(function(){
+if(!/Instagram|FBAN|FBAV|FB_IAB|Line\/|Twitter|TikTok|musical_ly|Bytedance|Barcelona|Threads/i.test(navigator.userAgent))return;
+let done=false;const h=home;home=function(){let r=h.apply(this,arguments);
+ if(!done){done=true;let ios=/iPhone|iPad/.test(navigator.userAgent),br=ios?'Safari':'Chrome',d=document.createElement('div');d.className='inapp';d.setAttribute('role','dialog');d.setAttribute('aria-label',br+'で開く案内');
+  d.innerHTML='<b>'+br+'で開くのがおすすめです</b><p>このまま遊べますが、集めたカードの記録はこのアプリの中だけに残ります。リンクをコピーして、'+br+'に貼り付けてください。</p><div><button>このまま遊ぶ</button><button class="g">リンクをコピー</button></div>';
+  let [a,b]=d.querySelectorAll('button');a.onclick=()=>d.remove();b.onclick=async()=>{let u=location.origin+location.pathname,ok=false;try{await navigator.clipboard.writeText(u);ok=true}catch(e){let t=document.createElement('textarea');t.value=u;document.body.appendChild(t);t.select();try{ok=document.execCommand('copy')}catch(x){}t.remove()}b.textContent=ok?'コピーしました':'右上のメニューから開く'};
+  let put=n=>{if(document.querySelector('.opEm')&&n<60)return setTimeout(()=>put(n+1),200);document.body.appendChild(d)};put(0)} // 起動の画面が消えてから出す
+ return r}})();
