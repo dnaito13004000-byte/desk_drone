@@ -11,7 +11,7 @@ function toast(html,ms,slim){
  d.style.cssText='position:fixed;left:50%;top:16%;transform:translateX(-50%);z-index:9999;'
   +'background:linear-gradient(160deg,rgba(40,30,8,.94),rgba(16,12,4,.94));color:#ffe9a8;'
   +'border:1px solid #e8c060;border-radius:14px;padding:14px 22px;text-align:center;'
-  +'font-weight:700;box-shadow:0 8px 32px rgba(0,0,0,.55);pointer-events:none;max-width:86vw';
+  +'font-weight:700;box-shadow:0 8px 32px rgba(0,0,0,.55);pointer-events:none;width:max-content;max-width:86vw;box-sizing:border-box';
  // 細い帯：盤面のカードに重ならないよう、いちばん上に短く出す
  if(slim)d.style.cssText+=';top:max(5px,env(safe-area-inset-top));padding:7px 18px;font-size:14px;line-height:1.4;border-radius:999px;white-space:nowrap';
  document.body.appendChild(d);

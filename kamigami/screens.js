@@ -22,11 +22,12 @@ window.shardBuy=function(k){let tk=k==='ticket',real=tk?k:(SET_ALL.cards.find(x=
  document.body.appendChild(o);fitCards(o)};
 
 // ---- デッキ選択：まず紋章（色）、そのあと主神。t＝選んだ色（なければ紋章の画面）----
+const HOWTO={2:'味方を守り、攻めてきた敵に落雷',20:'毎ターン、好きな敵に落雷',0:'進化すると、1ターンに2回攻撃',24:'幻影を出して、数で攻める',10:'しもべを生贄に、相手を削る',22:'魂をためて、敵を破壊する',5:'神力を増やして、大きな神を育てる',23:'カードを引き、手札の多さで戦う',3:'敵を足止めして、手札に戻す',21:'呪文を重ねて、敵全体を攻撃'}; // 主神のひとこと
 window.deckSelect=function(t){tag.textContent='';let F=window.__towerFloor,rk=window.__rivalNext,ri=rk&&rivalInfo(rk),adm=isAdmin(),owns=id=>adm||save.cards.some(x=>x[0]===id),my=typeof deckValid==='function'&&deckValid(save.deck);
  let head=F!=null?'試練の塔 '+(F+1)+'階':ri?'ライバル対戦':'対戦する',L=t?emGods(t).sort((a,b)=>owns(b)-owns(a)):[],back=t?'deckSelect()':'window.__towerFloor=null;'+(ri?'rivalMenu()':F!=null?'towerMenu()':'home()');
  app.innerHTML='<div class="scene pl"><div class="sc-bg dim"></div><header class="sc-head"><button class="btn-back" onclick="'+back+'">‹ '+(t?'紋章':ri||F!=null?'もどる':'ホーム')+'</button><b>'+head+'</b><span></span></header>'
  +(t?emBar('deckSelect',t)+'<p class="em-ttl">'+t+'の主神<small>'+emOf(t).d+'</small></p><div class="dsl-grid big">'
- +L.map(id=>{let o=owns(id);return '<button class="dsl-god'+(o?'':' lock')+'" '+(o?'onclick="start('+id+')"':'aria-disabled="true"')+'>'+gcard(id,2,null,'',true)+'<span><b>'+GOD_CARDS[id].name+'</b>'+(o?'':'<small>パックで出会える</small>')+'</span></button>'}).join('')+'</div>':''
+ +L.map(id=>{let o=owns(id);return '<button class="dsl-god'+(o?'':' lock')+'" '+(o?'onclick="start('+id+')"':'aria-disabled="true"')+'>'+gcard(id,2,null,'',true)+'<span><b>'+GOD_CARDS[id].name+'</b>'+'<small>'+(o?(HOWTO[id]||'').replace('、','、<br>'):'パックで出会える')+'</small>'+'</span></button>'}).join('')+'</div>':''
  +(ri?'<div class="dsl-foe" style="--rc:'+ri.c+'"><img src="'+ri.art+'" alt=""><p><small>対戦相手'+(ri.lvName?'（'+ri.lvName+'）':'')+'</small><b>'+ri.name+'</b><span>'+GOD_CARDS[ri.id].type+'・'+GOD_CARDS[ri.id].name+'</span></p></div>':'')
  +'<h3 class="pl-h">紋章を選ぶ</h3>'+emRing('deckSelect',owns)
  +'<h3 class="pl-h">自分で組んだデッキ</h3>'
@@ -39,7 +40,7 @@ window.deckSelect=function(t){tag.textContent='';let F=window.__towerFloor,rk=wi
 {const tm=towerMenu;towerMenu=window.towerMenu=function(){let r=tm.apply(this,arguments);try{let s=app.querySelector('.scene'),b=[...s.querySelectorAll('button:not(.btn-back)')],list=b[0].parentElement,cl=save.tower||0;s.classList.add('pl','tw');list.className='tw-list';list.removeAttribute('style');
  let lead=s.querySelector('p');lead.className='pl-lead';lead.removeAttribute('style');
  b.forEach((x,i)=>{x.removeAttribute('style');x.className='tw-f '+(i<cl?'done':i===cl?'now':'lock');if(x.disabled){x.disabled=false;x.setAttribute('aria-disabled','true')}let t=x.querySelector('b');t.innerHTML='<i>'+(i+1)+'</i>'+t.textContent.replace(/^\d+階　/,'')});
- b.reverse().forEach(x=>list.appendChild(x));let now=s.querySelector('.tw-f.now');now?.scrollIntoView({block:'center'})}catch(e){console.error(e)}return r}}
+ b.reverse().forEach(x=>list.appendChild(x));lead.innerHTML='初回クリアでパックチケット。<br>2回目からは神の欠片 +2。';list.appendChild(lead);let now=s.querySelector('.tw-f.now');now?.scrollIntoView({block:'center'})}catch(e){console.error(e)}return r}}
 
 window.towerPick=function(i){window.__rivalNext=null;window.__towerFloor=i;deckSelect()};
 

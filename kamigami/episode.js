@@ -407,7 +407,7 @@ storyMenu=function(){EPV=null;window.__ep=null;window.__storyBattle=null;window.
  body.innerHTML='<div class="ep-vtrack" id="epTrack">'+EPISODES.map((x,i)=>{let done=!!e[x.key],open=epUnlocked(x),st=done?'clear':open?'open':'lock';
    return '<button class="ep-row '+st+(i===cur?' next':'')+'" data-i="'+i+'" '+(open?'onclick="epOpen(\''+x.key+'\')"':'disabled')+'>'
    +'<span class="ep-thumb"><img src="'+epV(x.thumb||x.intro[0])+'" alt="" loading="'+(Math.abs(i-cur)<3?'eager':'lazy')+'"></span>'
-   +'<span class="ep-cap"><small>'+x.no+'</small><b>'+x.title+'</b><em>'+(done?'クリア済み・もう一度読む':open?'読む ›':'🔒 前の話をクリアすると開く')+'</em></span></button>'}).join('')
+   +'<span class="ep-cap"><small>'+x.no+'</small><b>'+x.title+'</b><em>'+(done?'クリア済み・もう一度読む':open?'読む ›':IC_LOCK+(i===cur+1?'前の話をクリア':''))+'</em></span></button>'}).join('')
   +'<p class="sm-note">つづきの話は準備中です。</p></div>';
  let T=body.querySelector('#epTrack'),c=T.children[cur];
  // まとめ画像から切り出すサムネ（第10話）・タイトルが絵に入っているサムネは16:9で全体を見せ、文字は話数と状態だけ

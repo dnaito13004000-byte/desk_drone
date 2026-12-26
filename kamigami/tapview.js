@@ -119,7 +119,7 @@ setInterval(()=>{let o=document.querySelector('.tapview');if(o&&(ending||!docume
     if(L){let t=document.createElement('span');t.className='side-tag l';t.textContent='効果発動可';el.appendChild(t)}
     if(R){let t=document.createElement('span');t.className='side-tag r';t.textContent=R;el.appendChild(t)}}}catch(e){}
   if(m){if(!bar||!bar.isConnected){bar=document.createElement('div');bar.className='tgt-bar';bar.setAttribute('role','status');document.body.appendChild(bar)}
-   bar.innerHTML='<small>'+m.name+'</small><b>👆 '+m.msg+'</b><button type="button">やめる</button>';bar.querySelector('button').onclick=e=>{e.stopPropagation();skillMode=null;attacker=-1;attackMode=false;sel=-1;render()}}
+   bar.innerHTML='<small>'+m.name+'</small><b>'+m.msg+'</b><button type="button">やめる</button>';bar.querySelector('button').onclick=e=>{e.stopPropagation();skillMode=null;attacker=-1;attackMode=false;sel=-1;render()}}
   else if(bar){bar.remove();bar=null}}
  {const rd=render;render=function(){let r=rd.apply(this,arguments);try{sync()}catch(e){}return r}}
  let st=document.createElement('style');st.textContent=`

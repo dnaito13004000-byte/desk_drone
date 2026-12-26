@@ -72,6 +72,13 @@ const BOLT='<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M14 1 4 14h7l-2
 function card(x,cls=''){let id=x[0],hero=GOD_CARDS[id]&&SET_ALL.heroes.includes(id);return '<span class="cardbox '+cls+'">'+ucard(id,hero?{stage:FORM_STAGE[heroForm(x)]}:{rank:cardRarity(id)})+'</span>'}
 
 // ---- ホーム ----
+// 画面の共通部品（色とボタンは ui.css）
+const IC_LOCK='<svg class="u-lock" viewBox="0 0 24 24" aria-hidden="true"><rect x="5" y="10.5" width="14" height="10" rx="2" fill="currentColor"/><path d="M8 10.5V7.5a4 4 0 0 1 8 0v3" fill="none" stroke="currentColor" stroke-width="2.2"/></svg>';
+function navBar(cur,cls){let b=(k,fn,ic,t,x)=>'<button'+(k===cur?' class="on" aria-current="page"':'')+' onclick="'+fn+'">'+ic+'<span>'+t+'</span>'+(x||'')+'</button>';
+ return '<nav class="'+(cls||'u-nav')+'" aria-label="メニュー">'+b('home','home()',TORII,'ホーム')+b('pack','pack()',IC_PACK,'パック',save.pending.length?'<em>開封中</em>':packsLeft()?'<em>'+packLabel()+'</em>':'')+b('deck','deckEdit()',IC_CARDS,'デッキ')+b('album','album()',IC_BOOK,'図鑑')+'</nav>'}
+// 詳細の文：能力ごとに段を分ける
+function abLines(t){return String(t).split(/(?<=。)(?=(?:[^。：、]{1,9}(?:（神力\d）)?：|自分のターン開始時|自分の幻影が))/).map(x=>'<span class="ab">'+x+'</span>').join('')}
+function statLine(a,h){return '<p class="gd-stat"><span>'+ICON_SWORD+'<small>攻撃力</small>'+a+'</span><span>'+ICON_HEART+'<small>体力</small>'+h+'</span></p>'}
 function home(){if(save.starterPending){starter();return}tag.textContent='';chooseOpen=false;zoom=null;
  app.innerHTML='<div class="scene home home4">'
  // 1. ヘッダー：チケット・神の欠片・設定だけの細い1段
@@ -85,9 +92,7 @@ function home(){if(save.starterPending){starter();return}tag.textContent='';choo
  +'<div class="h4-two"><button onclick="storyMenu()">'+IC_BOOK+'<span>ストーリー</span></button></div>'
  +(warning?'<small class="warn">'+warning+'</small>':'')+'</div>'
  // 4. 下部ナビ（選択中＝金色の下線。パック開封のバッジは今までと同じ条件）
- +'<nav class="h4-nav" aria-label="メニュー"><button class="on" aria-current="page" onclick="home()">'+TORII+'<span>ホーム</span></button>'
- +'<button onclick="pack()">'+IC_PACK+'<span>パック</span>'+(save.pending.length?'<em>開封中</em>':packsLeft()?'<em>'+packLabel()+'</em>':'')+'</button>'
- +'<button onclick="deckEdit()">'+IC_CARDS+'<span>デッキ</span></button><button onclick="album()">'+IC_BOOK+'<span>図鑑</span></button></nav>'
+ +navBar('home','h4-nav')
 +'<div class="choose" id="choose" hidden><div class="ch-in"><h2>使う主神を選ぶ</h2>'+(typeof deckValid==='function'&&deckValid(save.deck)?'<button class="ch-my" onclick="window.__myDeckNext=true;start('+save.deck.hero+')"><b>マイデッキで対戦</b><small>'+GOD_CARDS[save.deck.hero].type+' '+GOD_CARDS[save.deck.hero].name+'・'+save.deck.cards.length+'枚</small></button><p class="ch-or">または、標準デッキで</p>':'')+'<div class="ch-list five">'
  +HERO_IDS.map(i=>[i,GOD_CARDS[i].type,stageOf(i,0).name+'（攻'+stageOf(i,0).atk+' / 体'+stageOf(i,0).hp+'）']).map(([i,t,h])=>'<button class="ch-god" onclick="start('+i+')">'+gcard(i,0,null,'mini')+'<span><small>'+t+'</small><em>'+({2:'雷撃で敵を撃つ',5:'芽吹きで味方を癒す',0:'火の拳で押し切る',3:'すぐ攻めに出られる',10:'冥火で敵を弱める'})[i]+'</em></span></button>').join('')
  +'</div><button class="btn-navy" onclick="chooseGod(false)">もどる</button></div></div></div>'}
@@ -116,11 +121,11 @@ function packArt(){return '<svg class="pk-art" viewBox="0 0 300 440" aria-hidden
 function pack(){tag.textContent='';zoom=null;if(save.pending.length){revealStep();return}
  let n=packsLeft();
  app.innerHTML='<div class="scene packscreen"><div class="sc-bg dim"></div><div class="sc-frame"></div>'
- +'<header class="sc-head"><button class="btn-back" onclick="home()">‹ ホーム</button><b>第1弾　雷鳴の社</b><span class="pk-count">'+TICKET+'チケット <em id="tkn">'+packLabel()+'</em></span></header>'
+ +'<header class="sc-head"><button class="btn-back" onclick="home()">‹ ホーム</button><b>パック</b><span class="pk-count" aria-label="チケット">'+TICKET+'<em id="tkn">'+packLabel()+'</em></span></header>'
  +'<div class="pk-stage"><button class="tpack'+(n?'':' empty')+'" id="wrapper" aria-label="雷鳴の社のパック。上のギザギザを横になぞるか、タップして開封" '+(n?'':'disabled')+'>'
  +'<span class="p3d-tilt"><span class="crimp top"><img src="art/pack3d-top.webp" alt="" draggable="false"><i class="cut"></i></span><span class="pk-body"><img src="art/pack3d-body.webp" alt="" draggable="false"><span class="p3d-holo"></span><span class="p3d-glare"></span></span></span></button></div>'
- +'<p class="pk-hint">'+(n?'上のギザギザを横になぞって開封（タップでも開きます）'+(UNLIMITED_PACKS?'':'　チケット1枚を使います'):'チケットがありません。チケットは対戦に勝つともらえます')+'</p>'+(n?'':'<button class="btn-gold-s" onclick="chooseGodFromPack()">対戦する</button>')
- +'<p class="pk-note">全'+SET_ALL.cards.length+'種（主神'+SET_ALL.heroes.length+'・しもべ'+SET_ALL.allies.length+'・呪文'+SET_ALL.spells.length+'）から5枚。主神1枚確定（主神枠の形態 N'+HERO_FORM_RATES.N+'%・R'+HERO_FORM_RATES.R+'%・SR'+HERO_FORM_RATES.SR+'%。同じ形態の2枚目以降は神の欠片5個に）<br>ほかの4枚の出やすさ N'+RARITY_RATES.N+'%・U'+RARITY_RATES.U+'%・R'+RARITY_RATES.R+'%'+(UNLIMITED_PACKS?'<br><span class="test-tag">実験中：パック無制限</span>':'')+'</p></div>';
+ +'<p class="pk-hint">'+(n?'上を横になぞるか、タップして開封':'チケットがありません。チケットは対戦に勝つともらえます')+'</p>'+(n?'':'<button class="btn-gold-s" onclick="chooseGodFromPack()">対戦する</button>')
+ +'<details class="pk-odds"><summary>出やすさを見る</summary><div>1パック5枚入り。主神が必ず1枚入ります。<table><tr><th>主神</th><td>N '+HERO_FORM_RATES.N+'%</td><td>R '+HERO_FORM_RATES.R+'%</td><td>SR '+HERO_FORM_RATES.SR+'%</td></tr><tr><th>ほか4枚</th><td>N '+RARITY_RATES.N+'%</td><td>U '+RARITY_RATES.U+'%</td><td>R '+RARITY_RATES.R+'%</td></tr></table><p>全'+SET_ALL.cards.length+'種（主神'+SET_ALL.heroes.length+'・しもべ'+SET_ALL.allies.length+'・呪文'+SET_ALL.spells.length+'）。同じ形態の主神は、2枚目から神の欠片5個になります。</p>'+(UNLIMITED_PACKS?'<span class="test-tag">実験中：パック無制限</span>':'')+'</div></details>'+navBar('pack')+'</div>';
  if(!n)return;
  let w=document.getElementById('wrapper'),x0=null,done=false,cut=w.querySelector('.cut');
  p3dTilt(w);
@@ -172,8 +177,8 @@ let alColor='all',alSort='no';
 function alList(list){let L=list.filter(id=>alColor==='all'||(alColor==='none'?!colorOf(id):colorOf(id)===alColor)),rk={N:0,U:1,R:2},ci=id=>{let i=COLORS.indexOf(colorOf(id));return i<0?9:i};
  if(alSort==='cost')L=[...L].sort((a,b)=>cardCost(a)-cardCost(b));else if(alSort==='rare')L=[...L].sort((a,b)=>(rk[cardRarity(b)]||0)-(rk[cardRarity(a)]||0));else if(alSort==='color')L=[...L].sort((a,b)=>ci(a)-ci(b));return L}
 function alSet(k,v){let y=document.querySelector('.al-scroll')?.scrollTop||0;if(k==='c')alColor=v;else alSort=v;album();let sc=document.querySelector('.al-scroll');if(sc)sc.scrollTop=y}
-function alControls(){return '<div class="al-ctl"><div class="al-chips" role="group" aria-label="色で絞り込み">'+[['all','すべて'],...COLORS.map(c=>[c,c]),['none','色なし']].map(([v,l])=>'<button class="'+(alColor===v?'on':'')+(COLORS.includes(v)?' c-'+(COLORS.indexOf(v)+1):'')+'" onclick="alSet(\'c\',\''+v+'\')">'+l+'</button>').join('')+'</div>'
- +'<label class="al-sort">並べ替え <select onchange="alSet(\'s\',this.value)">'+[['no','番号順'],['color','色順'],['cost','コスト順'],['rare','レア度順']].map(([v,l])=>'<option value="'+v+'"'+(alSort===v?' selected':'')+'>'+l+'</option>').join('')+'</select></label></div>'}
+function alControls(){return '<div class="al-ctl"><div class="al-tabs" role="group" aria-label="色で絞り込み">'+[['all','すべて','<i>全</i>','']].concat(EMBLEMS.map(e=>[e.t,e.t,'<img src="art/emblem_'+e.a+'.webp?v=1" alt="">',e.c])).map(([v,l,ic,c])=>'<button class="'+(alColor===v?'on':'')+'"'+(c?' style="--ec:'+c+'"':'')+' aria-pressed="'+(alColor===v)+'" onclick="alSet(\'c\',\''+v+'\')">'+ic+l+'</button>').join('')+'</div></div>'}
+function alSorter(){return '<label class="al-sort">並べ替え <select onchange="alSet(\'s\',this.value)">'+[['no','番号順'],['color','色順'],['cost','コスト順'],['rare','レア度順']].map(([v,l])=>'<option value="'+v+'"'+(alSort===v?' selected':'')+'>'+l+'</option>').join('')+'</select></label>'}
 function album(){tag.textContent='';
  let cnt=id=>save.cards.filter(c=>c[0]===id).length,gotGods=HERO_IDS.filter(id=>cnt(id)).length,gotForms=HERO_IDS.reduce((a,i)=>a+['N','R','SR'].filter(f=>ownForm(i,f)).length,0),
   mates=[...SET_ALL.allies,...SET_ALL.spells],gotMates=mates.filter(id=>cnt(id)).length,
@@ -181,19 +186,19 @@ function album(){tag.textContent='';
    ?'<button class="al-cell" onclick="zoomCard('+q+')"><span class="al-ruby">'+(readingOf(nameOfCard(id))||'&nbsp;')+'</span>'+card([id],'mini')+'<span class="al-meta"><i class="rr r-'+cardRarity(id)+'">'+cardRarity(id)+'</i>'+colorChip(id)+'<em>×'+n+'</em></span></button>'
    :'<div class="al-cell none"><div class="tcard mini unknown"><div class="tc-in"><span>'+cardNo(id)+'</span><b>？</b><small>未入手</small></div></div><span class="al-meta">'+colorChip(id)+'<em>×0</em></span></div>'};
  app.innerHTML='<div class="scene albumscreen"><div class="sc-bg dim"></div><div class="sc-frame"></div>'
- +'<header class="sc-head"><button class="btn-back" onclick="home()">‹ ホーム</button><b>神々の図鑑</b><span>'+gotForms+' / 15形態</span></header>'
- +'<div class="al-scroll"><h2 class="al-set"><small>主神</small>神々<span>'+gotForms+' / 15形態（5神×3形態）</span></h2><div class="al-gods">'
- +HERO_IDS.map(i=>{let k=['N','R','SR'].filter(f=>ownForm(i,f)).length;return '<p class="al-godrow">'+GOD_CARDS[i].type+'　'+GOD_CARDS[i].name+(k?'<em class="own">'+k+' / 3形態</em>':'<em class="no">未入手</em>')+'</p>'
-  +['N','R','SR'].map((f,st)=>{let own=ownForm(i,f);return '<button class="'+(own?'':'locked')+'" onclick="godDetail('+i+','+st+')">'+gcard(i,st,null,'mini')+'<span><small class="al-ruby">'+readingOf(stageOf(i,st).name)+'</small>'+f+'　'+stageOf(i,st).name+'<b class="'+(own?'fown':'fno')+'">'+(own?'所持':'未所持')+'</b></span></button>'}).join('')}).join('')+'</div>'
- +alControls()+'<h2 class="al-set"><small>雷鳴の社</small>しもべ<span>'+SET_ALL.allies.filter(id=>cnt(id)).length+' / '+SET_ALL.allies.length+'種</span></h2><div class="al-grid">'+(alList(SET_ALL.allies).map(cell).join('')||'<p class="al-empty">この色のしもべはいません</p>')+'</div>'
- +'<h2 class="al-set"><small>雷鳴の社</small>呪文<span>'+SET_ALL.spells.filter(id=>cnt(id)).length+' / '+SET_ALL.spells.length+'種</span></h2><div class="al-grid">'+(alList(SET_ALL.spells).map(cell).join('')||'<p class="al-empty">この色の呪文はありません</p>')+'</div>'
- +'<p class="al-foot">'+(UNLIMITED_PACKS?'<span class="test-tag">実証実験版</span>　'+save.cards.length+'枚所持　<button class="btn-back" id="rsbtn" onclick="resetCollection()">図鑑をリセット</button><br>':'')+'レアリティはカードごとに決まっています。主神は形態違いをまとめて1種と数えます。</p></div>'
+ +'<header class="sc-head"><button class="btn-back" onclick="home()">‹ ホーム</button><b>図鑑</b><span></span></header>'
+ +'<div class="al-scroll">'+alControls()+'<h2 class="al-set">主神<span>'+HERO_IDS.filter(i=>alColor==='all'||GOD_CARDS[i].type===alColor).reduce((a,i)=>a+['N','R','SR'].filter(f=>ownForm(i,f)).length,0)+' / '+HERO_IDS.filter(i=>alColor==='all'||GOD_CARDS[i].type===alColor).length*3+' 形態</span></h2><div class="al-gods">'
+ +EMBLEMS.filter(e=>alColor==='all'||alColor===e.t).flatMap(e=>emGods(e.t).map(i=>[i,e])).map(([i,e])=>{let k=['N','R','SR'].filter(f=>ownForm(i,f)).length;return '<p class="al-godrow" data-g="'+i+'" style="--ec:'+e.c+'"><span class="tp">'+e.t+'</span>'+GOD_CARDS[i].name+'<em>'+k+' / 3</em></p>'
+  +['N','R','SR'].map((f,st)=>{let own=ownForm(i,f);return '<button class="'+(own?'':'locked')+'" aria-label="'+stageOf(i,st).name+(own?'':'　未入手')+'" onclick="godDetail('+i+','+st+')">'+gcard(i,st,null,'mini')+'<span>'+(own?f:f+'　未入手')+'</span></button>'}).join('')}).join('')+'</div>'
+ +'<h2 class="al-set"><small>雷鳴の社</small>しもべ<span>'+alList(SET_ALL.allies).filter(id=>cnt(id)).length+' / '+alList(SET_ALL.allies).length+' 種</span></h2>'+alSorter()+'<div class="al-grid" style="margin-top:12px">'+(alList(SET_ALL.allies).map(cell).join('')||'<p class="al-empty">この色のしもべはいません</p>')+'</div>'
+ +'<h2 class="al-set"><small>雷鳴の社</small>呪文<span>'+alList(SET_ALL.spells).filter(id=>cnt(id)).length+' / '+alList(SET_ALL.spells).length+' 種</span></h2><div class="al-grid">'+(alList(SET_ALL.spells).map(cell).join('')||'<p class="al-empty">この色の呪文はありません</p>')+'</div>'
+ +'<p class="al-foot">'+(UNLIMITED_PACKS?'<span class="test-tag">実証実験版</span>　'+save.cards.length+'枚所持　<button class="btn-back" id="rsbtn" onclick="resetCollection()">図鑑をリセット</button><br>':'')+'カードをタップすると大きく見られます。</p></div>'+navBar('album')
  +(zoom?zoomHtml():'')+'</div>'}
 function zoomCard(id){zoom={id};let sc=document.querySelector('.albumscreen');if(sc){sc.querySelectorAll('.al-zoom').forEach(x=>x.remove());sc.insertAdjacentHTML('beforeend',zoomHtml());return}album()}
 // 図鑑の拡大を閉じる：図鑑全体を描き直さず、拡大だけ外す（見た目は同じ）
 function closeZoom(){zoom=null;let z=document.querySelectorAll('.albumscreen .al-zoom');if(z.length){z.forEach(x=>x.remove());return}album()}
 function zoomHtml(){let {id}=zoom,r=cardRarity(id);
- return '<div class="al-zoom" onclick="if(event.target===this){closeZoom()}">'+card([id],'big')+'<p class="zt"><b>'+cardName(id)+'</b>　<i class="rr r-'+r+'">'+RANK_NAME(r)+'</i>　'+colorChip(id)+(GOD_CARDS[id]?'':'<small class="zcost">コスト'+cardCost(id)+'</small>')+'<br><em>'+cardShort(id)+'</em><br>'+cardText(id)+'</p>'+termList(cardText(id)+(isGod(id)&&!GOD_CARDS[id]?'しもべ':''))
+ return '<div class="al-zoom" onclick="if(event.target===this){closeZoom()}">'+card([id],'big')+'<p class="zt"><b>'+cardName(id)+'</b>　<i class="rr r-'+r+'">'+RANK_NAME(r)+'</i>　'+colorChip(id)+(GOD_CARDS[id]?'':'<small class="zcost">コスト'+cardCost(id)+'</small>')+'<br>'+cardText(id)+'</p>'+termList(cardText(id)+(isGod(id)&&!GOD_CARDS[id]?'しもべ':''))
  +'<button class="btn-navy" onclick="closeZoom()">閉じる</button></div>'}
 // メインビジュアルの収まり（2026-11-28 正方形の絵）：5人とロゴが入る範囲（絵の x245〜1005・y230〜1090）を、表示エリアいっぱいに拡大する。
 // 横は5人の幅に合わせ、縦が足りない端末では5人とロゴが入るところまでにとどめる。ロゴの下端は「通算勝利」のすぐ上。絵はエリアを全面で覆う
@@ -210,18 +215,21 @@ app.innerHTML='<div class="boot"><b>神々の一手</b><small>読み込み中…
 
 // ---- 遊び方・用語集（ホームの「遊び方」ボタンから） ----
 function howto(){tag.textContent='';
- const sec=(h,body)=>'<section class="ht-sec"><h3>'+h+'</h3>'+body+'</section>';
+ const sec=(h,body,open)=>'<details class="ht-sec"'+(open?' open':'')+'><summary>'+h+'</summary><div>'+body+'</div></details>',
+  win=(ic,t)=>'<li><i>'+ic+'</i><span>'+t+'</span></li>',IC_SHR='<svg viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M12 3 3 8v2h18V8zM5 11h2.4v6H5zm5.8 0h2.4v6h-2.4zm5.8 0H19v6h-2.4zM3 18.5h18V21H3z"/></svg>';
  app.innerHTML='<div class="scene howto"><div class="sc-bg dim"></div><div class="sc-frame"></div>'
- +'<header class="sc-head"><button class="sc-back" onclick="home()" aria-label="ホームへ">‹</button><b>遊び方</b><span></span></header><div class="ht-body">'
- +'<button class="btn-gold-s ht-tut" onclick="tutorialStart()">チュートリアルをはじめる</button>'+sec('勝ち方','<p>攻撃できるのは、相手のしもべと、中央にある神殿だけです。</p><p>神殿をすべて割り、さらに相手のしもべを全滅させると、相手の主神を攻撃できます。主神の体力を0にしたら勝ちです（<b>最終決戦</b>）。</p><p>すり抜けを持つカードは、神殿を無視して主神を攻撃できます（相手のしもべが残っていると攻撃できません）。</p><p><b>分岐進化（アスラルート）</b>：カグラはN→Rへ進化するとき、神ルート（炎拳解放カグラ）かアスラルート（炎鎖解放アスラ）を選べます。選んだルートは試合中変わらず、覚醒も同じルートで進みます（日月修羅神アスラ）。炎鎖解放アスラ（R）は、進化したターンに相手のしもべすべてに3ダメージ、そのターンは攻撃したときの反撃ダメージを受けません。日月修羅神アスラ（SR）の技（神力2・1ターンに1回）は、①修羅滅天（このターン、アスラ自身の攻撃で相手のしもべを倒すたびにもう1回攻撃できる）か、②金剛不壊（次の相手のターン、受けるダメージを1度だけ0）のどちらかを選んで使います。</p><p><b>破殿解放</b>：神殿が割れたとき、そのカードをコストなしで使えます（破殿解放）。使わなければ手札に加わります。主神の身代わりで割れたときも同じ。</p><p><b>主神は倒れない。倒れる代わりに神殿が1枚割れる</b>（主神は最大体力まで回復する。神殿が0枚のときに倒れると負け）。</p>')
+ +'<header class="sc-head"><button class="btn-back" onclick="home()">‹ ホーム</button><b>遊び方</b><span></span></header><div class="ht-body">'
+ +'<button class="btn-gold-s ht-tut" onclick="tutorialStart()">チュートリアルをはじめる</button>'+sec('勝ち方','<ol class="ht-win">'+win(IC_SHR,'<b>相手の神殿を3つ割る。</b>相手のしもべが場にいる間は、先にしもべを倒します。')+win(ICON_SWORD,'<b>相手のしもべを全滅させる。</b>神殿がなくなると、主神を守るのはしもべだけです。')+win(ICON_HEART,'<b>相手の主神の体力を0にする。</b>ここまで来たら勝ちです（最終決戦）。')+'</ol>',true)
+ +sec('神殿と主神','<p>すり抜けを持つカードは、神殿を無視して主神を攻撃できます（相手のしもべが残っていると攻撃できません）。</p><p><b>破殿解放</b>：神殿が割れたとき、そのカードをコストなしで使えます（破殿解放）。使わなければ手札に加わります。主神の身代わりで割れたときも同じ。</p><p><b>主神は倒れない。倒れる代わりに神殿が1枚割れる</b>（主神は最大体力まで回復する。神殿が0枚のときに倒れると負け）。</p>')
  +sec('神力','<p>カードを使うためのポイント。どのカードもコストぶんの神力を払って使う。</p><ul><li>手札を毎ターン1枚まで「神力に置く」と、神力の最大値が1増える。</li><li>自分のターンの始めに、最大値まで回復する。</li><li>最大値（<b>供給量</b>）は「神力に置く」と主神コダマの技で増える。しもべや呪文の「神力を回復」は、使った神力を最大値まで戻す（最大値は増えない）。</li></ul>')
  +sec('効果の名前','<p>カードの金色の言葉は、効果の名前です。これだけ覚えれば、ほとんどのカードが読めます。</p>'+kwList(KEYWORDS.map(k=>k[0]).join('')))
  +sec('ターンの流れ','<ol><li>ターン開始：神力が回復し、山札から1枚引く。</li><li>手札を1枚まで神力に置ける。</li><li>しもべを召喚したり、呪文を使ったりする。</li><li>自分の神で攻撃する（1体につき1回）。場に出たターンは攻撃できません（速攻を持つカードは例外です）。主神もおたがい1ターン目は攻撃できない。相手のしもべか、中央の相手の神殿をねらう（神殿がなくなったら相手の主神）。神どうしは、おたがいに攻撃力ぶんのダメージを与える。</li><li>「ターン終了」を押すと相手の番。</li></ol>')
  +sec('進化と覚醒','<ul><li><b>進化</b>：主神が通常攻撃を当てるたびに進化ゲージが1増える。自分の神殿が割れたときも、進化ゲージが1増えます。'+ASCEND.evolve.gauge+'たまると、神力'+ASCEND.evolve.cost+'を払って進化できる。</li><li><b>覚醒</b>：進化した主神は、自分の神殿が1枚でも割られたあと（身代わりで割れた場合も含む）、神力'+ASCEND.awaken.cost+'を払って覚醒できる。</li><li>形が変わると攻撃力・体力が上がり、スキルも強くなる。</li><li><b>主神の技</b>（神力を払って使うもの）は、どの主神も<b>1ターンに1回まで</b>。ターン開始時に自動で起きる効果は技ではない。</li><li>先攻の1ターン目だけは、大地の神力を増やす・回復する効果（主神コダマの技を含む）は使えない。</li></ul>')
+ +sec('カグラの分岐進化','<p>カグラは進化するとき、<b>神ルート</b>（炎拳解放カグラ）か<b>アスラルート</b>（炎鎖解放アスラ）を選べます。選んだルートは試合中変わりません。</p><ul><li><b>炎鎖解放アスラ（R）</b>：進化したターンに、相手のしもべすべてに3ダメージ。そのターンは反撃のダメージを受けません。</li><li><b>日月修羅神アスラ（SR）</b>の技（神力2・1ターンに1回）は、次のどちらかを選びます。<br>修羅滅天：このターン、相手のしもべを倒すたびにもう1回攻撃できる。<br>金剛不壊：次の相手のターン、受けるダメージを1度だけ0にする。</li></ul>')
  +sec('断末魔','<p><b>断末魔</b>＝そのしもべが<b>墓地に送られたとき</b>に発動する効果。</p><ul><li>戦闘や効果で破壊されたとき、生贄にされたとき、自分の効果で墓地に送ったときに発動する。</li><li>手札に戻ったとき（手札に戻す効果・守護）と、ゲームから取り除かれたときは発動しない。</li></ul>')
- +sec('シールド（軽減）','<p>「<b>次に受けるダメージ−N</b>」を付ける効果（盾の印と数字で表示）。主神としもべに付く（神殿には付かない）。</p><ul><li>次にダメージを受けたとき（攻撃・効果・呪文どれでも）、その分だけ減って<b>消える</b>。受けるまでは、ターンが終わっても残る。</li><li>1体に付けられるシールドは1つだけ。別のシールドが付いたら、大きい方に置き換わる（小さい方では上書きしない）。</li><li>天象のカード（主神ライガ・雲紡ぎのアヤ・霹靂を喰う天狗・嵐呼の雷獣・雨脚の矢・稲光）が付ける。ライガの雷壁・天守は、自分のターン開始時に神力2を払って付け直す（神力が2未満なら付けない）。</li><li>シールドを持つ味方は、陽神アカツキ・霙神・雨乞い・嵐呼の雷獣のご褒美の条件になる。雲払いで相手のシールドを、雲間の返照で自分のシールドを取り除ける。</li><li>招雷の「次に受けるダメージを0」も同じく、受けたら消える。</li></ul>')
+ +sec('シールド（軽減）','<p>「<b>次に受けるダメージ−N</b>」を付ける効果（盾の印と数字で表示）。主神としもべに付く（神殿には付かない）。</p><ul><li>次にダメージを受けたとき（攻撃・効果・呪文どれでも）、その分だけ減って<b>消える</b>。受けるまでは、ターンが終わっても残る。</li><li>1体に付けられるシールドは1つだけ。別のシールドが付いたら、大きい方に置き換わる（小さい方では上書きしない）。</li><li>天象のカード（主神ライガ・雲紡ぎのアヤ・霹靂を喰う天狗・嵐呼の雷獣・雨脚の矢・稲光）が付ける。ライガの雷壁は、自分のターン開始時に神力2を払って付ける（神力が2未満なら付けない）。覚醒後の天守は、神力を払わずに付く。</li><li>シールドを持つ味方は、陽神アカツキ・霙神・雨乞い・雲払い・嵐呼の雷獣を強くする。雲間の返照は、自分のシールドを取り除いて2枚引く。</li><li>招雷の「次に受けるダメージを0」も同じく、受けたら消える。</li></ul>')
  +sec('用語集','<dl class="terms">'+TERMS.map(([w,d])=>'<dt>'+w+'</dt><dd>'+d+'</dd>').join('')+'</dl>')
- +'<button class="btn-navy" onclick="home()">ホームへもどる</button></div></div>'}
+ +'</div></div>'}
 
 // ---- スタート特典：新規セーブのときだけ、好きな主神のSR形態を1種プレゼント ----
 function starter(){tag.textContent='';
@@ -268,11 +276,11 @@ album=withLazy(album);
 
 // ==== 2026-11-29 図鑑：カグラの分岐進化「アスラルート」を表示（所持の判定はカグラのR・SRと同じ。セーブ形式は変えない）====
 {const al0=album;album=function(){let r=al0.apply(this,arguments);try{let g=document.querySelector('.al-gods');if(!g)return r;
- let rows=[...g.querySelectorAll('.al-godrow')],kg=rows.find(x=>x.textContent.includes('カグラ'));if(!kg)return r;
+ let rows=[...g.querySelectorAll('.al-godrow')],kg=rows.find(x=>x.dataset.g==='0');if(!kg)return r;
  let after=kg;for(let i=0;i<3;i++)after=after.nextElementSibling||after;
  let own=f=>save.cards.some(x=>x[0]===0&&(x[1]==='R'||x[1]==='SR'?x[1]:'N')===f);
- let html='<p class="al-godrow">　└ 分岐進化　アスラルート<em class="'+(own('R')||own('SR')?'own':'no')+'">カグラのR・SRで解放</em></p>'
-  +[['R',3],['SR',4]].map(([f,st])=>{let o=own(f);return '<button class="'+(o?'':'locked')+'" onclick="godDetail(0,'+st+')">'+gcard(0,st,null,'mini')+'<span><small class="al-ruby">'+readingOf(stageOf(0,st).name)+'</small>'+f+'　'+stageOf(0,st).name+'<b class="'+(o?'fown':'fno')+'">'+(o?'所持':'未所持')+'</b></span></button>'}).join('');
+ let html='<p class="al-godrow" style="--ec:#ff8a4a"><span class="tp">分岐進化</span>アスラ<em>カグラのR・SRで解放</em></p>'
+  +[['R',3],['SR',4]].map(([f,st])=>{let o=own(f);return '<button class="'+(o?'':'locked')+'" onclick="godDetail(0,'+st+')">'+gcard(0,st,null,'mini')+'<span>'+(o?f:f+'　未入手')+'</span></button>'}).join('');
  after.insertAdjacentHTML('afterend',html)}catch(e){console.error(e)}return r}}
 // 詳細画面：アスラRの「次の形態」はアスラSR
 {const gd=godDetail;godDetail=function(id,st,live){let r=gd.apply(this,arguments);try{if(id===0&&st>=3){let n=document.querySelector('.gd-next');let t='<p class="gd-next">'+(st===3?'次の形態：'+stageOf(0,4).name+'（攻'+stageOf(0,4).atk+' / 体'+stageOf(0,4).hp+'）':'分岐進化：アスラルート（カグラから）')+'</p>';

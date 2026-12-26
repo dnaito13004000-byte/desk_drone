@@ -107,9 +107,9 @@ if(document.fonts){document.fonts.ready.then(queueFit);document.fonts.addEventLi
 
 // 詳細：大きいカード＋効果文と進化条件を大きな文字で
 function godDetail(id,st,live){closeGodDetail();let s=stageOf(id,st),d=document.createElement('div');d.className='gdetail';d.setAttribute('role','dialog');d.setAttribute('aria-label',s.name+'の詳細');
- d.innerHTML='<div class="gd-in">'+gcard(id,st,live,'big')+'<div class="gd-text"><p class="gd-rank">'+GOD_CARDS[id].type+' ／ '+s.rank+'</p>'+rubyP(s.name)+'<h3>'+s.name+'</h3>'
- +'<p class="gd-stat">⚔\uFE0E 攻撃力 '+(live?live.atk:s.atk)+'　♥ 体力 '+(live?Math.max(0,live.hp)+' / '+live.max:s.hp)+'</p>'
- +'<p class="gd-eff">'+stageText(id,st)+'</p><p class="gd-evo">'+ruleText(st)+'</p>'+termList(stageText(id,st)+(st<2?(st===0?'進化ゲージ 進化 ':'覚醒 神殿'):''))
+ d.innerHTML='<div class="gd-in">'+gcard(id,st,live,'big')+'<div class="gd-text"><p class="gd-rank">'+GOD_CARDS[id].type+'の主神　'+s.rank+'</p>'+rubyP(s.name)+'<h3>'+s.name+'</h3>'
+ +statLine(live?live.atk:s.atk,live?Math.max(0,live.hp)+' / '+live.max:s.hp)
+ +'<p class="gd-eff">'+abLines(stageText(id,st))+'</p><p class="gd-evo">'+ruleText(st)+'</p>'+termList(stageText(id,st)+(st<2?(st===0?'進化ゲージ 進化 ':'覚醒 神殿'):''))
  +(st<2?'<p class="gd-next">次の形態：'+stageOf(id,st+1).name+'（攻'+stageOf(id,st+1).atk+' / 体'+stageOf(id,st+1).hp+'）</p>':'')
  +'<button class="gd-close" onclick="closeGodDetail()">閉じる</button></div></div>';
  d.onclick=e=>{if(e.target===d)closeGodDetail()};document.body.appendChild(d)}
@@ -219,8 +219,8 @@ function cardInfo(k){let m=/^g(\d+)$/.exec(k);if(m)k=+m[1];if(typeof k==='number
  closeGodDetail();let ally=typeof k==='number',t=CARD_TABLE[k]||{},g=ally?allyStats(k):null,full=cardFull(k),name=ally?titles[k]+' '+names[k]:spellName(k);
  let note=t.later?'<p class="gd-next">'+(ally?'このしもべは、今の対戦デッキにはまだ入っていません。':'この呪文は、今の対戦デッキにはまだ入っていません。')+'</p>':'';
  let d=document.createElement('div');d.className='gdetail tdetail';d.setAttribute('role','dialog');d.setAttribute('aria-label',name+'の詳細');
- d.innerHTML='<div class="gd-in">'+ucard(ally?k:k,{cls:'big'})+'<div class="gd-text"><p class="gd-rank">'+(ally?'しもべ ／ '+types[k]:'呪文 ／ コスト'+(k==='scroll'?'X':(moves[k]?moves[k][1]:1)))+' ／ '+(t.r||'N')+'</p>'+rubyP(name)+'<h3>'+name+'</h3>'
- +(g?'<p class="gd-stat">⚔︎ 攻撃力 '+g[0]+'　♥ 体力 '+g[1]+'</p>':'')
+ d.innerHTML='<div class="gd-in">'+ucard(ally?k:k,{cls:'big'})+'<div class="gd-text"><p class="gd-rank">'+(ally?types[k]+'のしもべ':(colorOf(k)?colorOf(k)+'の呪文':'呪文')+'　コスト'+(k==='scroll'?'X':costOf(k)))+'　'+(t.r||'N')+'</p>'+rubyP(name)+'<h3>'+name+'</h3>'
+ +(g?statLine(g[0],g[1]):'')
  +'<p class="gd-eff">'+full+'</p>'+note+termList(full+(ally?'しもべ':''))
  +'<button class="gd-close" onclick="closeGodDetail()">閉じる</button></div></div>';
  d.onclick=e=>{if(e.target===d)closeGodDetail()};document.body.appendChild(d)}
@@ -304,8 +304,8 @@ function allyCard(id,o={}){let B=CARD_LAYOUT.safeTextBoundsPx,n=titles[id]+' '+n
  +costBadge({cantPay:o.cantPay,cost:o.cost!=null?o.cost:cardCost(id)})+'</span>'}
 function expInfo(k){closeGodDetail();let e=EXP_CARDS[k],ally=e.kind==='ally';
  let d=document.createElement('div');d.className='gdetail tdetail';d.setAttribute('role','dialog');d.setAttribute('aria-label',e.name+'の詳細');
- d.innerHTML='<div class="gd-in">'+expCard(k,{cls:'big'})+'<div class="gd-text"><p class="gd-rank">'+(ally?'しもべ':'呪文')+' ／ '+e.color+' ／ コスト'+e.cost+' ／ '+e.r+'</p>'+rubyP(e.name)+'<h3>'+e.name+'</h3>'
- +(ally?'<p class="gd-stat">⚔︎ 攻撃力 '+e.atk+'　♥ 体力 '+e.hp+'</p>':'')+'<p class="gd-eff">'+e.text+'</p>'
+ d.innerHTML='<div class="gd-in">'+expCard(k,{cls:'big'})+'<div class="gd-text"><p class="gd-rank">'+e.color+'の'+(ally?'しもべ':'呪文')+'　コスト'+e.cost+'　'+e.r+'</p>'+rubyP(e.name)+'<h3>'+e.name+'</h3>'
+ +(ally?statLine(e.atk,e.hp):'')+'<p class="gd-eff">'+e.text+'</p>'
  +(CARD_TABLE[k].later?'<p class="gd-next">このカードは、今の対戦デッキにはまだ入っていません。</p>':'')+termList(e.text+(ally?'しもべ':''))
  +'<button class="gd-close" onclick="closeGodDetail()">閉じる</button></div></div>';
  d.onclick=e2=>{if(e2.target===d)closeGodDetail()};document.body.appendChild(d)}

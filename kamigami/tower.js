@@ -25,8 +25,8 @@ window.towerMenu=function(){
    return '<button '+(open?'onclick="towerPick('+i+')"':'disabled')
     +' style="display:flex;justify-content:space-between;align-items:center;gap:10px;padding:13px 16px;border-radius:12px;'
     +'border:1px solid '+(done?'#8a7a3a':open?'#e8c060':'#444')+';background:rgba(10,10,24,.72);color:'+(open?'#fff3d6':'#777')+';text-align:left">'
-    +'<span><b>'+(i+1)+'階　'+f.name+'</b><br><small style="opacity:.8">'+(open?f.note:'前の階をクリアすると開く')+'</small></span>'
-    +'<span>'+(done?'✓ クリア':open?'挑戦 ›':'🔒')+'</span></button>'}).join('')
+    +'<span><b>'+(i+1)+'階　'+f.name+'</b><br><small style="opacity:.8">'+(open?f.note:i===cl+1?'前の階をクリアすると開く':'')+'</small></span>'
+    +'<span>'+(done?'✓ クリア':open?'挑戦 ›':IC_LOCK)+'</span></button>'}).join('')
  +'</div></div>';
 };
 window.towerPick=function(i){
