@@ -4,13 +4,13 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
 <title>ドローン訓練シミュレーター</title>
-<meta name="description" content="パソコンとスマホで使えるドローンの操縦練習アプリ。国家資格の実技コースと、九州7県の災害現場を実際の地形で飛べます。">
+<meta name="description" content="パソコンとスマホで使えるドローンの操縦練習アプリ。国家資格の実技コース、九州7県の地形での災害調査、下水道管や建物の中の点検を練習できます。">
 <meta name="robots" content="noindex">
 <meta name="theme-color" content="#101314">
 <meta name="apple-mobile-web-app-capable" content="yes">
 <meta property="og:type" content="website">
 <meta property="og:title" content="ドローン訓練シミュレーター">
-<meta property="og:description" content="パソコンとスマホで使えるドローンの操縦練習アプリ。国家資格の実技コースと、九州7県の災害現場を実際の地形で飛べます。">
+<meta property="og:description" content="パソコンとスマホで使えるドローンの操縦練習アプリ。国家資格の実技コース、九州7県の地形での災害調査、下水道管や建物の中の点検を練習できます。">
 <meta property="og:url" content="https://dnaito13004000-byte.github.io/desk_drone/drone-sim/">
 <meta property="og:image" content="https://dnaito13004000-byte.github.io/desk_drone/drone-sim/og.jpg">
 <meta name="twitter:card" content="summary_large_image">
@@ -136,7 +136,7 @@ select{display:block;width:100%;min-height:44px;font-size:16px;margin-top:2px;pa
   <div id="say" role="status"><b id="say1"></b><small id="say2"></small></div>
   <div id="tr"><span id="h-lab"></span><b id="h-score"></b><span id="h-time"></span><canvas id="map" width="200" height="200" aria-label="地図"></canvas><div id="ov"><strong>機体の後ろに見えるもの</strong><div id="ov-n"></div><div id="ov-b"></div><strong>街明かりとの重なり（高さ別）</strong><div id="ov-h"></div><p id="ov-t"></p></div></div>
   <canvas id="sl" class="stk" width="232" height="232" aria-label="左スティック"></canvas>
-  <div id="gauge"><span><b id="g-alt"></b>高度 m</span><span><b id="g-spd"></b>速度 m/s</span><span><b id="g-dst"></b>距離 m</span><span id="g-batw" hidden><b id="g-bat"></b>電池</span><span id="g-lnkw" hidden><b id="g-lnk"></b>電波</span><span><b id="g-gim"></b>カメラ角</span><span><b id="g-wind"></b>風 m/s</span></div>
+  <div id="gauge"><span><b id="g-alt"></b>高度 m</span><span><b id="g-spd"></b>速度 m/s</span><span><b id="g-dst"></b>距離 m</span><span id="g-batw" hidden><b id="g-bat"></b>電池</span><span id="g-lnkw" hidden><b id="g-lnk"></b>電波</span><span><b id="g-gim"></b>カメラ角</span><span><b id="g-wind"></b><i id="g-windl">風 m/s</i></span></div>
   <canvas id="sr" class="stk" width="232" height="232" aria-label="右スティック"></canvas>
   <div id="tlt" hidden><div id="tl-p"></div><div id="tl-t" role="slider" aria-label="カメラの上下角"><i></i><b id="tl-k"></b></div></div>
   <div id="rep" hidden role="group" aria-labelledby="rep-t"><b id="rep-t"></b><div id="rep-o"></div></div>
@@ -244,7 +244,7 @@ select{display:block;width:100%;min-height:44px;font-size:16px;margin-top:2px;pa
 .phone #hud #tlt{right:calc(112px + var(--sr));top:92px;bottom:calc(180px + var(--sb));height:auto}
 .phone body[data-m=show] #hud #tlt{right:auto;left:calc(6px + var(--sl));top:104px}
 @container (max-height:800px){html:not(.phone) #map{width:136px;height:136px}}
-body:is([data-m=sar],[data-m=real]) #p-ms{display:grid;grid-template-columns:repeat(4,1fr);gap:8px;overflow:visible;border:0;max-height:none;flex:none}
+body:is([data-m=sar],[data-m=real],[data-m=tight]) #p-ms{display:grid;grid-template-columns:repeat(4,1fr);gap:8px;overflow:visible;border:0;max-height:none;flex:none}
 body:is([data-m=sar],[data-m=real]) #p-ms button{border:1px solid #ffffff50;border-radius:3px;padding:10px 4px;text-align:center;background:#14181acc}
 body:is([data-m=sar],[data-m=real]) #p-ms button[aria-pressed=true]{background:#f4f2ea;color:#16191b}
 body:is([data-m=sar],[data-m=real]) #p-ms b{font-size:17px}body:is([data-m=sar],[data-m=real]) #p-ms small{display:block;font-size:13px}
@@ -301,15 +301,15 @@ body:is([data-m=sar],[data-m=real]) #p-ms b{font-size:17px}body:is([data-m=sar],
 /* 課題の一覧：国家資格はコースの図、災害対策は現場の写真 */
 #p-ms svg{flex:none;width:58px;height:40px;fill:none;stroke:currentColor;stroke-width:2;stroke-linejoin:round;stroke-linecap:round}#p-ms svg .t{stroke:var(--sig);fill:none}#p-ms svg .d{stroke-dasharray:3 4;opacity:.75}#p-ms svg .f{fill:var(--sig);stroke:none}
 body[data-m=exam] #p-ms{max-height:none}html:not(.phone) body[data-m=exam] #pick h2{margin:14px 0 10px}#pk-ev b+span{display:inline}.lab #b-ac{background:#1c2123 url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='12' height='8' fill='none' stroke='%23fff' stroke-width='2'%3E%3Cpath d='m1 1 5 5 5-5'/%3E%3C/svg%3E") right 9px center no-repeat}body[data-m=exam] #p-ms button{display:flex;align-items:center;gap:14px;padding:8px 12px}body[data-m=exam] #p-ms b{line-height:1.35}
-body[data-m=real] #p-ms#p-ms{grid-template-columns:repeat(12,1fr);gap:6px}
-body[data-m=real] #p-ms#p-ms button{grid-column:span 3;min-height:74px;padding:0;position:relative;overflow:hidden;border:0;border-radius:3px;background:#22282b center/cover no-repeat;text-align:left;color:#fff}
-body[data-m=real] #p-ms#p-ms button:nth-child(n+5){grid-column:span 4}
-body[data-m=real] #p-ms#p-ms button>span{position:absolute;inset:auto 0 0;padding:18px 9px 6px;background:linear-gradient(transparent,#0b0e0fe8 62%)}
-body[data-m=real] #p-ms#p-ms button::after{content:"";position:absolute;inset:0;border:1px solid #ffffff40;border-radius:3px}
-body[data-m=real] #p-ms#p-ms button:hover::after{border-color:#ffffffb0}
-body[data-m=real] #p-ms#p-ms button[aria-pressed=true]::after{border:3px solid var(--sig)}
-body[data-m=real] #p-ms#p-ms button[aria-pressed=true]>span{background:linear-gradient(transparent,#b8300ef2 62%)}
-body[data-m=real] #p-ms#p-ms b{font-size:16px;line-height:1.2}body[data-m=real] #p-ms#p-ms small,body[data-m=real] #p-ms#p-ms [aria-pressed=true] small{font-size:13px;line-height:1.3;color:#ffffffe0}
+body:is([data-m=real],[data-m=tight]) #p-ms#p-ms{grid-template-columns:repeat(12,1fr);gap:6px}
+body:is([data-m=real],[data-m=tight]) #p-ms#p-ms button{grid-column:span 3;min-height:74px;padding:0;position:relative;overflow:hidden;border:0;border-radius:3px;background:#22282b center/cover no-repeat;text-align:left;color:#fff}
+body:is([data-m=real],[data-m=tight]) #p-ms#p-ms button:nth-child(n+5){grid-column:span 4}
+body:is([data-m=real],[data-m=tight]) #p-ms#p-ms button>span{position:absolute;inset:auto 0 0;padding:18px 9px 6px;background:linear-gradient(transparent,#0b0e0fe8 62%)}
+body:is([data-m=real],[data-m=tight]) #p-ms#p-ms button::after{content:"";position:absolute;inset:0;border:1px solid #ffffff40;border-radius:3px}
+body:is([data-m=real],[data-m=tight]) #p-ms#p-ms button:hover::after{border-color:#ffffffb0}
+body:is([data-m=real],[data-m=tight]) #p-ms#p-ms button[aria-pressed=true]::after{border:3px solid var(--sig)}
+body:is([data-m=real],[data-m=tight]) #p-ms#p-ms button[aria-pressed=true]>span{background:linear-gradient(transparent,#b8300ef2 62%)}
+body:is([data-m=real],[data-m=tight]) #p-ms#p-ms b{font-size:16px;line-height:1.2}body:is([data-m=real],[data-m=tight]) #p-ms#p-ms small,body:is([data-m=real],[data-m=tight]) #p-ms#p-ms [aria-pressed=true] small{font-size:13px;line-height:1.3;color:#ffffffe0}
 .lab{font-size:14px;font-weight:700;min-width:0}.lab .btn{display:block;width:100%;min-height:44px;margin-top:2px;padding:0 10px;background:#1c2123;border-color:#ffffff60;font-size:16px;text-align:left;overflow:hidden;text-overflow:ellipsis}.lab .btn:hover{background:#2b3235}
 html:not(.phone) body[data-m=real] #p-op{grid-template-columns:repeat(3,1fr)}
 /* 飛行画面：読み取る数字は1枚の板に、操作ボタンは2列にそろえる */
@@ -339,10 +339,12 @@ html:not(.phone) #tl{top:68px}html:not(.phone) #tl b{font-size:17px}
 .phone body[data-m=exam] #p-ms button{border:1px solid #ffffff45;border-radius:3px;padding:2px 8px;gap:8px;min-height:44px;background:#14181acc}.phone body[data-m=exam] #p-ms [aria-pressed=true]{background:#f4f3ef}
 .phone body[data-m=exam] #p-ms b{font-size:14px;line-height:1.25}.phone body[data-m=exam] #p-ms small{display:none}.phone body[data-m=exam] #p-ms svg{width:40px;height:28px}
 .phone body[data-m=exam] #pick h2{display:none}.phone body[data-m=exam] #pk-ev{display:block!important;margin:6px 0;font-size:13px;line-height:1.4}.phone body[data-m=exam] #pk-ev b{font-size:16px}
-.phone body[data-m=real] #p-ms#p-ms button{min-height:46px}.phone body[data-m=real] #p-op#p-op{margin:6px 0}.phone body[data-m=real] #p-note{margin:6px 0 0!important}.phone select{padding:0 17px 0 5px!important}.phone body[data-m=real] #p-ms#p-ms button>span{padding:8px 7px 3px}.phone body[data-m=real] #p-ms#p-ms b{font-size:14px;line-height:1.15}.phone body[data-m=real] #p-ms#p-ms small{font-size:12px;line-height:1.2}
+.phone body:is([data-m=real],[data-m=tight]) #p-ms#p-ms button{min-height:46px}.phone body[data-m=real] #p-op#p-op{margin:6px 0}.phone body[data-m=real] #p-note{margin:6px 0 0!important}.phone select{padding:0 17px 0 5px!important}.phone body:is([data-m=real],[data-m=tight]) #p-ms#p-ms button>span{padding:8px 7px 3px}.phone body:is([data-m=real],[data-m=tight]) #p-ms#p-ms b{font-size:14px;line-height:1.15}.phone body:is([data-m=real],[data-m=tight]) #p-ms#p-ms small{font-size:12px;line-height:1.2}
 #c-x{max-width:min(720px,calc(100cqw - 290px))}.phone #c-x{max-width:calc(100cqw - 250px - var(--sl) - var(--sr))}#c-t,#c-s,#say b,#say small,#pk-ev{text-wrap:balance;word-break:auto-phrase}
 /* 結果 */
 #r-list li:nth-child(odd){background:#ffffff08}#r-list li{padding:8px 10px}#r-list span:first-child{color:var(--mute);font-variant-numeric:tabular-nums;min-width:38px}
+body[data-m=tight] #p-ms#p-ms{grid-template-columns:1fr 1fr}body[data-m=tight] #p-ms#p-ms button#p-ms,body[data-m=tight] #p-ms#p-ms button{grid-column:auto;min-height:120px}body[data-m=tight] #p-ms#p-ms b{font-size:18px}#gauge i{font-style:normal}#g-wind.lo{color:#ff8d68}
+.phone body[data-m=tight] #pick h2{display:none}.phone body[data-m=tight] #pk-ev{display:block!important;font-size:13px;line-height:1.4;margin:6px 0}.phone body[data-m=tight] #pk-ev b{font-size:16px}.phone body[data-m=tight] #p-ms#p-ms{flex:none}.phone body[data-m=tight] #p-ms#p-ms button{min-height:84px}.phone body[data-m=tight] #p-note{display:block!important;font-size:12px;line-height:1.45;margin:8px 0 0}
 </style>
 <style>#boot{margin:auto;padding:24px;max-width:560px;font-size:17px;line-height:1.7}#boot strong{display:block;font-size:22px;line-height:1.4;margin-bottom:6px}</style>
 <script>

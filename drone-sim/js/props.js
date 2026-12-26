@@ -165,3 +165,21 @@ export function makePro(k){
   for(const[x,z,X,Y,Zz]of M){add(cyl(mr*1.05,mr*.9,mh*1.1,24),dk,X,Y,Zz);add(cyl(mr,mr,mh*.7,28),alu,X,Y+mh*.9,Zz);add(cyl(mr*.25,mr*.25,mh*.6,10),alu,X,Y+mh*1.45,Zz);const y=Y+mh*1.7,r=new THREE.Group();r.position.set(X,y,Zz);g.add(r);for(const s of[0,PI]){const a=new THREE.Group();a.rotation.y=s;r.add(a);add(bl,blk,0,0,0,0,0,0,a);add(tip,or,.108*q,.0008*q,0,.12,0,0,a)}add(cyl(mr*.5,mr*.5,mh*.35,14),dk,0,0,0,0,0,0,r);r.rotation.y=.5+x*z*.6;g.rot.push(r);
     const d=add(new THREE.CircleGeometry(R,48),new THREE.MeshBasicMaterial({map:dt,transparent:true,depthWrite:false,side:THREE.DoubleSide}),X,y+.002,Zz,-PI/2);d.castShadow=false;d.visible=false;g.disc.push(d);add(sph(L?.012:.0065,10,8),z<0?glow(9,.35,.15):glow(.3,7,1),X,Y-mh*.75,Zz)}
   return g}
+
+/** 管や建物の中を飛ぶ超小型機。4枚のプロペラを輪で囲み、前を照らす。約23cm角。形はこのアプリ独自のもの */
+export function makeTiny(){
+  const g=new THREE.Group(),body=std(0xd9dcd8,.45,.05),dk=std(0x1b1e20,.6,.1),blk=std(0x0c0d0e,.35,.2),alu=std(0xb4b8ba,.3,.9),or=std(0xe8571e,.55,.05),lens=new THREE.MeshPhysicalMaterial({color:0x05070c,roughness:.03,metalness:.4,clearcoat:1}),glow=(r,G,b)=>new THREE.MeshBasicMaterial({color:new THREE.Color(r,G,b)});
+  const add=(q,m,x=0,y=0,z=0,rx=0,ry=0,rz=0,p=g)=>{const o=new THREE.Mesh(q,m);o.position.set(x,y,z);o.rotation.set(rx,ry,rz);o.castShadow=o.receiveShadow=true;p.add(o);return o};
+  add(rbox(.058,.03,.12,.012,4),body,0,.004,0);add(rbox(.046,.014,.082,.006,3),dk,0,.024,.012);add(rbox(.06,.006,.05,.002,2),or,0,.005,.02);for(let i=0;i<3;i++)add(sph(.0018,8,6),glow(.3,2,.6),-.007+i*.007,.0325,.045);
+  const t=canvasTex(256,64,x=>{x.clearRect(0,0,256,64);x.fillStyle='#eceeee';x.font='800 40px "Helvetica Neue",Arial,sans-serif';x.textAlign='center';x.textBaseline='middle';x.fillText('LOOK UP',128,34)},{rep:false});add(new THREE.PlaneGeometry(.036,.009),new THREE.MeshStandardMaterial({map:t,transparent:true,roughness:.5}),0,.0313,.012,-PI/2);
+  g.rot=[];g.disc=[];const dt=canvasTex(128,128,x=>{for(let i=0;i<120;i++){x.beginPath();x.strokeStyle=`rgba(18,20,22,${.02+.04*Math.random()})`;x.lineWidth=2+Math.random()*2;x.arc(64,64,6+i*.46,Math.random()*6.3,Math.random()*6.3+2.5);x.stroke()}},{rep:false});
+  const sh=new THREE.Shape();sh.moveTo(0,-.003);sh.quadraticCurveTo(.02,-.008,.042,-.005);sh.lineTo(.043,.002);sh.quadraticCurveTo(.02,.006,0,.003);const bl=new THREE.ExtrudeGeometry(sh,{depth:.0008,bevelEnabled:false}).rotateX(-PI/2+.2);
+  for(const[x,z]of[[-1,-1],[1,-1],[-1,1],[1,1]]){const X=x*.0585,Z=z*.0585;
+    add(new THREE.LatheGeometry([[.0475,-.014],[.0525,-.015],[.054,-.008],[.0535,.01],[.0515,.015],[.0475,.013],[.0475,-.014]].map(p=>new THREE.Vector2(p[0],p[1])),36),dk,X,0,Z);add(new THREE.TorusGeometry(.054,.0032,8,40),or,X,.002,Z,PI/2);
+    for(const a of[0,PI/2])add(new THREE.BoxGeometry(.098,.003,.004),dk,X,-.011,Z,0,a+PI/4);add(cyl(.008,.007,.014,16),alu,X,-.003,Z);
+    const r=new THREE.Group();r.position.set(X,.007,Z);g.add(r);for(let k=0;k<3;k++)add(bl,blk,0,0,0,0,k*2*PI/3,0,r);add(cyl(.006,.007,.005,12),dk,0,0,0,0,0,0,r);g.rot.push(r);
+    const d=add(new THREE.CircleGeometry(.046,32),new THREE.MeshBasicMaterial({map:dt,transparent:true,depthWrite:false,side:THREE.DoubleSide}),X,.008,Z,-PI/2);d.castShadow=false;d.visible=false;g.disc.push(d);add(cyl(.004,.003,.03,8),dk,X*1.0,-.028,Z*1.0)}
+  // 前のライトとカメラ
+  for(const s of[-1,1]){add(rbox(.02,.02,.014,.004,3),dk,s*.027,.006,-.066);add(cyl(.0075,.0075,.002,18),glow(9,8.6,7.6),s*.027,.006,-.0738,PI/2)}
+  const gm=g.gim=new THREE.Group();gm.position.set(0,.008,-.062);g.add(gm);add(rbox(.026,.024,.02,.006,3),dk,0,0,-.004,0,0,0,gm);add(cyl(.0085,.0085,.006,22),blk,0,0,-.016,PI/2,0,0,gm);add(cyl(.0068,.0068,.002,22),lens,0,0,-.0198,PI/2,0,0,gm);
+  return g}
