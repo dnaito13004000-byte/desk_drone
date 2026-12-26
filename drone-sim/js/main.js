@@ -27,7 +27,7 @@ const LS={get(k,d){try{return JSON.parse(localStorage.getItem('dsim-'+k))??d}cat
 
 /* ───────── 入力：送信機・ゲームパッド・キーボード ───────── */
 const FN=['thr','yaw','pit','rol'],FNJ={thr:'スロットル',yaw:'ラダー（旋回）',pit:'エレベーター（前後）',rol:'エルロン（左右）'};
-const opt=Object.assign({stick:'2',fm:'gps',wind:'2',sens:'1',sky:'auto',free:'0',voice:'1',snd:'0.7',q:'auto',vw:'auto',intro:'1',tfm:'angle',air:'0',aero:'1',city:'1',sh:'72',hitm:'real',tp:'3',ts:'0.75',pip:'1',sw:'0',lv:'1',mode:'exam',mi:{}},LS.get('opt',{}));
+const opt=Object.assign({stick:'2',fm:'gps',wind:'2',sens:'1',sky:'auto',free:'0',voice:'1',snd:'0.7',q:'auto',vw:'auto',intro:'1',tfm:'angle',gate:'n',air:'0',aero:'1',city:'1',sh:'72',hitm:'real',tp:'3',ts:'0.75',pip:'1',sw:'0',lv:'1',mode:'exam',mi:{}},LS.get('opt',{}));
 if(!['s','m','l'].includes(opt.ac))opt.ac='m';if(!['exam','real','tight'].includes(opt.mode))opt.mode='real'; // ドローンショー・空撮・架空地域の災害は、いまは表に出していない
 const maps=LS.get('maps',{});
 const keys={},touch={l:null,r:null};
@@ -358,7 +358,7 @@ let screen='home',skey='',loading=0,seat={y:0,p:.4},snap=true,spin=0,autoS=1;
 const show=(id,v)=>{$(id).hidden=!v};
 function go2(s){screen=s;if(s!=='fly'){if(ms==='free')ms=opt.mi[opt.mode]||MODES[opt.mode].ms[0][0];if(!MODES[opt.mode].ms.some(m=>m[0]===ms))ms=MODES[opt.mode].ms[0][0]}for(const i of['home','pick','hud'])show(i,i===s||(i==='hud'&&s==='fly'));if(s!=='fly'){endIntro();flying=false;run=null;show('pf',false);show('rep',false);replay=null;rid++;thermal=false;try{speechSynthesis.cancel()}catch{}show('result',false);show('rp',false)}document.body.dataset.s=s}
 const applyQ=()=>{const c=R.getContext(),e=c.getExtension('WEBGL_debug_renderer_info'),g=(e?c.getParameter(e.UNMASKED_RENDERER_WEBGL):'').toLowerCase(),weak=/swiftshader|llvmpipe|intel(?!.*arc)|mali|adreno [1-6]/.test(g);setQuality(phone&&(opt.q==='auto'||opt.q==='low')?'phone':opt.q==='auto'?(weak||coarse?'mid':'high'):opt.q)};
-const keyOf=()=>[opt.mode,isSar()?ms+skyOf(ms,opt):isSite()?ms+siteSky(ms,opt):isReal()?'survey':isTight()?ms:'',opt.q].join(),phOf=()=>isTight()?'t_'+ms:isSar()?'k_'+ms:isSite()?'s_'+siteId(ms):opt.mode;
+const keyOf=()=>[opt.mode,isSar()?ms+skyOf(ms,opt):isSite()?ms+siteSky(ms,opt):isReal()?'survey':isTight()?ms+(ms==='store'?opt.gate:''):'',opt.q].join(),phOf=()=>isTight()?'t_'+ms:isSar()?'k_'+ms:isSite()?'s_'+siteId(ms):opt.mode;
 async function load(){
   const key=keyOf();if(key===skey&&S){if(S.course&&S.ex!==EX[ms])S.course(EX[ms]);return true}
   const me=++loading;show('load',true);$('ld-ph').style.backgroundImage=`url("${asset('ph_'+phOf()+'.webp')}")`;$('ld-n').textContent=isSar()?KY[ms].n+'　'+KY[ms].ev:isSite()?KY[siteId(ms)].n+'　'+site().area:isTight()?MODES.tight.ms.find(m=>m[0]===ms)[1]:MODES[opt.mode].n;
@@ -376,10 +376,10 @@ function drawPick(){const M=MODES[opt.mode],V=isSar()?KY[ms]:isSite()?site():nul
   if(isSar())$('pk-ev').innerHTML=`<b>${V.n}　${V.ev}</b>${V.small}。${V.from}（${V.day}）を想定した架空の地域です。`;else if(isSite())$('pk-ev').innerHTML=`<b>${KY[siteId(ms)].n}　${V.area}</b>${V.lead}。${phone?'過去の災害をもとにした想定です。':'過去の災害の記録をもとに、実際の地形の上に作った架空の想定です。'}`;else if(isReal())$('pk-ev').innerHTML='<b>大分県　復旧工事中の谷</b>豪雨のあと、工事が始まったころの谷です。6か所を空から確かめます。';else if(isTight()){const m=M.ms.find(m=>m[0]===ms);$('pk-ev').innerHTML=`<b>${m[1]}</b>${m[2]}`}
   $('p-n').textContent=M.n;$('p-note').textContent=isTight()&&phone?'場所、建物、被害はすべて架空です。実際に飛ばすときは、管理者や消防の許可と、ガスの確認が必要です。':isReal()&&phone?'被害の広がり、家、人の位置は、記録をもとにした想定です。':isReal()?'地形は実際の標高、地面の色は空中写真がもとです。被害の広がり、壊れた家、人の位置は想定で、実際の地区や被災された方を示すものではありません。':M.note;if(isReal()){const l=document.createElement('a');l.href='https://maps.gsi.go.jp/development/ichiran.html';l.target='_blank';l.rel='noopener';l.textContent='出典：国土地理院（地理院タイルを加工して作成）';l.style.cssText='display:block;color:inherit;margin-top:'+(phone?0:6)+'px';$('p-note').append(l)}
   document.body.dataset.m=opt.mode;$('p-ms').innerHTML=isReal()?[...SITE_ORDER.map(k=>['now-'+k,KY[k].n.replace('県',''),KY[k].tag])].map(([k,n,t])=>`<button data-k="${k}" aria-pressed="${k===ms}" style="background-image:url('${asset('ph_s_'+k.slice(4)+'.webp')}')"><span><b>${n}</b><small>${t}</small></span></button>`).join(''):isSar()?ORDER.map(k=>`<button data-k="${k}" aria-pressed="${k===ms}"><b>${KY[k].n.replace('県','')}</b><small>${KY[k].tag}</small></button>`).join(''):isTight()?M.ms.map(m=>`<button data-k="${m[0]}" aria-pressed="${m[0]===ms}" style="background-image:url('${asset('ph_t_'+m[0]+'.webp')}')"><span><b>${m[1]}</b></span></button>`).join(''):M.ms.map(m=>`<button data-k="${m[0]}" aria-pressed="${m[0]===ms}">${CRS[m[0]]||''}<span><b>${m[1]}</b><small>${m[2]}</small></span></button>`).join('');
-  const e=opt.mode==='exam';show('l-sky',opt.mode==='sar'||isSite());show('l-fm',!e&&ms!=='seat');show('l-wind',ms!=='seat'&&!isTight());show('l-fm',!$('l-fm').hidden&&!isTight());show('l-tfm',isTight());show('l-lv',isSar());show('l-intro',isSar()||isSite());for(const k of['l-city','l-sh'])show(k,opt.mode==='show');show('l-hitm',ms==='dive');drawAC();syncOpt()}
+  const e=opt.mode==='exam';show('l-sky',opt.mode==='sar'||isSite());show('l-fm',!e&&ms!=='seat');show('l-wind',ms!=='seat'&&!isTight());show('l-fm',!$('l-fm').hidden&&!isTight());show('l-tfm',isTight());show('l-gate',isTight()&&ms==='store');show('l-lv',isSar());show('l-intro',isSar()||isSite());for(const k of['l-city','l-sh'])show(k,opt.mode==='show');show('l-hitm',ms==='dive');drawAC();syncOpt()}
 function drawAC(){const s=isSite();show('b-ac',s);txt('b-ac',(phone?'機体：':'')+AC[opt.ac].n);show('l-ac',s);show('l-rec',s);$('ac-l').innerHTML=['s','m','l'].map(k=>`<button data-k="${k}" aria-pressed="${k===opt.ac}"><img src="${asset('ac_'+k+'.webp')}" alt=""><b>${AC[k].n}</b><i>${AC[k].like}</i>${AC[k].sp.map(t=>`<small>${t}</small>`).join('')}</button>`).join('')}
 const FMN=()=>isTight()?{angle:'アングル',acro:'アクロ'}:{gps:'GPS',atti:'ATTI',acro:'マニュアル'};
-const SEL=['tfm','air','aero','lv','pip','sw','intro','city','sh','hitm','ts','vw','stick','fm','wind','sens','sky','voice','snd','q'];
+const SEL=['tfm','gate','air','aero','lv','pip','sw','intro','city','sh','hitm','ts','vw','stick','fm','wind','sens','sky','voice','snd','q'];
 function syncOpt(){for(const k of SEL)$('o-'+k).value=opt[k];LS.set('opt',opt)}
 if(!opt.v7){opt.v7=1;opt.sky='auto'}if(!opt.v8){opt.v8=1;opt.ts='0.75';opt.sens='1'}
 let intro=null;const CAP=[null,['市が災害対策本部を設置','被害の範囲が分からないため、まず空から確認します',8],['庁舎屋上のドローンポートが発進','自動飛行で現場へ向かい、映像を本部へ送ります',12],['災害協定の協定先へ出動を要請','市の依頼による捜索・救助は、航空法の特例の対象になり得ます',26],['協定先のドローンチームが現場に到着','有人ヘリとの調整と空域の確認を終え、捜索を始めます',68]];
@@ -499,7 +499,7 @@ function advance(dt,now){
     if(run.slow>0){run.slow-=dt;dt*=.22}
     const s0=sticks(dt),s=tTick(soften(s0,dt),dt);
     if(ms!=='seat'){acc+=dt;while(acc>1/120){acc-=1/120;simT+=1/120;step(1/120,s)}}
-    if(S.aero&&!d.crash)S.aero.fluid(dt,d);if(S.aero&&opt.air==='1')airPanel();
+    if(S.aero&&!d.crash)S.aero.fluid(dt,d);if(S.aero&&opt.air!=='0')airPanel();
     run.tick(dt);{const u=ms==='seat'||pp.distanceToSquared(d.p)>1?1:clamp(acc*120,0,1);drone.position.copy(pp).lerp(d.p,u);drone.position.y-=.02;drone.quaternion.copy(pq).slerp(d.q,u)}
     if(!d.land||rec.length)if((recT+=dt)>=1/30){recT%=1/30;if(!run.done||rec.length<60){rec.push([...d.p.toArray(),...d.q.toArray(),man()?d.fa:d.gim,man()]);if(rec.length>5400)rec.shift()}}
     hud(s0)}
@@ -514,7 +514,7 @@ function advance(dt,now){
   render(now)}
 const setFm=m=>{if(S?.ex&&!isFree())return;if(isTight()){m=m==='acro'?'acro':'angle';if(S.aero)S.aero.yaw=d.yaw}fm=m;d.lock=d.ly=d.gt=null;if(tilt)tUI()},cycleFm=()=>setFm({angle:'acro',gps:'atti',atti:'acro',acro:isTight()?'angle':'gps'}[fm]);
 // 空気の流れの表示
-const setAir=(v=opt.air!=='1')=>{if(!isTight())return;opt.air=v?'1':'0';LS.set('opt',opt);$('o-air').value=opt.air;airUI()},airUI=()=>{const v=isTight()&&opt.air==='1';S?.aero?.setShow(v);show('afp',v&&flying);$('b-af').setAttribute('aria-pressed',v)};
+const setAir=(v=opt.air==='0')=>{if(!isTight())return;if(opt.air!=='0')opt.airk=opt.air;opt.air=v?opt.airk||'1':'0';LS.set('opt',opt);$('o-air').value=opt.air;airUI()},airUI=()=>{const v=isTight()&&opt.air!=='0';S?.aero?.setShow(v,opt.air==='1');show('afp',v&&flying);$('b-af').setAttribute('aria-pressed',v)};
 const setTh=()=>{if(!canTh())return;if(view!=='fpv'&&!replay&&flying){if(view==='pilot')swapView();else{view='fpv';snap=true}thermal=true}else thermal=!thermal};
 // 赤外線の配色
 const TP=[['3','レインボー'],['2','アイアン'],['1','白黒']],tpN=()=>(TP.find(t=>t[0]===opt.tp)||TP[0])[1],nextTp=()=>{if(!thOn())return;opt.tp=TP[(TP.findIndex(t=>t[0]===opt.tp)+1)%TP.length][0];LS.set('opt',opt)};

@@ -95,7 +95,7 @@ export function tightRun(X){
   r.w0=()=>pipe?.35:.12;
   r.tick=dt=>{if(r.done)return;r.t+=dt;if(!free&&r.t>L)return end('時間切れです');
     if((tk-=dt)<0){tk=.25;r.lnk+=(S.link(d.p.x,d.p.y,d.p.z)-r.lnk)*.5;need=dist()/.9*.17+3;r.gas=S.gas?S.gas(d.p.x,d.p.y,d.p.z):0}
-    if(!pipe&&!gate&&d.p.z<22.4&&!d.land){gate=1;say('入り口の上に注意してください','垂れた庇と看板の下では止まらず、右寄りの広い所を通り抜けます')}
+    if(!pipe&&!gate&&d.p.z<22.4&&!d.land){gate=1;S.nar?say('入り口はせまい所で幅80センチほどです','つぶれた扉の枠のまん中をくぐります。入る前に、機体をまっすぐ奥へ向けてください'):say('入り口の上に注意してください','垂れた庇と看板の下では止まらず、右寄りの広い所を通り抜けます')}
     // 壁や天井への張りつき
     {const A=S.aero;if(A&&A.stk>1&&!hint&&hintN<4&&!q&&!EV.some(e=>e.on)&&r.t>hintT){hint=1;hintN++;const k=A.lid;k>.75?say('天井に張りついています','スロットルを少しずつ下げて離します。離れると浮く力が急に減るので、すぐ支えてください',true):k>.35?say('斜め上に張りついています','スロットルを少し下げ、壁と反対へ少し傾けて離れてください',true):say('壁に張りついています','壁と反対へ少し傾け、前へ進みながら離れてください',true)}else if(hint&&A.stk===0&&A.gap>.09){hint=0;hintT=r.t+15;say('離れました',pipe?'流れがいちばん弱いのは、まん中より少し下です':'壁や天井から50センチほど離れると、落ち着きます')}}
     if(free){r.lnk=max(r.lnk,40);if(!d.land)r.air+=dt;return}
