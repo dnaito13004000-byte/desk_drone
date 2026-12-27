@@ -41,6 +41,14 @@ body.voting .stage { bottom: calc(var(--u) * 12); }
 @keyframes bump { 40% { transform: scale(1.18); } }
 .count span { font: 800 calc(var(--u) * 3.2)/1 var(--font-title); }
 
+/* アンケート */
+#survey { background: var(--no); } #survey.end { background: var(--accent); }
+#survey h1 { font-size: calc(var(--u) * 9.4); }
+#survey .count span { white-space: nowrap; }
+#survey.end :is(.join, .count) { display: none; }
+#survey.end h1 { font-size: calc(var(--u) * 11.4); }
+#survey.end .row { left: 50%; transform: translateX(-50%); }
+
 /* タイトル：登場人物の紹介 */
 .titlel { background: var(--main); display: block; }
 .titlel::before { content: ""; position: absolute; right: 0; top: 0; bottom: 0; width: 40%; background: var(--accent); }
@@ -137,6 +145,12 @@ body.off .offline { display: flex; }
     <div class="count"><b id="pc">0</b><span>人が参加中</span></div>
     <div class="join"><div class="qr" id="qr" role="img" aria-label="参加用QRコード"></div><p class="cap">スマホのカメラで読み取って参加</p></div>
   </section>
+  <section class="layer idle" id="survey">
+    <div class="tt"><h1 id="svT"></h1><p class="lead" id="svL"></p></div>
+    <div class="row" id="everyone2"></div>
+    <div class="count"><b id="svN">0</b><span id="svA"></span></div>
+    <div class="join"><div class="qr" id="qr2" role="img" aria-label="アンケートのQRコード"></div><p class="cap">途中からの方はこちら</p></div>
+  </section>
   <section class="layer" id="imgA"><img alt=""></section>
   <section class="layer" id="imgB"><img alt=""></section>
   <section class="layer textslide" id="text"><div id="textWrap"></div></section>
@@ -154,7 +168,7 @@ import { fire, watchConnection, esc, renderResults, preload, imgUrl, qrSvg, figu
 import { icon } from './js/icons.js';
 
 const L = id => document.getElementById(id);
-const layers = ['idle', 'imgA', 'imgB', 'text', 'results', 'title', 'summary'].map(L);
+const layers = ['idle', 'imgA', 'imgB', 'text', 'results', 'title', 'summary', 'survey'].map(L);
 let front = 'imgA', lastImg = '', lastReveal = -1, qrFor = '', want = '';
 function show(id) { layers.forEach(l => l.classList.toggle('on', l.id === id)); }
 
@@ -172,11 +186,21 @@ async function showImage(slide) {
 
 L('everyone').innerHTML = lineup(['田中部長', '小林さん', '佐藤課長', '高橋さん', '鈴木さん', '山本師長', '山田さん', '渡辺さん']);
 
+L('everyone2').innerHTML = L('everyone').innerHTML;
+
 function render(d) {
   const n = String(d.participants || 0), pc = L('pc');
   if (pc.textContent !== n) { pc.textContent = n; pc.classList.remove('bump'); void pc.offsetWidth; pc.classList.add('bump'); }
-  if (d.joinUrl && qrFor !== d.joinUrl) { qrFor = d.joinUrl; qrSvg(d.joinUrl).then(s => { L('qr').innerHTML = s; }); }
+  if (d.joinUrl && qrFor !== d.joinUrl) { qrFor = d.joinUrl; qrSvg(d.joinUrl).then(s => { L('qr').innerHTML = s; L('qr2').innerHTML = s; }); }
   const vote = on => document.body.classList.toggle('voting', on);
+  if (d.phase === 'survey') {
+    vote(false); lastImg = ''; want = ''; L('reveal').classList.remove('go');
+    L('survey').classList.toggle('end', !d.open);
+    L('svT').textContent = d.open ? 'アンケートをお願いします' : 'ご参加ありがとうございました';
+    L('svL').textContent = d.open ? 'スマホの画面から答えられます。回答は匿名です。' : '今日の気づきを、明日の職場で活かしてください。';
+    L('svN').textContent = d.answered || 0; L('svA').textContent = `/ ${Math.max(d.participants || 0, d.answered || 0)}人が回答`;
+    show('survey'); return;
+  }
   if (d.phase === 'summary') { vote(false); lastImg = ''; want = ''; renderSummary(d); show('summary'); return; }
   if (d.phase !== 'question') { show('idle'); vote(false); lastImg = ''; want = ''; return; }
   if (d.view === 'title') { vote(false); lastImg = ''; want = ''; L('tk').textContent = `${d.q.category}　第${d.q.number}問`; L('tt').textContent = d.q.title; if (L('cast').dataset.q !== d.q.id) { L('cast').dataset.q = d.q.id; L('cast').innerHTML = (d.q.characters || []).map(x => figure(x, true)).join(''); } show('title'); return; }

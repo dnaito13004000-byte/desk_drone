@@ -188,6 +188,32 @@ h2.sec { font: 800 22px/1.3 var(--font-title); color: var(--main); margin: 0 0 v
 .login input { font: 500 18px/1 var(--font-body); padding: 14px 16px; border-radius: 16px; border: 1px solid var(--line); min-height: 48px; }
 .login input:focus { outline: 3px solid var(--accent); outline-offset: 1px; }
 .login .err { color: #B4434F; font-size: 14px; min-height: 1.4em; }
+
+/* アンケート */
+.sv { display: grid; grid-template-columns: minmax(0, 1fr) minmax(360px, 460px); gap: var(--s4); align-items: start; }
+@media (max-width: 1100px) { .sv { grid-template-columns: minmax(0, 1fr); } .sv > aside { order: -1; } }
+.sv > * { display: grid; gap: var(--s2); }
+.svn { display: flex; align-items: baseline; gap: 10px; font: 800 17px/1.2 var(--font-title); color: var(--main); }
+.svn b { font: 900 52px/1 var(--font-title); font-variant-numeric: tabular-nums; }
+.svr { background: #fff; border-radius: 24px; box-shadow: var(--shadow); padding: 22px 24px; display: grid; gap: 14px; }
+.svr h4 { margin: 0; font: 800 18px/1.5 var(--font-title); color: var(--main); }
+.svr h4 small { font: 700 13px/1 var(--font-body); color: var(--muted); margin-left: 10px; white-space: nowrap; }
+.svr > div { display: grid; gap: 8px; }
+.svr .b { display: grid; grid-template-columns: minmax(0, 11em) minmax(0, 1fr) 6.5em; gap: 4px 14px; align-items: center; font: 700 15px/1.4 var(--font-body); }
+.svr .b i { height: 22px; border-radius: 0 8px 8px 0; background: var(--no); min-width: 2px; transition: width 500ms var(--ease); }
+.svr .b span:last-child { text-align: right; font-variant-numeric: tabular-nums; white-space: nowrap; }
+.svr ul { margin: 0; padding: 0; list-style: none; display: grid; }
+.svr li { padding: 12px 0; border-top: 1px solid var(--line); font: 500 16px/1.7 var(--font-body); white-space: pre-wrap; }
+.sv .acts { display: flex; flex-wrap: wrap; gap: 8px; }
+.sv .acts .btn { flex: 1 1 auto; }
+.svq { border-top: 1px solid var(--line); padding-top: 16px; display: grid; gap: 10px; }
+.svq .hd { display: flex; align-items: center; gap: 6px; font: 800 15px/1 var(--font-title); color: var(--main); }
+.svq .hd select { margin-left: auto; }
+.svq :is(input, textarea, select) { font: 500 16px/1.6 var(--font-body); color: var(--text); background: var(--bg); border: 1px solid #C9CCD3; border-radius: 12px; padding: 9px 12px; width: 100%; min-height: 44px; }
+.svq select { width: auto; } .svq textarea { resize: vertical; }
+.svq :is(input, textarea, select):focus { outline: 3px solid var(--accent); outline-offset: 1px; }
+.svq label { font: 700 13px/1.5 var(--font-body); color: var(--sub); display: grid; gap: 4px; }
+.svq .icon-btn { min-height: 44px; }
 </style>
 </head>
 <body>
@@ -199,6 +225,7 @@ h2.sec { font: 800 22px/1.3 var(--font-title); color: var(--main); margin: 0 0 v
     <button type="button" data-tab="select" class="on">問題を選ぶ</button>
     <button type="button" data-tab="run">進行</button>
     <button type="button" data-tab="summary">振り返り</button>
+    <button type="button" data-tab="survey">アンケート</button>
   </nav>
   <span class="stat" title="いま接続している参加者"><span id="ico-u"></span>参加 <b id="sp">0</b>人</span>
   <span class="stat" title="この問題に回答した人数"><span id="ico-a"></span>回答 <b id="sa">0</b>人</span>
@@ -240,14 +267,16 @@ h2.sec { font: 800 22px/1.3 var(--font-title); color: var(--main); margin: 0 0 v
   </section>
 
   <section class="view" id="v-summary"><div class="sum" id="sum"></div></section>
+  <section class="view" id="v-survey"><div class="sv"><div id="svRes"></div><aside><div id="svGo" class="go"></div><div id="svOut" class="panel" hidden></div><div id="svEdit" class="panel"></div></aside></div></section>
 </main>
 
-<div class="dlg" id="dlg" role="dialog" aria-modal="true"><div class="box"><h3 id="dlgT"></h3><p id="dlgP" style="color:var(--muted);font-size:14px"></p><div class="row"><button class="btn" id="dlgNo" type="button">やめる</button><button class="btn primary" id="dlgYes" type="button">リセットする</button></div></div></div>
+<div class="dlg" id="dlg" role="dialog" aria-modal="true"><div class="box"><h3 id="dlgT"></h3><p id="dlgP" style="color:var(--muted);font-size:14px"></p><div class="row"><button class="btn" id="dlgCsv" type="button" hidden>先に回答を保存</button><button class="btn" id="dlgNo" type="button">やめる</button><button class="btn primary" id="dlgYes" type="button">リセットする</button></div></div></div>
 <div class="dlg" id="pv" role="dialog" aria-modal="true"><div class="box wide" id="pvBox"></div></div>
 
 <script type="module">
 import { fire, watchConnection, decryptSecrets, imgUrl, renderResults, esc, pageUrl, qrSvg, figure, splitBar } from './js/common.js';
 import { icon } from './js/icons.js';
+import { TYPES, defaults, usable, openKeys, unseal, tallySurvey, toCsv, toText } from './js/survey.js';
 const E = id => document.getElementById(id);
 const clean = o => JSON.parse(JSON.stringify(o));
 // 0 状況説明 / 1 投票中 / 2 締め切り / 3 結果発表 / 4 意見交換 / 5 正解発表 / 6 改善例
@@ -261,11 +290,13 @@ const CATS = [
 
 let bank, Q, f, list = [];
 let ctrl = { v: 3, current: null, slide: 0, view: 'idle', progress: {}, final: {}, revealSeq: 0, cat: 'company', order: [], skip: {} };
+let sv = { keys: null, n: 0, ans: [], bad: 0, cache: new Map() };
 let votes = {}, presence = 0, lastPub = '', tab = 'select', tabLocked = false;
 
 /* ---------- ログイン ---------- */
 async function login(key) {
-  const secrets = await decryptSecrets(key);
+  const [secrets, keys] = await Promise.all([decryptSecrets(key), openKeys(key).catch(e => { console.error(e); return null; })]);
+  sv.keys = keys;
   bank = await (await fetch('data/questions.json', { cache: 'no-store' })).json();
   Q = new Map(bank.questions.map(q => {
     const s = secrets[q.id] || {};
@@ -331,6 +362,7 @@ function summaryData() {
 }
 function publicView() {
   const base = { participants: presence, joinUrl: pageUrl('join.html') };
+  if (ctrl.view === 'survey') return Object.assign(base, { phase: 'survey', open: !!ctrl.svOpen, qs: usable(svQs()), key: sv.keys && sv.keys.pub, answered: sv.n });
   if (ctrl.view === 'summary') return Object.assign(base, { phase: 'summary' }, summaryData());
   const q = ctrl.current && Q.get(ctrl.current);
   if (!q) return Object.assign(base, { phase: 'idle' });
@@ -348,6 +380,9 @@ function publicView() {
     results: st >= 3 ? tally(q) : undefined
   });
 }
+
+const svQs = () => ctrl.svQs || defaults();
+const svLocked = () => !!ctrl.svOpen || sv.n > 0;
 
 /* ---------- 操作 ---------- */
 function select(id, fresh) {
@@ -379,14 +414,18 @@ function command(m) {
     case 'improve': if (q && st >= 5) { setStage(6); const i = idxOf(q, 'improve'); if (i >= 0) ctrl.slide = i; ctrl.view = 'slide'; } break;
     case 'nextQuestion': { const n = nextId(q ? q.id : null); if (n) select(n); else { ctrl.current = null; ctrl.view = 'summary'; setTab('summary'); } break; }
     case 'summary': ctrl.current = null; ctrl.view = 'summary'; setTab('summary'); break;
+    case 'survey': if (!sv.keys || !usable(svQs()).length) return; ctrl.current = null; ctrl.view = 'survey'; ctrl.svOpen = true; setTab('survey'); break;
+    case 'surveyClose': ctrl.svOpen = false; break;
+    case 'surveyClear': ctrl.svOpen = false; if (ctrl.view === 'survey') ctrl.view = 'idle'; clearSurvey(); break;
     case 'reset': if (Q.get(m.id)) { delete ctrl.progress[m.id]; delete ctrl.final[m.id]; f.D.remove(f.ref('votes/' + m.id)); delete votes[m.id]; if (ctrl.current === m.id) { ctrl.slide = 0; ctrl.view = 'title'; } } break;
-    case 'resetAll': ctrl = { v: 3, current: null, slide: 0, view: 'idle', progress: {}, final: {}, revealSeq: ctrl.revealSeq || 0, cat: ctrl.cat, order: ctrl.order, skip: ctrl.skip }; votes = {}; f.D.remove(f.ref('votes')); setTab('select'); break;
+    case 'resetAll': ctrl = { v: 3, current: null, slide: 0, view: 'idle', progress: {}, final: {}, revealSeq: ctrl.revealSeq || 0, cat: ctrl.cat, order: ctrl.order, skip: ctrl.skip, svQs: ctrl.svQs || null, svOpen: false }; clearSurvey(); votes = {}; f.D.remove(f.ref('votes')); setTab('select'); break;
     case 'devVotes': if (q && st === 1) { const u = {}; for (let k = 0; k < (m.n || 10); k++) u['dev' + Date.now().toString(36) + k] = Math.random() < .65 ? q.choices[0].id : q.choices[1].id; f.D.update(f.ref('votes/' + q.id), u); } break;
     default: return;
   }
   f.D.set(f.ref('ctrl'), clean(ctrl));
   publish();
 }
+function clearSurvey() { sv.n = 0; sv.ans = []; sv.bad = 0; sv.cache.clear(); f.D.remove(f.ref('survey')); }
 function publish() {
   if (!bank) return;
   const pub = publicView(), s = JSON.stringify(pub);
@@ -395,7 +434,7 @@ function publish() {
 }
 
 /* ---------- 画面 ---------- */
-function setTab(t) { tab = t; tabLocked = true; document.querySelectorAll('#tabs button').forEach(b => b.classList.toggle('on', b.dataset.tab === t)); ['select', 'run', 'summary'].forEach(v => E('v-' + v).classList.toggle('on', v === t)); }
+function setTab(t) { tab = t; tabLocked = true; document.querySelectorAll('#tabs button').forEach(b => b.classList.toggle('on', b.dataset.tab === t)); ['select', 'run', 'summary', 'survey'].forEach(v => E('v-' + v).classList.toggle('on', v === t)); }
 E('tabs').onclick = e => { const b = e.target.closest('[data-tab]'); if (b) { setTab(b.dataset.tab); publish(); } };
 const fillImgs = root => root.querySelectorAll('img[data-q]').forEach(img => {
   const s = Q.get(img.dataset.q).slides[+img.dataset.i];
@@ -439,7 +478,10 @@ function renderSelect() {
 }
 
 function primary(pub) {
-  if (pub.phase === 'summary') return { cmd: 'idle', label: '待機画面に戻る', ic: 'house', hint: 'スクリーンをタイトルとQRコードの画面に戻します' };
+  const home = { cmd: 'idle', label: '待機画面に戻る', ic: 'house', hint: 'スクリーンをタイトルとQRコードの画面に戻します' };
+  const start = { cmd: 'survey', label: 'アンケートを始める', ic: 'play', hint: '参加者のスマホにアンケートが表示されます' };
+  if (pub.phase === 'survey') return pub.open ? { cmd: 'surveyClose', label: 'アンケートを締め切る', ic: 'square', hint: `${sv.n}人が回答しました。締め切るとスクリーンにお礼の画面が出ます` } : home;
+  if (pub.phase === 'summary') return sv.keys ? start : home;
   if (pub.phase !== 'question') {
     const first = playlist().find(id => !(ctrl.skip || {})[id] && stageOf(id) < 3) || playlist()[0];
     return first ? { cmd: 'select', id: first, label: `第${Q.get(first).number}問を出題`, ic: 'play', hint: `${catLabel(Q.get(first).category)}「${Q.get(first).title}」のタイトルをスクリーンに出します` } : null;
@@ -468,7 +510,7 @@ function renderRun(pub) {
   E('hint').textContent = p ? p.hint : '';
   E('lp').href = pageUrl('projector.html');
   if (pub.phase !== 'question') {
-    const msg = pub.phase === 'summary' ? ['振り返りを表示中', 'スクリーンに今日の振り返りと、パワハラの3つの判断基準が出ています。'] : ['待機画面を表示中', 'スクリーンにはタイトルと参加用QRコードが出ています。「問題を選ぶ」から出題する問題を選んでください。'];
+    const msg = pub.phase === 'survey' ? (pub.open ? ['アンケートを受付中', '回答は「アンケート」のタブで見られます。'] : ['お礼の画面を表示中', 'アンケートの受付は終わりました。']) : pub.phase === 'summary' ? ['振り返りを表示中', 'スクリーンに今日の振り返りと、パワハラの3つの判断基準が出ています。'] : ['待機画面を表示中', 'スクリーンにはタイトルと参加用QRコードが出ています。「問題を選ぶ」から出題する問題を選んでください。'];
     E('left').innerHTML = `<div class="empty"><h2>${msg[0]}</h2><p>${msg[1]}</p></div>`; E('left').dataset.sig = '';
     E('opsBox').hidden = true; E('livePanel').hidden = true; E('guidePanel').hidden = true; E('askPanel').hidden = true;
     return;
@@ -531,21 +573,86 @@ function renderRun(pub) {
 function renderSummary() {
   const d = summaryData();
   const html = `
-    <div class="qhead"><h2 class="sec">今日の振り返り</h2><button class="btn ${ctrl.view === 'summary' ? '' : 'primary'}" type="button" data-cmd="summary">${icon('monitor')}${ctrl.view === 'summary' ? 'スクリーンに表示中' : 'スクリーンに振り返りを表示'}</button></div>
+    <div class="qhead"><h2 class="sec">今日の振り返り</h2><span style="display:flex;gap:8px;flex-wrap:wrap"><button class="btn ${ctrl.view === 'summary' ? '' : 'primary'}" type="button" data-cmd="summary">${icon('monitor')}${ctrl.view === 'summary' ? 'スクリーンに表示中' : 'スクリーンに振り返りを表示'}</button>${ctrl.view === 'summary' && sv.keys ? `<button class="btn primary" type="button" data-cmd="survey">${icon('play')}アンケートを始める</button>` : ''}</span></div>
     <p class="sub">実施した問題：${d.items.length}問。個人の回答や正解率は表示しません。</p>
     <div class="items">${d.items.map(it => `<div class="sitem ${d.mostSplit === it.id ? 'split' : ''}"><span class="tag ${d.mostSplit === it.id ? 'now' : ''}">${d.mostSplit === it.id ? '最も意見が分かれた問題' : esc(it.category)}</span><h4>第${it.number}問　${esc(it.title)}</h4>${splitBar(it, it.results, it.answer)}${it.learningPoint ? `<p class="lp">${esc(it.learningPoint)}</p>` : ''}</div>`).join('') || '<p class="sub">まだ結果を発表した問題がありません。</p>'}</div>`;
   if (E('sum').dataset.h !== html) { E('sum').dataset.h = html; E('sum').innerHTML = html; }
 }
 
+/* ---------- アンケート ---------- */
+const setHtml = (id, h) => { if (E(id).dataset.h !== h) { E(id).dataset.h = h; E(id).innerHTML = h; } };
+function renderSurvey(pub) {
+  const on = pub.phase === 'survey', open = on && pub.open, qs = usable(svQs()), rows = tallySurvey(qs, sv.ans);
+  const b = open ? primary(pub) : { cmd: 'survey', label: sv.n ? 'アンケートを再開する' : 'アンケートを始める', ic: 'play', hint: sv.n ? 'まだ答えていない人が、続きから回答できます' : '参加者のスマホにアンケートが、スクリーンに案内が表示されます' };
+  const ng = !sv.keys ? 'アンケートの準備ファイルを読み込めませんでした。ページを再読み込みしてください。' : !qs.length ? '質問を1つ以上入力してください。' : '';
+  setHtml('svGo', `<button class="btn primary cta" type="button" data-cmd="${b.cmd}" ${ng && !open ? 'disabled' : ''}>${icon(b.ic)}${b.label}</button><p class="hint">${ng || b.hint}</p>${on && !open ? `<button class="btn" type="button" data-cmd="idle">${icon('house')}待機画面に戻る</button>` : ''}`);
+  setHtml('svRes', `<div class="qhead"><h2 class="sec">アンケートの回答</h2><span class="tag ${open ? 'done' : ''}">${open ? '受付中' : on ? '締め切りました' : sv.n ? '受付していません' : 'まだ始めていません'}</span></div>
+    <div class="svn"><b>${sv.n}</b>人が回答${open ? `（参加中 ${presence}人）` : ''}</div>
+    <p class="sub">回答は匿名です。この画面を開ける司会者だけが見られます。${sv.bad ? `読み取れない回答が${sv.bad}件あります。` : ''}</p>
+    ${rows.map((r, i) => `<div class="svr"><h4 class="kz">${i + 1}. ${esc(r.q.text)}<small>${r.n}人が回答</small></h4>${r.texts
+      ? (r.texts.length ? `<ul>${r.texts.map(t => `<li>${esc(t)}</li>`).join('')}</ul>` : '<p class="sub">まだ記入がありません。</p>')
+      : `<div>${r.q.choices.map((c, j) => { const p = r.n ? Math.round(r.counts[j] / r.n * 100) : 0; return `<div class="b"><span class="kz">${esc(c)}</span><i style="width:${p}%"></i><span>${r.counts[j]}人（${p}%）</span></div>`; }).join('')}</div>`}</div>`).join('')}`);
+  E('svOut').hidden = !sv.n;
+  setHtml('svOut', `<h3>回答を残す</h3><p class="sub">全リセットをすると回答も消えます。研修が終わったら保存してください。</p><div class="acts"><button class="btn" type="button" data-sv="csv">${icon('list-ordered')}Excel用に保存（CSV）</button><button class="btn" type="button" data-sv="copy">文章でコピー</button></div><button class="btn quiet" type="button" data-sv="clear">${icon('rotate-ccw')}アンケートの回答だけ消す</button>`);
+  renderEditor();
+}
+function renderEditor() {
+  const qs = svQs(), lock = svLocked(), sig = lock + '|' + qs.map(q => q.id + q.type).join();
+  if (E('svEdit').dataset.sig === sig) return;
+  E('svEdit').dataset.sig = sig;
+  if (lock) { E('svEdit').innerHTML = `<h3>質問</h3><p class="sub">${ctrl.svOpen ? '受付中は質問を変えられません。' : '回答が入っているので質問を変えられません。変えるときは、回答を保存してから「アンケートの回答だけ消す」を押してください。'}</p>`; return; }
+  E('svEdit').innerHTML = `<h3>質問を変える</h3><p class="sub">書き換えると、そのまま保存されます。</p>${qs.map((q, i) => `<div class="svq" data-q="${esc(q.id)}">
+    <div class="hd">質問${i + 1}<select data-f="type" aria-label="質問${i + 1}の答え方">${Object.entries(TYPES).map(([k, l]) => `<option value="${k}" ${q.type === k ? 'selected' : ''}>${l}</option>`).join('')}</select>
+      <button class="btn quiet icon-btn" type="button" data-sv="up" aria-label="質問${i + 1}を上へ" ${i ? '' : 'disabled'} style="rotate:90deg">${icon('chevron-left')}</button><button class="btn quiet icon-btn" type="button" data-sv="del" aria-label="質問${i + 1}を消す">${icon('x')}</button></div>
+    <textarea rows="2" maxlength="200" data-f="text" aria-label="質問${i + 1}の文">${esc(q.text)}</textarea>
+    ${q.type === 'text' ? '' : `<label>選択肢（1行に1つ）<textarea rows="${Math.max(3, (q.choices || []).length)}" data-f="choices">${esc((q.choices || []).join('\n'))}</textarea></label>`}</div>`).join('')}
+    <div class="acts"><button class="btn" type="button" data-sv="add" ${qs.length >= 10 ? 'disabled' : ''}>質問を足す</button><button class="btn quiet" type="button" data-sv="default">最初の5問に戻す</button></div>`;
+}
+const saveQs = qs => { if (svLocked()) return; ctrl.svQs = clean(qs); f.D.set(f.ref('ctrl'), clean(ctrl)); publish(); };
+E('svEdit').addEventListener('input', e => {
+  const k = e.target.dataset.f, box = e.target.closest('[data-q]'); if (!k || !box) return;
+  const qs = clean(svQs()), q = qs.find(x => x.id === box.dataset.q); if (!q) return;
+  if (k === 'choices') q.choices = e.target.value.split('\n'); else q[k] = e.target.value;
+  if (k === 'type' && q.type !== 'text' && !(q.choices || []).length) q.choices = ['はい', 'どちらともいえない', 'いいえ'];
+  saveQs(qs);
+});
+function saveCsv() {
+  const a = document.createElement('a'), d = new Date(), z = n => String(n).padStart(2, '0');
+  a.href = URL.createObjectURL(new Blob([toCsv(usable(svQs()), sv.ans)], { type: 'text/csv' }));
+  a.download = `研修アンケート_${d.getFullYear()}-${z(d.getMonth() + 1)}-${z(d.getDate())}.csv`;
+  document.body.append(a); a.click(); a.remove(); setTimeout(() => URL.revokeObjectURL(a.href), 5000);
+}
+E('v-survey').addEventListener('click', e => {
+  const b = e.target.closest('[data-sv]'); if (!b) return;
+  const act = b.dataset.sv, qs = clean(svQs()), i = qs.findIndex(q => q.id === (b.closest('[data-q]') || { dataset: {} }).dataset.q);
+  if (act === 'csv') saveCsv();
+  if (act === 'copy') navigator.clipboard.writeText(toText(usable(svQs()), sv.ans)).then(() => { b.textContent = 'コピーしました'; }, () => { b.textContent = 'コピーできませんでした'; }).then(() => setTimeout(() => { b.textContent = '文章でコピー'; }, 1800));
+  if (act === 'clear') { pendingReset = '?'; ask('アンケートの回答を消しますか？', `${sv.n}人分の回答が消えます。元には戻せません。`, true); }
+  if (act === 'add') { qs.push({ id: 'q' + Date.now().toString(36), type: 'one', text: '', choices: ['はい', 'どちらともいえない', 'いいえ'] }); saveQs(qs); const t = E('svEdit').querySelectorAll('[data-f=text]'); t[t.length - 1].focus(); }
+  if (act === 'del') { qs.splice(i, 1); saveQs(qs.length ? qs : [{ id: 'q' + Date.now().toString(36), type: 'text', text: '' }]); }
+  if (act === 'up' && i > 0) { [qs[i - 1], qs[i]] = [qs[i], qs[i - 1]]; saveQs(qs); }
+  if (act === 'default') saveQs(defaults());
+});
+async function onSurvey(val) {
+  const recs = Object.entries(val || {}); sv.n = recs.length;
+  for (const [id, r] of recs) if (!sv.cache.has(id) && sv.keys) sv.cache.set(id, unseal(sv.keys.priv, r).catch(() => null));
+  const ids = new Set(recs.map(r => r[0])); [...sv.cache.keys()].forEach(id => { if (!ids.has(id)) sv.cache.delete(id); });
+  publish();
+  const all = await Promise.all(recs.map(([id]) => sv.cache.get(id)));
+  if (sv.n !== recs.length) return;
+  sv.ans = all.filter(a => a && typeof a === 'object'); sv.bad = recs.length - sv.ans.length; publish();
+}
+
 let qrDone = '';
 function render(pub) {
   E('sp').textContent = pub.participants;
-  E('sa').textContent = pub.phase === 'question' ? pub.answered : 0;
+  E('sa').textContent = pub.phase === 'question' || pub.phase === 'survey' ? pub.answered : 0;
   if (qrDone !== pub.joinUrl) { qrDone = pub.joinUrl; qrSvg(pub.joinUrl).then(s => { E('qr').innerHTML = s; }); E('ju').textContent = pub.joinUrl; }
-  if (!tabLocked) setTab(pub.phase === 'question' ? 'run' : pub.phase === 'summary' ? 'summary' : 'select');
+  if (!tabLocked) setTab(pub.phase === 'question' ? 'run' : pub.phase === 'summary' || pub.phase === 'survey' ? pub.phase : 'select');
   if (tab === 'select') renderSelect();
   if (tab === 'run') renderRun(pub);
   if (tab === 'summary') renderSummary();
+  if (tab === 'survey') renderSurvey(pub);
 }
 
 /* ---------- プレビュー ---------- */
@@ -560,21 +667,23 @@ function openPreview(id) {
 
 /* ---------- クリック・キー ---------- */
 let pendingReset = null;
+const ask = (t, p, csv) => { E('dlgT').textContent = t; E('dlgP').textContent = p; E('dlgCsv').hidden = !(csv && sv.n); E('dlgYes').textContent = pendingReset === '?' ? '消す' : 'リセットする'; E('dlg').classList.add('on'); };
 document.addEventListener('click', e => {
   if (!f) return;
   const pvb = e.target.closest('[data-preview]'); if (pvb) { openPreview(pvb.dataset.preview); return; }
   const r = e.target.closest('[data-reset]');
-  if (r) { pendingReset = r.dataset.reset; E('dlgT').textContent = 'この問題の投票をリセットしますか？'; E('dlgP').textContent = 'この問題の集計結果と進行状況が消え、最初から出題し直せます。元には戻せません。'; E('dlg').classList.add('on'); return; }
+  if (r) { pendingReset = r.dataset.reset; ask('この問題の投票をリセットしますか？', 'この問題の集計結果と進行状況が消え、最初から出題し直せます。元には戻せません。'); return; }
   const b = e.target.closest('[data-cmd]'); if (!b || b.disabled) return;
   if (b.closest('#pv')) E('pv').classList.remove('on');
   command({ cmd: b.dataset.cmd, id: b.dataset.id || undefined, slide: b.dataset.slide ? +b.dataset.slide : undefined, dir: b.dataset.dir ? +b.dataset.dir : undefined, n: 10 });
 });
 E('dlgNo').onclick = () => E('dlg').classList.remove('on');
-E('dlgYes').onclick = () => { if (pendingReset === '*') command({ cmd: 'resetAll' }); else if (pendingReset) command({ cmd: 'reset', id: pendingReset }); E('dlg').classList.remove('on'); };
-E('resetAll').onclick = () => { pendingReset = '*'; E('dlgT').textContent = 'すべての問題を最初からやり直しますか？'; E('dlgP').textContent = 'すべての投票結果と進行状況が消えて、待機画面に戻ります。次の研修を始めるときに使います。出題順とスキップの設定は残ります。元には戻せません。'; E('dlg').classList.add('on'); };
+E('dlgYes').onclick = () => { if (pendingReset === '*') command({ cmd: 'resetAll' }); else if (pendingReset === '?') command({ cmd: 'surveyClear' }); else if (pendingReset) command({ cmd: 'reset', id: pendingReset }); E('dlg').classList.remove('on'); };
+E('resetAll').onclick = () => { pendingReset = '*'; ask('すべてを最初からやり直しますか？', `すべての投票結果と進行状況${sv.n ? `、アンケートの回答${sv.n}人分` : ''}が消えて、待機画面に戻ります。次の研修を始めるときに使います。出題順、スキップの設定、アンケートの質問は残ります。元には戻せません。`, true); };
+E('dlgCsv').onclick = saveCsv;
 E('lq').onclick = () => E('qrbox').classList.toggle('on');
 document.addEventListener('keydown', e => {
-  if (!f || e.target.closest('input,textarea') || document.querySelector('.dlg.on')) return;
+  if (!f || e.target.closest('input,textarea,select') || document.querySelector('.dlg.on')) return;
   if (e.key === 'ArrowRight') command({ cmd: 'next' });
   if (e.key === 'ArrowLeft') command({ cmd: 'prev' });
   if (e.key === 'Escape') E('pv').classList.remove('on');
@@ -594,6 +703,7 @@ async function start() {
   const { D } = f;
   D.onValue(f.ref('ctrl'), s => { const v = s.val(); if (v && v.v !== 3) { ctrl.revealSeq = v.revealSeq || 0; D.remove(f.ref('votes')); D.set(f.ref('ctrl'), clean(ctrl)); return; } if (v) { ctrl = Object.assign({ progress: {}, final: {}, skip: {}, order: [], cat: 'company', view: 'idle' }, v); if (!v.view) ctrl.view = v.current ? 'slide' : 'idle'; } publish(); });
   D.onValue(f.ref('votes'), s => { votes = s.val() || {}; publish(); });
+  D.onValue(f.ref('survey'), s => onSurvey(s.val()));
   D.onValue(f.ref('presence'), s => { presence = s.size; publish(); });
 }
 </script>
