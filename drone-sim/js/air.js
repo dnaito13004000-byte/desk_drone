@@ -4,14 +4,18 @@ const {min,max,sqrt,floor,abs}=Math;
 export const RHO=1.2;
 export class Air{
   /** nx,ny,nz=ます目の数、h=1ますの大きさ(m) */
-  constructor(nx,ny,nz,h){Object.assign(this,{nx,ny,nz,h});const X=this.X=nx+3,Y=this.Y=ny+3,Z=this.Z=nz+3,N=this.N=X*Y*Z;this.sy=X;this.sz=X*Y;for(const k of['u','v','w','a','b','c','q','d','e','lo','hi'])this[k]=new Float32Array(N);this.t=new Uint8Array(N).fill(2);this.m=new Uint8Array(N);this.o=[0,0,0];this.L=[null,null];this.it=14;this.seed=1;this.cf=1;this.vc=16;this.tu=.22;this.ns=new Float32Array(12)}
+  constructor(nx,ny,nz,h){Object.assign(this,{nx,ny,nz,h});const X=this.X=nx+3,Y=this.Y=ny+3,Z=this.Z=nz+3,N=this.N=X*Y*Z;this.sy=X;this.sz=X*Y;for(const k of['u','v','w','a','b','c','q','d','e','lo','hi'])this[k]=new Float32Array(N);this.t=new Uint8Array(N).fill(2);this.m=new Uint8Array(N);this.o=[0,0,0];this.L=[null,null];this.it=14;this.seed=1;this.cf=1;this.vc=16;this.tu=.22;this.ns=new Float32Array(12);this.rim=new Uint8Array(N);this.open=[false,false,false]}
   /** 正規分布の乱数 */
   rnd(){let s=0;for(let i=0;i<4;i++){this.seed=(this.seed*48271)%2147483647;s+=this.seed/2147483647}return(s-2)*1.732}
   clear(){for(const k of['u','v','w','q'])this[k].fill(0)}
   /** free(x,y,z)>0なら空気。その場所の座標で受け取る */
   fill(free,i0=1,i1=this.nx,j0=1,j1=this.ny,k0=1,k1=this.nz){const{t,sy,sz,h,o}=this;for(let k=k0;k<=k1;k++)for(let j=j0;j<=j1;j++)for(let i=i0;i<=i1;i++)t[i+j*sy+k*sz]=free(o[0]+(i-.5)*h,o[1]+(j-.5)*h,o[2]+(k-.5)*h)>0?0:1;this.dirty=true}
   /** 境界のまとめ直し：空気のますを市松の2組に分け、まわりの様子を覚える */
-  build(){const{t,m,nx,ny,nz,sy,sz}=this,A=[],B=[];for(let k=1;k<=nz;k++)for(let j=1;j<=ny;j++)for(let i=1;i<=nx;i++){const c=i+j*sy+k*sz;if(t[c])continue;let b=0;if(t[c-1]!==1)b|=1;if(t[c+1]!==1)b|=2;if(t[c-sy]!==1)b|=4;if(t[c+sy]!==1)b|=8;if(t[c-sz]!==1)b|=16;if(t[c+sz]!==1)b|=32;m[c]=b;if(b)((i+j+k)&1?A:B).push(c)}this.L=[Int32Array.from(A),Int32Array.from(B)];this.dirty=false}
+  build(){const{t,m,nx,ny,nz,sy,sz}=this,A=[],B=[];for(let k=1;k<=nz;k++)for(let j=1;j<=ny;j++)for(let i=1;i<=nx;i++){const c=i+j*sy+k*sz;if(t[c])continue;let b=0;if(t[c-1]!==1)b|=1;if(t[c+1]!==1)b|=2;if(t[c-sy]!==1)b|=4;if(t[c+sy]!==1)b|=8;if(t[c-sz]!==1)b|=16;if(t[c+sz]!==1)b|=32;m[c]=b;if(b)((i+j+k)&1?A:B).push(c)}this.L=[Int32Array.from(A),Int32Array.from(B)];
+    // 窓の外につながるふちでは、渦の補強を切り、流れを少しずつ弱める。止まって浮き続けても計算が暴れない
+    const R=this.rim,O=this.open;R.fill(0);if(O[0]||O[1]||O[2])for(let k=1;k<=nz;k++)for(let j=1;j<=ny;j++)for(let i=1;i<=nx;i++){let e=9;if(O[0])e=min(e,i-1,nx-i);if(O[1])e=min(e,j-1,ny-j);if(O[2])e=min(e,k-1,nz-k);if(e<3)R[i+j*sy+k*sz]=3-e}
+    this.dirty=false}
+  calm(dt){const{u,v,w,L,rim}=this,g=[1,Math.exp(-1.5*dt),Math.exp(-5*dt),Math.exp(-12*dt)],m=24;for(const l of L)for(let i=0;i<l.length;i++){const n=l[i],e=g[rim[n]],a=u[n]*e,b=v[n]*e,c=w[n]*e;u[n]=a<-m?-m:a>m?m:a;v[n]=b<-m?-m:b>m?m:b;w[n]=c<-m?-m:c>m?m:c}}
   /** 窓を整数ますだけ動かす */
   shift(di,dj,dk,free){if(!di&&!dj&&!dk)return;const{nx,ny,nz,sy,sz,h,o}=this;if(abs(di)>=nx||abs(dj)>=ny||abs(dk)>=nz){o[0]+=di*h;o[1]+=dj*h;o[2]+=dk*h;this.clear();this.fill(free);return}
     for(const[n,z]of[['u',0],['v',0],['w',0],['q',0],['t',2]]){const s=this[n],r=s.slice();s.fill(z);for(let k=0;k<=nz+1;k++){const K=k+dk;if(K<0||K>nz+1)continue;for(let j=0;j<=ny+1;j++){const J=j+dj;if(J<0||J>ny+1)continue;const a=max(0,-di),b=min(nx+1,nx+1-di);if(a<=b){const S=J*sy+K*sz;s.set(r.subarray(S+a+di,S+b+di+1),j*sy+k*sz+a)}}}}
@@ -41,10 +45,10 @@ export class Air{
       if(t[n-sz]!==1){let X=i-.25*(a[n]+a[n-sz]+a[n+1]+a[n+1-sz])*K,Y=j-.25*(b[n]+b[n-sz]+b[n+sy]+b[n+sy-sz])*K,Z=k-c[n]*K;X=X<0?0:X>mx?mx:X;Y=Y<0?0:Y>my?my:Y;Z=Z<0?0:Z>mz?mz:Z;const I=X|0,J=Y|0,Q=Z|0,A=X-I,B=Y-J,C=Z-Q,e=I+J*sy+Q*sz,g=e+sz,f0=c[e],f1=c[e+sy],f2=c[g],f3=c[g+sy],g0=c[e+1],g1=c[e+sy+1],g2=c[g+1],g3=c[g+sy+1],r0=f0+A*(g0-f0),r1=f1+A*(g1-f1),r2=f2+A*(g2-f2),r3=f3+A*(g3-f3),l=r0+B*(r1-r0);w[n]=l+C*(r2+B*(r3-r2)-l);}
     }}
     if(this.vc)this.curl(dt);
-    this.walls();this.edges()}
+    this.calm(dt);this.walls();this.edges()}
   /** 渦の補強：粗います目で失われる回転を戻す（ボルティシティ・コンファインメント） */
   curl(dt){const{u,v,w,e:X,lo:Y,hi:Z,d:M,L,sy,sz,t}=this,g=this.vc*dt;for(const l of L)for(let q=0;q<l.length;q++){const n=l[q],x=(w[n+sy]+w[n+sy+sz]-w[n-sy]-w[n-sy+sz]-v[n+sz]-v[n+sz+sy]+v[n-sz]+v[n-sz+sy])*.25,y=(u[n+sz]+u[n+sz+1]-u[n-sz]-u[n-sz+1]-w[n+1]-w[n+1+sz]+w[n-1]+w[n-1+sz])*.25,z=(v[n+1]+v[n+1+sy]-v[n-1]-v[n-1+sy]-u[n+sy]-u[n+sy+1]+u[n-sy]+u[n-sy+1])*.25;X[n]=x;Y[n]=y;Z[n]=z;M[n]=Math.sqrt(x*x+y*y+z*z)}
-    for(const l of L)for(let q=0;q<l.length;q++){const n=l[q];if(this.m[n]!==63)continue;let a=M[n+1]-M[n-1],b=M[n+sy]-M[n-sy],c=M[n+sz]-M[n-sz];const r=g/(Math.sqrt(a*a+b*b+c*c)+.05);a*=r;b*=r;c*=r;const x=X[n],y=Y[n],z=Z[n],fx=(b*z-c*y)*.5,fy=(c*x-a*z)*.5,fz=(a*y-b*x)*.5;u[n]+=fx;u[n+1]+=fx;v[n]+=fy;v[n+sy]+=fy;w[n]+=fz;w[n+sz]+=fz}}
+    for(const l of L)for(let q=0;q<l.length;q++){const n=l[q];if(this.m[n]!==63||this.rim[n])continue;let a=M[n+1]-M[n-1],b=M[n+sy]-M[n-sy],c=M[n+sz]-M[n-sz];const r=g/(Math.sqrt(a*a+b*b+c*c)+.05);a*=r;b*=r;c*=r;const x=X[n],y=Y[n],z=Z[n],fx=(b*z-c*y)*.5,fy=(c*x-a*z)*.5,fz=(a*y-b*x)*.5;u[n]+=fx;u[n+1]+=fx;v[n]+=fy;v[n+sy]+=fy;w[n]+=fz;w[n+sz]+=fz}}
   walls(){const{u,v,w,t,nx,ny,nz,sy,sz}=this,g=Math.exp(-this.cf*this.dt);for(let k=1;k<=nz+1;k++)for(let j=1;j<=ny+1;j++){let n=1+j*sy+k*sz;for(let i=1;i<=nx+1;i++,n++){const s=t[n]===1;if(s||t[n-1]===1)u[n]=0;if(s||t[n-sy]===1)v[n]=0;if(s||t[n-sz]===1)w[n]=0}}
     if(this.cf)for(const L of this.L)for(let i=0;i<L.length;i++){const n=L[i],e=this.m[n];if(e===63)continue;if(~e&3){v[n]*=g;w[n]*=g}if(~e&12){u[n]*=g;w[n]*=g}if(~e&48){u[n]*=g;v[n]*=g}}}
   // 窓の外は、止まった空気。外から入ってくる空気は速さを持たない

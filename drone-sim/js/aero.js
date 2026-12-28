@@ -11,7 +11,7 @@ const CP=[];for(const x of[-1,1])for(const z of[-1,1]){CP.push([x*.112,z*CR.a],[
 const PT=CP.map(([x,z])=>new V3(x,.004,z));PT.push(new V3(0,.034,0));for(const x of[-1,1])for(const z of[-1,1])PT.push(new V3(x*CR.a,.017,z*CR.a));
 
 export function makeAero(S){
-  const F=S.flow,ph=Q.level==='phone',air=new Air(F.n[0],F.n[1],F.n[2],F.h);air.vc=16;let w0=2,r0=0,sl=0,sa=0,ready=false,tA=0,wl0=1e9,bt=0,ms=0;
+  const F=S.flow,ph=Q.level==='phone',air=new Air(F.n[0],F.n[1],F.n[2],F.h);air.vc=16;air.open=[0,1,2].map(i=>F.fix[i]==null);let w0=2,r0=0,sl=0,sa=0,ready=false,tA=0,wl0=1e9,bt=0,ms=0;
   const A={air,w0:()=>w0,om:new V3(),T:[W/4,W/4,W/4,W/4],I:new V3(),g:[1,1,1,1],push:new V3(),ns:new Float32Array(12),v:RP.map(()=>new V3()),ax:[0,0,0,0],rc:[0,0,0,0],yaw:0,tt:0,tp:1,k:1,inn:false,cost:()=>ms,show:false,thin:true,uC:new V3(),uF:new V3(0,0,-1)};
   const n=new V3(),q=new THREE.Quaternion(),qi=new THREE.Quaternion(),e=new THREE.Euler(),t=new V3(),r=new V3(),f=new V3(),tq=new V3(),vv=new V3(),P=new V3(),N=new V3(),rate=new V3(),L=[0,0,0],s0=[0,0,0],s1=[0,0,0];
   let sd=7;const rnd=()=>{let s=0;for(let i=0;i<4;i++){sd=(sd*48271)%2147483647;s+=sd/2147483647}return(s-2)*1.732};
