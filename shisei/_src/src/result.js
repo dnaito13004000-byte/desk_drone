@@ -17,6 +17,7 @@ const sil=()=>cfg.get('sil',false);
 export function notes(r){
  const n=[];if(r.av!==AV)return n;const N={eye:'目',sh:'肩',hip:'腰',knee:'膝',ank:'足首',ear:'耳'};
  for(const [v,t] of [['front','正面'],['side','横']]){const s=r[v];if(!s)continue;const c=[...new Set(cut(v,s).map(k=>N[k.replace(/[RL]$/,'')]))];if(c.length)n.push(`${t}の写真に${c.join('・')}が写っていないため、測れない項目があります。全身が入るように撮り直すと、すべて測れます。`);if(s.tilt!=null&&s.tilt>=2)n.push(`${t}を撮ったとき、カメラが約${s.tilt.toFixed(1)}°傾いていました。傾きの数値に同じくらいの誤差が出ることがあります。`)}
+ if(r.un&&r.un.length)n.push(`${r.un.map(k=>I[k].n).join('・')}は、読み取りが安定しなかったため判定していません。体の線が分かる服で撮り直すか、「点を直す」で位置を合わせると判定できます。`);
  return n;
 }
 const box=(cls,t,h,id)=>`<section class="sec ${cls||''}"${id?` id="${id}"`:''}><h2>${t}</h2>${h}</section>`;
@@ -155,7 +156,7 @@ export function editor(r,im,start='front'){
    else if(D.z){v=D.z;sel=null;k=1;lay();dr()}
    else if('ai' in D){d[v]=JSON.parse(JSON.stringify(r[v].ai||r[v].pts));dirty=true;sel=null;dr()}
    else if('c7' in D){const s=d.side;if(s.c7)delete s.c7;else{const F=r.side.F||1,h=s.sh[1]-s.ear[1];s.c7=[s.sh[0]-F*h*.18,s.sh[1]-h*.42];toast('首を前に倒すと、いちばん出っ張る骨に合わせてください')}dirty=true;dr()}
-   else if('ok' in D){if(!dirty)return end(false);for(const q of ['front','side'])for(const n in d[q])if(d[q][n])d[q][n]=d[q][n].map(z=>Math.round(z*10)/10);r.front={...r.front,pts:d.front};r.side={...r.side,pts:d.side};calc(r);r.edited=true;if(!r.demo)await saveRec(r);toast('点を直しました');end(true)}
+   else if('ok' in D){if(!dirty)return end(false);for(const q of ['front','side'])for(const n in d[q])if(d[q][n])d[q][n]=d[q][n].map(z=>Math.round(z*10)/10);for(const q of ['front','side'])if(JSON.stringify(d[q])!==JSON.stringify(r[q].pts))for(const k in r.sd||{})if(I[k].v===q)delete r.sd[k];r.front={...r.front,pts:d.front};r.side={...r.side,pts:d.side};calc(r);r.edited=true;if(!r.demo)await saveRec(r);toast('点を直しました');end(true)}
   });
  });
 }

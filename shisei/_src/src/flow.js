@@ -29,10 +29,10 @@ function prep(sh,k){
 }
 export const view=sh=>({pts:sh.pts,w:sh.w,h:sh.h,F:sh.F,back:sh.back,outline:sh.outline});
 const r2=o=>{for(const k in o)o[k]=Math.round(o[k]*100)/100;return o};
-function sdOf(sh,v,w){const o={};if(!sh.rp||sh.rp.length<3)return o;const ms=sh.rp.map(p=>measure(v,{pts:p,w:sh.w,h:sh.h,F:sh.F},w));for(const k in ms[0]){const a=ms.map(m=>m[k]).filter(x=>x!=null);if(a.length<3)continue;const q=a.reduce((x,y)=>x+y)/a.length;o[k]=Math.sqrt(a.reduce((s,x)=>s+(x-q)**2,0)/(a.length-1)/a.length)}return r2(o)}
+function sdOf(sh,v,w){const o={};if(!sh.rp||sh.rp.length<2)return o;const ms=sh.rp.map(p=>measure(v,{pts:p,w:sh.w,h:sh.h,F:sh.F},w));for(const k in ms[0]){const a=ms.map(m=>m[k]).filter(x=>x!=null);if(a.length<2)continue;const q=a.reduce((x,y)=>x+y)/a.length;o[k]=Math.sqrt(a.reduce((s,x)=>s+(x-q)**2,0)/(a.length-1)/a.length)}return r2(o)}
 /* 点から記録の数値を作り直す（点を直したあとにも使う） */
 export function calc(r){
- const w={age:r.age,height:r.height};r.m=r2({...(r.front?measure('front',r.front,w):{}),...(r.side?measure('side',r.side,w):{})});r.score=score(r.m);r.type=typeOf(r.m);
+ const w={age:r.age,height:r.height};r.m=r2({...(r.front?measure('front',r.front,w):{}),...(r.side?measure('side',r.side,w):{})});/* 読み取りが安定しなかった項目は判定しない */r.un=[];for(const k in r.m)if(!I[k].ref&&r.sd&&r.sd[k]>I[k].a*.5){r.un.push(k);delete r.m[k]}r.score=score(r.m);r.type=typeOf(r.m);
  const leg=r.side?legCm(r.side,w):null;for(const k in r.mo||{}){const q=r.mo[k],x=motion(k,q.lm,w,leg,q.outline);for(const a of ['deg','L','R','ffd'])if(x[a]!=null)q[a]=Math.round(x[a]*10)/10;q.pts=x.pts}
  return r;
 }

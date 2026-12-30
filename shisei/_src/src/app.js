@@ -37,7 +37,7 @@ async function who(el){P.home(el,ctx);const id=await P.finder();if(id==='+'){con
 async function demo(el){
  if(DEMO){await resultPage(el,DEMO,ctx);return}
  el.innerHTML=`<header class="top"><button class="ib" data-b aria-label="戻る">${ic('chevron-left')}</button><h1>サンプル</h1></header><div class="wrap ms"><div class="slots"><span class="slot busy"><img src="sample-front.jpg" alt=""><span class="sl-n">正面</span><span class="sl-b"><i></i></span></span><span class="slot busy"><img src="sample-side.jpg" alt=""><span class="sl-n">横</span><span class="sl-b"><i></i></span></span></div><p class="st" aria-live="polite">AIが読み取っています</p></div>`;$('[data-b]',el).onclick=()=>go('home');
- const S=newSes(null);S.demo={age:'adult',height:172};S.on=()=>{const b=$$('.sl-b i',el);['front','side'].forEach((k,i)=>{if(b[i]&&S.shots[k])b[i].style.width=(S.shots[k].st==='ok'?100:10+S.shots[k].step*22)+'%'})};
+ const S=newSes(null);S.demo={age:'adult',height:172};S.on=()=>{const b=$$('.sl-b i',el);['front','side'].forEach((k,i)=>{if(b[i]&&S.shots[k])b[i].style.width=(S.shots[k].st==='ok'?100:8+S.shots[k].step*11.5)+'%'})};
  const cv=async s=>{const im=await loadImg(s),k=Math.min(1,1500/Math.max(im.width,im.height)),c=document.createElement('canvas');c.width=im.width*k;c.height=im.height*k;c.getContext('2d').drawImage(im,0,0,c.width,c.height);return c};
  const [f,s]=await Promise.all([cv('sample-front.jpg'),cv('sample-side.jpg')]);await Promise.all([add(S,f,'front'),add(S,s,'side')]);
  if(!S.rec){const e=Object.values(S.shots).find(q=>q.err);$('.st',el)&&($('.st',el).textContent=(e&&e.err)||'読み取れませんでした');return}

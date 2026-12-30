@@ -12,29 +12,38 @@ export function getPose(){
  })().catch(e=>{pp=null;throw e}));
 }
 export const setAcc=()=>{if(pp)pp.then(p=>p.setOptions({modelComplexity:cfg.get('acc','std')==='high'?2:1})).catch(()=>{})};
-/* 1枚を読む。同時には1つだけ動かす */
+/* 1枚を読む。同時には1つだけ動かし、前の読み取りが終わってから次を始める */
 export function infer(cv,mask){
- const run=async()=>{const p=await getPose();return new Promise((res,rej)=>{const t=setTimeout(()=>rej(new Error('timeout')),30000);
-  p.onResults(r=>{clearTimeout(t);let m=null;if(mask&&r.segmentationMask){m=document.createElement('canvas');m.width=cv.width;m.height=cv.height;m.getContext('2d').drawImage(r.segmentationMask,0,0,m.width,m.height)}res({lm:r.poseLandmarks||null,mask:m})});p.reset();p.send({image:cv}).catch(rej)})};
+ const run=async()=>{const p=await getPose();let o=null,t;p.onResults(r=>{let m=null;if(mask&&r.segmentationMask){m=document.createElement('canvas');m.width=cv.width;m.height=cv.height;m.getContext('2d').drawImage(r.segmentationMask,0,0,m.width,m.height)}o={lm:r.poseLandmarks||null,mask:m}});p.reset();
+  await Promise.race([p.send({image:cv}),new Promise((_,f)=>{t=setTimeout(()=>f(new Error('timeout')),30000)})]);clearTimeout(t);return o||{lm:null,mask:null}};
  const q=lock.then(run,run);lock=q.catch(()=>{});return q;
 }
 const PAIR=[[1,4],[2,5],[3,6],[7,8],[9,10],[11,12],[13,14],[15,16],[17,18],[19,20],[21,22],[23,24],[25,26],[27,28],[29,30],[31,32]];
-/* 写真を切り出し・左右反転して読み、元の写真の座標に戻す */
-async function pass(img,crop,size,flip,mask){
- const [cx,cy,cw,ch]=crop,k=Math.min(1.6,size/Math.max(cw,ch)),W=Math.round(cw*k),H=Math.round(ch*k),c=document.createElement('canvas');c.width=W;c.height=H;const x=c.getContext('2d');
- x.fillStyle='#808080';x.fillRect(0,0,W,H);if(flip){x.translate(W,0);x.scale(-1,1)}x.drawImage(img,-cx*k,-cy*k,img.width*k,img.height*k);
- const r=await infer(c,mask);if(!r.lm)return null;
- const L=r.lm.map(p=>[(flip?W-p.x*W:p.x*W)/k+cx,p.y*H/k+cy,p.visibility??1]);if(flip)for(const [a,b] of PAIR){const t=L[a];L[a]=L[b];L[b]=t}
+/* 写真を切り出し・回転・左右反転して読み、元の写真の座標に戻す */
+async function pass(img,crop,size,flip,rot,mask){
+ const [cx,cy,cw,ch]=crop,k=Math.min(1.8,size/Math.max(cw,ch)),W=Math.round(cw*k),H=Math.round(ch*k),c=document.createElement('canvas');c.width=W;c.height=H;const x=c.getContext('2d'),mx=cx+cw/2,my=cy+ch/2,f=flip?-1:1,a=rot*Math.PI/180;
+ x.fillStyle='#808080';x.fillRect(0,0,W,H);x.translate(W/2,H/2);x.rotate(a);x.scale(f*k,k);x.drawImage(img,-mx,-my);
+ const r=await infer(c,mask);if(!r.lm)return null;const ca=Math.cos(a),sa=Math.sin(a);
+ const L=r.lm.map(p=>{const u=p.x*W-W/2,v=p.y*H-H/2;return [(u*ca+v*sa)/(f*k)+mx,(v*ca-u*sa)/k+my,p.visibility??1]});if(flip)for(const [a,b] of PAIR){const t=L[a];L[a]=L[b];L[b]=t}
  return {L,mask:r.mask};
 }
-/* 見方を変えて4回読み、いちばん外れた値を除いて平均する（1回だけより、ぶれが小さくなる） */
+const mean=P=>P[0].map((_,i)=>[0,1].map(d=>P.reduce((s,p)=>s+p[i][d],0)/P.length).concat(Math.max(...P.map(p=>p[i][2]))));
+/* 組ごとに、全体の形が真ん中の形からどれだけ外れているかを見て、大きく外れた組を丸ごと除く（点ごとに除くと、左右で違う回が消えて、ない傾きが生まれる） */
+const KEY=[0,2,5,7,8,11,12,23,24,25,26,27,28];
+export function robust(P){
+ if(P.length<3)return P;const med=P[0].map((_,i)=>[0,1].map(d=>{const v=P.map(p=>p[i][d]).sort((a,b)=>a-b),h=v.length>>1;return v.length%2?v[h]:(v[h-1]+v[h])/2})),D=P.map(p=>KEY.reduce((s,i)=>s+Math.hypot(p[i][0]-med[i][0],p[i][1]-med[i][1]),0)),m=[...D].sort((a,b)=>a-b)[P.length>>1],k=P.filter((_,i)=>D[i]<=m*2+1e-6);return k.length>1?k:P;
+}
+/* 大きさ・切り取り・角度を変えた4通りを、左右反転と組にして8回読み、平均する。AIには左右の癖があり、鏡写しと組にすると打ち消せる */
+export const PASSES=8;
 export async function analyze(img,step){
- const full=[0,0,img.width,img.height],a=await pass(img,full,1100,false,true);step&&step(1);if(!a)return null;
- const runs=[a.L],xs=a.L.map(p=>p[0]),ys=a.L.map(p=>p[1]);
- const x0=Math.min(...xs),x1=Math.max(...xs),y0=Math.min(...ys),y1=Math.max(...ys),h=y1-y0,w=Math.max(x1-x0,h*.42),mx=(x0+x1)/2,crop=[mx-w*.8,y0-h*.17,w*1.6,h*1.29].map(Math.round);
- for(const [cr,sz,fl] of [[full,1100,true],[crop,900,false],[crop,900,true]]){await new Promise(r=>setTimeout(r,16));const r=await pass(img,cr,sz,fl,false).catch(()=>null);if(r&&Math.abs(r.L[0][1]-a.L[0][1])<h*.15)runs.push(r.L);step&&step(runs.length)}
- const lm=a.L.map((_,i)=>[0,1].map(d=>{const v=runs.map(r=>r[i][d]).sort((p,q)=>p-q);if(v.length<4)return v.reduce((p,q)=>p+q,0)/v.length;const m=(v[1]+v[2])/2;v.splice(m-v[0]>v[3]-m?0:3,1);return (v[0]+v[1]+v[2])/3}).concat(Math.max(...runs.map(r=>r[i][2]))));
- return {lm,runs,mask:a.mask,outline:a.mask?outline(a.mask,img):null};
+ const full=[0,0,img.width,img.height],a=await pass(img,full,1100,false,0,true);step&&step(1);if(!a)return null;
+ const xs=a.L.map(p=>p[0]),ys=a.L.map(p=>p[1]),x0=Math.min(...xs),x1=Math.max(...xs),y0=Math.min(...ys),y1=Math.max(...ys),h=y1-y0,w=Math.max(x1-x0,h*.42),mx=(x0+x1)/2,my=(y0+y1)/2-h*.03,cr=s=>{const H=h*s,W=Math.max(w*1.6,H*.6);return [mx-W/2,my-H/2,W,H]};
+ const pairs=[];let n=1;for(const [c,sz,rot] of [[full,1100,0],[cr(1.3),900,0],[cr(1.15),760,5],[cr(1.6),820,-5]]){
+  const two=[];for(const fl of [false,true]){if(c===full&&!fl){two.push(a);continue}await new Promise(r=>setTimeout(r,8));const r=await pass(img,c,sz,fl,rot,false).catch(()=>null);step&&step(++n);if(r&&Math.abs(r.L[0][1]-a.L[0][1])<h*.15)two.push(r)}
+  if(two.length===2)pairs.push(mean(two.map(q=>q.L)));
+ }
+ const runs=pairs.length?robust(pairs):[a.L];
+ return {lm:mean(runs),runs,mask:a.mask,outline:a.mask?outline(a.mask,img):null};
 }
 /* 輪郭 */
 function outline(m,img){
