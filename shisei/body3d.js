@@ -179,12 +179,12 @@ function applyPose(b, p) {
 // 一般的に知られる姿勢パターン（上位・下位交差症候群の考え方）を元にした目安
 const PATCH = {
   neckBack:  { name: '首の後ろ・肩の上', at: b => [[b.chest, [0, .262, -.035], [.15, .05, .055]]] },
-  chest:     { name: '胸', at: b => [[b.chest, [.07, .165, .075], [.07, .06, .04]], [b.chest, [-.07, .165, .075], [.07, .06, .04]]] },
+  chest:     { name: '胸の上側', at: b => [[b.chest, [0, .212, .05], [.142, .034, .066]]] },
   deepNeck:  { name: '首の前', at: b => [[b.neck, [0, .045, .03], [.036, .045, .025]]] },
   upperBack: { name: '背中の上部', at: b => [[b.chest, [0, .14, -.07], [.125, .085, .04]]] },
   abdomen:   { name: 'お腹', at: b => [[b.lspine, [0, .1, .068], [.095, .1, .04]]] },
   lowBack:   { name: '腰', at: b => [[b.lspine, [0, .1, -.068], [.09, .095, .04]]] },
-  glutes:    { name: 'お尻', at: b => [[b.pelvis, [.068, -.045, -.1], [.075, .075, .04]], [b.pelvis, [-.068, -.045, -.1], [.075, .075, .04]]] },
+  glutes:    { name: 'お尻', at: b => [[b.pelvis, [0, -.02, -.085], [.15, .05, .062]]] },
   hipFlexor: { name: '足の付け根の前', at: b => [1, -1].map(s => [b.legs[s].th, [0, -.08, .06], [.055, .085, .035]]) },
   hamstring: { name: '太ももの裏', at: b => [1, -1].map(s => [b.legs[s].th, [0, -.24, -.055], [.055, .12, .035]]) },
 };
@@ -272,12 +272,12 @@ export function create(el, opts = {}) {
   const patches = makePatches(body), patchMeshes = Object.values(patches).flat();
   let plan = { tight: [], weak: [] };
 
-  let state = { ms: [], type: '', k: 1, lv: {}, sel: null, anchor: 'heel' };
+  let state = { ms: [], type: '', k: 1, lv: {}, sel: null, anchor: 'heel', face: 1 };
   // 理想と実際の対応する点を結ぶ「ずれ線」
   const diffGeo = new THREE.BufferGeometry(); diffGeo.setAttribute('position', new THREE.Float32BufferAttribute(new Float32Array(5 * 2 * 3), 3));
   const diff = new THREE.LineSegments(diffGeo, new THREE.LineBasicMaterial({ color: 0x007c87, transparent: true, opacity: .9, depthTest: false }));
   diff.renderOrder = 6; scene.add(diff);
-  const dots = new THREE.InstancedMesh(new THREE.SphereGeometry(.014, 12, 8), new THREE.MeshBasicMaterial({ color: 0x007c87, depthTest: false }), 10);
+  const dots = new THREE.InstancedMesh(new THREE.SphereGeometry(.011, 12, 8), new THREE.MeshBasicMaterial({ color: 0x007c87, depthTest: false }), 10);
   dots.renderOrder = 7; scene.add(dots);
   const mtx = new THREE.Matrix4();
   function align() {
@@ -336,20 +336,12 @@ export function create(el, opts = {}) {
   const views = { front: [0, 1.2, 3.9], side: [-3.9, 1.2, 0], back: [0, 1.2, -3.9], angle: [1.95, 1.3, 3.2] };
   return {
     set,
-    view(name) { const p = views[name] || views.angle; cam.position.set(...p); ctl.target.set(0, .92, 0); ctl.update(); },
+    face(f) { state.face = f; },
+    view(name) { const p = views[name] || views.angle; cam.position.set(name === 'side' ? p[0] * state.face : p[0], p[1], p[2]); ctl.target.set(0, .92, 0); ctl.update(); },
     ghost(on) { ghost.root.visible = on; diff.visible = dots.visible = on; },
     align(key) { state.anchor = key; align(); },
     select(r) { state.sel = r; paint(); },
     snapshot() { renderer.render(scene, cam); return renderer.domElement.toDataURL('image/png'); },
-    // 傾きが強まった場合のイメージ（横から）を画像にする
-    futureShot(k = 2) {
-      const keep = { k: state.k, g: ghost.root.visible, p: cam.position.clone(), t: ctl.target.clone() };
-      applyPose(body, poseFrom(state.ms, state.type, k)); ghost.root.visible = diff.visible = dots.visible = false;
-      cam.position.set(-4.6, 1.05, 1.1); ctl.target.set(0, .88, 0); cam.lookAt(ctl.target); renderer.render(scene, cam);
-      const url = renderer.domElement.toDataURL('image/png');
-      applyPose(body, poseFrom(state.ms, state.type, keep.k)); ghost.root.visible = keep.g; align();
-      cam.position.copy(keep.p); ctl.target.copy(keep.t); ctl.update(); return url;
-    },
     plan: () => ({ tight: plan.tight.map(k => ({ key: k, name: PATCH[k].name })), weak: plan.weak.map(k => ({ key: k, name: PATCH[k].name })) }),
     selectPatch(k) { state.sel = 'p:' + k; paint(); },
     regions: () => Object.entries(state.lv).map(([k, x]) => ({ key: k, name: REGIONS[k].name, text: REGIONS[k].text, ...x })),
