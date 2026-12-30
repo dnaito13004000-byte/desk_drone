@@ -1,0 +1,71 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none';script-src 'self';style-src 'self' 'unsafe-inline';img-src 'self' data: blob:;media-src 'self' blob:;connect-src 'self' https://script.google.com https://script.googleusercontent.com;manifest-src 'self';worker-src 'self';base-uri 'none';form-action 'none'">
+<meta name="referrer" content="no-referrer">
+<meta name="robots" content="noindex">
+<title>おしゃべり録</title>
+<meta name="description" content="事務所の雑談を録音して、名前つきの文字とまとめにして残すアプリ">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-title" content="おしゃべり録">
+<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+<meta name="theme-color" content="#143a66">
+<meta name="format-detection" content="telephone=no">
+<link rel="manifest" href="manifest.webmanifest">
+<link rel="apple-touch-icon" href="icon-180.png">
+<link rel="icon" href="icon-180.png">
+<link rel="stylesheet" href="app.css">
+<script src="app.js" defer></script>
+</head>
+<body>
+
+<!-- 録音 -->
+<main class="page" id="p-rec">
+  <div class="band">
+    <header class="bar"><h1>おしゃべり録</h1><button class="quiet" type="button" data-go="set">設定</button></header>
+    <p class="cap">本日のお題</p>
+    <p class="odai" id="odai"></p>
+    <button class="line-btn" type="button" data-act="nextOdai">別のお題にする</button>
+  </div>
+  <div class="rec-area">
+    <p class="dest" id="recHint"></p>
+    <div id="after" hidden></div>
+    <button class="recbtn" id="recbtn" type="button" data-act="rec"><svg viewBox="0 0 24 24" aria-hidden="true"><rect x="9" y="3" width="6" height="11" rx="3"/><path d="M5.5 11.5a6.5 6.5 0 0 0 13 0M12 18v3"/></svg><span>録音する</span></button>
+    <button class="strip" id="strip" type="button" data-act="openLast" hidden></button>
+  </div>
+</main>
+
+<!-- 記録・買い物・特典（中身は app.js が描く） -->
+<main class="page plain" id="p-list" hidden></main>
+<main class="page plain" id="p-shop" hidden></main>
+<main class="page plain" id="p-perk" hidden></main>
+<main class="page plain sub" id="p-detail" hidden></main>
+<main class="page plain sub" id="p-set" hidden></main>
+
+<nav id="tabs" aria-label="画面の切り替え">
+  <button type="button" data-tab="rec" aria-current="page"><svg viewBox="0 0 24 24" aria-hidden="true"><rect x="9" y="3" width="6" height="11" rx="3"/><path d="M5.5 11.5a6.5 6.5 0 0 0 13 0M12 18v3"/></svg>録音</button>
+  <button type="button" data-tab="list"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 5h16v11H11l-5 4v-4H4z"/><path d="M8 9h8M8 12h5"/></svg>記録</button>
+  <button type="button" data-tab="shop"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M3.5 9h17l-1.8 10.5H5.300z"/><path d="M8 9l3-5M16 9l-3-5"/></svg>買い物</button>
+  <button type="button" data-tab="perk"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M3 7h18v3.500a1.500 1.500 0 0 0 0 3V17H3v-3.500a1.500 1.500 0 0 0 0-3z"/><path d="M14.500 7.500v9" stroke-dasharray="2 2"/></svg>特典</button>
+</nav>
+
+<!-- 録音中：画面ぜんぶが朱色になる -->
+<section id="live" hidden aria-label="録音中">
+  <div class="live-top"><strong id="liveState">録音中</strong><span id="liveNote"></span></div>
+  <p class="tell">録音していることを、その場の全員に伝えてください</p>
+  <p class="odai" id="liveOdai"></p>
+  <p class="heard" id="heard" hidden></p>
+  <div class="live-mid"><div class="clock" id="clock" role="timer">0:00</div><canvas id="wave" aria-hidden="true"></canvas><p class="kept" id="kept"></p><p class="warn" id="liveWarn" hidden></p></div>
+  <div class="live-btns"><button type="button" class="pause" data-act="pause" id="pauseBtn">一時停止</button><button type="button" class="stop" data-act="stop">止めて保存</button></div>
+</section>
+
+<section id="pass" hidden aria-label="お店で見せる画面"></section>
+<section id="cover" hidden aria-label="ロック中"></section>
+<dialog id="dlg"></dialog>
+<div id="toast" role="status" aria-live="polite" hidden></div>
+<noscript>このアプリはJavaScriptを使います。ブラウザの設定で有効にしてください。</noscript>
+</body>
+</html>
