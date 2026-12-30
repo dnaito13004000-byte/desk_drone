@@ -1,0 +1,20 @@
+{
+ "name": "v2",
+ "version": "1.0.0",
+ "description": "",
+ "main": "index.js",
+ "scripts": {
+  "test": "echo \"Error: no test specified\" && exit 1"
+ },
+ "keywords": [],
+ "author": "",
+ "license": "ISC",
+ "dependencies": {
+  "@fontsource/barlow-semi-condensed": "^6.0.1",
+  "@fontsource/zen-kaku-gothic-new": "^6.0.1",
+  "esbuild": "^0.28.2",
+  "lucide-static": "^0.469.0",
+  "three": "^0.160.0"
+ },
+ "type": "module"
+}
