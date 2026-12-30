@@ -9,6 +9,8 @@ export const I={
  shoulder:{v:'front',n:'肩の高さ',u:'°',a:2,b:4,c:1,g:'sh',at:'sh',w:['右が低い','そろっている','左が低い'],s:l=>`${l}の肩が下がっています`},
  chestX:{v:'front',n:'胸の左右の位置',u:'cm',a:1.5,b:3,g:'lr',at:'sh',s:l=>`胸が腰より${l}に寄っています`},
  pelvis:{v:'front',n:'骨盤の傾き',u:'°',a:2.5,b:4.5,c:1,g:'pelvis',at:'hip',w:['右が低い','そろっている','左が低い'],s:l=>`骨盤の${l}側が下がっています`},
+ pelR:{v:'front',n:'骨盤の向き',u:'°',a:8,b:16,ref:1,two:1,rot:1,g:'rot',at:'hip',w:['右が前','正面','左が前'],s:l=>`骨盤の${l.replace('が前','')}側が前に出ています`},
+ twist:{v:'front',n:'骨盤に対する胸の向き',u:'°',a:8,b:16,ref:1,two:1,rot:1,g:'rot',at:'sh',w:['左向き','そろっている','右向き'],s:l=>`胸が骨盤より${l.replace('向き','')}を向いています`},
  waistX:{v:'front',n:'腰の左右の位置',u:'cm',a:1.5,b:3,g:'lr',at:'hip',s:l=>`腰が足元より${l}に寄っています`},
  knee:{v:'front',n:'O脚・X脚',u:'%',a:3,b:6,c:1,g:'knee',at:'knee',w:['X脚','まっすぐ','O脚'],s:l=>`${l}の傾向があります`},
  center:{v:'front',n:'全身の左右の傾き',u:'°',a:1,b:2,c:1,g:'lr',at:'ank',s:l=>`体全体が${l}に傾いています`},
@@ -29,7 +31,7 @@ export const dev=(k,v)=>k==='cva'?50-v:v-(I[k].mid||0);
 export function lev(k,v){const o=I[k],d=dev(k,v);if(o.ref)return 0;if(o.cva)return d<=0?0:d<=o.b?1:2;if(o.one&&d<0)return 0;const x=Math.abs(d);return x<o.a?0:x<o.b?1:2}
 const near=(k,v)=>{const u=I[k].u,x=Math.abs(dev(k,v));return x<(u==='°'?.5:u==='%'?1:.4)};
 /* 帯のどこに印を置くか（−3〜＋3） */
-export function cell(k,v){const o=I[k],d=dev(k,v),l=lev(k,v),x=Math.abs(d);if(o.ref)return x<o.a?0:x<o.b?1:2;if(o.cva)return l?l+1:0;const c=l?l+1:near(k,v)||x<o.a*.3?0:1;return d<0?-c:c}
+export function cell(k,v){const o=I[k],d=dev(k,v),l=lev(k,v),x=Math.abs(d);if(o.ref){const c=x<o.a?0:x<o.b?1:2;return o.two&&d<0?-c:c}if(o.cva)return l?l+1:0;const c=l?l+1:near(k,v)||x<o.a*.3?0:1;return d<0?-c:c}
 export const side=(k,v)=>words(k)[k==='cva'?(dev(k,v)>0?2:1):cell(k,v)===0?1:dev(k,v)<0?0:2];
 export const num=(k,v)=>{const x=Math.abs(k==='cva'?v:dev(k,v));return (x<9.95?x.toFixed(1):String(Math.round(x)))+I[k].u};
 export const say=(k,v)=>{const o=I[k];return cell(k,v)===0?`${o.n}：${words(k)[1]}`:o.s(words(k)[dev(k,v)<0?0:2].replace('が低い',''))};
@@ -51,6 +53,7 @@ export function measure(view,s,w){
   if(em)r.head=th(p.eyeL,p.eyeR);if(sm)r.shoulder=th(p.shL,p.shR);if(hm)r.pelvis=th(p.hipL,p.hipR);
   if(em&&sm&&c)r.neckX=(em[0]-sm[0])*sx/c;if(sm&&hm&&c)r.chestX=(sm[0]-hm[0])*sx/c;
   if(am&&hm&&cm)r.waistX=(hm[0]-am[0])*sx/cm;if(am&&sm)r.center=tv(sm,am);
+  if(s.rot){r.pelR=s.rot.pel;r.twist=s.rot.sh-s.rot.pel}
   if(ok('kneeL','kneeR','ankL','ankR')&&em){const H=Math.abs(am[1]-em[1])||1,q=(Math.abs(p.kneeL[0]-p.kneeR[0])-Math.abs(p.ankL[0]-p.ankR[0]))/H*100;r.knee=Math.abs(q)<.5?0:q}
  }else{
   const F=s.F||1,tv=(t,b)=>Math.atan2((t[0]-b[0])*F,(b[1]-t[1])||1)*D,c=cm||(ok('sh','hip')?Math.abs(p.hip[1]-p.sh[1])/((w.height||HGT[w.age]||165)*.29):null);
@@ -101,15 +104,19 @@ const P=(L,i)=>[L[i][0],L[i][1]],M=(L,i,j)=>mid(P(L,i),P(L,j));
 const ang=(a,b,c)=>{const u=[a[0]-b[0],a[1]-b[1]],v=[c[0]-b[0],c[1]-b[1]];return Math.acos(Math.max(-1,Math.min(1,(u[0]*v[0]+u[1]*v[1])/(Math.hypot(...u)*Math.hypot(...v)||1))))*D};
 /* 輪郭の中を、点から真下にたどって端を探す */
 function down(o,q){let best=null;for(const l of o||[])for(let i=0,n=l.length;i<n;i++){const a=l[i],b=l[(i+1)%n];if((a[0]-q[0])*(b[0]-q[0])>0||a[0]===b[0])continue;const y=a[1]+(b[1]-a[1])*(q[0]-a[0])/(b[0]-a[0]);if(y>q[1]&&(best==null||y<best))best=y}return best}
+const inside=(o,q)=>{let c=false;for(const l of o||[])for(let i=0,n=l.length,j=n-1;i<n;j=i++){const a=l[i],b=l[j];if((a[1]>q[1])!==(b[1]>q[1])&&q[0]<(b[0]-a[0])*(q[1]-a[1])/(b[1]-a[1])+a[0])c=!c}return c};
 /* L：33点、w：年代と身長、leg：立った写真から分かる脚の長さ(cm)、o：輪郭 */
 export function motion(k,L,w,leg,o){
  const hip=M(L,23,24),ank=M(L,27,28),sh=M(L,11,12),ext=[2*hip[0]-ank[0],2*hip[1]-ank[1]];
  if(k==='bendL'||k==='bendR'){const nose=P(L,0),nk=[sh[0]+(nose[0]-sh[0])*.3,sh[1]+(nose[1]-sh[1])*.3];return {deg:ang(nk,hip,ext),pts:{hip,nk,ank}}}
  if(k==='arms'){const ax=[hip[0]-sh[0],hip[1]-sh[1]],a=(s,e)=>{const S=P(L,s),E=P(L,e);return ang(E,S,[S[0]+ax[0],S[1]+ax[1]])};return {R:a(12,14),L:a(11,13),pts:{shR:P(L,12),shL:P(L,11),elR:P(L,14),elL:P(L,13),wrR:P(L,16),wrL:P(L,15),ax}}}
- // 前屈：指先は、AIの点から輪郭の端まで下にたどる。床は、手前の足の裏と奥の足の裏の間
- let tip=[17,18,19,20].map(i=>P(L,i)).sort((a,b)=>b[1]-a[1])[0];const h=w.height||HGT[w.age]||165,lg=Math.hypot(hip[0]-ank[0],hip[1]-ank[1]),cm=lg/(leg||h*.475),y=down(o,tip);if(y&&y-tip[1]<lg*.14)tip=[tip[0],y];
+ // 前屈：指先は、手首から輪郭の端まで下にたどる。床は、手前の足の裏と奥の足の裏の間
+ let tip=[17,18,19,20].map(i=>P(L,i)).sort((a,b)=>b[1]-a[1])[0];const h=w.height||HGT[w.age]||165,lg=Math.hypot(hip[0]-ank[0],hip[1]-ank[1]),wr=L[15][1]>L[16][1]?P(L,15):P(L,16),y=[];for(let q=-8;q<=8;q++){const c=[wr[0]+q*lg*.012,wr[1]+lg*.05],d=inside(o,c)&&down(o,c);if(d&&d-wr[1]<lg*.3)y.push([c[0],d])}y.sort((a,b)=>b[1]-a[1]);
+ // 指先は手首から手の長さ（身長の約11%）ほど下。輪郭がすねや足とつながって端が見えないときは、この長さで置く
+ tip=y[0]||[tip[0],Math.max(tip[1],wr[1]+lg*.2)];
  const fy=[Math.max(L[29][1],L[31][1]),Math.max(L[30][1],L[32][1])],fl=(o?Math.max(...o.flat().filter(q=>Math.abs(q[0]-ank[0])<lg*.4).map(q=>q[1])):Math.max(...fy)+lg*.05)-Math.abs(fy[0]-fy[1])/2;
- return {deg:ang(sh,hip,ext),ffd:Math.max(0,(fl-tip[1])/cm),pts:{hip,sh,ank,tip,floor:[tip[0],fl]}};
+ // 1cmの大きさは、腰から床までの長さで決める（前屈ではAIの足首の点が上にずれやすい）
+ const c2=Math.hypot(hip[0]-ank[0],fl-hip[1])/((leg||h*.475)+h*.045);return {deg:ang(sh,hip,ext),ffd:Math.max(0,(fl-tip[1])/c2),pts:{hip,sh,ank,tip,floor:[tip[0],fl]}};
 }
 export const legCm=(s,w)=>{const c=scale('side',s.pts,w);return c?Math.hypot(s.pts.hip[0]-s.pts.ank[0],s.pts.hip[1]-s.pts.ank[1])/c:null};
 /* 動きの判定 */

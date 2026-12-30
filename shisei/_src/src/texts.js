@@ -51,13 +51,15 @@ export const MENU={head:['首の傾き','首・頭の位置を整える施術'],
 const MK={cva:'headFwd',neckX:'head',chestX:'center',waistX:'center',bodyS:'pelvisS'};
 export function menus(m,custom={}){const o=[];for(const c of [...concerns(m,5),...minor(m)]){let k=MK[c.k]||c.k;if(k==='trunk'&&c.v<0)k='trunkB';const t=(custom[k]||'').trim()||(MENU[k]||[])[1];if(t&&!o.some(x=>x.t===t))o.push({k,t,n:(MENU[k]||[''])[0]})}return o.slice(0,4)}
 /* 歩き方 */
+export const signs=m=>{const o={};for(const k of ['trunk','pelvisS','headFwd','cva','center','pelvis','chestX','waistX'])o[k]=m[k]!=null?lev(k,m[k])*Math.sign(dev(k,m[k])||1):0;return o};
+export const WALK=['あごを軽く引いて、少し遠くを見る','かかとから着いて、親指の付け根で床を押す','骨盤は左右をほぼ水平に保ち、足を出す側が前へ約5°回る','腕は力を抜いて、後ろへ引くように振る'];
 export function gait(m){
- const l=k=>m[k]!=null?lev(k,m[k])*Math.sign(dev(k,m[k])||1):0,fw=l('headFwd')>0||l('cva')>0;let n='バランスのよい歩き方',d='かかとから着地して、つま先で蹴り出す動きがしやすい姿勢です。';
- if(l('trunk')>0){n='前かがみになりやすい';d='上半身が前に傾いているので、歩くときも前かがみになり、歩幅が小さくなりやすい姿勢です。'}
- else if(l('trunk')<0||l('pelvisS')>0){n='体が後ろに残りやすい';d=(l('trunk')<0?'上半身が後ろに傾いているので、':'腰が先に前へ出るので、')+'歩くときに上半身が遅れ、かかとに体重が乗りやすい姿勢です。'}
- else if(l('pelvisS')<0){n='腰を反らせて歩きやすい';d='腰を反らせたまま脚を出しやすく、お腹とお尻の筋肉が使われにくい姿勢です。'}
+ const l=signs(m),fw=l.headFwd>0||l.cva>0;let n='理想に近い歩き方',d='かかとから着いて、つま先で押し出す動きがしやすい姿勢です。';
+ if(l.trunk>0){n='前かがみになりやすい';d='上半身が前に傾いているので、足を後ろまで伸ばしにくく、歩幅と腕の振りが小さくなりやすい姿勢です。'}
+ else if(l.trunk<0||l.pelvisS>0){n='体が後ろに残りやすい';d=(l.trunk<0?'上半身が後ろに傾いているので、':'腰が先に前へ出るので、')+'足が着いたときに骨盤の片側が下がりやすく、膝も曲がりやすい姿勢です。'}
+ else if(l.pelvisS<0){n='腰を反らせて歩きやすい';d='腰を反らせたまま足を出しやすく、骨盤の左右の回りが大きくなりやすい姿勢です。'}
  else if(fw){n='頭が先に出やすい';d='頭が前に出ているので、歩くときに目線が下がりやすい姿勢です。'}
- if(l('center')||l('pelvis')||l('chestX')||l('waistX'))d+='左右の傾きもあるので、体が横に揺れやすくなります。';
+ if(l.center||l.pelvis||l.chestX||l.waistX)d+='左右の傾きもあるので、体が横に揺れやすくなります。';
  return [n,d];
 }
 /* 3Dで色をつける部位 */
@@ -75,6 +77,7 @@ RISK.cva=RISK.headFwd;RISK.neckX=RISK.head;RISK.chestX=RISK.waistX=RISK.center;R
 /* 数値の根拠と信頼度 */
 export const SRC={
  cva:'首の角度（CVA）は、頭が前に出ている程度を写真で評価するときの代表的な指標です。50°未満を目安とする研究が多く、44°を基準に提案した研究もあります。',
+ rot:'正面の写真から、AIが奥行きを推定した参考の値です。8°より小さい違いは区別できないため、良い・悪いの判定には使っていません。',
  ref:'体の輪郭から測った参考の値です。上着や厚い服だと大きく出るため、良い・悪いの判定には使っていません。',
  tmp:'判定の境目は暫定の目安で、研究で確立された基準値ではありません。健康な人でも小さな左右差は普通に見られます。'
 };

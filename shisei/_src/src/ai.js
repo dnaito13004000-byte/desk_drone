@@ -24,10 +24,10 @@ async function pass(img,crop,size,flip,rot,mask){
  const [cx,cy,cw,ch]=crop,k=Math.min(1.8,size/Math.max(cw,ch)),W=Math.round(cw*k),H=Math.round(ch*k),c=document.createElement('canvas');c.width=W;c.height=H;const x=c.getContext('2d'),mx=cx+cw/2,my=cy+ch/2,f=flip?-1:1,a=rot*Math.PI/180;
  x.fillStyle='#808080';x.fillRect(0,0,W,H);x.translate(W/2,H/2);x.rotate(a);x.scale(f*k,k);x.drawImage(img,-mx,-my);
  const r=await infer(c,mask);if(!r.lm)return null;const ca=Math.cos(a),sa=Math.sin(a);
- const L=r.lm.map(p=>{const u=p.x*W-W/2,v=p.y*H-H/2;return [(u*ca+v*sa)/(f*k)+mx,(v*ca-u*sa)/k+my,p.visibility??1]});if(flip)for(const [a,b] of PAIR){const t=L[a];L[a]=L[b];L[b]=t}
+ const L=r.lm.map(p=>{const u=p.x*W-W/2,v=p.y*H-H/2;return [(u*ca+v*sa)/(f*k)+mx,(v*ca-u*sa)/k+my,p.visibility??1,(p.z||0)*W/k]});if(flip)for(const [a,b] of PAIR){const t=L[a];L[a]=L[b];L[b]=t}
  return {L,mask:r.mask};
 }
-const mean=P=>P[0].map((_,i)=>[0,1].map(d=>P.reduce((s,p)=>s+p[i][d],0)/P.length).concat(Math.max(...P.map(p=>p[i][2]))));
+const mean=P=>P[0].map((_,i)=>[0,1].map(d=>P.reduce((s,p)=>s+p[i][d],0)/P.length).concat(Math.max(...P.map(p=>p[i][2])),P.reduce((s,p)=>s+(p[i][3]||0),0)/P.length));
 /* 組ごとに、全体の形が真ん中の形からどれだけ外れているかを見て、大きく外れた組を丸ごと除く（点ごとに除くと、左右で違う回が消えて、ない傾きが生まれる） */
 const KEY=[0,2,5,7,8,11,12,23,24,25,26,27,28];
 export function robust(P){
@@ -64,6 +64,8 @@ export function frontPts(L){
  const t=b?a/b:0,e=mid(L[2],L[5]),h=Math.abs(L[2][0]-L[5][0])/2,P=i=>[L[i][0],L[i][1]];
  return {eyeR:[e[0]-h*s,e[1]-h*t],eyeL:[e[0]+h*s,e[1]+h*t],shR:P(12),shL:P(11),hipR:P(24),hipL:P(23),kneeR:P(26),kneeL:P(25),ankR:P(28),ankL:P(27)};
 }
+/* 正面：骨盤と胸の向き（AIが推定した奥行きから。＋＝左が前）。参考値 */
+export function frontRot(L){const y=(l,r)=>Math.atan2(L[r][3]-L[l][3],Math.abs(L[l][0]-L[r][0])||1)*180/Math.PI;return {pel:y(23,24),sh:y(11,12)}}
 /* 横向き：体の左右の点の真ん中を使う。AIの「耳」は実際の耳より前（ほお骨のあたり）に出るので、鼻との距離と頭の輪郭から本来の位置へ直す */
 export function sideInfo(L){
  const F=L[0][0]-(L[7][0]+L[8][0])/2>=0?1:-1,nr=F<0?0:1; // 左を向く＝体の左側が手前

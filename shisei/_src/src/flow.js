@@ -1,6 +1,6 @@
 // 1回分の測定：写真を受け取り、裏で読み取り、そろったら自動で保存する
 import {today,uid,loadImg} from './util.js';
-import {analyze,frontPts,sidePts,sideInfo} from './ai.js';
+import {analyze,frontPts,frontRot,sidePts,sideInfo} from './ai.js';
 import {measure,score,typeOf,motion,classify,legCm,backLine,AV,I} from './measure.js';
 import {person,saveRec,savePerson,DB} from './db.js';
 export const KINDS=['front','side','bendL','bendR','arms','fwd'];
@@ -23,16 +23,16 @@ export async function add(S,cv,kind,meta={}){
 }
 /* 点と、ぶれの元になる4回分の点 */
 function prep(sh,k){
- const a=sh.a;if(k==='front'){sh.pts=rp(frontPts(a.lm));sh.rp=a.runs.map(frontPts)}
+ const a=sh.a;if(k==='front'){sh.pts=rp(frontPts(a.lm));sh.rp=a.runs.map(frontPts);const q=frontRot(a.lm);sh.rot={pel:Math.round(q.pel*10)/10,sh:Math.round(q.sh*10)/10};sh.rr=a.runs.map(frontRot)}
  else if(k==='side'){const s=a.mask?a.mask.width/sh.w:1,q=sidePts(a.lm,a.mask,s);sh.pts=rp(q.pts);sh.F=q.F;sh.rp=a.runs.map(r=>sidePts(r,a.mask,s).pts);const b=a.mask&&backLine(a.mask,q.pts,q.F);sh.back=b?b.map(v=>Math.round(v*10)/10):null}
  sh.ai=sh.pts&&JSON.parse(JSON.stringify(sh.pts));
 }
 export const view=sh=>({pts:sh.pts,w:sh.w,h:sh.h,F:sh.F,back:sh.back,outline:sh.outline});
 const r2=o=>{for(const k in o)o[k]=Math.round(o[k]*100)/100;return o};
-function sdOf(sh,v,w){const o={};if(!sh.rp||sh.rp.length<2)return o;const ms=sh.rp.map(p=>measure(v,{pts:p,w:sh.w,h:sh.h,F:sh.F},w));for(const k in ms[0]){const a=ms.map(m=>m[k]).filter(x=>x!=null);if(a.length<2)continue;const q=a.reduce((x,y)=>x+y)/a.length;o[k]=Math.sqrt(a.reduce((s,x)=>s+(x-q)**2,0)/(a.length-1)/a.length)}return r2(o)}
+function sdOf(sh,v,w){const o={};if(!sh.rp||sh.rp.length<2)return o;const ms=sh.rp.map((p,i)=>measure(v,{pts:p,w:sh.w,h:sh.h,F:sh.F,rot:sh.rr&&sh.rr[i]},w));for(const k in ms[0]){const a=ms.map(m=>m[k]).filter(x=>x!=null);if(a.length<2)continue;const q=a.reduce((x,y)=>x+y)/a.length;o[k]=Math.sqrt(a.reduce((s,x)=>s+(x-q)**2,0)/(a.length-1)/a.length)}return r2(o)}
 /* 点から記録の数値を作り直す（点を直したあとにも使う） */
 export function calc(r){
- const w={age:r.age,height:r.height};r.m=r2({...(r.front?measure('front',r.front,w):{}),...(r.side?measure('side',r.side,w):{})});/* 読み取りが安定しなかった項目は判定しない */r.un=[];for(const k in r.m)if(!I[k].ref&&r.sd&&r.sd[k]>I[k].a*.5){r.un.push(k);delete r.m[k]}r.score=score(r.m);r.type=typeOf(r.m);
+ const w={age:r.age,height:r.height};r.m=r2({...(r.front?measure('front',r.front,w):{}),...(r.side?measure('side',r.side,w):{})});/* 読み取りが安定しなかった項目は判定しない */r.un=[];for(const k of ['pelR','twist'])if(r.sd&&r.sd[k]>3)delete r.m[k];for(const k in r.m)if(!I[k].ref&&r.sd&&r.sd[k]>I[k].a*.5){r.un.push(k);delete r.m[k]}r.score=score(r.m);r.type=typeOf(r.m);
  const leg=r.side?legCm(r.side,w):null;for(const k in r.mo||{}){const q=r.mo[k],x=motion(k,q.lm,w,leg,q.outline);for(const a of ['deg','L','R','ffd'])if(x[a]!=null)q[a]=Math.round(x[a]*10)/10;q.pts=x.pts}
  return r;
 }
@@ -40,7 +40,7 @@ const jpg=(c,mx,q)=>toCanvas(c,mx).toDataURL('image/jpeg',q);
 /* 正面と横がそろったら記録にする。動きの写真があとから来たら足す */
 export async function commit(S){
  const f=S.shots.front,s=S.shots.side,p=person(S.pid);if(!f||!s||f.st!=='ok'||s.st!=='ok'||(!p&&!S.demo))return null;
- const w=p?{age:p.age,height:p.height||null}:S.demo,slim=q=>({pts:q.pts,ai:q.ai,w:q.w,h:q.h,outline:q.outline,tilt:q.meta.tilt??null,fix:q.meta.fix??null,...(q.F?{F:q.F,back:q.back}:{})});
+ const w=p?{age:p.age,height:p.height||null}:S.demo,slim=q=>({pts:q.pts,ai:q.ai,w:q.w,h:q.h,outline:q.outline,tilt:q.meta.tilt??null,fix:q.meta.fix??null,...(q.F?{F:q.F,back:q.back}:{}),...(q.rot?{rot:q.rot}:{})});
  const r=S.rec||{id:S.id,t:S.t,pid:S.pid,date:S.date,memo:'',av:AV};Object.assign(r,{age:w.age||'adult',height:w.height||null});r.front=slim(f);r.side=slim(s);r.sd={...(r.sd||{}),...sdOf(f,'front',w),...sdOf(s,'side',w)};r.mo={};
  for(const k of KINDS.slice(2)){const q=S.shots[k];if(q&&q.st==='ok')r.mo[k]={lm:q.lm,w:q.w,h:q.h,outline:q.outline}}
  calc(r);S.rec=r;const ph={};for(const k of KINDS){const q=S.shots[k];if(q&&q.st==='ok')ph[k]=q.jpg=q.jpg||jpg(q.cv,1500,.86)}S.ph=ph;
