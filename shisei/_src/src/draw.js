@@ -1,6 +1,7 @@
 // 写真・シルエット・下げ振り線の描画と、グラフ
 import {I,lev,dev,cell,side,num,say,PTS,scale,back} from './measure.js';
 import {GUIDE_PTS} from './outline.js';
+import {skull,pelvis} from './bones.js';
 import {esc,md,fmtD} from './util.js';
 export const COL={ink:'#16243D',ink2:'#1F3150',line:'#19C3CF',good:'#35C482',warn:'#FFB020',care:'#FF6157',white:'#FFFFFF'};
 const LC=[COL.good,COL.warn,COL.care],FT='"Zen Kaku Gothic New","Hiragino Sans",sans-serif',FN='"Barlow Semi Condensed","Zen Kaku Gothic New",sans-serif',mid=(a,b)=>[(a[0]+b[0])/2,(a[1]+b[1])/2];
@@ -40,7 +41,7 @@ export function plumb(x,X,y0,y1,u){
 }
 const fmtTag=(k,v)=>{const d=dev(k,v);return I[k].v==='front'?`${side(k,v)==='O脚'||side(k,v)==='X脚'?side(k,v):d<0?'右':'左'} ${num(k,v)}`:`${side(k,v)} ${num(k,v)}`};
 /* 写真1枚：s={w,h,pts,F,outline} img=画像（無ければシルエット） m=測定値 */
-export function drawShot(x,W,H,view,s,img,{m={},sil,labels=true,focus,only,u=Math.min(W,H*.5)/200,bg=COL.ink,light,frame:fr,pad,ideal=true}={}){
+export function drawShot(x,W,H,view,s,img,{m={},sil,labels=true,focus,only,u=Math.min(W,H*.5)/200,bg=COL.ink,light,frame:fr,pad,ideal=true,bones=ideal}={}){
  const f=fr||frame(view,s,W,H,{focus,pad}),{k,ox,oy}=f,T=q=>[ox+q[0]*k,oy+q[1]*k];
  x.save();x.beginPath();x.rect(0,0,W,H);x.clip();
  x.fillStyle=light?'#EEF3F7':bg;x.fillRect(0,0,W,H);
@@ -57,6 +58,7 @@ export function drawShot(x,W,H,view,s,img,{m={},sil,labels=true,focus,only,u=Mat
   plumb(x,X,Math.max(6*u,focus?0:top-34*u),focus?H+20*u:Math.min(H-7*u,bot+15*u),u);
   x.save();x.strokeStyle='#fff';x.lineWidth=2*u;x.lineJoin='round';x.shadowColor='rgba(0,20,40,.6)';x.shadowBlur=3*u;x.beginPath();Q.forEach((q,i)=>i?x.lineTo(...q[1]):x.moveTo(...q[1]));x.stroke();x.restore();
  }
+ if(bones)drawBones(x,view,{...s,pts:p},m,T,u,only);
  // 左右の高さの線
  if(view==='front')for(const [k2,a,b,e] of [['head','eyeR','eyeL',1.1],['shoulder','shR','shL',.18],['pelvis','hipR','hipL',.55]]){if(!p[a]||!p[b])continue;const P1=T(p[a]),P2=T(p[b]),dx=(P2[0]-P1[0])*e,dy=(P2[1]-P1[1])*e,l=m[k2]!=null?lev(k2,m[k2]):0,dim=only&&only!==k2;x.save();x.globalAlpha=dim?.3:1;x.shadowColor='rgba(0,20,40,.6)';x.shadowBlur=3*u;x.strokeStyle=LC[l];x.lineWidth=2.4*u;x.lineCap='round';x.beginPath();x.moveTo(P1[0]-dx,P1[1]-dy);x.lineTo(P2[0]+dx,P2[1]+dy);x.stroke();if(only===k2){x.setLineDash([4*u,4*u]);x.strokeStyle='#fff';x.lineWidth=1.4*u;const M=mid(P1,P2),r=Math.abs(P2[0]-P1[0])*(.5+e);x.beginPath();x.moveTo(M[0]-r,M[1]);x.lineTo(M[0]+r,M[1]);x.stroke()}x.restore()}
  if(view==='front'&&p.kneeR&&p.kneeL){x.save();x.globalAlpha=only&&only!=='knee'?.3:.95;x.strokeStyle=LC[m.knee!=null?lev('knee',m.knee):0];x.lineWidth=1.7*u;x.shadowColor='rgba(0,20,40,.6)';x.shadowBlur=3*u;for(const q of ['R','L'])if(p['hip'+q]&&p['ank'+q]){x.beginPath();x.moveTo(...T(p['hip'+q]));x.lineTo(...T(p['knee'+q]));x.lineTo(...T(p['ank'+q]));x.stroke()}x.restore()}
@@ -67,6 +69,14 @@ export function drawShot(x,W,H,view,s,img,{m={},sil,labels=true,focus,only,u=Mat
  for(const [k2] of PTS[view])if(p[k2])dot(x,T(p[k2]),u,LC[pl[view==='side'?k2:k2.replace(/[RL]$/,'')]||0]);
  if(labels)tags(x,W,H,view,s,m,T,u,only);
  x.restore();return f;
+}
+/* 頭と骨盤の簡単な線画。拡大した写真では、その話に関わるほうだけ出す */
+function drawBones(x,view,s,m,T,u,only){
+ const c=scale(view,s.pts,{height:s.cmh})||(s.pts.sh&&s.pts.hip?Math.abs(s.pts.hip[1]-s.pts.sh[1])/49:s.pts.shR&&s.pts.hipR?Math.abs(s.pts.hipR[1]-s.pts.shR[1])/49:null);if(!c)return;
+ const g=only&&I[only]&&I[only].g,hd=!only||['head','fwd'].includes(g),pv=!only||['pelvis','hipfb','tilt','lumbar','rot'].includes(g),est=m.tiltS!=null,Y='#FFE27A';
+ const poly=(P,dash)=>{const q=P.map(T);x.save();x.lineJoin='round';x.shadowColor='rgba(0,20,40,.65)';x.shadowBlur=3*u;x.beginPath();q.forEach((z,i)=>x[i?'lineTo':'moveTo'](...z));x.closePath();x.fillStyle='rgba(255,226,122,.13)';x.fill();if(dash)x.setLineDash([4*u,3.2*u]);x.strokeStyle=Y;x.lineWidth=1.8*u;x.stroke();x.setLineDash([]);for(const z of q){x.beginPath();x.arc(z[0],z[1],2.5*u,0,7);x.fillStyle=Y;x.fill()}x.restore()};
+ if(hd){const k=skull(view,s,c);k&&poly(k)}
+ if(pv){const k=pelvis(view,s,c,est?Math.max(-9,Math.min(9,(m.tiltS+.25)*7)):null);if(k)view==='front'?k.forEach(t=>poly(t)):poly(k,!est)}
 }
 function dot(x,q,u,c){x.save();x.shadowColor='rgba(0,20,40,.6)';x.shadowBlur=3*u;x.beginPath();x.arc(q[0],q[1],4.3*u,0,7);x.fillStyle='#fff';x.fill();x.shadowBlur=0;x.beginPath();x.arc(q[0],q[1],2.9*u,0,7);x.fillStyle=c;x.fill();x.restore()}
 /* 各点の色 */

@@ -72,6 +72,8 @@ export function sideInfo(L){
  const vis=k=>[L[k][2],L[k+1][2]],near=(k)=>L[k+nr],far=k=>L[k+1-nr],P=k=>mid(near(k),far(k),vis(k)[1-nr]<.25?.8:.55);
  return {F,near,P,yaw:Math.abs(L[11][0]-L[12][0])/(Math.hypot(P(11)[0]-P(23)[0],P(11)[1]-P(23)[1])*.75||1)};
 }
+/* 顔の上下の向き（＋＝上向き、度）：耳の穴と目を結ぶ線から */
+export function headPitch(L,ear,F){const e=sideInfo(L).near(2);return Math.round(Math.atan2(ear[1]-e[1],Math.max(1,(e[0]-ear[0])*F))*180/Math.PI-17)}
 export function sidePts(L,mask,scale=1){
  const {F,near,P}=sideInfo(L),n=L[0],e=near(7),eye=near(2),d=Math.abs(P(11)[1]-e[1])||1;
  let x=n[0]-F*Math.abs(e[0]-n[0])*1.33,y=e[1]+.09*d;
