@@ -42,7 +42,7 @@ function make(B,{ghost,color}={}){
 /* 測定値 → 体の角度 */
 export function poseOf(m,cmLen=17){
  const v=k=>m[k]||0;
- return {T:v('trunk'),L:m.pelvisS!=null?v('pelvisS')-3.5+1.6:1.6,H:m.headFwd!=null?Math.atan2(v('headFwd'),cmLen)/R:0,kn:v('kneeS'),hz:-v('head'),sz:-v('shoulder'),pz:-v('pelvis'),lz:-v('center'),ry:-(m.pelR&&Math.abs(m.pelR)>=6?m.pelR:0),cy:-((m.pelR&&Math.abs(m.pelR)>=6?m.pelR:0)+(m.twist&&Math.abs(m.twist)>=6?m.twist:0)),ox:(m.knee&&Math.abs(m.knee)>3)?m.knee*1.2:0,ky:Math.max(0,Math.min(14,(v('kyph')-3)*1.4)),lo:Math.max(0,Math.min(12,(v('lord')-3)*1.4)),rd:m.kyph>4||v('trunk')>4||v('headFwd')>2.5?1:0};
+ return {T:v('trunk'),L:m.pelvisS!=null?v('pelvisS')-3.5+1.6:1.6,H:m.headFwd!=null?Math.atan2(v('headFwd'),cmLen)/R:0,kn:v('kneeS'),hz:-v('head'),sz:-v('shoulder'),pz:-v('pelvis'),lz:-v('center'),ry:-(m.pelR&&Math.abs(m.pelR)>=6?m.pelR:0),cy:-((m.pelR&&Math.abs(m.pelR)>=6?m.pelR:0)+(m.twist&&Math.abs(m.twist)>=6?m.twist:0)),ox:(m.knee&&Math.abs(m.knee)>3)?m.knee*1.2:0,ky:Math.max(0,Math.min(14,(v('kyph')-3)*1.4)),lo:Math.max(0,Math.min(10,(v('lord')-2)*3)),ti:m.tiltS!=null?Math.max(-9,Math.min(9,(v('tiltS')+.25)*6)):null,rd:m.kyph>4||v('trunk')>4||v('headFwd')>2.5?1:0};
 }
 export const IDEAL={T:0,L:1.6,H:0};
 const lim=(x,a)=>Math.max(-a,Math.min(a,x));
@@ -50,13 +50,13 @@ function apply(o,p,k=1,arm){
  const b=o.by,r=o.rest,f=n=>(p[n]||0)*k,T=lim(f('T'),32)-r.T,L=lim((p.L-1.6)*k+1.6,18)-r.L,H=lim(f('H'),42)-r.H,ky=f('ky'),lo=f('lo'),lz=lim(f('lz'),12),pz=lim(f('pz'),12),sz=lim(f('sz'),14),hz=lim(f('hz'),18);
  for(const n in b)b[n].rotation.set(0,0,0,'XYZ');
  // 角度はすべて「床に対する傾き」。上の部位では、下の部位の傾きを差し引く
- const ry=lim(f('ry'),25)*R,cy=lim(f('cy'),25)*R;b.pelvis.rotation.set(lo*.5*R,ry,pz*R,'YXZ');b.lspine.rotation.set((T-ky*.35-lo*.5-lo*.3)*R,(cy-ry)*.5,(lz-pz)*R);b.chest.rotation.set((ky*.35+lo*.3+ky*.5)*R,(cy-ry)*.5,(sz-lz)*R);
+ const ry=lim(f('ry'),25)*R,cy=lim(f('cy'),25)*R;const px=p.ti!=null?lim(f('ti'),16):lo*.5;b.pelvis.rotation.set(px*R,ry,pz*R,'YXZ');b.lspine.rotation.set((T-ky*.35-px-lo*.3)*R,(cy-ry)*.5,(lz-pz)*R);b.chest.rotation.set((ky*.35+lo*.3+ky*.5)*R,(cy-ry)*.5,(sz-lz)*R);
  b.neck.rotation.set((H-T-ky*.5)*R,-cy*.5,(hz-sz)*.45*R);b.head.rotation.set(-H*R,-cy*.5,(hz-sz)*.55*R);
  for(const [S,s] of [['L',1],['R',-1]]){
   const kn=lim(f('kn'),16),ox=lim(f('ox'),12);
   b['cl'+S].rotation.set(0,-s*(p.rd?9:0)*k*R,0);
   b['ua'+S].rotation.set((-(T+ky*.5)+(p.rd?4:0))*R,0,(-s*8.5-sz)*R);b['fa'+S].rotation.set(0,0,s*-2*R);
-  b['th'+S].rotation.set((L-lo*.5-kn*.5)*R,-ry,(s*(ox*.8)-pz)*R);b['sh'+S].rotation.set(kn*R,0,-s*ox*1.6*R);b['ft'+S].rotation.set((-L-kn*.5)*R,0,s*ox*.8*R);
+  b['th'+S].rotation.set((L-px-kn*.5)*R,-ry,(s*(ox*.8)-pz)*R);b['sh'+S].rotation.set(kn*R,0,-s*ox*1.6*R);b['ft'+S].rotation.set((-L-kn*.5)*R,0,s*ox*.8*R);
  }
  b.pelvis.position.copy(b.pelvis.userData.p);if(arm)arm(b);ground(o);
 }

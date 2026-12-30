@@ -1,5 +1,5 @@
 // 一度開けば、電波の弱い場所でも使えるようにする。画面の本体は新しいものを優先し、つながらないときだけ保存分を使う
-const V='miel-202612302248',L=["./","index.html","manifest.webmanifest","icon.svg","sample-front.jpg","sample-side.jpg","a/app-ROOZRTXB.js","a/body3d-ZHNXHL7H.js","a/report-MXL2MYCB.js","a/chunk-GRCNHBRB.js","a/chunk-7ZJTEX6R.js","a/style-74O3CMAH.css","a/body-202612302248.bin","a/pelvis-202612302248.bin"],CDN='miel-cdn-2';
+const V='miel-202612310145',L=["./","index.html","manifest.webmanifest","icon.svg","sample-front.jpg","sample-side.jpg","a/app-KO4IDXOQ.js","a/body3d-SKEUFAOA.js","a/report-NAOCKOBO.js","a/chunk-42APBGCX.js","a/chunk-DG2F4HRD.js","a/style-IAB2JNVW.css","a/body-202612310145.bin","a/pelvis-202612310145.bin"],CDN='miel-cdn-2';
 self.addEventListener('install',e=>{e.waitUntil(caches.open(V).then(c=>Promise.all(L.map(u=>c.add(new Request(u,{cache:'reload'})).catch(()=>{})))).then(()=>self.skipWaiting()))});
 self.addEventListener('activate',e=>{e.waitUntil(caches.keys().then(k=>Promise.all(k.filter(n=>/^miel-/.test(n)&&n!==V&&n!==CDN).map(n=>caches.delete(n)))).then(()=>self.clients.claim()))});
 self.addEventListener('fetch',e=>{

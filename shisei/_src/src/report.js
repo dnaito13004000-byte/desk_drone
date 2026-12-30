@@ -1,6 +1,6 @@
 // お渡し用のレポート（A4・画像）。画像保存・共有・印刷
 import {$,$$,esc,ic,fmtD,sheet,toast,cfg} from './util.js';
-import {I,ORDER,lev,concerns,minor,num,say,val,moItems,diff} from './measure.js';
+import {I,ORDER,lev,concerns,minor,tilt,num,say,val,moItems,diff} from './measure.js';
 import {AGE,LV,typeName,typeText,advice,EX,exercises,menus,gait} from './texts.js';
 import {drawShot,COL} from './draw.js';
 import {pname,nextDate,changes} from './result.js';
@@ -12,7 +12,7 @@ function kit(c){const x=c.getContext('2d');return {x,
  // 文字の折り返し（、。などが行の頭に来ないようにする）
  wrap(s,X,Y,w,lh,max=9,c='#3A4A63'){const L=[];let l='';for(const ch of String(s)){if(ch==='\n'){L.push(l);l='';continue}if(x.measureText(l+ch).width>w&&!'、。）」ー'.includes(ch)){L.push(l);l=ch}else l+=ch}if(l)L.push(l);if(L.length>max){L.length=max;L[max-1]=L[max-1].slice(0,-1)+'…'}L.forEach((q,i)=>this.t(q,X,Y+i*lh,c));return Y+L.length*lh},
  box(X,Y,w,h,c,r=0){x.fillStyle=c;x.beginPath();x.roundRect?x.roundRect(X,Y,w,h,r):x.rect(X,Y,w,h);x.fill()},
- lv(l,X,Y){const q=l==='m'?'軽いずれ':LV[l];this.F(700,20);const w=x.measureText(q).width+22;this.box(X,Y-22,w,30,l==='m'?'#5A6B84':LC[l],4);this.t(q,X+11,Y,'#fff');return w}
+ lv(l,X,Y){const q=l==='m'?'軽いずれ':l==='e'?'推定':LV[l];this.F(700,20);const w=x.measureText(q).width+22;this.box(X,Y-22,w,30,l==='m'||l==='e'?'#5A6B84':LC[l],4);this.t(q,X+11,Y,'#fff');return w}
 }}
 const shop=()=>cfg.get('shop','')||'';
 async function fonts(){try{await Promise.all([document.fonts.load(`700 30px ${FJ}`,'姿勢'),document.fonts.load(`500 30px ${FJ}`,'姿勢'),document.fonts.load(`600 60px ${FN}`,'0123')])}catch(e){}}
@@ -26,9 +26,9 @@ export async function drawReport(r,im,{sil}){
  const p=recsOf(r.pid).find(q=>q.t<r.t&&q.av===r.av);if(p&&!r.demo){k.F(700,22);const d=r.score-p.score;k.t(Math.abs(d)<=1?'前回とほぼ同じ':d>0?`前回より＋${d}`:`前回より−${-d}`,X,346,d>1?LC[0]:'#5A6B84')}
  k.F(700,30);let y=k.wrap(typeName(r.type,r.age),X,398,rw,42,3,'#16243D');k.F(500,21);y=k.wrap(typeText(r.type),X,y+6,rw,34,5);
  k.F(700,21);k.t('次の測定の目安',X,Math.max(y+34,720),'#5A6B84');k.F(700,34);k.t(nextDate(r)+' ごろ',X,Math.max(y+34,720)+44);
- y=880;k.F(700,30);k.t('気になるところ',M,y);k.box(M,y+16,W-2*M,2,'#16243D');y+=62;const c0=concerns(r.m),cs=[...c0,...minor(r.m,Math.min(2,3-c0.length))];
+ y=880;k.F(700,30);k.t('気になるところ',M,y);k.box(M,y+16,W-2*M,2,'#16243D');y+=62;const c0=concerns(r.m),cs=[...c0,...tilt(r.m),...minor(r.m,Math.min(2,3-c0.length))].slice(0,3);
  if(!cs.length){k.F(500,24);k.t('大きなずれは見られません。今のバランスを保っていきましょう。',M,y,'#3A4A63')}
- cs.forEach(o=>{k.box(M,y-26,8,104,o.l==='m'?'#A9B8CA':LC[o.l]);k.F(700,28);k.t(say(o.k,o.v),M+30,y);const a=x.measureText(say(o.k,o.v)).width,b=k.lv(o.l,M+30+a+18,y);k.F(600,30,1);k.t(num(o.k,o.v),M+30+a+18+b+14,y+1,'#16243D');k.F(500,21);k.wrap(advice(o.k,o.v,r.age),M+30,y+40,W-2*M-30,34,2);y+=134});
+ cs.forEach(o=>{k.box(M,y-26,8,104,o.l==='m'||o.l==='e'?'#A9B8CA':LC[o.l]);k.F(700,28);k.t(say(o.k,o.v),M+30,y);const a=x.measureText(say(o.k,o.v)).width,b=k.lv(o.l,M+30+a+18,y);k.F(600,30,1);if(o.l!=='e')k.t(num(o.k,o.v),M+30+a+18+b+14,y+1,'#16243D');k.F(500,21);k.wrap(advice(o.k,o.v,r.age),M+30,y+40,W-2*M-30,34,2);y+=134});
  const gd=ORDER.filter(q=>I[q].c&&r.m[q]!=null&&!lev(q,r.m[q])&&!cs.some(z=>z.k===q)).map(q=>I[q].n);if(cs.length<3&&gd.length){k.box(M,y-26,8,104,LC[0]);k.F(700,28);k.t('ずれが小さく、良好なところ',M+30,y);k.F(500,21);k.wrap(gd.join('、'),M+30,y+40,W-2*M-30,34,2)}
  y=1352;const cw=(W-2*M-44)/2,mo=moItems(r.mo||{}),ex=exercises(r.m,mo),mn=menus(r.m,cfg.get('menu',{}));
  k.F(700,30);k.t('おうちでできる運動',M,y);k.t(mn.length?'当店のおすすめ':'歩くときの傾向',M+cw+44,y);k.box(M,y+16,cw,2,'#16243D');k.box(M+cw+44,y+16,cw,2,'#16243D');

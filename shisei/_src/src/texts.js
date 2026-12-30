@@ -1,5 +1,5 @@
 // 言葉：年代に合わせた説明、運動、メニュー、歩き方
-import {I,lev,dev,concerns,minor,typeOf} from './measure.js';
+import {I,lev,dev,concerns,minor,typeOf,tilt} from './measure.js';
 export const AGE={kid:'小学生以下',teen:'中高生',adult:'大人',senior:'60代以上'};
 export const LV=['良好','注意','要ケア'];
 const T={
@@ -32,7 +32,11 @@ const C={
  hipfb:{kid:'お腹とお尻の力が抜けやすい立ち方です。お腹に軽く力を入れて立つ練習をしてみましょう。',teen:'お腹とお尻が使われにくく、腰に負担がかかりやすい立ち方です。体幹とお尻の運動を取り入れましょう。',adult:'お腹とお尻の筋肉が使われにくい立ち方です。長く立つときほど、お腹に軽く力を入れてみましょう。',senior:'腰に負担が集まりやすい立ち方です。無理のない範囲で、お腹とお尻の運動を続けましょう。'},
  fb:{kid:'立つときの体重の乗せ方に癖があるかもしれません。かかととつま先に、同じくらい体重を乗せてみましょう。',teen:'体重の乗る位置がずれていると、ダッシュや切り返しの動き出しに影響することがあります。',adult:'かかととつま先に、同じくらい体重を乗せて立ってみましょう。',senior:'体重が前後にかたよると、つまずきやすくなることがあります。足の裏全体で立ってみましょう。'}
 };
-const gk=(k,v)=>k==='trunk'&&v<0?'lean':k==='kneeS'&&v>0?'kneeB':I[k].g;
+ /* 骨盤の前後の傾き（推定） */
+C.tiltF={kid:'腰を反らせて立つ癖があるかもしれません。お腹に軽く力を入れて、まっすぐ立つ練習をしてみましょう。',teen:'腰を反らせて立ちやすい傾向です。体幹トレーニングと、足の付け根の前を伸ばすストレッチがおすすめです。',adult:'腰を反らせて立ちやすい傾向です。お腹に軽く力を入れて立ち、足の付け根の前を伸ばしてみましょう。',senior:'腰を反らせて立ちやすい傾向です。無理のない範囲で、お腹に力を入れて立つ練習をしましょう。'};
+C.tiltB={kid:'背中や腰を丸めて立つ癖があるかもしれません。胸を起こして、足の裏全体で立ってみましょう。',teen:'腰が平らになりやすい傾向です。太ももの裏を伸ばして、胸を起こして立ってみましょう。',adult:'腰が平らになりやすい傾向です。太ももの裏を伸ばす運動がおすすめです。',senior:'腰が平らになりやすい傾向です。椅子に浅く座って、骨盤をゆっくり起こす運動を、無理のない範囲で続けましょう。'};
+C.tilt0={adult:'骨盤の前後の傾きに、目立ったかたよりは見られません。'};
+const gk=(k,v)=>k==='tiltS'?(v>=I.tiltS.a+I.tiltS.mid?'tiltF':v<=-I.tiltS.a+I.tiltS.mid?'tiltB':'tilt0'):k==='trunk'&&v<0?'lean':k==='kneeS'&&v>0?'kneeB':I[k].g;
 export const advice=(k,v,age)=>{const c=C[gk(k,v)]||C.lr;return c[age]||c.adult};
 /* 運動：スポーツ庁の動画 */
 export const EX={
@@ -40,24 +44,25 @@ export const EX={
  hip:['股関節の動きをよくする','3IUeVZMleGE'],hipsp:['股関節と背骨の動きをよくする','DuGwlxwg2Jw'],stab:['全身の動きと安定性を高める','4mnQeiPX_r4'],
  core:['お腹まわりの筋力をつける','b84_2gSwofY'],leg:['下半身の筋力をつける','pLgY4w5NKs0'],ank:['足首の動きをよくする','luAu3o_ngvo']
 };
-const EM={head:['neck'],fwd:['thor','neck'],sh:['scap','stab'],lr:['stab'],pelvis:['stab','hip'],trunk:['thor','scap'],lean:['core','hip'],hipfb:['core','hip'],fb:['core','ank'],knee:['leg','hip'],kneeS:['leg','hip'],kneeB:['hipsp','leg']};
+const EM={head:['neck'],fwd:['thor','neck'],sh:['scap','stab'],lr:['stab'],pelvis:['stab','hip'],trunk:['thor','scap'],lean:['core','hip'],tiltF:['hipsp','core'],tiltB:['hipsp','hip'],hipfb:['core','hip'],fb:['core','ank'],knee:['leg','hip'],kneeS:['leg','hip'],kneeB:['hipsp','leg']};
 export function exercises(m,mo=[]){
- const L=[...concerns(m,5),...minor(m)].map(o=>EM[gk(o.k,o.v)]||[]),pick=[],P=k=>{if(k&&!pick.includes(k))pick.push(k)};
+ const L=[...concerns(m,5),...minor(m),...tilt(m)].map(o=>EM[gk(o.k,o.v)]||[]),pick=[],P=k=>{if(k&&!pick.includes(k))pick.push(k)};
  L.forEach(l=>P(l.find(k=>!pick.includes(k))));mo.filter(o=>o.l).forEach(o=>P({bend:'thor',arms:'shoulder',fwd:'hipsp'}[o.k]));if(typeOf(m)==='arch')P('hipsp');L.forEach(l=>l.forEach(P));
  if(!pick.length){P('stab');P('core')}return pick.slice(0,3);
 }
 /* お店のメニュー（設定で変えられる） */
 export const MENU={head:['首の傾き','首・頭の位置を整える施術'],shoulder:['肩の高さ','肩甲骨まわりの施術・肩の高さの調整'],pelvis:['骨盤の傾き','骨盤の調整'],center:['左右の傾き','体幹トレーニング・重心バランスの調整'],knee:['O脚・X脚','脚のライン調整・足裏のケア'],headFwd:['頭が前に出ている','首の調整・あご引きの運動'],trunk:['上半身が前に傾く','背中の調整・胸を開くストレッチ'],trunkB:['上半身が後ろに傾く','体幹トレーニング・骨盤まわりの調整'],pelvisS:['腰の前後のずれ','骨盤の前後バランスの調整・お尻の運動'],kneeS:['膝の曲がり・反り','膝まわりの筋力トレーニング']};
-const MK={cva:'headFwd',neckX:'head',chestX:'center',waistX:'center',bodyS:'pelvisS'};
-export function menus(m,custom={}){const o=[];for(const c of [...concerns(m,5),...minor(m)]){let k=MK[c.k]||c.k;if(k==='trunk'&&c.v<0)k='trunkB';const t=(custom[k]||'').trim()||(MENU[k]||[])[1];if(t&&!o.some(x=>x.t===t))o.push({k,t,n:(MENU[k]||[''])[0]})}return o.slice(0,4)}
+const MK={tiltS:'pelvisS',cva:'headFwd',neckX:'head',chestX:'center',waistX:'center',bodyS:'pelvisS'};
+export function menus(m,custom={}){const o=[];for(const c of [...concerns(m,5),...minor(m),...tilt(m)]){let k=MK[c.k]||c.k;if(k==='trunk'&&c.v<0)k='trunkB';const t=(custom[k]||'').trim()||(MENU[k]||[])[1];if(t&&!o.some(x=>x.t===t))o.push({k,t,n:(MENU[k]||[''])[0]})}return o.slice(0,4)}
 /* 歩き方 */
-export const signs=m=>{const o={};for(const k of ['trunk','pelvisS','headFwd','cva','center','pelvis','chestX','waistX'])o[k]=m[k]!=null?lev(k,m[k])*Math.sign(dev(k,m[k])||1):0;return o};
+export const signs=m=>{const o={};for(const k of ['trunk','pelvisS','headFwd','cva','center','pelvis','chestX','waistX'])o[k]=m[k]!=null?lev(k,m[k])*Math.sign(dev(k,m[k])||1):0;o.tiltS=tilt(m).length?Math.sign(dev('tiltS',m.tiltS)):0;return o};
 export const WALK=['あごを軽く引いて、少し遠くを見る','かかとから着いて、親指の付け根で床を押す','骨盤は左右をほぼ水平に保ち、足を出す側が前へ約5°回る','腕は力を抜いて、後ろへ引くように振る'];
 export function gait(m){
  const l=signs(m),fw=l.headFwd>0||l.cva>0;let n='理想に近い歩き方',d='かかとから着いて、つま先で押し出す動きがしやすい姿勢です。';
  if(l.trunk>0){n='前かがみになりやすい';d='上半身が前に傾いているので、足を後ろまで伸ばしにくく、歩幅と腕の振りが小さくなりやすい姿勢です。'}
  else if(l.trunk<0||l.pelvisS>0){n='体が後ろに残りやすい';d=(l.trunk<0?'上半身が後ろに傾いているので、':'腰が先に前へ出るので、')+'足が着いたときに骨盤の片側が下がりやすく、膝も曲がりやすい姿勢です。'}
  else if(l.pelvisS<0){n='腰を反らせて歩きやすい';d='腰を反らせたまま足を出しやすく、骨盤の左右の回りが大きくなりやすい姿勢です。'}
+ else if(l.tiltS>0){n='腰を反らせて歩きやすい';d='骨盤が前に傾きぎみなので（推定）、腰を反らせたまま足を出しやすく、骨盤の左右の回りが大きくなりやすい姿勢です。'}
  else if(fw){n='頭が先に出やすい';d='頭が前に出ているので、歩くときに目線が下がりやすい姿勢です。'}
  if(l.center||l.pelvis||l.chestX||l.waistX)d+='左右の傾きもあるので、体が横に揺れやすくなります。';
  return [n,d];
@@ -72,11 +77,12 @@ export function muscles(m){
  t.forEach(k=>w.delete(k));return {red:[...t],yel:[...w]};
 }
 /* 負担がかかりやすい場所（病気の予測はしない） */
-export const RISK={head:'首や肩の片側に、負担がかかりやすい姿勢です。',shoulder:'片側の肩まわりに、負担が偏りやすい姿勢です。',pelvis:'腰や股関節の片側に、負担が偏りやすい姿勢です。',center:'片足に体重が乗り、膝や足首の負担が偏りやすい立ち方です。',knee:'膝の内側や外側に、負担が偏りやすい脚の形です。',headFwd:'首の後ろと肩の筋肉に、負担がかかりやすい姿勢です。',trunk:'背中と腰の筋肉に、負担がかかりやすい姿勢です。',pelvisS:'腰に負担が集まりやすい立ち方です。',kneeS:'膝まわりと太ももに、負担がかかりやすい立ち方です。'};
+export const RISK={tiltS:'腰の反り方に関わる、骨盤の前後の傾きです。',head:'首や肩の片側に、負担がかかりやすい姿勢です。',shoulder:'片側の肩まわりに、負担が偏りやすい姿勢です。',pelvis:'腰や股関節の片側に、負担が偏りやすい姿勢です。',center:'片足に体重が乗り、膝や足首の負担が偏りやすい立ち方です。',knee:'膝の内側や外側に、負担が偏りやすい脚の形です。',headFwd:'首の後ろと肩の筋肉に、負担がかかりやすい姿勢です。',trunk:'背中と腰の筋肉に、負担がかかりやすい姿勢です。',pelvisS:'腰に負担が集まりやすい立ち方です。',kneeS:'膝まわりと太ももに、負担がかかりやすい立ち方です。'};
 RISK.cva=RISK.headFwd;RISK.neckX=RISK.head;RISK.chestX=RISK.waistX=RISK.center;RISK.bodyS=RISK.pelvisS;
 /* 数値の根拠と信頼度 */
 export const SRC={
  cva:'首の角度（CVA）は、頭が前に出ている程度を写真で評価するときの代表的な指標です。50°未満を目安とする研究が多く、44°を基準に提案した研究もあります。',
+ est:'背中からお尻にかけての輪郭と、腰の前後の位置からの推定です。骨盤の角度を直接測ったものではないため、点数には入れていません。骨盤は、健康な人でも少し前に傾いているのが普通です。',
  rot:'正面の写真から、AIが奥行きを推定した参考の値です。8°より小さい違いは区別できないため、良い・悪いの判定には使っていません。',
  ref:'体の輪郭から測った参考の値です。上着や厚い服だと大きく出るため、良い・悪いの判定には使っていません。',
  tmp:'判定の境目は暫定の目安で、研究で確立された基準値ではありません。健康な人でも小さな左右差は普通に見られます。'

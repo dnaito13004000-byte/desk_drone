@@ -1,5 +1,5 @@
 // 写真・シルエット・下げ振り線の描画と、グラフ
-import {I,lev,dev,cell,side,num,say,PTS,scale} from './measure.js';
+import {I,lev,dev,cell,side,num,say,PTS,scale,back} from './measure.js';
 import {GUIDE_PTS} from './outline.js';
 import {esc,md,fmtD} from './util.js';
 export const COL={ink:'#16243D',ink2:'#1F3150',line:'#19C3CF',good:'#35C482',warn:'#FFB020',care:'#FF6157',white:'#FFFFFF'};
@@ -61,6 +61,8 @@ export function drawShot(x,W,H,view,s,img,{m={},sil,labels=true,focus,only,u=Mat
  if(view==='front')for(const [k2,a,b,e] of [['head','eyeR','eyeL',1.1],['shoulder','shR','shL',.18],['pelvis','hipR','hipL',.55]]){if(!p[a]||!p[b])continue;const P1=T(p[a]),P2=T(p[b]),dx=(P2[0]-P1[0])*e,dy=(P2[1]-P1[1])*e,l=m[k2]!=null?lev(k2,m[k2]):0,dim=only&&only!==k2;x.save();x.globalAlpha=dim?.3:1;x.shadowColor='rgba(0,20,40,.6)';x.shadowBlur=3*u;x.strokeStyle=LC[l];x.lineWidth=2.4*u;x.lineCap='round';x.beginPath();x.moveTo(P1[0]-dx,P1[1]-dy);x.lineTo(P2[0]+dx,P2[1]+dy);x.stroke();if(only===k2){x.setLineDash([4*u,4*u]);x.strokeStyle='#fff';x.lineWidth=1.4*u;const M=mid(P1,P2),r=Math.abs(P2[0]-P1[0])*(.5+e);x.beginPath();x.moveTo(M[0]-r,M[1]);x.lineTo(M[0]+r,M[1]);x.stroke()}x.restore()}
  if(view==='front'&&p.kneeR&&p.kneeL){x.save();x.globalAlpha=only&&only!=='knee'?.3:.95;x.strokeStyle=LC[m.knee!=null?lev('knee',m.knee):0];x.lineWidth=1.7*u;x.shadowColor='rgba(0,20,40,.6)';x.shadowBlur=3*u;for(const q of ['R','L'])if(p['hip'+q]&&p['ank'+q]){x.beginPath();x.moveTo(...T(p['hip'+q]));x.lineTo(...T(p['knee'+q]));x.lineTo(...T(p['ank'+q]));x.stroke()}x.restore()}
  if(p.c7&&p.ear){x.save();x.strokeStyle=COL.line;x.lineWidth=1.6*u;x.setLineDash([4*u,3*u]);x.beginPath();x.moveTo(...T(p.c7));x.lineTo(...T(p.ear));x.stroke();x.restore();dot(x,T(p.c7),u,COL.line)}
+ // 骨盤の推定：手がかりにした、腰からお尻の輪郭
+ if(view==='side'&&['tiltS','lord','kyph'].includes(only)){const b=back(s,scale('side',s.pts,{})||s.h/190);if(b)for(const [q,c,w] of [[b.line,'#fff',2],[b.seg,'#FFB020',5]]){if(only!=='tiltS'&&w===5)continue;x.save();x.strokeStyle=c;x.lineWidth=w*u;x.lineCap='round';x.lineJoin='round';x.shadowColor='rgba(0,20,40,.7)';x.shadowBlur=4*u;x.beginPath();q.forEach((z,i)=>x[i?'lineTo':'moveTo'](...T(z)));x.stroke();x.restore()}}
  const pl=ptLev(view,m);
  for(const [k2] of PTS[view])if(p[k2])dot(x,T(p[k2]),u,LC[pl[view==='side'?k2:k2.replace(/[RL]$/,'')]||0]);
  if(labels)tags(x,W,H,view,s,m,T,u,only);

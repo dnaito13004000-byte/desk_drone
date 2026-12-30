@@ -2,7 +2,7 @@ import {$,$$,ic,toast,loadImg,esc,cfg} from './util.js';
 import {load,person,team,rec} from './db.js';
 import * as P from './pages.js';
 import {resultPage,comparePage} from './result.js';
-import {newSes,add} from './flow.js';
+import {newSes,add,upgrade} from './flow.js';
 const V=APP_VER,main=$('#main'),nav=$('#nav');
 /* 新しい版が出ていたら読み込み直す。測定中は避ける */
 fetch('version.json?t='+Date.now(),{cache:'no-store'}).then(r=>r.ok?r.json():null).then(j=>{if(j&&j.v&&j.v!==V&&!/^#(m|demo)/.test(location.hash)){const k='miel-reload-'+j.v;try{if(sessionStorage.getItem(k))return;sessionStorage.setItem(k,'1')}catch(e){}const u=new URL(location.href);u.searchParams.set('v',j.v);location.replace(u.toString())}}).catch(()=>{});
@@ -47,7 +47,7 @@ addEventListener('hashchange',route);addEventListener('jobs',()=>{if(/^#?(home|t
 addEventListener('beforeunload',e=>{if(P.JOBS.length){e.preventDefault();e.returnValue=''}});
 (async()=>{
  if(/^#m/.test(location.hash))history.replaceState(null,'','#home');
- try{await load()}catch(e){console.error(e);toast('保存した記録を読み込めませんでした。ほかのタブを閉じて、開き直してください','ng')}
+ try{await load();await upgrade()}catch(e){console.error(e);toast('保存した記録を読み込めませんでした。ほかのタブを閉じて、開き直してください','ng')}
  $('#boot')?.remove();route();
  if('serviceWorker' in navigator&&isSecureContext)navigator.serviceWorker.register('sw.js?v='+V).catch(()=>{});
 })();

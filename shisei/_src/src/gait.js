@@ -16,6 +16,7 @@ export function styleOf(p,l){
  if(l.trunk>0){s.step=.84;s.arm=.7;s.head=4;s.crouch=.008}
  if(l.trunk<0||l.pelvisS>0){s.drop=7;s.crouch=.016;s.step=.92;s.fwd=.02}
  if(l.pelvisS<0){s.rot=8;s.tilt=7;s.lo=Math.max(s.lo,8)}
+ if(p.ti!=null){s.tilt=p.ti;if(p.ti>4){s.rot=Math.max(s.rot,7.5);s.lo=Math.max(s.lo,6)}}
  return s;
 }
 /* φ：左足が着く瞬間を0とした1周期の進み。J：骨の位置 */
