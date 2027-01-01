@@ -4,7 +4,7 @@
 const KATA={ok:!!window.KATD,
   /* 0＝三日月　1＝目覚めた刀 */
   form(){return SAVE.d.done||SAVE.d.awk||SAVE.d.ch>=5?1:0},
-  w:[],pre(){if(!this.ok)return 0;for(const k of['t0','u0','t1','u1'])this.tex(k);return Promise.all(this.w)},T:{},tex(k){if(this.T[k])return this.T[k];const t=new THREE.Texture(),im=new Image();t.generateMipmaps=true;t.minFilter=THREE.LinearMipmapLinearFilter;t.anisotropy=8;this.w.push(new Promise(r=>{im.onload=()=>{t.image=im;t.needsUpdate=true;r()};im.onerror=()=>r()}));im.src=KATD[k];return this.T[k]=t},
+  w:[],pre(){if(!this.ok)return 0;for(const k of['t0','u0','t1','u1'])this.tex(k);return Promise.all(this.w)},T:{},tex(k){if(this.T[k])return this.T[k];const t=new THREE.Texture(),im=new Image();t.generateMipmaps=true;t.minFilter=THREE.LinearMipmapLinearFilter;t.anisotropy=8;this.w.push(new Promise(r=>{im.onload=()=>{GIVE(t,im);r()};im.onerror=()=>r()}));im.src=KATD[k];return this.T[k]=t},
   mat(k,f,sy){return new THREE.ShaderMaterial({side:THREE.DoubleSide,uniforms:{t:{value:this.tex(k)},uReal:U.uReal,uFog:U.uFog,uSc:U.uSc,uKb:U.uKb,uNz:U.uNz,uT:U.uT,uS:U.uS,el:{value:new THREE.Vector4(0,0,0,0)},hot:{value:0},f:{value:f},sy:{value:sy?1:0}},
     vertexShader:'attribute float mt;varying float m;varying vec2 v;varying vec3 N0,w;void main(){v=uv;m=mt;vec4 p=modelMatrix*vec4(position,1.);w=p.xyz;N0=mat3(modelMatrix)*normal;gl_Position=projectionMatrix*viewMatrix*p;}',
     fragmentShader:`precision highp float;varying float m;varying vec2 v;varying vec3 N0,w;uniform sampler2D t,uNz;uniform vec3 uFog,uS;uniform vec4 el;uniform float uReal,uKb,uT,hot,f,sy;${REAL_GLSL}

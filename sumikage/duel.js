@@ -20,7 +20,7 @@ const DUEL={WIN:.19,COST:.24,
   riposte(H){const p=16*ST.atk;TR.add(SP.el()||'wind',{s:H.s+1.2,y:H.y+1.1,fx:1,a0:78,a1:-78,R:1.3,W:.8,vs:AR.on?14:14*H.face,hs:.05,dur:.34});RPG.each(H.s+(AR.on?2.2:2.2*H.face),2.4,f=>G.strike(f,p,AR.on?1:H.face,{raw:1,sp:1}))},
   /* 与える一撃の重さ → 演出の量（.35〜2.2） */
   vol(d=8){const b=11*(1+G.ch*.34+(G.loop||0)*1.6),x=d*ST.atk*(G.hero&&G.hero.da>1?G.hero.da:1)*(G.hero&&G.hero.form===10?1.4:1)/b;return clamp(.30+.62*Math.pow(x,.75),.32,2.2)},
-  bgm(t){const e=$('bgk');if(e.textContent!==t)e.textContent=t},
+  bgm(t){const e=$('bgk');if(e._t!==t){e._t=t;e.textContent=t}},
   hud(){const H=G.hero,p=Math.round((H.po||0)*40),b=G.boss,q=b&&AR.on?Math.round(clamp(b.poise/(b.max*(b.pk0||.24)))*40):0;if(p!==this.p){this.p=p;const e=$('hpo');e.style.setProperty('--p',p/40);e.classList.toggle('on',p>0);e.classList.toggle('hot',p>27)}if(q!==this.q){this.q=q;$('bpo').style.transform=`scaleX(${q/40})`}},
   /* 刀が届く範囲の、敵ではない的（灯籠・珠など） */
   swing(H,a){const L=AR.on&&AR.tg;if(!L)return;for(const t of L){if(t.off||a.hit.has(t))continue;const dx=t.x-AR.hw.x,dz=t.z-AR.hw.z;if(Math.hypot(dx,dz)<a.r+.35){a.hit.add(t);t.hit()}}}};

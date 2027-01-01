@@ -5,10 +5,12 @@
 const AUD={};
 const AU={on:false,mute:false,buf:{},ld:{},fx:{},fxOn:0,n:0,last:{},t0:{},log:null,
   /* 符号化した音 → 波形。画面に触れる前でも進められるように、仮の器で開く */
-  dec(b64){const s=atob(b64),n=s.length,u=new Uint8Array(n);for(let i=0;i<n;i++)u[i]=s.charCodeAt(i);const O=window.OfflineAudioContext||window.webkitOfflineAudioContext,c=this.dc||(this.dc=new O(1,1,44100));return new Promise((ok,ng)=>{const p=c.decodeAudioData(u.buffer,ok,ng);p&&p.catch&&p.catch(ng)})},
+  dec(b64,mu){const s=atob(b64),n=s.length,u=new Uint8Array(n);for(let i=0;i<n;i++)u[i]=s.charCodeAt(i);const O=window.OfflineAudioContext||window.webkitOfflineAudioContext,c=mu?this.bc||(this.bc=(()=>{try{return new O(1,1,LITE.on?24000:32000)}catch(e){return new O(1,1,44100)}})()):this.dc||(this.dc=new O(1,1,44100));return new Promise((ok,ng)=>{const p=c.decodeAudioData(u.buffer,ok,ng);p&&p.catch&&p.catch(ng)})},
+  /* 曲は、少し粗い目（32kHz）でほどく。耳ではほとんど変わらず、使う量が3割減る */
+  bc:null,
   js(f){return new Promise((ok,ng)=>{const s=document.createElement('script');s.src=f;s.onload=()=>{s.remove();ok()};s.onerror=()=>{s.remove();ng(f)};document.head.append(s)})},
   /* 曲を読む（使う直前に読み、使い終えたら手放す） */
-  load(n,re=1){if(this.buf[n])return Promise.resolve(this.buf[n]);return this.ld[n]||(this.ld[n]=this.js('bgm_'+n+'.js').then(()=>{const b=AUD[n];delete AUD[n];return this.dec(b)}).then(b=>{this.buf[n]=b;delete this.ld[n];return b}).catch(()=>{delete this.ld[n];if(re)return new Promise(r=>setTimeout(r,1500)).then(()=>this.load(n,0));return null}))},
+  load(n,re=1){if(this.buf[n])return Promise.resolve(this.buf[n]);return this.ld[n]||(this.ld[n]=this.js('bgm_'+n+'.js').then(()=>{const b=AUD[n];delete AUD[n];return this.dec(b,1)}).then(b=>{this.buf[n]=b;delete this.ld[n];return b}).catch(()=>{delete this.ld[n];if(re)return new Promise(r=>setTimeout(r,1500)).then(()=>this.load(n,0));return null}))},
   /* 効果音をまとめて読む。頭の無音は飛ばして、押した瞬間に鳴らす */
   async loadFx(re=1){if(this.fxOn)return;this.fxOn=1;try{await this.js('fx_all.js');const A=AUD.fx;delete AUD.fx;const first=['ok','page','slash','swish','hit','step'],K=[...first,...Object.keys(A).filter(k=>!first.includes(k))];
       for(const k of K){if(!A[k])continue;this.fx[k]=await Promise.all(A[k].map(async b=>{const w=await this.dec(b),d=w.getChannelData(0);let m=0;for(let i=0;i<d.length;i+=3){const v=Math.abs(d[i]);if(v>m)m=v}let o=0;while(o<d.length&&Math.abs(d[o])<m*.03)o++;return{b:w,o:Math.max(0,o/w.sampleRate-.002)}}))}}

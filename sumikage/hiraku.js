@@ -87,6 +87,6 @@ const TUT={on:null,
  document.addEventListener('click',()=>{const T=TUT.on;if(T&&T.hit){T.hit=0;TUT.next()}})}
 /* ===== 新しい記録で始める：いまの記録は、別にしまっておく ===== */
 const KB='sumikage.save.b',bkp=()=>KEEP.gets(KB);
-const fresh0=()=>{SAVE.d={ch:0,hf:0,les:0,hq:0,best:{},done:0,rp:null,op:0,tt:0,nw:1,hv:1};RPG.init();RPG.calc();applyLook();HUB.b0=null;G.lessons={};for(const k in HR)if(k==='gd')HR.gd=0;PREP.f=PREP.it=PREP.cr=null;MS.sel='yoru'};
+const fresh0=()=>{RSM.clr();SAVE.d={ch:0,hf:0,les:0,hq:0,best:{},done:0,rp:null,op:0,tt:0,nw:1,hv:1};RPG.init();RPG.calc();applyLook();HUB.b0=null;G.lessons={};for(const k in HR)if(k==='gd')HR.gd=0;PREP.f=PREP.it=PREP.cr=null;MS.sel='yoru'};
 $('frq').addEventListener('click',e=>{const b=e.target.closest('button');if(!b)return;SFX.ok();$('frq').classList.remove('on');const a=b.dataset.a;if(a==='n'){SAVE.put();KEEP.sets(KB,JSON.stringify(SAVE.d));fresh0();SAVE.put();newGame()}else if(a==='b'){const o=bkp();if(!o)return;KEEP.sets(KB,JSON.stringify(SAVE.d));KEEP.sets('sumikage.save',o);SAVE.d={ch:0,hf:0,les:0,hq:0,best:{},done:0,rp:null};SAVE.load();RPG.init();RPG.calc();applyLook();HUB.b0=null;HR.gd=0;SAVE.put();openHub()}});
 const frbU=()=>{const o=bkp();$('frb').hidden=!o;let s='';try{const j=JSON.parse(o);s=j&&j.ch!=null?(j.done?'物語クリア':CH[Math.min(6,j.ch)].no+(j.hf?'・下':'・上')):''}catch(e){}$('frbs').textContent=s};

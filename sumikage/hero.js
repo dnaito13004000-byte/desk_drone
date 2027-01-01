@@ -2,9 +2,9 @@
 /* ===== 忍者：イラストのパーツを関節でつないで動かす ===== */
 const PX=.00285; // イラスト1px = 3D空間での長さ（身長 約2.0）
 const ATLAS_TEX=new THREE.Texture();ATLAS_TEX.generateMipmaps=true;ATLAS_TEX.minFilter=THREE.LinearMipmapLinearFilter;ATLAS_TEX.anisotropy=4;
-const atlasReady=new Promise(r=>{const i=new Image();i.onload=()=>{ATLAS_TEX.image=i;ATLAS_TEX.needsUpdate=true;r(i)};i.src=ATLAS.src});
+const atlasReady=new Promise(r=>{const i=new Image();i.onload=()=>{GIVE(ATLAS_TEX,i);r(i)};i.src=ATLAS.src});
 const RUN_TEX=new THREE.Texture();RUN_TEX.generateMipmaps=true;RUN_TEX.minFilter=THREE.LinearMipmapLinearFilter;RUN_TEX.anisotropy=4;
-const runReady=new Promise(r=>{const i=new Image();i.onload=()=>{RUN_TEX.image=i;RUN_TEX.needsUpdate=true;r(i)};i.src=RUN.src});
+const runReady=new Promise(r=>{const i=new Image();i.onload=()=>{GIVE(RUN_TEX,i);r(i)};i.src=RUN.src});
 function heroMat(ghost,tint=1,tex=ATLAS_TEX){return new THREE.ShaderMaterial({side:THREE.DoubleSide,uniforms:{t:{value:tex},uReal:U.uReal,uFog:U.uFog,uSc:U.uSc,uNz:U.uNz,uHc:U.uHc,uCc:U.uCc,fl:{value:0},op:{value:1},ti:{value:tint},gc:{value:new THREE.Color(.72,.16,.17)}},defines:ghost?{GHOST:1}:{},
   vertexShader:'varying vec2 v;varying float hy;void main(){v=uv;hy=(modelMatrix*vec4(position,1.)).y-modelMatrix[3].y;gl_Position=projectionMatrix*modelViewMatrix*vec4(position,1.);}',
   fragmentShader:`precision highp float;varying vec2 v;varying float hy;uniform sampler2D t,uNz;uniform float fl,op,ti,uReal;uniform vec3 gc,uFog,uHc,uCc;${REAL_GLSL}void main(){vec4 c=texture2D(t,v,-.6);if(c.a<.5)discard;{float mx=max(c.g,c.b),rm=smoothstep(.12,.25,c.r-mx)*(1.-smoothstep(.52,.66,c.g/max(c.r,.01)))*step(.02,distance(uHc,vec3(.70,.24,.24)));c.rgb=mix(c.rgb,uHc*(c.r/.72),rm);float nt=(1.-smoothstep(.06,.14,max(c.r,mx)-min(c.r,min(c.g,c.b))))*(1.-smoothstep(.42,.60,mx));c.rgb*=mix(vec3(1.),uCc,nt);}

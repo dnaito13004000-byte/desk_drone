@@ -7,8 +7,8 @@ function loadSpr(n){return SPRP[n]||(SPRP[n]=new Promise((ok,ng)=>{const go=()=>
     const raw=s=>{const b=atob(s),u=new Uint8Array(b.length);for(let i=0;i<b.length;i++)u[i]=b.charCodeAt(i);return u.buffer},v=new Uint16Array(raw(S.v)),nv=v.length/2,D={n,nv,w:S.w,h:S.h,u:S.u,fl:S.fl,gx:S.gx,gy:S.gy,px:S.px,py:S.py,x:new Float32Array(nv),y:new Float32Array(nv),z:new Float32Array(nv),uv:new Float32Array(nv*2),i:new Uint16Array(raw(S.i)),bi:new Uint8Array(raw(S.bi)),bw:new Float32Array(nv*4)},zz=new Uint8Array(raw(S.z)),bw=new Uint8Array(raw(S.bw));
     for(let i=0;i<nv;i++){const x=v[i*2]/8,y=v[i*2+1]/8;D.x[i]=x-S.gx;D.y[i]=S.gy-y;D.z[i]=zz[i]/4;D.uv[i*2]=x/S.w;D.uv[i*2+1]=1-y/S.h}for(let i=0;i<nv*4;i++)D.bw[i]=bw[i]/255;
     D.b=S.b.map(([k,p,x0,y0,x1,y1])=>({k,p,x0:x0-S.gx,y0:S.gy-y0,x1:x1-S.gx,y1:S.gy-y1}));D.ix={};D.b.forEach((b,i)=>D.ix[b.k]=i);
-    const tx=(src)=>new Promise((r,j)=>{const t=new THREE.Texture(),im=new Image();t.generateMipmaps=true;t.minFilter=THREE.LinearMipmapLinearFilter;t.anisotropy=4;im.onload=()=>{t.image=im;t.needsUpdate=true;r(t)};im.onerror=j;im.src=src});
-    Promise.all([tx(S.src),tx(S.nrm)]).then(([a,b])=>{D.t=a;D.nm=b;D.img=a.image;SPRR[n]=D;delete SPR[n];ok(D)},ng)};
+    const tx=(src)=>new Promise((r,j)=>{const t=new THREE.Texture(),im=new Image();t.generateMipmaps=true;t.minFilter=THREE.LinearMipmapLinearFilter;t.anisotropy=4;im.onload=()=>{GIVE(t,im);r(t)};im.onerror=j;im.src=src});
+    Promise.all([tx(S.src),tx(S.nrm)]).then(([a,b])=>{D.t=a;D.nm=b;SPRR[n]=D;delete SPR[n];ok(D)},ng)};
   if(window.SPR&&SPR[n])go();else{const s=document.createElement('script');s.addEventListener('load',()=>s.remove());s.src='e_'+n+'.js';s.onload=go;s.onerror=()=>{delete SPRP[n];ng(new Error('読み込み失敗: '+n))};document.head.append(s)}}))}
 function dropSpr(keep){for(const n in SPRR)if(!keep.includes(n)){SPRR[n].t.dispose();SPRR[n].nm.dispose();delete SPRR[n];delete SPRP[n];if(window.SPR)delete SPR[n]}}
 /* 両手で持つ武器：手が武器の決まった場所についていく */

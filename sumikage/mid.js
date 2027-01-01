@@ -3,6 +3,8 @@
    大ボスの手前で一騎打ちをして、師匠の話の裏側を、ひとつずつ知っていく */
 /* --- 主人公と同じ骨組みで動く相手（先代と、影） --- */
 const PU3={kage:{k:1.0},sendai:{k:1.06}};
+/* もう出てこない中ボスの体は手放す */
+PU3.drop=keep=>{for(const n in PU3){const q=PU3[n];if(!q||!q.B||keep.includes(n))continue;const B=q.B;B.g&&B.g.dispose&&B.g.dispose();for(const t of[B.tex,B.face])t&&t.dispose&&t.dispose();delete q.B;delete q.w}};
 PU3.load=n=>{const q=PU3[n];if(n==='kage'||q.B)return Promise.resolve(1);return q.w||(q.w=new Promise(ok=>{const s=document.createElement('script');s.src='m_'+n+'.js';s.onerror=()=>{q.w=null;ok(0)};s.onload=()=>{s.remove();const B=mkBody(window.NINJA0);delete window.NINJA0;if(!B)return ok(0);B.ready.then(()=>{q.B=B;ok(1)})};document.head.append(s)}))};
 class Pu3{
   constructor(n,o={}){const k=this.k=PU3[n].k*(o.k||1);this.n=n;this.tw=1;this.U=.005*k;this.D={w:200,h:400,ix:{},b:[]};this.M=[];this.turn=-1;this.tg={};this.g=new THREE.Group();this.mesh=new THREE.Group();this.mesh.scale.setScalar(k);this.g.add(this.mesh);
