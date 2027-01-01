@@ -44,7 +44,7 @@ const MS={on:null,sel:'yoru',
     catch(e){console.error(e);this.clear();G.loading=false;$('cut2').textContent='読み込みに失敗しました';await wait(1500);cu.classList.remove('on');openHub()}},
   begin(id,sv){const D=MSN[id];G.ms_=D.ms_||null;AREAS=D.boss?[{s:MID[0].s,boss:true,mid:1,lock:[MID[0].s-6,MID[0].s+6]}]:[];this.on={id,def:D,t:0,sv,o:[],w:0};this['i_'+id]?.(this.on);this.hud()},
   retry(){const S=this.on,id=S.id,sv=S.sv;clearWorld();this.begin(id,sv);EV.clear();G.hero.reset(S.def.boss?MID[0].s-.9:sv.s??S.def.s0);placeItems();G.cs=null;G.mode='play';hide();stage.classList.add('play');$('hint').classList.remove('on')},
-  clear(){const S=this.on;this.on=null;G.ms_=null;$('msn').className='';$('dark').style.opacity=0;if(!S)return;for(const o of S.o){if(o.free)o.free();else if(o.parent){o.removeFromParent();if(o.own)o.geometry.dispose()}}},
+  clear(){const S=this.on;this.on=null;G.ms_=null;$('msn').className='';dkOff();if(!S)return;for(const o of S.o){if(o.free)o.free();else if(o.parent){o.removeFromParent();if(o.own)o.geometry.dispose()}}},
   add(m){G.scene.add(m);this.on.o.push(m);return m},
   /* ---- 毎こま ---- */
   step(dt){const S=this.on;if(!S||G.mode!=='play')return;const q=this['s_'+S.id];if(!G.talk&&!S.end){S.t+=dt;q&&q.call(this,S,dt)}this.hud()},
