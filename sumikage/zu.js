@@ -12,7 +12,7 @@ const ZU={c:{},
     const o=document.createElement('canvas'),M=N>>1;o.width=o.height=M;const z=o.getContext('2d');z.imageSmoothingQuality='high';y.globalCompositeOperation='source-over';y.clearRect(0,0,N,N);y.drawImage(this.a,0,0);y.globalCompositeOperation='source-in';y.fillStyle='#1d1418';y.fillRect(0,0,N,N);const R_=M*.021;for(let i=0;i<14;i++){const a=i/14*TAU;z.drawImage(this.b,Math.cos(a)*R_,Math.sin(a)*R_,M,M)}z.drawImage(this.a,0,0,M,M);return o.toDataURL('image/png')},
   url(key){return this.c[key]||(this.c[key]=(()=>{try{return this.bake(key)}catch(e){console.warn('図',key,e);return'data:image/gif;base64,R0lGODlhAQABAAAAACw='}})())},
   /* 品ごとの絵の名 */
-  it(q){return q.t==='k'?`k|${q.w||'u'}|${q.r}|${q.rc||''}|${q.el||''}`:q.t==='n'?`n|${q.rc||'hyo'}`:`${q.t}|${q.r}|${q.s||'oni'}|${q.rc||''}`},
+  it(q){return q.t==='k'?`k|${q.w||'u'}|${q.r}|${q.rc||''}|${q.el||''}|${KIT.tier(q.p||0)}${KATA.ok?KATA.form():0}`:q.t==='n'?`n|${q.rc||'hyo'}`:`${q.t}|${q.r}|${q.s||'oni'}|${q.rc||''}`},
   sl:{k:'k|u|0||',t:'t|0|oni|',h:'h|1|oni|',g:'g|1|oni|',a:'a|1|oni|',o:'o|1|waza|',n:'n|hyo'},
   mk(key){const[t,...a]=key.split('|');return ZUB[t](...a)}};
 const IC=(k,c='')=>`<img class="ic${c?' '+c:''}" src="${ZU.url(k)}" alt="" draggable="false">`,ICq=(q,c)=>IC(ZU.it(q),c);
@@ -26,10 +26,13 @@ const ZUB=(()=>{
   const FS=(()=>{const S=new THREE.Shape();S.moveTo(0,0);S.bezierCurveTo(.42,0,.54,.30,.38,.58);S.bezierCurveTo(.33,.48,.28,.44,.21,.42);S.bezierCurveTo(.30,.68,.10,.86,-.03,1.06);S.bezierCurveTo(-.02,.84,-.10,.70,-.21,.56);S.bezierCurveTo(-.27,.62,-.30,.68,-.30,.78);S.bezierCurveTo(-.52,.44,-.46,0,0,0);return S})();
   const flame=(b,x,y,z,h,c1,c2)=>{b.add(ext(FS,.10,.05,12),T(x,y,z,0,0,0,h,h,h),c1,O(1,0));b.add(ext(FS,.08,.03,10),T(x+.01*h,y+.06*h,z+h*.14,0,0,0,h*.56,h*.58,h),c2,O(1,0))};
   /* 刀。細すぎると絵にならないので、幅は太らせる */
-  const sword=(r,w,el)=>{const K=KAT[r],W=WTY[w]||WTY.u,g=new THREE.Group(),m=bladeMat(r);if(el&&EL[el])m.uniforms.el.value.set(...EL[el].el,.95);const L={u:1.02,o:1.10,n:.80,m:.80}[w]||1,bl=ms(bladeGeo(L,K.w*W.wd*({o:2.15,m:2.1}[w]||1.95)),m),h=ms(hiltGeo(r));h.scale.set(1.75,({u:1.15,o:1.3,n:1.05,m:3.3}[w]||1),w==='o'?2.2:1.75);g.add(bl,h);return g};
+  const sword0=(r,w,el)=>{const K=KAT[r],W=WTY[w]||WTY.u,g=new THREE.Group(),m=bladeMat(r);if(el&&EL[el])m.uniforms.el.value.set(...EL[el].el,.95);const L={u:1.02,o:1.10,n:.80,m:.80}[w]||1,bl=ms(bladeGeo(L,K.w*W.wd*({o:2.15,m:2.1}[w]||1.95)),m),h=ms(hiltGeo(r));h.scale.set(1.75,({u:1.15,o:1.3,n:1.05,m:3.3}[w]||1),w==='o'?2.2:1.75);g.add(bl,h);return g};
+  /* 手に持つ刀を、そのまま焼く。細すぎると絵にならないので太らせる */
+  const swordK=(r,w,el,t)=>{const k=new Katana(),p=[0,3,6,9][t],e=el&&EL[el]?EL[el].el:null,g=new THREE.Group();k.set(r,e,w,p,el||'');k.inH.visible=true;if(k.au)k.au.removeFromParent();k.inH.traverse(o=>{o.keep=true});const L={u:1,o:.80,n:1.02,m:.80}[w]||1;k.inH.position.y=.115*L;k.inH.scale.set(w==='o'?1.95:1.62,L,w==='o'?1.95:1.62);g.add(k.inH);return g};
+  const swd=(r,w,el)=>KATA.ok?swordK(r,w,el,0):sword0(r,w,el);
   const star=(n,r1,r2)=>{const p=[];for(let i=0;i<n*2;i++){const a=i/(n*2)*TAU+Math.PI/2,r=i%2?r2:r1;p.push([Math.cos(a)*r,Math.sin(a)*r])}return shp(p)},circ=(x,y,r,sx=1)=>{const p=new THREE.Path();p.absellipse(x,y,r*sx,r,0,TAU,true);return p};
   const B={
-  k(w,r,rc,el){r=+r;const g=new THREE.Group();if(w==='n'){for(const s of[-1,1]){const q=sword(r,w,el);q.rotation.z=Math.PI+s*.62;q.position.set(s*-.10,0,s*.05);if(s<0)q.scale.x=-1;g.add(q)}}else{const q=sword(r,w,el);q.rotation.z=Math.PI-.80;g.add(q)}
+  k(w,r,rc,el,t='0'){r=+r;t=+t[0]||0;const g=new THREE.Group(),sword=KATA.ok?(r,w,el)=>swordK(r,w,el,t):sword0;if(w==='n'){for(const s of[-1,1]){const q=sword(r,w,el);q.rotation.z=Math.PI+s*.62;q.position.set(s*-.10,0,s*.05);if(s<0)q.scale.x=-1;g.add(q)}}else{const q=sword(r,w,el);q.rotation.z=Math.PI-.80;g.add(q)}
     const b=new Bake();if(rc==='kbi')for(const[x,y,h]of[[.05,.28,.30],[.32,.34,.38],[.52,.62,.28]])flame(b,x,y,.1,h,0x3a7ae0,0xbfe6ff);if(rc==='iwa')for(const[x,y,k]of[[.16,-.16,.17],[.36,-.05,.11],[.02,-.30,.10],[.46,.12,.07]])b.add(ICO,T(x,y,.12,x*9,y*7,1,k,k*.85,k),0x8c5a48,{flat:true,jit:.10,id:0});
     if(rc==='yon'){const s=new THREE.Shape();s.absarc(0,0,.42,-1.9,1.3,false);s.absarc(-.20,.06,.36,1.25,-1.75,true);b.add(ext(s,.05,.02),T(.50,.02,-.25,0,0,.1),0xf0d890,O(1,0))}if(rc==='oni')for(const s of[-1,1])b.add(tube([[0,0,0],[s*.13,.05,.02],[s*.20,.20,.03]],.045,12),T(.02,.02,.10,0,0,-.80),0xe8dcc0,O(.3));
     if(b.p.length)g.add(ms(b));return g},
@@ -85,7 +88,7 @@ const ZUB=(()=>{
     /* 守：盾 */{const S=new THREE.Shape();S.moveTo(0,.84);S.quadraticCurveTo(.38,.62,.72,.62);S.quadraticCurveTo(.80,-.40,0,-.92);S.quadraticCurveTo(-.80,-.40,-.72,.62);S.quadraticCurveTo(-.38,.62,0,.84);A(ext(S,.10,.07,18),T(0,0,-.04),0xd6a440,.6);A(ext(S,.10,.05,18),T(0,0,.08,0,0,0,.80,.80,1),0x2f5a96);A(ext(star(4,.40,.13),.05,.02),T(0,0,.24),0xf2e2bc,.6);return wr(b,-.05,.34,0)}},
   /* ---- 場所の印 ---- */
   p(k){const b=new Bake(),A=(g,m,c,i=.3,j)=>b.add(g,m,c,O(i,j)),sep=(...L)=>{const g=new THREE.Group();L.forEach(x=>g.add(x));return g};
-    if(k==='e'){const h=B.h('2','oni',''),q=new THREE.Group();for(const e of[-1,1]){const s=sword(1,'u');s.rotation.z=Math.PI+e*.75;if(e<0)s.scale.x=-1;s.scale.multiplyScalar(1.55);s.position.set(e*.50,-.62,-1.6+e*.1);q.add(s)}h.scale.setScalar(.86);return sep(q,h)}
+    if(k==='e'){const h=B.h('2','oni',''),q=new THREE.Group();for(const e of[-1,1]){const s=swd(1,'u');s.rotation.z=Math.PI+e*.75;if(e<0)s.scale.x=-1;s.scale.multiplyScalar(1.55);s.position.set(e*.50,-.62,-1.6+e*.1);q.add(s)}h.scale.setScalar(.86);return sep(q,h)}
     if(k==='c'){/* 金づち */A(CYL,T(0,-.18,0,0,0,0,.085,1.5,.085),0x9a6a3c,0);A(new THREE.CylinderGeometry(.25,.25,.90,18),T(0,.62,0,0,0,Math.PI/2),0x8b95a4,.6);for(const e of[-1,1])A(new THREE.CylinderGeometry(.29,.29,.14,18),T(e*.42,.62,0,0,0,Math.PI/2),0xb4bfcd,.6);A(new THREE.CylinderGeometry(.11,.11,.20,12),T(0,-.72,0),0xb2322f,0);for(const[x,y,q]of[[-.78,.10,.22],[-.50,-.26,.14],[-.92,-.24,.11]])A(ext(star(4,q,q*.3),.03,0),T(x,y,.2),0xffc24a,1);return wr(b,.1,.35,-.62)}
     if(k==='f'){/* 金床と、焼けた刃 */const S=shp([[-.95,.30],[.62,.30],[.98,.18],[.62,.0],[.30,-.06],[.24,-.36],[.48,-.62],[-.48,-.62],[-.24,-.36],[-.30,-.06],[-.62,.0],[-.78,.16]]);A(ext(S,.52,.04),M0(),0x5d6470,.6);A(BOX,T(-.02,.42,.05,0,0,.06,1.55,.11,.20),0xff8a3a,1);A(BOX,T(-.02,.49,.05,0,0,.06,1.50,.05,.10),0xfff0a8,1);for(const[x,y,q]of[[.10,.84,.22],[-.30,.94,.13],[.46,.80,.12]])A(ext(star(4,q,q*.3),.03,0),T(x,y,.2),0xffd060,1);return wr(b,.22,-.38,0)}
     if(k==='u'){/* 木人 */B.dum(A);return wr(b,.10,-.45,0)}

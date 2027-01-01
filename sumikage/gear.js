@@ -84,7 +84,7 @@ class Gear{
     const mk=(bone,q)=>{const m=new THREE.Mesh(undefined,GEARM);m.frustumCulled=false;m.visible=false;if(q)m.quaternion.copy(q).invert();b3.b[bone].add(m);return m};
     this.ko=[mk(b3.A.N[2],b3.r0.N.fa),mk(b3.A.F[2],b3.r0.F.fa)];this.so=[mk(b3.A.N[1],b3.r0.N.ua),mk(b3.A.F[1],b3.r0.F.ua)];this.su=[mk(b3.L.N[1],b3.r0.N.sh),mk(b3.L.F[1],b3.r0.F.sh)];this.ko.forEach(m=>m.scale.set(.70,.70,.70));this.so.forEach(m=>m.scale.set(.66,.80,.70));this.su.forEach(m=>m.scale.set(.98,1.0,.98));this.hd=mk(x.Head);/* 二刀の、左手の刀 */this.kl=new Katana();const wl=new THREE.Group();wl.rotation.y=Math.PI/2;wl.add(this.kl.inH);this.hanL=new THREE.Group();this.hanL.add(wl);this.hanL.position.copy(B.J[x.LeftHand].clone().sub(B.J[x.LeftForeArm]).normalize().multiplyScalar(.075));b3.b[x.LeftHand].add(this.hanL);this.om=mk(0);this.om.position.set(-.205,.02,.085);this.om.rotation.set(0,-1.1,.12);this.t=-1;this.o=-1}
   /* 籠手は籠手の、肩と脛は胴の、頭は頭の品で変わる */
-  set(t,k,o,el,S={}){const w=S.wk||'u',RT=q=>q?[1,2,2,3][q.r]:0,ta=RT(S.a),tg=RT(S.g),hk=S.h?(S.h.sk||'hachi')+RT(S.h):'',key=[ta,tg,hk].join();this.w=w;this.kt.set(k,el,w);this.kl.set(w==='n'?k:-1,el,w);if(key!==this.key){this.key=key;const on=(m,t,n,f)=>{m.visible=t>=n;if(t>=n)m.geometry=f()};this.ko.forEach(m=>on(m,ta,1,()=>gg('ko'+ta,()=>ARMG.kote(ta))));this.so.forEach((m,i)=>on(m,tg,2,()=>gg('so'+tg+i,()=>ARMG.sode(tg,i?1:-1))));this.su.forEach(m=>on(m,tg,1,()=>gg('su'+tg,()=>ARMG.sune(tg))));
+  set(t,k,o,el,S={}){const w=S.wk||'u',RT=q=>q?[1,2,2,3][q.r]:0,ta=RT(S.a),tg=RT(S.g),hk=S.h?(S.h.sk||'hachi')+RT(S.h):'',key=[ta,tg,hk].join();this.w=w;{const q=S.k,p=q?q.p||0:0,e=q&&q.el||'';this.kt.set(k,el,w,p,e);this.kl.set(w==='n'?k:-1,el,w,p,e)}if(key!==this.key){this.key=key;const on=(m,t,n,f)=>{m.visible=t>=n;if(t>=n)m.geometry=f()};this.ko.forEach(m=>on(m,ta,1,()=>gg('ko'+ta,()=>ARMG.kote(ta))));this.so.forEach((m,i)=>on(m,tg,2,()=>gg('so'+tg+i,()=>ARMG.sode(tg,i?1:-1))));this.su.forEach(m=>on(m,tg,1,()=>gg('su'+tg,()=>ARMG.sune(tg))));
       const h=this.hd,mk=hk.startsWith('mask');h.visible=!!hk;if(hk){h.geometry=gg('hd'+hk,()=>mk?ARMG.mask():ARMG.hachi(RT(S.h)));const P=mk?HDP.mask:HDP.hachi;h.position.set(...P.p);h.rotation.set(...P.r);h.scale.set(...P.s)}}
     if(o!==this.o){this.o=o;this.om.visible=o>=0;if(o>=0)this.om.geometry=gg('om'+o,()=>ARMG.mori(o))}}
   /* 刃を sw 度（0=真下 90=前 180=真上）、左へ tl 度倒して向ける。手の骨の向きを打ち消してから回す */
@@ -101,7 +101,7 @@ class Gear{
     const P=B.par,put=(i,wq,pw)=>{const lq=pw.clone().conjugate().multiply(wq),o=new THREE.Quaternion().fromArray(q,i*4);o.slerp(lq,w);o.toArray(q,i*4)};put(L[0],W1,W[P[L[0]]]);put(L[1],W2,W1);
     /* 柄へ手を運ぶ・離す途中は、ひじを外へ回して胴をよける */
     const ar=4*w*(1-w)*SWO;if(ar>.02){const pw=W[P[L[0]]],o=new THREE.Quaternion().fromArray(q,L[0]*4);o.premultiply(pw).premultiply(new THREE.Quaternion().setFromAxisAngle(Bz_,ar*D2R)).premultiply(pw.clone().conjugate());o.toArray(q,L[0]*4)}}
-  tip(o,k=1){return this.kt.b1.localToWorld(o.set(0,-KAT[this.kt.r>19?(this.kt.r-20)%4:Math.max(0,this.kt.r)].len*(WTY[this.w]||WTY.u).len*k,0))}
+  tip(o,k=1){return this.kt.b1.localToWorld(o.set(0,-KAT[this.kt.r>19?(this.kt.r-20)%4:Math.max(0,this.kt.r)].len*(KATA.ok?1:(WTY[this.w]||WTY.u).len)*k,0))}
 }
 /* --- 刀の型（角度は他のポーズと同じ約束。sw=刃の向き tl=刃を本人の左へ倒す角度 th=両手で持つ） --- すべて順手 --- */
 const KP={

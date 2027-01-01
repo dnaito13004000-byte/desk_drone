@@ -32,7 +32,7 @@ const MAMO={k:'sumikage.run',h:'sumikage.log',t0:Date.now(),n:0,f:60,last:null,s
     this.log=L;const D=L.filter(e=>Date.now()-e.at<864e5*2&&(e.k==='gl'||e.pl));if(!LITE.man()&&D.length>LITE.lv&&LITE.lv<2){LITE.set(Math.min(2,D.length),1);this.auto=1}this.beat()},
   beat(st){if(this.st==='gl')return;if(st)this.st=st;if(!window.G_RDY&&st!=='gl')return this.wr(this.k,{t:Date.now(),st:document.hidden?'off':'on',w:'読み込み中',up:0,n:0,pl:0,L:LITE.lv});let w='';try{w=this.where()}catch(e){}this.wr(this.k,{t:Date.now(),st:this.st,w,up:Math.round((Date.now()-this.t0)/6e4),n:this.n,f:Math.round(this.f),q:+qual.toFixed(2),pl:G.mode==='play'||G.mode==='load'||G.mode==='win'?1:0,L:LITE.lv,mo:this.mo,er:this.er})},
   /* 大きな演出が始まる瞬間に、しるしを残す。落ちた時に、何の最中だったかが分かる */
-  tick(){const m=KIM.on?'必殺技の演出':MIND.on?'明鏡止水':$('cut').className==='on'?'変身の演出':$('vs').className.includes('on')?'名乗り':G.talk?'会話':G.enS>0||G.slowOn?'スロー中':'';if(m!==this.mo){this.mo=m;this.beat()}},
+  tick(){const m=KIT.on?'鍛冶の演出':KIM.on?'必殺技の演出':MIND.on?'明鏡止水':$('cut').className==='on'?'変身の演出':$('vs').className.includes('on')?'名乗り':G.talk?'会話':G.enS>0||G.slowOn?'スロー中':'';if(m!==this.mo){this.mo=m;this.beat()}},
   /* 端末が、知らせずに描画だけを止めることがある。時どき1点だけ読んで、真っ黒のままなら開きなおす */
   look(){const g=renderer.getContext();let d=g.isContextLost();if(!d){const p=new Uint8Array(4);g.readPixels(2,2,1,1,g.RGBA,g.UNSIGNED_BYTE,p);d=p[3]===0}this.bad=d?this.bad+1:0;if(this.bad>1){this.bad=0;canvas.dispatchEvent(new Event('webglcontextlost',{cancelable:true}))}},
   ua(){const u=navigator.userAgent,v=/Version\/([\d.]+)/.exec(u)||/OS ([\d_]+) like/.exec(u)||/Chrome\/(\d+)/.exec(u);return(v?v[1]:'?')+'・'+screen.width+'x'+screen.height+'@'+(devicePixelRatio||1)},

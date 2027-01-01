@@ -68,12 +68,12 @@ const TR={L:[],G:null,free:{},
 const ELP={water:{n:16,sz:[.05,.13],g:11,v:5.2,life:[.35,.75]},fire:{n:12,sz:[.035,.10],g:-2.2,v:2.4,life:[.35,.8]},thunder:{n:9,sz:[.025,.06],g:4,v:8,life:[.12,.3]},wind:{n:6,sz:[.05,.10],g:.8,v:5,life:[.5,1.0]},ice:{n:12,sz:[.04,.12],g:9,v:4.2,life:[.35,.7]},shadow:{n:9,sz:[.07,.17],g:-.8,v:1.6,life:[.4,.8]}};
 const elDots=(el,s,y,f,a0,a1,R0,ey,rz,hs,k=1)=>{const bv=BKV()&&Math.abs(a1-a0)>100?AR.wpos({s,fr:AR.fr},{}):null;if(bv){const q=inw(a0,a1,rz,ey,y,R0);a0=q.a0;a1=q.a1;ey=q.ey;rz=q.rz;y=q.y;f=1;s=0}const P=ELP[el],n=Math.round(P.n*k),z=rz*D2R*f;for(let i=0;i<n;i++){const u=(i+Math.random())/n;G.later(hs*u+.02,()=>{const a=(a0+(a1-a0)*u)*D2R,sg=a1>a0?1:-1,r=R0*R(.72,1.03);let x=Math.cos(a)*r*f,yy=Math.sin(a)*r*ey,vx=-Math.sin(a)*sg*f,vy=Math.cos(a)*sg*ey;const c=Math.cos(z),q=Math.sin(z);[x,yy]=[x*c-yy*q,x*q+yy*c];[vx,vy]=[vx*c-vy*q,vx*q+vy*c];const v=P.v*R(.4,1.1),go=()=>FX.p(s+x,y+yy,R(-.1,.25),{vs:vx*v+x*.8,vy:vy*v+(P.g<0?R(.3,1.4):R(.2,1.8)),vd:R(-.8,.8),g:P.g,dr:1.1,c:el==='wind'?(Math.random()<.6?'leaf':'wind'):EL[el].p,sz:R(...P.sz),life:R(...P.life)});bv?AR.fxAt(bv.x,bv.z,go):go()})}};
 /* --- 斬ったあとの残像 ---  D=[始まりの角度,終わり,つぶれ,傾き] */
-function elSlash(H,n,D,r,b=1){const el=SP.el();if(!el)return false;const q=DUEL.vol([8,8,15,10][n]),wk=.42+.58*q;const f=H.face,s=H.s+SLC(H,f),y=H.y+1.15,bk=BKV(),tx=bk?[-16,-14,-22,0][n]:[-14,-12,0,0][n],hs=n===2?.13:.10,o={s,y,fx:f,a0:D[0],a1:D[1],ey:D[2],rz:D[3]*f,tx};
+function elSlash(H,n,D,r,b=1){const el=SP.el();if(!el)return false;const kt_=KIT.tk();const q=DUEL.vol([8,8,15,10][n]),wk=.42+.58*q;const f=H.face,s=H.s+SLC(H,f),y=H.y+1.15,bk=BKV(),tx=bk?[-16,-14,-22,0][n]:[-14,-12,0,0][n],hs=n===2?.13:.10,o={s,y,fx:f,a0:D[0],a1:D[1],ey:D[2],rz:D[3]*f,tx};
   const V={water:{W:.92,dur:.62,dr:1.5,gw:.35},fire:{W:1.05,dur:.52,dr:-.8,gw:.55},thunder:{W:1.25,dur:.42,gw:.2},wind:{W:1.15,dur:.60,gw:1.6},ice:{W:.80,dur:.66,dr:.5},shadow:{W:.90,dur:.72,dr:-.25,gw:.25}}[el];
-  TR.add(el,{...o,...V,dur:V.dur*(.6+.4*Math.min(1.5,q)),R:r*(1.02+.08*q)*b,W:V.W*b*wk,hs,lag:.01});
+  TR.add(el,{...o,...V,dur:kt_*V.dur*(.6+.4*Math.min(1.5,q)),R:r*(1.02+.08*q)*b,W:V.W*b*wk,hs,lag:.01});
   /* あとから追いかけて、大きく流れる二つ目 */
-  if(q>.55)TR.add(el,{...o,...V,R:r*(el==='wind'?1.30:1.17)*(1+.05*q)*b,W:V.W*.62*b*wk,hs:hs*1.7,lag:.10,dur:V.dur*1.25,op:.80,d:-.06,a0:D[0]+(D[0]>D[1]?-10:10),rz:(D[3]+5)*f});
-  elDots(el,s,y,f,D[0],D[1],r*1.05*b,D[2],D[3],hs*1.6,(n===2?1.5:1)*(.25+.75*q));if(q>1.3)TR.add(el,{...o,...V,R:r*1.42*b,W:V.W*.5*b*wk,hs:hs*2,lag:.17,dur:V.dur*1.4,op:.7,d:-.12});SFX.elm(el,n===2);return true}
+  if(q>.55)TR.add(el,{...o,...V,R:r*(el==='wind'?1.30:1.17)*(1+.05*q)*b,W:V.W*.62*b*wk,hs:hs*1.7,lag:.10,dur:kt_*V.dur*1.25,op:.80,d:-.06,a0:D[0]+(D[0]>D[1]?-10:10),rz:(D[3]+5)*f});
+  elDots(el,s,y,f,D[0],D[1],r*1.05*b,D[2],D[3],hs*1.6,(n===2?1.5:1)*(.25+.75*q));if(q>1.3)TR.add(el,{...o,...V,R:r*1.42*b,W:V.W*.5*b*wk,hs:hs*2,lag:.17,dur:kt_*V.dur*1.4,op:.7,d:-.12});SFX.elm(el,n===2);return true}
 /* ===== 必殺技：使うたびに一段上がる（一段〜五段）。巻のはじめに一段へもどる ===== */
 const SPD=[.8,.66,.80,1.02,.92,1.62],SPM=[0,1.05,1.45,1.9,2.35,3.4],SPN=[0,.26,.26,.24,.30,.50];
 const SP={

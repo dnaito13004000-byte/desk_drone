@@ -22,7 +22,7 @@
 <meta property="og:image" content="https://dnaito13004000-byte.github.io/desk_drone/sumikage/og.jpg">
 <meta property="og:image:width" content="1200"><meta property="og:image:height" content="630">
 <meta name="twitter:card" content="summary_large_image">
-<script>window.PUB=53</script>
+<script>window.PUB=54</script>
 <meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no,viewport-fit=cover">
 <link rel="preload" as="font" type="font/woff2" href="f_zen7.woff2" crossorigin><link rel="preload" as="font" type="font/woff2" href="f_boku.woff2" crossorigin>
 <style>
@@ -382,19 +382,27 @@ body:not(.touch) #ba em{display:none}#ba.fk em{animation:fk .34s cubic-bezier(.2
 #mind:not(.in):not(.out){visibility:hidden}#stage:not(.cinb)::before,#stage:not(.cinb)::after{visibility:hidden;transition:transform .5s cubic-bezier(.3,0,.2,1),visibility 0s .5s}
 .touch #kcut u.v{display:none}#kcut u{inset:-20% -13%}#kcut.on u{animation-duration:.13s}
 </style>
+<style>
+#kit{position:absolute;inset:0;z-index:62;cursor:pointer;color:#f6e7c8;text-align:center}#kit[hidden]{display:none}.kiton .scr,.kiton .hud,.kiton #talk{visibility:hidden!important}
+#kit>div{position:absolute;left:0;right:0;bottom:calc(var(--sb) + 20px*var(--u));opacity:0;display:grid;justify-items:center;gap:calc(5px*var(--u))}#kit.on>div{opacity:1;animation:kitt .55s .22s both cubic-bezier(.1,1,.3,1)}#kit.off>div{opacity:0;transition:opacity .2s;animation:none}@keyframes kitt{0%{opacity:0;transform:scale(1.35)}100%{opacity:1;transform:none}}
+#kitb{font:400 calc(54px*var(--u))/1.1 var(--boku);text-shadow:0 0 calc(18px*var(--u)) #0b0709,0 0 4px #0b0709}#kit.t3 #kitb{font-size:calc(66px*var(--u));color:#ffdf9a}#kits{font-weight:700;font-size:max(14px,calc(18px*var(--u)));text-shadow:0 0 6px #0b0709}#kitn{font-weight:900;font-size:max(13px,calc(16px*var(--u)));color:#e9cf92;font-variant-numeric:tabular-nums}
+#kitk{position:absolute;right:calc(var(--sr) + 14px);top:calc(var(--st) + 8px);font-weight:700;font-size:13px;opacity:0}#kit.on #kitk{animation:kitk .4s 1.1s both}@keyframes kitk{to{opacity:.7}}
+#prep .nds2>.kn{background:none;border:0;padding:0;justify-items:end}.kn{margin:0 0 0 auto!important;text-align:right;display:grid;justify-items:end;align-content:center;font-weight:700;font-size:max(12px,calc(13.5px*var(--u)));line-height:1.5;gap:2px!important}.kn b{color:var(--red);font-size:1.25em;line-height:1;margin:0 .1em}
+</style>
+<div id="kit" role="dialog" aria-live="polite" hidden><div><b id="kitb"></b><span id="kits"></span><span id="kitn"></span></div><span id="kitk">押すと戻る</span></div>
 <div id="mind" aria-hidden="true"><b>明鏡止水</b><span>心の中の、静かな水の上</span></div><div id="mcue" aria-hidden="true"><b></b><i>今！</i></div><button id="msk" hidden>とばす</button>
 </div>
 
 <script>{const l=document.getElementById('life');l.innerHTML='<svg viewBox="0 0 24 24"><path d="M13 2.5a8.2 8.2 0 0 1 8 8.4C21 17.5 15 22 6.500 21.500c3.600-1.300 5.200-3 5.300-4.800-4.200.2-7.300-2.600-7.300-6.800A8 8 0 0 1 13 2.500zM12.600 7.600a2.300 2.300 0 1 0 .01 0z" fill-rule="evenodd"/></svg>'.repeat(6)}</script>
 <script src="three.min.js?v=7083cab7"></script>
-<script src="mamori.js?v=e5061384"></script>
+<script src="mamori.js?v=5da3c2ed"></script>
 <script src="atlas.js?v=44a4ef1c"></script>
 <script src="run.js?v=ce5ac79b"></script>
 <script src="core.js?v=4a765fd4"></script><script src="iro.js?v=107f6994"></script><script src="mori.js?v=c6d0c086"></script>
 <script src="hero.js?v=f835081e"></script>
 <script src="ninja.js?v=fcd66933"></script>
 <script src="body.js?v=41121445"></script>
-<script src="gear.js?v=a88d063b"></script>
+<script src="gear.js?v=fd6212f5"></script>
 <script src="puppet.js?v=416e4a70"></script>
 <script src="stage.js?v=e62f4632"></script>
 <script src="fx.js?v=44bfa1a9"></script>
@@ -405,16 +413,16 @@ body:not(.touch) #ba em{display:none}#ba.fk em{animation:fk .34s cubic-bezier(.2
 <script src="story.js?v=74d71c23"></script>
 <script src="rpg.js?v=c5f22444"></script>
 <script src="koku.js?v=3a93a019"></script>
-<script src="elem.js?v=2d59667b"></script>
+<script src="elem.js?v=4a7f2a97"></script>
 <script src="arena.js?v=ac932d4a"></script>
 <script src="arena2.js?v=669aefe2"></script>
 <script src="rig3.js?v=81cde3d2"></script><script src="boss3.js?v=a828a252"></script>
-<script src="duel.js?v=933c5ade"></script><script src="loot.js?v=9b247ae4"></script><script src="cine.js?v=638a54c0"></script><script src="hub.js?v=6fce1ca5"></script>
+<script src="duel.js?v=933c5ade"></script><script src="loot.js?v=9b247ae4"></script><script src="cine.js?v=638a54c0"></script><script src="hub.js?v=3ea3ed46"></script>
 <script src="kata_d.js?v=b053014c"></script><script src="kata_m.js?v=0d2bc28b"></script>
-<script src="kata.js?v=3912d1fb"></script>
+<script src="kata.js?v=3912d1fb"></script><script src="kitae.js?v=a96ea838"></script>
 <script src="boy.js?v=04a882a1"></script>
 <script src="mid.js?v=a4538d04"></script><script src="shugyo.js?v=93d246db"></script><script src="mind.js?v=378ff629"></script>
-<script src="kura.js?v=58d3a686"></script><script src="zu.js?v=95fb8506"></script><script src="waza.js?v=a9d63742"></script><script src="maki.js?v=5e9ed214"></script><script src="tera.js?v=184b0d3b"></script><script src="hiraku.js?v=38d18bc3"></script><script src="kime.js?v=28e8c3f1"></script>
-<script src="hozon.js?v=e8add8ad"></script><script src="kugiri.js?v=ab9da28b"></script><script src="main.js?v=d5bc045d"></script>
+<script src="kura.js?v=58d3a686"></script><script src="zu.js?v=ec97c341"></script><script src="waza.js?v=a9d63742"></script><script src="maki.js?v=5e9ed214"></script><script src="tera.js?v=184b0d3b"></script><script src="hiraku.js?v=38d18bc3"></script><script src="kime.js?v=28e8c3f1"></script>
+<script src="hozon.js?v=e8add8ad"></script><script src="kugiri.js?v=ab9da28b"></script><script src="main.js?v=e7606a64"></script>
 </body>
 </html>
