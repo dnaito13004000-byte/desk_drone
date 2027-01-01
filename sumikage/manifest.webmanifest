@@ -1,0 +1,31 @@
+{
+ "name": "墨影 — すみかげ",
+ "short_name": "墨影",
+ "description": "色を奪われた国を、忍が駆ける。スローで見切り、弾いて崩す、忍者剣士のアクションゲーム。スマホでもパソコンでも、ブラウザーでそのまま遊べます。記録は自動で残ります。",
+ "lang": "ja",
+ "id": "./",
+ "start_url": "./",
+ "scope": "./",
+ "display": "fullscreen",
+ "display_override": [
+  "fullscreen",
+  "standalone"
+ ],
+ "orientation": "landscape",
+ "background_color": "#17110f",
+ "theme_color": "#17110f",
+ "icons": [
+  {
+   "src": "icon-192.png",
+   "sizes": "192x192",
+   "type": "image/png",
+   "purpose": "any"
+  },
+  {
+   "src": "icon-512.png",
+   "sizes": "512x512",
+   "type": "image/png",
+   "purpose": "any"
+  }
+ ]
+}
