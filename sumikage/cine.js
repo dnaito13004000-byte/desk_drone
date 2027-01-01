@@ -3,7 +3,7 @@
 const CINE={sh:null,t:0,was:0,q:[],op:0,b:null,
   bars(v){stage.classList.toggle('cinb',!!v)},
   /* 立ち絵。使う時に読む */
-  P:{},img(n){return this.P[n]||(this.P[n]=new Promise(ok=>{const go=()=>{const im=new Image();im.onload=()=>ok(im.src);im.onerror=()=>ok('');im.src=BST[n]};if(window.BST&&BST[n])return go();const s=document.createElement('script');s.src='b_'+n+'.js';s.onload=go;s.onerror=()=>{delete CINE.P[n];ok('')};document.head.append(s)}))},
+  P:{},img(n){return this.P[n]||(this.P[n]=new Promise(ok=>{const go=()=>{const im=new Image();im.onload=()=>ok(im.src);im.onerror=()=>ok('');im.src=BST[n]};if(window.BST&&BST[n])return go();const s=document.createElement('script');s.addEventListener('load',()=>s.remove());s.src='b_'+n+'.js';s.onload=go;s.onerror=()=>{delete CINE.P[n];ok('')};document.head.append(s)}))},
   want(L){for(const n of L)if(n in BF)this.img(n)},
   put(el,n){if(el.dataset.n===n)return;el.dataset.n=n;el.classList.remove('in');this.img(n).then(u=>{if(el.dataset.n!==n||!u)return;el.src=u;const f=BF[n]||[.5,.3,1];el.style.setProperty('--fx',f[0]*100+'%');el.style.setProperty('--fy',f[1]*100+'%');el.style.setProperty('--k',f[2]||1);void el.offsetWidth;el.classList.add('in')})},
   /* 主人公の顔つき：0 不安 → 1 こらえる → 2 決意 → 3 自信。ボスを越えるたびに、少しずつ変わる */
@@ -71,11 +71,13 @@ const ROAD=[
 const TALK={q:null,i:0,n:0,t:0,cb:null};
 /* 台詞を順に見せて、終わったら cb を呼ぶ */
 function say(lines,cb,dark=false){if(G.loop>0&&!dark&&!MIND.on){cb&&cb();return}TALK.q=lines;TALK.i=-1;TALK.cb=cb;G.talk=true;CINE.want([...new Set(lines.map(l=>l[0]==='hero'?CINE.hero(l[2]):l[0]))]);const e=$('talk');e.classList.toggle('dark',dark);for(const i of['tbL','tbR']){$(i).classList.remove('in','sp');$(i).dataset.n=''}e.classList.add('on');stage.classList.add('talking');CINE.bars(1);nextLine()}
-function nextLine(){const T=TALK;if(!T.q)return;if(T.i>=0&&T.n<T.q[T.i][1].length){T.n=T.q[T.i][1].length;$('tx').textContent=T.q[T.i][1];return}T.i++;if(T.i>=T.q.length)return endTalk();const[w,s,o]=T.q[T.i],e=$('talk'),L=$('tbL'),R_=$('tbR'),nb=!w||AR.on&&(o&&o.nb||w==='hero'&&!(o&&o.x));T.n=0;T.t=0;e.dataset.w=!w?'n':w==='hero'?'h':'e';e.classList.toggle('nb',!!nb);e.classList.toggle('xc',!!(o&&o.x));
+function nextLine(){const T=TALK;if(!T.q)return;if(T.i>=0&&T.n<T.s.length){T.n=T.s.length;talkTx(T.n);return}T.i++;if(T.i>=T.q.length)return endTalk();const[w,s,o]=T.q[T.i];T.s=s;const e=$('talk'),L=$('tbL'),R_=$('tbR'),nb=!w||AR.on&&(o&&o.nb||w==='hero'&&!(o&&o.x));T.n=0;T.t=0;e.dataset.w=!w?'n':w==='hero'?'h':'e';e.classList.toggle('nb',!!nb);e.classList.toggle('xc',!!(o&&o.x));
   if(w==='hero')CINE.put(L,CINE.hero(o));else if(w&&w in BF&&!nb)CINE.put(R_,o&&o.i||w);const me=w==='hero'?L:R_,ot=w==='hero'?R_:L;me.classList.add('sp');ot.classList.remove('sp');if(w&&!(w in BF))R_.classList.remove('in'),R_.dataset.n='';
-  $('tn').textContent=w?NAME[w]:'';$('tn').hidden=!w;$('tx').textContent='';e.classList.remove('sw');void e.offsetWidth;e.classList.add('sw');CINE.line(w,T.i,o);if(o&&o.x){SFX.whoosh();SFX.heavy();G.jolt(.5,1,.8)}else SFX.page()}
+  $('tn').textContent=w?NAME[w]:'';$('tn').hidden=!w;{const q=$('tx'),f=parseFloat(getComputedStyle(q).fontSize)||18,g=parseFloat(getComputedStyle(q).letterSpacing)||0;T.s=KUG.two(s,Math.floor(q.clientWidth/(f+g)))}talkTx(0);e.classList.remove('sw');void e.offsetWidth;e.classList.add('sw');CINE.line(w,T.i,o);if(o&&o.x){SFX.whoosh();SFX.heavy();G.jolt(.5,1,.8)}else SFX.page()}
+/* まだ出ていない字も、見えないまま置いておく。途中で行がずれない */
+function talkTx(n){const s=TALK.s,e=$('tx');if(!e.firstElementChild){e.dataset.kg=1;e.innerHTML='<span></span><span style="opacity:0"></span>'}e.firstChild.textContent=s.slice(0,n);e.lastChild.textContent=s.slice(n)}
 function endTalk(){const cb=TALK.cb;TALK.q=null;TALK.cb=null;G.talk=false;const e=$('talk');e.classList.remove('on','xc','nb');stage.classList.remove('talking');CINE.bars(0);cb&&cb()}
-function stepTalk(dt){const T=TALK;if(!T.q||T.i<0||T.i>=T.q.length)return;const s=T.q[T.i][1];if(T.n<s.length){T.t+=dt;const n=Math.min(s.length,Math.floor(T.t*30));if(n!==T.n){T.n=n;$('tx').textContent=s.slice(0,n)}}$('talk').classList.toggle('rdy',T.n>=s.length)}
+function stepTalk(dt){const T=TALK;if(!T.q||T.i<0||T.i>=T.q.length)return;const s=T.s;if(T.n<s.length){T.t+=dt;const n=Math.min(s.length,Math.floor(T.t*36));if(n!==T.n){T.n=n;talkTx(n)}}$('talk').classList.toggle('rdy',T.n>=s.length)}
 /* ===== 倒れたボス：膝をつき、語り、珠を残して墨に還る ===== */
 const KNEEL={to:30,hd:20,x:-8,y:-66,aF:16,eF:-6,aB:12,d:{to:32,hd:24,hy:0,x:-10,y:-72,aR:16,eR:16,aL:22,eL:26}};
 const dead0=Boss.prototype.dead_;

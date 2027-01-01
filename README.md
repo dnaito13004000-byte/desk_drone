@@ -111,5 +111,7 @@ AR表示は実寸固定です（ピンチで大きさは変わりません）。
 - 記録：遊んだ人の端末（ブラウザー）の中に自動で残ります。サーバーには何も送りません
 - 引き継ぎ：タイトルの「記録・引き継ぎ」から、コードで別の端末やブラウザーへ移せます
 - 記録の名前：localStorage `sumikage.save`（控え `sumikage.save.b`）と IndexedDB `sumikage`。名前を変えると遊んだ人の記録が読めなくなります
-- 3D描画：three.js r160（`sumikage/vendor/three.min.js`、MITライセンス）
-- 曲・効果音・材質の出典：`sumikage/credits.txt`（ゲーム内の「素材の出典」と同じ）
+- 3D描画：three.js r160（`sumikage/three.min.js`、MITライセンス）
+- 書体：佑字 墨・Zen角ゴシック New（SIL OFL 1.1、使う字だけを抜き出したもの。文章に新しい漢字を足したら作り直す）
+- 外のサイトへの通信はありません（すべてこのフォルダの中で動きます）
+- 曲・効果音・材質・書体の出典：`sumikage/credits.txt`（ゲーム内の「素材の出典」と同じ）

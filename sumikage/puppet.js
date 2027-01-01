@@ -9,7 +9,7 @@ function loadSpr(n){return SPRP[n]||(SPRP[n]=new Promise((ok,ng)=>{const go=()=>
     D.b=S.b.map(([k,p,x0,y0,x1,y1])=>({k,p,x0:x0-S.gx,y0:S.gy-y0,x1:x1-S.gx,y1:S.gy-y1}));D.ix={};D.b.forEach((b,i)=>D.ix[b.k]=i);
     const tx=(src)=>new Promise((r,j)=>{const t=new THREE.Texture(),im=new Image();t.generateMipmaps=true;t.minFilter=THREE.LinearMipmapLinearFilter;t.anisotropy=4;im.onload=()=>{t.image=im;t.needsUpdate=true;r(t)};im.onerror=j;im.src=src});
     Promise.all([tx(S.src),tx(S.nrm)]).then(([a,b])=>{D.t=a;D.nm=b;D.img=a.image;SPRR[n]=D;delete SPR[n];ok(D)},ng)};
-  if(window.SPR&&SPR[n])go();else{const s=document.createElement('script');s.src='e_'+n+'.js';s.onload=go;s.onerror=()=>{delete SPRP[n];ng(new Error('読み込み失敗: '+n))};document.head.append(s)}}))}
+  if(window.SPR&&SPR[n])go();else{const s=document.createElement('script');s.addEventListener('load',()=>s.remove());s.src='e_'+n+'.js';s.onload=go;s.onerror=()=>{delete SPRP[n];ng(new Error('読み込み失敗: '+n))};document.head.append(s)}}))}
 function dropSpr(keep){for(const n in SPRR)if(!keep.includes(n)){SPRR[n].t.dispose();SPRR[n].nm.dispose();delete SPRR[n];delete SPRP[n];if(window.SPR)delete SPR[n]}}
 /* 両手で持つ武器：手が武器の決まった場所についていく */
 const HOLD={yari:{F:['w',250,160],B:['w',470,280]},onimusha:{F:['w',300,325],B:['w',390,325]},byakuya:{F:['w',302,218],B:['w',335,215]},kasa:{F:['w',200,192]}};

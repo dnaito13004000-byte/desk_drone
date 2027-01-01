@@ -18,12 +18,16 @@ function audioStart(){if(AU.on){if(AU.x.state!=='running')AU.x.resume();return}c
   /* 出口：大きな音が重なっても割れないように抑える */
   const cp=AU.cmp=x.createDynamicsCompressor();cp.threshold.value=-9;cp.knee.value=6;cp.ratio.value=12;cp.attack.value=.002;cp.release.value=.14;AU.out=x.createGain();AU.out.gain.value=AU.mute?0:AU.V;AU.out.connect(cp).connect(x.destination);
   /* 曲：こもり → 打撃のときに一瞬引く → 出口 */
-  AU.mus=x.createGain();AU.mus.gain.value=0;AU.lp=x.createBiquadFilter();AU.lp.type='lowpass';AU.lp.frequency.value=18000;AU.lp.Q.value=.5;AU.dk=x.createGain();AU.mus.connect(AU.lp).connect(AU.dk).connect(AU.out);
-  AU.ov=x.createGain();AU.ov.gain.value=AU.MV;AU.ov.connect(AU.out);
-  AU.sfx=x.createGain();AU.sfx.gain.value=.78;AU.slp=x.createBiquadFilter();AU.slp.type='lowpass';AU.slp.frequency.value=18000;AU.slp.Q.value=.4;AU.sfx.connect(AU.slp).connect(AU.out);
+  AU.mus=x.createGain();AU.mus.gain.value=0;AU.lp=x.createBiquadFilter();AU.lp.type='lowpass';AU.lp.frequency.value=18000;AU.lp.Q.value=.5;AU.dk=x.createGain();AU.mb=x.createGain();AU.mb.gain.value=AU.nb?0:1;AU.mb.connect(AU.out);AU.sb=x.createGain();AU.sb.gain.value=AU.ns?0:1;AU.sb.connect(AU.out);AU.mus.connect(AU.lp).connect(AU.dk).connect(AU.mb);
+  AU.ov=x.createGain();AU.ov.gain.value=AU.MV;AU.ov.connect(AU.mb);
+  AU.sfx=x.createGain();AU.sfx.gain.value=.78;AU.slp=x.createBiquadFilter();AU.slp.type='lowpass';AU.slp.frequency.value=18000;AU.slp.Q.value=.4;AU.sfx.connect(AU.slp).connect(AU.sb);
   x.resume();AU.loadFx();BGM.T={}}catch(e){AU.on=false}}
 AU.V=.88;AU.MV=.74;
-function setMute(m){AU.mute=m;if(AU.on)AU.out.gain.setTargetAtTime(m?0:AU.V,AU.x.currentTime,.03)}
+/* 音の設定は、端末に残す。曲と効果音は別々に消せる */
+const SND={k:'sumikage.snd',put(){try{localStorage.setItem(this.k,[AU.mute?1:0,AU.nb?1:0,AU.ns?1:0].join(''))}catch(e){}},get(){try{const s=localStorage.getItem(this.k)||'000';AU.mute=s[0]==='1';AU.nb=s[1]==='1';AU.ns=s[2]==='1'}catch(e){}this.ui()},
+  set(k,v){AU[k]=!v;if(AU.on)(k==='nb'?AU.mb:AU.sb).gain.setTargetAtTime(v?1:0,AU.x.currentTime,.04);this.put();this.ui()},
+  ui(){const b=$('snd');b.setAttribute('aria-pressed',String(!!AU.mute));b.textContent=AU.mute?'音なし':'音あり';for(const q of document.querySelectorAll('[data-sv]')){const[k,v]=q.dataset.sv.split(':');q.setAttribute('aria-pressed',String((v==='1')===!AU[k]))}}};
+function setMute(m){AU.mute=m;SND.put();SND.ui();if(AU.on)AU.out.gain.setTargetAtTime(m?0:AU.V,AU.x.currentTime,.03)}
 /* 効果音を一つ鳴らす。同じ音が続かないように、録音を替え、高さもわずかに散らす */
 function fx(k,o={}){const A=AU.fx[k];if(AU.log)AU.log.push([G.rt,k,o.g??1,o.r??1]);if(!AU.on||AU.mute||!A||AU.x.state!=='running')return;const x=AU.x,t=x.currentTime;if(t-(AU.t0[k]??-9)<(o.gap??.032)||AU.n>26)return;AU.t0[k]=t;
   let i=A.length>1?Math.random()*A.length|0:0;if(A.length>1&&i===AU.last[k])i=(i+1)%A.length;AU.last[k]=i;const w=A[i],s=x.createBufferSource(),v=x.createGain();s.buffer=w.b;s.playbackRate.value=(o.r??1)*(o.j===0?1:1+(Math.random()*2-1)*(o.j??.035))*(!o.keep&&G.slowOn?.74:1);v.gain.value=o.g??1;s.connect(v).connect(o.dst||AU.sfx);AU.n++;s.onended=()=>{AU.n--;v.disconnect()};s.start(t+(o.t||0),w.o);if(o.dk)duck(o.dk[0],o.dk[1])}

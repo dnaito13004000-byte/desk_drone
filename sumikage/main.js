@@ -7,8 +7,14 @@ const renderer=new THREE.WebGLRenderer({canvas,antialias:false,alpha:false,power
 const INK=new Ink(renderer),cam=new THREE.PerspectiveCamera(34,2,.5,420);
 /* --- 画面：縦持ちのスマホでは舞台ごと90度回して横画面にする --- */
 let VW=2,VH=1,ROT=false,dpr=1,qual=1;
-function resize(){const w=innerWidth,h=innerHeight;ROT=TOUCH&&h>w;stage.classList.toggle('rot',ROT);VW=ROT?h:w;VH=ROT?w:h;stage.style.width=VW+'px';stage.style.height=VH+'px';dpr=Math.min(devicePixelRatio||1,U.uReal.value>.5?1.5:2)*qual;renderer.setPixelRatio(1);const W=Math.max(2,VW*dpr|0),H=Math.max(2,VH*dpr|0);renderer.setSize(W,H,false);INK.size(W,H);cam.aspect=VW/VH;cam.updateProjectionMatrix();stage.style.setProperty('--u',clamp(Math.min(VW/800,VH/390),.62,1.5))}
+let szK='';
+function resize(){const w=innerWidth,h=innerHeight;szK=w+'x'+h;stage.style.setProperty('--pw',w+'px');ROT=TOUCH&&h>w;stage.classList.toggle('rot',ROT);VW=ROT?h:w;VH=ROT?w:h;stage.style.width=VW+'px';stage.style.height=VH+'px';dpr=Math.min(devicePixelRatio||1,U.uReal.value>.5?1.5:2)*qual;renderer.setPixelRatio(1);const W=Math.max(2,VW*dpr|0),H=Math.max(2,VH*dpr|0);renderer.setSize(W,H,false);INK.size(W,H);cam.aspect=VW/VH;cam.updateProjectionMatrix();stage.style.setProperty('--u',clamp(Math.min(VW/800,VH/390),.62,1.5));const q=$('sfp');SAFE[0]=q.offsetLeft;SAFE[1]=VW-q.offsetLeft-q.offsetWidth}
+/* ノッチやホームバーをよけた、左右の余白 */
+const SAFE=[0,0];
 addEventListener('resize',resize);
+/* iPhoneは、開いた直後や向きを変えた直後に、画面の大きさをあとから直してくる。変わっていたら合わせなおす */
+const reSz=()=>{if(szK&&szK!==innerWidth+'x'+innerHeight)resize();if(scrollX||scrollY)scrollTo(0,0);if(stage.scrollTop||stage.scrollLeft)stage.scrollTop=stage.scrollLeft=0};
+setInterval(reSz,700);for(const t of['orientationchange','pageshow','focus'])addEventListener(t,()=>{for(const m of[60,300,900])setTimeout(reSz,m)});window.visualViewport&&visualViewport.addEventListener('resize',()=>setTimeout(reSz,60));
 /* --- 入力 --- */
 const IN={x:0,down:false,jump:0,atk:0,slow:false,hen:0,k:{},pad:{x:0,down:false},b:{}};
 const KEY={ArrowLeft:'l',KeyA:'l',ArrowRight:'r',KeyD:'r',ArrowDown:'d',KeyS:'d',ArrowUp:'j',KeyW:'j',Space:'j',KeyK:'j',KeyJ:'a',KeyZ:'a',ShiftLeft:'s',ShiftRight:'s',KeyL:'s',KeyX:'s',KeyI:'h',KeyC:'h',Enter:'e',Escape:'p',KeyP:'p',KeyU:'t',KeyV:'t',KeyE:'q',KeyF:'g',KeyO:'g'};
@@ -34,7 +40,7 @@ function readInput(dt){let gp=null;try{gp=[...(navigator.getGamepads?.()||[])].f
 const popEl=$('pops'),_v=new THREE.Vector3();
 G.pop=(txt,s,y,c='',big=0)=>{if(popEl.childElementCount>16)popEl.firstChild.remove();PATH.pos(s,0,y,_v);_v.project(cam);const e=document.createElement('b');e.textContent=txt;e.className=c+(big?' big':'');e.style.left=clamp((_v.x+1)/2*100,9,91)+'%';e.style.top=clamp((1-_v.y)/2*100,14,82)+'%';e.style.setProperty('--r',R(-9,9)+'deg');popEl.append(e);setTimeout(()=>e.remove(),big?1100:760)};
 let hintT=0;G.hint=(html,t=5)=>{if(G.tr)return;const h=$('hint');h.innerHTML=html;h.classList.add('on');hintT=t+(stage.classList.contains('bnr')?2:0)};
-const K=(t,k)=>`<kbd class="${k}">${t}</kbd>`,HK=TOUCH?{r:K('▶','p'),j:K('跳','j'),a:K('打','a'),s:K('遅','s'),h:K('化','h'),d:K('▼','p'),t:K('術','h')}:{r:K('→','p'),j:K('Space','p'),a:K('J','p'),s:K('Shift','p'),h:K('I','p'),d:K('↓','p'),t:K('U','p')};
+const K=(t,k)=>`<kbd class="${k}">${t}</kbd>`,HK=TOUCH?{r:K('<i class="tri"></i>','p'),j:K('跳','j'),a:K('打','a'),s:K('遅','s'),h:K('化','h'),d:K('▼','p'),t:K('術','h')}:{r:K('→','p'),j:K('Space','p'),a:K('J','p'),s:K('Shift','p'),h:K('I','p'),d:K('↓','p'),t:K('U','p')};
 G.q=[];G.later=(t,f)=>G.q.push({t:G.rt+t,f});
 /* 画面の衝撃：当たった向きへ画面ごと弾き飛ばし、ばねで戻す。k=1で画面の高さの約1割。zは一瞬の寄り、nはびりびりした震え */
 const JO={x:0,y:0,r:0,z:0,vx:0,vy:0,vr:0,vz:0,n:0,K:1,on:false};
@@ -208,17 +214,21 @@ $('retry').onclick=()=>{audioStart();SFX.ok();G.falls++;restart()};$('again').on
 $('talk').addEventListener('click',e=>{if(e.target.id==='skip')endTalk();else nextLine()});
 function orbs(){const C=['red','gold','green','purple','blue'],h=G.ch===6?C:CH.slice(0,G.ch).map(c=>c.orb);$('orbs').innerHTML=C.map(c=>`<i class="${c}${h.includes(c)?' on':''}"></i>`).join('')}
 /* 画面の揺れの強さ。動きを減らす設定の端末では、はじめから弱くする */
-function setJolt(v){JO.K=v?1:.35;for(const b of document.querySelectorAll('.seg button'))b.setAttribute('aria-pressed',String((b.dataset.j==='1')===!!v));try{localStorage.setItem('sumikage.jolt',v?1:0)}catch(e){}}
-for(const b of document.querySelectorAll('.seg button'))b.onclick=()=>{SFX.ok();setJolt(+b.dataset.j);if(+b.dataset.j)SFX.heavy()};
-{let v=null;try{v=localStorage.getItem('sumikage.jolt')}catch(e){}const k=v==null?!REDUCE:v==='1';JO.K=k?1:.35;for(const b of document.querySelectorAll('.seg button'))b.setAttribute('aria-pressed',String((b.dataset.j==='1')===k))}
+function setJolt(v){JO.K=v?1:.35;for(const b of document.querySelectorAll('[data-j]'))b.setAttribute('aria-pressed',String((b.dataset.j==='1')===!!v));try{localStorage.setItem('sumikage.jolt',v?1:0)}catch(e){}}
+for(const b of document.querySelectorAll('[data-j]'))b.onclick=()=>{SFX.ok();setJolt(+b.dataset.j);if(+b.dataset.j)SFX.heavy()};
+{let v=null;try{v=localStorage.getItem('sumikage.jolt')}catch(e){}const k=v==null?!REDUCE:v==='1';JO.K=k?1:.35;for(const b of document.querySelectorAll('[data-j]'))b.setAttribute('aria-pressed',String((b.dataset.j==='1')===k))}
 /* 画風の切り替え：絵巻（墨の線）と実写寄り。選んだ方を覚えておく */
 function setLook(v){U.uReal.value=v?1:0;stage.classList.toggle('real',!!v);for(const b of document.querySelectorAll('.look button'))b.setAttribute('aria-pressed',String((b.dataset.v==='1')===!!v));try{localStorage.setItem('sumikage.look2',v?1:0)}catch(e){}if(G.hero){resize();theme(G.cs??52,cam);G.draw();if(v&&(G.mode==='play'||G.mode==='pause'))B3.want()}}
 for(const b of document.querySelectorAll('.look button'))b.onclick=()=>{audioStart();SFX.ok();setLook(+b.dataset.v)};
-$('crb').onclick=()=>{SFX.page();$('crd').hidden=false;$('crx').focus()};$('crx').onclick=()=>{SFX.page();$('crd').hidden=true;$('crb').focus()};$('crd').onclick=e=>{if(e.target.id==='crd')$('crx').onclick()};$('snd').onclick=()=>{setMute(!AU.mute);$('snd').setAttribute('aria-pressed',AU.mute);$('snd').textContent=AU.mute?'音なし':'音あり'};
+$('crb').onclick=()=>{SFX.page();$('crd').hidden=false;$('crd').firstElementChild.scrollTop=0;$('crx').focus({preventScroll:true})};$('crx').onclick=()=>{SFX.page();$('crd').hidden=true;$('crb').focus()};$('crd').onclick=e=>{if(e.target.id==='crd')$('crx').onclick()};$('snd').onclick=()=>{audioStart();setMute(!AU.mute);if(!AU.mute)SFX.ok()};SND.get();for(const b of document.querySelectorAll('[data-sv]'))b.onclick=()=>{const[k,v]=b.dataset.sv.split(':');audioStart();SND.set(k,v==='1');if(AU.mute&&v==='1')setMute(false);SFX.ok()};
 function toTitle(){hide();G.mode='title';B3.soon?.();stage.classList.remove('play');$('title').classList.add('on');$('start').textContent=begun()?'つづきから':'はじめる';$('fresh').hidden=!begun();$('hznn0').textContent=begun()?KEEP.sum(SAVE.d)+(SAVE.d.at?'　'+KEEP.when(SAVE.d.at):''):'';$('hznw').hidden=!/none|gone|app/.test(KEEP.risk());G.hero.reset(55);G.cs=null}
 async function backTitle(){if(G.loading)return;G.loading=true;G.mode='load';hide();$('cun').textContent='';$('cut2').textContent='';$('cur').classList.add('on');await wait(420);clearWorld();SHU.clear();G.md=null;const i=SAVE.d.done?0:Math.min(SAVE.d.ch,6);if(G.ch!==i){G.ch=i;buildStage(G.scene,i)}toTitle();G.step(.016);G.loading=false;$('cur').classList.remove('on')}
 function ending(){hide();G.mode='end';stage.classList.remove('play');SAVE.d.done=1;{const d=RPG.d,n=d.loop+1,w=n>d.lmax;d.lmax=Math.max(d.lmax,Math.min(9,n));$('endl').textContent=w?`「${LOOPN[Math.min(9,n)]}」が開いた。敵は強くなり、より良い品を落とす。`:''}SAVE.put();$('end').classList.add('on')}
-document.addEventListener('visibilitychange',()=>{if(document.hidden&&G.mode==='play'&&!G.talk)togglePause();if(AU.on)document.hidden?AU.x.suspend():AU.x.resume()});
+document.addEventListener('visibilitychange',()=>{if(document.hidden&&G.mode==='play'&&!G.talk)togglePause();if(document.hidden){IN.k={};IN.b={};IN.latch=false}if(AU.on)document.hidden?AU.x.suspend():AU.x.resume().catch(()=>{})});
+/* 電話などで音が止められた時は、次に触った所で鳴らしなおす */
+for(const t of['pointerup','keydown'])addEventListener(t,()=>{if(AU.on&&!document.hidden&&AU.x.state!=='running')AU.x.resume().catch(()=>{})},true);
+/* 絵を描く仕組みを端末に止められた時：記録を残して、開きなおす。くり返す時は、押してもらう */
+canvas.addEventListener('webglcontextlost',e=>{e.preventDefault();GLX.lost=1;try{KEEP.hide()}catch(_){}if(G.mode==='play'&&!G.talk)togglePause();$('glx').hidden=false;let n=0;try{const a=(sessionStorage.getItem('sumikage.gl')||'').split(',').filter(t=>Date.now()-t<9e4);n=a.length;a.push(Date.now());sessionStorage.setItem('sumikage.gl',a.join())}catch(_){}const w=()=>{if(document.hidden)return setTimeout(w,500);if(n<2)return location.reload();$('glx').innerHTML='<div><p>画面を描けなくなりました。ほかのアプリを閉じてから、開きなおしてください。</p><button class="main" onclick="location.reload()">開きなおす</button></div>'};setTimeout(w,700)});
 function result(){if(MS.on){MS.result();return}$('amap').hidden=true;G.mode='result';const t=G.runT,sc=G.score,st=G.maxCombo,pts=(sc>18000)+(sc>30000)+(t<210)+(t<140)+(st>=14)+(G.dodges>=5)+(G.falls===0);const R_=['未熟','及第','見事','天晴','神業'],r=clamp(Math.floor(pts/1.6),0,4);$('rch').textContent=chap().no+(G.hf?'・下　'+chap().nm:'・上　'+MID[G.ch].t);const bk=G.hf?G.ch:'m'+G.ch;$('rk').textContent=R_[r];$('rs').innerHTML=[['粋',sc.toLocaleString()],['時間',`${t/60|0}分${String(t%60|0).padStart(2,'0')}秒`],['最大連撃',st],['見切り',`${G.dodges}（瞬刻 ${G.justs||0}）`],['やり直し',G.falls],['墨',`+${(G.gotS||0).toLocaleString()}（品 ${G.gotI||0}）`]].map(([a,b])=>`<div><dt>${a}</dt><dd>${b}</dd></div>`).join('');const o=SAVE.d.best[bk],bs=o?o.s:0;if(sc>bs&&!G.raid)SAVE.d.best[bk]={s:sc,r:R_[r]};const A0=RPG.arts().length;if(G.hf){const n=Math.min(6,G.ch+1);if(n>SAVE.d.ch){SAVE.d.ch=n;SAVE.d.hf=0}}else if(G.ch===SAVE.d.ch)SAVE.d.hf=1;if(G.hf&&(RPG.arts().length>A0||G.ch<6&&!RPG.d.art)){const k=Object.keys(ART).find(k=>ART[k].ch===G.ch);if(k){const o=RPG.d.art==='kat';if(!o)RPG.d.art=k;$('newa').innerHTML=`忍術 <b>${ART[k].nm}</b> を覚えた${o?'（支度で切り替え）':''}`}}else $('newa').textContent='';SAVE.put();$('best').textContent=sc>bs?(bs?'自己最高を更新':''):`自己最高 ${bs.toLocaleString()}`;$('again').textContent=G.ch>5&&G.hf&&!G.raid&&!G.loop?'終幕へ':'拠点へ';$('res').classList.add('on');stage.classList.remove('play')}
 /* --- カメラ --- */
 const CM={d:13,h:2.5,lx:0,y:0,look:1.3};
@@ -232,7 +242,7 @@ function camera(dt,raw){if(!raw&&KIM.cam(dt))return;if(!raw&&MIND.cam(dt))return
   if(G.talk&&!G.boss){const q=clamp(CINE.op/3.6),e=q*q*(3-2*q);d=lerp(6.6,13.5,e)*wide;h=lerp(1.1,4.2,e);look=lerp(1.25,1.9,e);lx=lerp(.6,9,e)}
   if(G.mode==='title'||G.mode==='load'){d=asp<1.2?6.6:4.3;h=.30;look=1.14;lx=asp<1.2?0:-1.12;yy=H.y}
   if(G.mode==='hub'){const q=HUB.view(asp);d=q[0];h=q[1];look=q[2];lx=q[3];yy=0}
-  if(G.mode==='prep'){d=4.9;h=.30;look=1.0;lx=asp<1.2?0:-.205*d*Math.min(asp,2.4);yy=H.y;if(asp<1.2){d=9;look=-.4}}
+  if(G.mode==='prep'){d=4.9;h=.30;look=1.0;if(asp<1.35)d*=1.35/asp;lx=-.205*d*Math.min(asp,2.4);yy=H.y}
   if(G.mode==='win'||G.mode==='result'){d=6.2*Math.min(wide,1.3);h=.6;look=1.12;lx=asp<1.2?0:1.55}
   if(G.mode==='over'||G.mode==='overS'){d=8;look=.8;lx=0}
   if(G.introT>0){G.introT-=dt*.7}
@@ -270,10 +280,12 @@ G.step=function(dt){BGM.tick();G.rdt=dt;G.rt+=dt;readInput(dt);const H=G.hero;st
   if(hintT>0){hintT-=dt;if(hintT<=0)$('hint').classList.remove('on')}
   stage.classList.toggle('slow',!!G.slowOn);stage.classList.toggle('nohen',!SHU.hen());$('bs').classList.toggle('on',!!(IN.latch||IN.b.s));hud();KOKU.hud();DUEL.hud()};
 G.draw=()=>{MIND.mirror();INK.render(G.scene,cam)};
-let last=0,acc=0,fc=0,raf;
-function loop(t){raf=requestAnimationFrame(loop);const dt=Math.min(.05,(t-last)/1000||.016);last=t;G.step(dt);G.draw();
+let last=0,acc=0,fc=0,raf,fz=16;const GLX={lost:0};
+/* 動きの少ない画面は半分のコマ数にして、電池と熱をおさえる。120コマの画面では1つおきに描く */
+const calm=()=>G.mode==='prep'||G.mode==='title'||G.mode==='pause'||G.mode==='overS'||G.mode==='result'&&G.wT>5||$('map').classList.contains('on')||$('sel').classList.contains('on');
+function loop(t){raf=requestAnimationFrame(loop);const gap=t-last;fz+=(Math.min(40,gap)-fz)*.02;if(GLX.lost)return;const q=calm();if(gap<(q?27:fz<9.4||gap<9.4?13:0))return;const dt=Math.min(.05,(t-last)/1000||.016);last=t;G.step(dt);G.draw();
   // 重い端末では解像度を下げる
-  acc+=dt;fc++;if(acc>1.6){const f=acc/fc;if(f>.0245&&qual>.5){qual=Math.max(.5,qual-.14);resize()}acc=0;fc=0}}
+  if(q){acc=fc=0;return}acc+=dt;fc++;if(acc>1.6){const f=acc/fc;if(f>.0245&&qual>.5){qual=Math.max(.5,qual-.14);resize()}acc=0;fc=0}}
 /* --- 起動 --- */
 function seal(kind){const c=document.createElement('canvas');c.width=c.height=192;const x=c.getContext('2d'),hi=kind==='hi';x.translate(96,96);x.fillStyle='#f8ecd2';x.beginPath();for(let i=0;i<=40;i++){const a=i/40*TAU,r=90+Math.sin(i*2.7)*2.5;x.lineTo(Math.cos(a)*r,Math.sin(a)*r)}x.fill();x.fillStyle=hi?'#b8322f':'#2c4a70';x.beginPath();for(let i=0;i<=40;i++){const a=i/40*TAU,r=79+Math.sin(i*3.1)*2;x.lineTo(Math.cos(a)*r,Math.sin(a)*r)}x.fill();x.fillStyle='#f8ecd2';x.font='88px "Yuji Boku","Hiragino Mincho ProN","Yu Mincho",serif';x.textAlign='center';x.textBaseline='middle';x.fillText(hi?'上':'下',0,hi?-14:-16);x.beginPath();const y=hi?48:48;x.moveTo(-20,y-8);x.lineTo(20,y-8);x.lineTo(0,y+15);if(!hi){x.beginPath();x.moveTo(-20,y+9);x.lineTo(20,y+9);x.lineTo(0,y-14)}x.fill();const t=new THREE.CanvasTexture(c);return t}
 function crop(el,k,w){const m=ATLAS.p[k],c=el.tagName==='CANVAS'?el:document.createElement('canvas');c.width=m.w;c.height=m.h;c.getContext('2d').drawImage(ATLAS_TEX.image,m.x,m.y,m.w,m.h,0,0,m.w,m.h);return c}

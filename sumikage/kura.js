@@ -100,9 +100,9 @@ const matB=(k,n,need)=>need!=null?`<button class="mt${n<need?' no':''}" data-mi=
 const matL=c=>Object.keys(c).map(k=>matB(k,RPG.mt(k),c[k])).join('');
 const SKD={k:'刀',t:'鍔',h:'頭',g:'胴',a:'籠手',n:'根付'};
 const CFI={'':'p|c','武器':'k|u|1||','防具':'g|1|toki|','飾り':'n|suz'};
-function craftP(){const d=RPG.d,L=RCP.filter(c=>!PREP.cf||SGR[c.t]===PREP.cf);let c=RCP.find(x=>x.id===PREP.cr);if(!c||!L.includes(c))c=L.find(x=>RPG.canR(x))||L[0];PREP.cr=c.id;const q={...RPG.fromR(c)};d.id--;const own=d.bag.find(x=>x.rc===c.id),cur=RPG.on(c.t),ok=RPG.canR(c);
+function craftP(){const d=RPG.d,L=RCP.filter(c=>!PREP.cf||SGR[c.t]===PREP.cf);let c=RCP.find(x=>x.id===PREP.cr);if(!c||!L.includes(c))c=L.find(x=>RPG.canR(x))||L[0];PREP.cr=c.id;const q={...RPG.fromR(c)};d.id--;const own=d.bag.find(x=>x.rc===c.id),cur=RPG.on(c.t)||0,ok=RPG.canR(c);
   return`<div class="gr g3" id="pls"><div class="cft">${['','武器','防具','飾り'].map(f=>`<button data-cf="${f}" aria-pressed="${(PREP.cf||'')===f}" aria-label="${f||'すべて'}">${f?IC(CFI[f]):'全'}</button>`).join('')}</div><div class="tls">${L.map(x=>{const o=d.bag.some(y=>y.rc===x.id),k=RPG.canR(x);return tile({t:x.t,w:x.w,r:x.r,s:x.s,rc:x.id,nm:x.nm,fx:[]},`data-cr="${x.id}"`,{on:x===c,c:o?'own':k?'can':'yet',k:o?'<u class="ck">済</u>':k?'<u class="up">作</u>':''})}).join('')}</div></div>
-  <div class="fd"><div class="fh r${c.r}"><div class="pic">${ICq(q)}</div><div class="fhr"><h4>${c.nm}${wtB(q)}${scB(c.s)}</h4>${stats(q,own?null:cur)}</div></div><div class="nds2">${matL(c.m)}${cst('su',c.su,d.sumi)}${cst('st',c.st,d.st)}</div><div class="fxs">${fxL(q).join('')}</div>
+  <div class="fd"><div class="fdb"><div class="fh r${c.r}"><div class="pic">${ICq(q)}</div><div class="fhr"><h4>${c.nm}${wtB(q)}${scB(c.s)}</h4>${stats(q,own?null:cur)}</div></div><div class="nds2">${matL(c.m)}${cst('su',c.su,d.sumi)}${cst('st',c.st,d.st)}</div><div class="fxs">${fxL(q).join('')}</div></div>
   <button class="fo" data-mk="${c.id}" ${own||!ok?'disabled':''}>${IC('p|c')}<b>${own?'持っている':'作る'}</b></button></div>`}
 const matBar=()=>`<div class="mts bar">${Object.keys(MATS).map(k=>matB(k,RPG.mt(k))).join('')}</div>`;
 /* ===== 頭に着ける物：横かぶりの狐面 ===== */

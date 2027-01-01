@@ -115,4 +115,11 @@ function lifeN(){const l=$('life'),n=ST.mhp;if(l.childElementCount===n)return;co
 
 const elB=el=>el?`<u class="eb" style="--ec:${EL[el].c}">${EL[el].h}</u>`:'';
 /* 指でなぞって送る。縦持ちで舞台を回している時も、見た目どおりの向きに動く */
-function dragScroll(L,ax){if(L.ds)return;L.ds=1;const P=ax?'scrollTop':'scrollLeft';let x0=null,s0=0,mv=false;L.addEventListener('pointerdown',e=>{x0=local(e)[ax];s0=L[P];mv=false});const m=e=>{if(x0==null)return;if(!L.isConnected){removeEventListener('pointermove',m);return}const d=local(e)[ax]-x0;if(Math.abs(d)>8)mv=true;if(mv)L[P]=s0-d};addEventListener('pointermove',m);for(const t of['pointerup','pointercancel'])addEventListener(t,()=>{x0=null;if(mv)setTimeout(()=>{mv=false},60)});L.addEventListener('click',e=>{if(mv){e.stopPropagation();e.preventDefault();mv=false}},true)}
+const DS={L:null,
+  /* 触った所から親をたどって、送れる入れ物を探す */
+  find(e){for(;e&&e!==stage;e=e.parentElement){const y=e.scrollHeight>e.clientHeight+2,x=e.scrollWidth>e.clientWidth+2;if(!x&&!y)continue;const c=getComputedStyle(e);if(y&&/auto|scroll/.test(c.overflowY))return[e,1];if(x&&/auto|scroll/.test(c.overflowX))return[e,0]}return null},
+  set(d){this.L[this.ax?'scrollTop':'scrollLeft']=d},get(){return this.L[this.ax?'scrollTop':'scrollLeft']}};
+stage.addEventListener('pointerdown',e=>{DS.L=null;DS.mv=false;cancelAnimationFrame(DS.r);if(!e.target.closest('.scr')||e.target.closest('textarea')||TUT.on)return;const f=DS.find(e.target);if(!f)return;[DS.L,DS.ax]=f;DS.id=e.pointerId;DS.x=DS.x0=local(e)[DS.ax];DS.s=DS.get();DS.v=0;DS.t=performance.now()});
+addEventListener('pointermove',e=>{if(!DS.L||e.pointerId!==DS.id)return;const x=local(e)[DS.ax],d=x-DS.x0;if(!DS.mv&&Math.abs(d)>8){DS.mv=true;DS.x0+=Math.sign(d)*8}if(!DS.mv)return;const t=performance.now(),dt=Math.max(1,t-DS.t);DS.v=DS.v*.6+(x-DS.x)/dt*.4;DS.x=x;DS.t=t;DS.set(DS.s-(x-DS.x0))});
+for(const t of['pointerup','pointercancel'])addEventListener(t,e=>{if(!DS.L||e.pointerId!==DS.id)return;if(!DS.mv){DS.L=null;return}setTimeout(()=>{DS.mv=false},60);let v=performance.now()-DS.t<70?DS.v:0,l=performance.now(),p=DS.get();const go=n=>{const d=Math.min(40,n-l);l=n;p-=v*d;DS.set(p);v*=Math.pow(.996,d);if(Math.abs(v)>.03&&DS.L&&DS.L.isConnected)DS.r=requestAnimationFrame(go)};if(Math.abs(v)>.05)DS.r=requestAnimationFrame(go)});
+stage.addEventListener('click',e=>{if(DS.mv){DS.mv=false;e.stopPropagation();e.preventDefault()}},true);
