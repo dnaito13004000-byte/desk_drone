@@ -1,4 +1,5 @@
 'use strict';
+window.VER=56;
 /* ===== 守り：落ちにくくする・落ちても続きから =====
    1) 絵は、描く側へ渡し終えたら手元の分を捨てる
    2) 使い終えた形や材を、場面の変わり目でまとめて捨てる
@@ -37,7 +38,7 @@ const MAMO={k:'sumikage.run',h:'sumikage.log',t0:Date.now(),n:0,f:60,last:null,s
   look(){const g=renderer.getContext();let d=g.isContextLost();if(!d){const p=new Uint8Array(4);g.readPixels(2,2,1,1,g.RGBA,g.UNSIGNED_BYTE,p);d=p[3]===0}this.bad=d?this.bad+1:0;if(this.bad>1){this.bad=0;canvas.dispatchEvent(new Event('webglcontextlost',{cancelable:true}))}},
   ua(){const u=navigator.userAgent,v=/Version\/([\d.]+)/.exec(u)||/OS ([\d_]+) like/.exec(u)||/Chrome\/(\d+)/.exec(u);return(v?v[1]:'?')+'・'+screen.width+'x'+screen.height+'@'+(devicePixelRatio||1)},
   why(e){return(e.k==='gl'?'描画が停止':'急に終了')+(e.mo?'・'+e.mo:'')},
-  txt(){const L=this.log||[],e=L[L.length-1];if(!e)return'';const d=new Date(e.at),z=n=>String(n).padStart(2,'0');return`止まった記録 ${L.length}回。最後は ${d.getMonth()+1}/${d.getDate()} ${d.getHours()}:${z(d.getMinutes())}、${e.w}（${this.why(e)}、開いて${e.up}分、場面${e.n}、毎秒${e.f}こま、質${e.q}${e.L>1?'、軽い画質':''}${e.er?'、'+e.er:''}、${this.ua()}）`}};
+  txt(){const L=this.log||[],e=L[L.length-1];if(!e)return'';const d=new Date(e.at),z=n=>String(n).padStart(2,'0');return`止まった記録 ${L.length}回。最後は ${d.getMonth()+1}/${d.getDate()} ${d.getHours()}:${z(d.getMinutes())}、${e.w}（${this.why(e)}、開いて${e.up}分、場面${e.n}、毎秒${e.f}こま、質${e.q}${e.L>1?'、軽い画質':''}${e.er?'、'+e.er:''}、${this.ua()}、版${window.VER}）`}};
 /* --- 途中から --- */
 const RSM={k:'sumikage.res',d:null,t:0,
   put(force){if(G.mode!=='play'&&G.mode!=='pause'&&G.mode!=='over'&&G.mode!=='overS'&&!force||G.tr||G.loading||!SAVE.d.rp)return;const H=G.hero;const o={at:Date.now(),c:G.ch,hf:G.hf?1:0,cp:G.cp,sc:G.score,rt:Math.round(G.runT),fl:G.falls,mc:G.maxCombo,dg:G.dodges,dn:G.dan,hp:Math.max(3,H.hp|0),sn:G.seen?1:0,rd:G.raid||null,ms:MS.on?MS.on.id:null,w:MAMO.where(),tr:this.d&&G.rt-this.t0<45?this.d.tr|0:0};this.d=o;MAMO.wr(this.k,o)},
