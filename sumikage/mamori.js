@@ -1,5 +1,5 @@
 'use strict';
-window.VER=56;
+window.VER=57;
 /* ===== 守り：落ちにくくする・落ちても続きから =====
    1) 絵は、描く側へ渡し終えたら手元の分を捨てる
    2) 使い終えた形や材を、場面の変わり目でまとめて捨てる
@@ -41,10 +41,12 @@ const MAMO={k:'sumikage.run',h:'sumikage.log',t0:Date.now(),n:0,f:60,last:null,s
   txt(){const L=this.log||[],e=L[L.length-1];if(!e)return'';const d=new Date(e.at),z=n=>String(n).padStart(2,'0');return`止まった記録 ${L.length}回。最後は ${d.getMonth()+1}/${d.getDate()} ${d.getHours()}:${z(d.getMinutes())}、${e.w}（${this.why(e)}、開いて${e.up}分、場面${e.n}、毎秒${e.f}こま、質${e.q}${e.L>1?'、軽い画質':''}${e.er?'、'+e.er:''}、${this.ua()}、版${window.VER}）`}};
 /* --- 途中から --- */
 const RSM={k:'sumikage.res',d:null,t:0,
-  put(force){if(G.mode!=='play'&&G.mode!=='pause'&&G.mode!=='over'&&G.mode!=='overS'&&!force||G.tr||G.loading||!SAVE.d.rp)return;const H=G.hero;const o={at:Date.now(),c:G.ch,hf:G.hf?1:0,cp:G.cp,sc:G.score,rt:Math.round(G.runT),fl:G.falls,mc:G.maxCombo,dg:G.dodges,dn:G.dan,hp:Math.max(3,H.hp|0),sn:G.seen?1:0,rd:G.raid||null,ms:MS.on?MS.on.id:null,w:MAMO.where(),tr:this.d&&G.rt-this.t0<45?this.d.tr|0:0};this.d=o;MAMO.wr(this.k,o)},
-  clr(){this.d=null;try{localStorage.removeItem(this.k)}catch(e){}},
+  put(force){if(G.mode!=='play'&&G.mode!=='pause'&&G.mode!=='over'&&G.mode!=='overS'&&!force||G.tr||G.loading||!SAVE.d.rp)return;const H=G.hero;const o={at:Date.now(),c:G.ch,hf:G.hf?1:0,cp:G.cp,sc:G.score,rt:Math.round(G.runT),fl:G.falls,mc:G.maxCombo,dg:G.dodges,dn:G.dan,hp:Math.max(3,H.hp|0),sn:G.seen?1:0,rd:G.raid||null,ms:MS.on?MS.on.id:null,w:MAMO.where(),b:AR.fight()&&G.boss&&!G.boss.dead&&G.boss.st!=='dead'&&!G.md&&!G.bi?[G.boss.kd,G.boss.r2|0,+(Math.max(0,G.boss.hp)/G.boss.max).toFixed(2)]:null,tr:this.d&&G.rt-this.t0<45?this.d.tr|0:0};this.d=o;MAMO.wr(this.k,o)},
+  /* 落ちた時に戦っていた大ボスは、残りの体力から。赤鬼は、二本目だったなら二本目から */
+  boss(b){const q=this.bk;this.bk=null;if(!q||q[0]!==b.kd||G.tr||!AR.on)return;if(q[1]&&b.two){b.r2=1;b.rgd=1;b.r2t=0;WAZA.mark2(b)}b.hp=b.max*clamp(q[2]+.05,.15,1)},
+  clr(){this.d=null;this.bk=null;try{localStorage.removeItem(this.k)}catch(e){}},
   get(){const o=this.d||MAMO.rd(this.k);if(!o||Date.now()-o.at>864e5||(o.tr|0)>1||!CH[o.c])return null;const s=SAVE.d;if(!o.ms&&!o.rd&&!s.done&&(o.c>s.ch||o.c===s.ch&&o.hf>(s.hf?1:0)))return null;if(o.ms&&!MSN[o.ms])return null;return o},
   async go(){const o=this.get();if(!o)return openHub();o.tr=(o.tr|0)+1;this.d=o;this.t0=G.rt;MAMO.wr(this.k,o);if(o.ms)return MS.go(o.ms);
-    await openChapter(o.c,{half:o.hf,nointro:1,raid:o.rd||undefined});if(G.mode!=='play')return;Object.assign(G,{cp:o.cp,score:o.sc,runT:o.rt,falls:o.fl,maxCombo:o.mc,dodges:o.dg,dan:o.dn||1,seen:o.sn});for(const a of AREAS)if(!a.boss&&a.s<o.cp-1)a.done=1;if(ROAD[o.c])for(const r of ROAD[o.c])r.d=r[0]<o.cp-3?1:r.d;G.hero.reset(o.cp>164?168:o.cp);G.hero.hp=Math.min(ST.mhp,Math.max(o.hp,Math.ceil(ST.mhp*.6)));G.cs=null;this.t=0;G.hint('止まった所の、少し前から',4)}};
+    await openChapter(o.c,{half:o.hf,nointro:1,raid:o.rd||undefined});if(G.mode!=='play')return;Object.assign(G,{cp:o.cp,score:o.sc,runT:o.rt,falls:o.fl,maxCombo:o.mc,dodges:o.dg,dan:o.dn||1,seen:o.sn});for(const a of AREAS)if(!a.boss&&a.s<o.cp-1)a.done=1;if(ROAD[o.c])for(const r of ROAD[o.c])r.d=r[0]<o.cp-3?1:r.d;G.hero.reset(o.cp>164?168:o.cp);G.hero.hp=Math.min(ST.mhp,Math.max(o.hp,Math.ceil(ST.mhp*.6)));G.cs=null;this.t=0;this.bk=Array.isArray(o.b)?o.b:null;G.hint(this.bk?'相手の残りの体力から、つづける':'止まった所の、少し前から',4)}};
 
 addEventListener('error',e=>{if(e.message)MAMO.er=(String(e.message)+' '+String(e.filename||'').split('/').pop().split('?')[0]+':'+(e.lineno||0)).slice(0,110)});

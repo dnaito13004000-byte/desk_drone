@@ -25,10 +25,10 @@ const WAZA={
     if(!(b.skS>G.rt)&&!o.kb){b.skS=G.rt+.55;SFX.tink();FX.splash(b.s-b.r*.6,b.y+Math.min(b.h*.5,1.7),8,'gold',8,-1,.12);G.pop('刃が通らない',b.s,b.y+b.h*.72,'n su');if(!G.slowOn)G.hero.vs=-3}
     b.skN=(b.skN||0)+1;if(b.skN===6)CINE.sub('sensei','刃が通っておらぬ。弾くか、兜割りで、肌を割れ。');if(b.skN===26)CINE.sub('sensei','その刀では、骨が折れるぞ。……退いて、鍛え直すのも兵法だ。');return clamp(.14+.55*Math.pow(c/v,3),.14,.7)},
   crack(b,k){if(!b.skv||b.skT>0||b.st==='dead')return;b.crk=(b.crk||0)+k;if(b.crk>=1){b.crk=0;b.skT=11;G.pop('肌が割れた！',b.s,b.y+b.h+.4,'r',1);SFX.brk();SFX.boom();FX.splash(b.s-.4,b.y+b.hc,30,'ink',9,0,.5);FX.splash(b.s-.4,b.y+b.hc,18,'fire',8,0,.4);G.stop(.12);G.jolt(.9,1,1.3);if(b.st!=='dizzy')b.poise+=b.max*(b.pk0||.24)*.25}},
-  step(b,dt){if(b.skT>0){b.skT-=b.st==='dizzy'?0:dt;b.pu.u.gl.value.set(1.,.42,.12,.75+.25*Math.sin(G.rt*9));b.glt=.12;if(b.skT<=0){G.pop('肌が固まった',b.s,b.y+b.h*.7,'n su');SFX.ice()}}if(b.r2)b.r2t+=dt;this.hud(b);
+  step(b,dt){INK.og.value=G.ogi?1:0;if(b.skT>0){b.skT-=b.st==='dizzy'?0:dt;b.pu.u.gl.value.set(1.,.42,.12,.75+.25*Math.sin(G.rt*9));b.glt=.12;if(b.skT<=0){G.pop('肌が固まった',b.s,b.y+b.h*.7,'n su');SFX.ice()}}if(b.r2)b.r2t+=dt;this.hud(b);
     if(G.ogi&&(b.st==='dizzy'||b.st==='dead'||G.hero.dead))this.ogEnd();
     const e=$('ogi'),on=!!(G.ogi&&this.mi()&&b.rm&&b.rm.t>0&&b.ck);e.classList.toggle('on',on);if(on){const t=b.rm.t;e.style.setProperty('--q',(1+Math.max(0,t-.06)*3.1).toFixed(3));e.classList.toggle('now',t<.15)}},
-  ogEnd(){G.ogi=0;this.hud(null);stage.classList.remove('ogi');$('ogi').classList.remove('on','now')},
+  ogEnd(){G.ogi=0;INK.og.value=0;this.hud(null);stage.classList.remove('ogi');$('ogi').classList.remove('on','now')},
   hud(b){const e=$('bsk'),on=!!(b&&b.skv&&b.st!=='dead');if(!on){if(e.className)e.className='';this.hk='';return}const c=ST.cut,ok=c>=b.skv,op=b.skT>0,t=op?'肌が割れている！':ok?`刃が通る ${c}／${b.skv}`:`刃が通らない ${c}／${b.skv}`;if(this.hk!==t){this.hk=t;$('bst').textContent=t;e.className='on'+(op?' open':ok?' ok':'')}$('bsc').style.transform=`scaleX(${(op?b.skT/12:clamp(b.crk||0)).toFixed(3)})`},
   /* 守りが足りないと、一撃が重くなる。足りていれば、軽くなる */
   dmg(n,src){const b=G.boss;if(MS.on&&!AR.on&&!G.tr&&src&&src!==0){const w=MS.nd();if(ST.def<w*.7){G.pop(`守りが足りない ${ST.def}／${w}`,G.hero.s,G.hero.y+2.9,'n su');return n+1}return ST.def>=w*1.7&&n>1?n-1:n}if(!b||!AR.on||G.tr||MIND.on||!b.pwD)return n;const r=ST.def/b.pw;if(r<.55){G.pop('守りが足りない',G.hero.s,G.hero.y+2.9,'n su');return n+1}return r>=1.4&&n>1?n-1:n},

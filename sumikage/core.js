@@ -213,17 +213,18 @@ class Ink{
     col=mix(col,ink,bl*burst*(1.-act*.8));
     col=mix(col,vec3(.70,.13,.14),hurt*smoothstep(.35,1.0,r)*.75);
     gl_FragColor=vec4(col,1.);}`});
-    this.u2={t:{value:this.b.texture},uNz:U.uNz,px:this.u.px,asp:this.u.asp,slow:this.u.slow,uReal:U.uReal,uT:this.u.uT};
-    this.m2=new THREE.ShaderMaterial({depthTest:false,depthWrite:false,uniforms:this.u2,vertexShader:vs,fragmentShader:`precision highp float;varying vec2 v;uniform sampler2D t,uNz;uniform vec2 px;uniform float asp,slow,uReal,uT;
+    this.u2={t:{value:this.b.texture},uNz:U.uNz,px:this.u.px,asp:this.u.asp,slow:this.u.slow,uReal:U.uReal,uT:this.u.uT,og:this.og={value:0}};
+    this.m2=new THREE.ShaderMaterial({depthTest:false,depthWrite:false,uniforms:this.u2,vertexShader:vs,fragmentShader:`precision highp float;varying vec2 v;uniform sampler2D t,uNz;uniform vec2 px;uniform float asp,slow,uReal,uT,og;
     float l(vec3 c){return dot(c,vec3(.3,.59,.11));}
+    /* 奥義の間の、くすんだ色 */vec3 O(vec3 c){return (mix(vec3(l(c)),c,1.-.3*og)-.5)*(1.+.08*og)+.5;}
     void main(){vec3 m=texture2D(t,v).rgb;float a=l(texture2D(t,v+vec2(-1.,-1.)*px).rgb),b=l(texture2D(t,v+vec2(1.,-1.)*px).rgb),c=l(texture2D(t,v+vec2(-1.,1.)*px).rgb),d=l(texture2D(t,v+px).rgb),e=l(m);
     float mn=min(e,min(min(a,b),min(c,d))),mx=max(e,max(max(a,b),max(c,d)));
     vec2 g=vec2(-((a+b)-(c+d)),(a+c)-(b+d));float rd=max((a+b+c+d)*.03125,.0078);g=clamp(g/(min(abs(g.x),abs(g.y))+rd),-7.,7.)*px;
     vec3 A=.5*(texture2D(t,v-g*.1667).rgb+texture2D(t,v+g*.1667).rgb),B=A*.5+.25*(texture2D(t,v-g*.5).rgb+texture2D(t,v+g*.5).rgb);float lb=l(B);vec3 o=(lb<mn||lb>mx)?A:B;
-    if(uReal>.5){vec2 q=v*vec2(asp,1.);o+=(texture2D(uNz,q*3.7+vec2(fract(uT*7.3),fract(uT*5.1))).r-.5)*.045;float e2=smoothstep(.35,1.02,length((v-.5)*vec2(1.05,1.1)));o*=1.-.42*e2;o=mix(o,o*o*(3.-2.*o),.22);gl_FragColor=vec4(o,1.);return;}
+    if(uReal>.5){vec2 q=v*vec2(asp,1.);o+=(texture2D(uNz,q*3.7+vec2(fract(uT*7.3),fract(uT*5.1))).r-.5)*.045;float e2=smoothstep(.35,1.02,length((v-.5)*vec2(1.05,1.1)));o*=1.-.42*e2;o=mix(o,o*o*(3.-2.*o),.22);gl_FragColor=vec4(O(o),1.);return;}
     vec2 q=v*vec2(asp,1.);float gr=texture2D(uNz,q*3.1).r-.5,fb=texture2D(uNz,q*vec2(.7,1.3)).g-.5;o*=1.+gr*.075+fb*.05;
     float e2=smoothstep(.42,.98,length((v-.5)*vec2(1.02,1.12)));o=mix(o,o*vec3(.80,.66,.54),e2*(.5+.5*slow));
-    gl_FragColor=vec4(o,1.);}`});
+    gl_FragColor=vec4(O(o),1.);}`});
   }
   size(w,h){this.a.setSize(w,h);this.b.setSize(w,h);this.c.setSize(Math.max(2,w>>2),Math.max(2,h>>2));this.u.px.value.set(1/w,1/h);this.u.asp.value=w/h;this.u.w.value=clamp(h/620,.9,2.2)}
   render(scene,cam){const r=this.r;IRO.frame(scene);this.u.nf.value.set(cam.near,cam.far);r.setRenderTarget(this.a);r.setClearColor(0,0);r.clear();r.render(scene,cam);

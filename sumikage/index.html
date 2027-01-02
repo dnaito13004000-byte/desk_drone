@@ -22,7 +22,7 @@
 <meta property="og:image" content="https://dnaito13004000-byte.github.io/desk_drone/sumikage/og.jpg">
 <meta property="og:image:width" content="1200"><meta property="og:image:height" content="630">
 <meta name="twitter:card" content="summary_large_image">
-<script>window.PUB=56</script>
+<script>window.PUB=57</script>
 <meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no,viewport-fit=cover">
 <link rel="preload" as="font" type="font/woff2" href="f_zen7.woff2" crossorigin><link rel="preload" as="font" type="font/woff2" href="f_boku.woff2" crossorigin>
 <style>
@@ -77,7 +77,7 @@ button:focus-visible{outline:3px solid var(--blue);outline-offset:3px}
 #pnr .sm{display:inline-flex;align-items:center;gap:.2em;margin-right:calc(12px*var(--u));font-weight:900}#pnr .sm .ic{width:1.8em;height:1.8em}.rs{display:inline-flex;align-items:center}.rs [data-ic]{width:1.6em;height:1.6em;margin-right:.1em;vertical-align:0}
 /* 奥義の合図 */
 #ogi{position:absolute;left:50%;top:54%;width:calc(92px*var(--u));height:calc(92px*var(--u));translate:-50% -50%;pointer-events:none;opacity:0;z-index:4}#ogi.on{opacity:1}#ogi i{position:absolute;inset:0;border-radius:50%;border:calc(5px*var(--u)) solid #ffd68a;box-shadow:0 0 calc(10px*var(--u)) #c2352f}#ogi i:first-child{transform:scale(var(--q,2))}#ogi.now i{border-color:#fff;background:#fff6}
-.ogi #ink,.ogi canvas{filter:saturate(.7) contrast(1.08)}
+
 /* 蔵：七つの部位、素材、作るページ */
 .sls.s7{gap:calc(5px*var(--u));width:33%}.s7 .so{display:flex;align-items:center;gap:calc(7px*var(--u));padding:0 calc(8px*var(--u));min-height:0}.s7 .so small{flex:none;width:3.1em;font-size:max(11px,calc(11.5px*var(--u)))}.s7 .so b{font-size:calc(15.5px*var(--u));overflow:hidden;text-overflow:ellipsis}
 .s7 .so:nth-child(3),.s7 .so:nth-child(6){margin-top:calc(5px*var(--u))}
@@ -383,7 +383,7 @@ body:not(.touch) #ba em{display:none}#ba.fk em{animation:fk .34s cubic-bezier(.2
 #cur{visibility:hidden;transition:clip-path .45s cubic-bezier(.6,0,.3,1),visibility 0s .5s}#cur.on{visibility:visible;transition:clip-path .45s cubic-bezier(.6,0,.3,1)}
 .btn,#pad,#stat,#score,#pbtn,#boss,#hint,#msn,#les,#loot,#talk .box,#skip,#subt{will-change:transform}
 #mind:not(.in):not(.out){visibility:hidden}#stage:not(.cinb)::before,#stage:not(.cinb)::after{visibility:hidden;transition:transform .5s cubic-bezier(.3,0,.2,1),visibility 0s .5s}
-.touch #kcut u.v{display:none}#kcut u{inset:-20% -13%}#kcut.on u{animation-duration:.13s}
+.touch #kcut u.v{display:none}.touch #kci{filter:none}#kcut u{inset:-20% -13%}#kcut.on u{animation-duration:.13s}.touch #kcut.on u{animation:none}
 </style>
 <style>
 #kit{position:absolute;inset:0;z-index:62;cursor:pointer;color:#f6e7c8;text-align:center}#kit[hidden]{display:none}.kiton .scr,.kiton .hud,.kiton #talk{visibility:hidden!important}
@@ -409,10 +409,10 @@ body:not(.touch) #ba em{display:none}#ba.fk em{animation:fk .34s cubic-bezier(.2
 
 <script>{const l=document.getElementById('life');l.innerHTML='<svg viewBox="0 0 24 24"><path d="M13 2.5a8.2 8.2 0 0 1 8 8.4C21 17.5 15 22 6.500 21.500c3.600-1.300 5.200-3 5.300-4.800-4.200.2-7.300-2.600-7.300-6.800A8 8 0 0 1 13 2.500zM12.600 7.600a2.300 2.300 0 1 0 .01 0z" fill-rule="evenodd"/></svg>'.repeat(6)}</script>
 <script src="three.min.js?v=7083cab7"></script>
-<script src="mamori.js?v=a8ebdbe3"></script>
+<script src="mamori.js?v=89ac6b7e"></script>
 <script src="atlas.js?v=44a4ef1c"></script>
 <script src="run.js?v=ce5ac79b"></script>
-<script src="core.js?v=4a765fd4"></script><script src="iro.js?v=107f6994"></script><script src="mori.js?v=c6d0c086"></script>
+<script src="core.js?v=383bed1d"></script><script src="iro.js?v=107f6994"></script><script src="mori.js?v=c6d0c086"></script>
 <script src="hero.js?v=f835081e"></script>
 <script src="ninja.js?v=fcd66933"></script>
 <script src="body.js?v=41121445"></script>
@@ -435,8 +435,8 @@ body:not(.touch) #ba em{display:none}#ba.fk em{animation:fk .34s cubic-bezier(.2
 <script src="kata_d.js?v=b053014c"></script><script src="kata_m.js?v=0d2bc28b"></script>
 <script src="kata.js?v=3912d1fb"></script><script src="kitae.js?v=a96ea838"></script>
 <script src="boy.js?v=04a882a1"></script>
-<script src="mid.js?v=a4538d04"></script><script src="shugyo.js?v=93d246db"></script><script src="mind.js?v=378ff629"></script>
-<script src="kura.js?v=58d3a686"></script><script src="zu.js?v=ec97c341"></script><script src="waza.js?v=a9d63742"></script><script src="maki.js?v=5e9ed214"></script><script src="tera.js?v=184b0d3b"></script><script src="hiraku.js?v=38d18bc3"></script><script src="kime.js?v=28e8c3f1"></script>
-<script src="hozon.js?v=f5c19c76"></script><script src="utsusu.js?v=8c41d593"></script><script src="kugiri.js?v=ab9da28b"></script><script src="main.js?v=c211e138"></script><script src="tsunagu.js?v=68d865f6"></script>
+<script src="mid.js?v=a4538d04"></script><script src="shugyo.js?v=93d246db"></script><script src="mind.js?v=dce9d3fb"></script>
+<script src="kura.js?v=58d3a686"></script><script src="zu.js?v=ec97c341"></script><script src="waza.js?v=959a76d6"></script><script src="maki.js?v=5e9ed214"></script><script src="tera.js?v=184b0d3b"></script><script src="hiraku.js?v=38d18bc3"></script><script src="kime.js?v=3c023696"></script>
+<script src="hozon.js?v=f5c19c76"></script><script src="utsusu.js?v=8c41d593"></script><script src="kugiri.js?v=ab9da28b"></script><script src="main.js?v=51bc726c"></script><script src="tsunagu.js?v=94ebeca3"></script>
 </body>
 </html>

@@ -15,7 +15,9 @@ const TUN={K:'sumikage.sy',can:typeof window.claude==='object'&&!!window.claude&
     let s=null;try{s=JSON.parse(KEEP.gets(this.K)||await KEEP.get(this.K)||'null')}catch(e){}
     try{const[db,us]=await this.pr,id=us&&await us.id();if(!db||!id)return this.off();
       if(s&&s.id===id){this.vv=s.vv&&typeof s.vv==='object'?s.vv:{};this.dt=this.was||s.dt?1:0;this.pv=s.pv||null;this.ph=s.ph||''}else this.dt=begun()?1:0;this.id=id;
-      this.doc=db.doc(`data/users/${id}/save`);this.doc.onSnapshot(q=>this.got(q),()=>this.off())}catch(e){this.off()}},
+      this.doc=db.doc(`data/users/${id}/save`);this.log(db,id);this.doc.onSnapshot(q=>this.got(q),()=>this.off())}catch(e){this.off()}},
+  /* 前回、途中で落ちていたら、そのようすを自分の置き場所に残す。直す時の手がかりになる */
+  log(db,id){if(!MAMO.last)return;try{db.doc(`data/users/${id}/log`).set({at:Date.now(),ver:window.VER,t:MAMO.txt(),l:JSON.stringify(MAMO.log.slice(-6))}).catch(()=>{})}catch(e){}},
   off(){this.doc=null;this.ok=false;this.st='off';this.r=null;this.go1()},
   got(q){if(!this.doc||q.metadata.fromCache||q.metadata.hasPendingWrites)return;const d=q.exists?q.data():null;this.rs=d&&d.vv&&typeof d.d==='string'?d:null;this.seen=true;this.settle();this.go1()},
   settle(){if(!this.seen||this.busy||!window.G_RDY)return;const R=this.rs;if(!R){if(begun()){this.dt=1;this.q()}return}this.ok=true;
