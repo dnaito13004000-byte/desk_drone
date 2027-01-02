@@ -1,0 +1,63 @@
+'use strict';
+/* ===== 別の端末へ移す =====
+   記録を縮めてリンクの # の後ろに入れる。# の後ろはサーバーに送られないので、記録は端末から端末へ直接わたる。
+   同じリンクをQRコードにも出す。相手の端末で開くと「この記録で遊ぶ」が出る */
+const QR={
+  /* 型ごとの、誤り訂正L（QR規格の表） */
+  EC:[7,10,15,20,26,18,20,24,30,18,20,24,26,30,22,24,28,30,28,28,28,28,30,30,26,28,30,30,30,30,30,30,30,30,30,30,30,30,30,30],
+  NB:[1,1,1,1,1,2,2,2,2,4,4,4,4,4,6,6,6,6,7,8,8,9,9,10,12,12,12,13,14,15,16,17,18,19,19,20,21,22,24,25],
+  AN:'0123456789ABCDEFGHIJKLMNOPQRSTUVWXYZ $%*+-./:',
+  raw(v){let r=(16*v+128)*v+64;if(v>=2){const n=(v/7|0)+2;r-=(25*n-10)*n-55;if(v>=7)r-=36}return r},
+  mul(x,y){let z=0;for(let i=7;i>=0;i--){z=z<<1^(z>>>7)*0x11d;z^=(y>>>i&1)*x}return z&255},
+  /* a＝そのままの字（8ビット）、b＝英数字だけの字（5.5ビット） */
+  make(a,b){const A=[...a].map(c=>c.charCodeAt(0)),B=[...b].map(c=>this.AN.indexOf(c));let v=1,cap=0,ca,cb;for(;;v++){if(v>40)return null;ca=v<10?8:16;cb=v<10?9:v<27?11:13;cap=((this.raw(v)>>3)-this.EC[v-1]*this.NB[v-1])*8;if(4+ca+A.length*8+4+cb+(B.length>>1)*11+(B.length&1)*6<=cap)break}
+    const bt=[],ap=(x,n)=>{for(let i=n-1;i>=0;i--)bt.push(x>>>i&1)};ap(4,4);ap(A.length,ca);for(const c of A)ap(c,8);ap(2,4);ap(B.length,cb);for(let i=0;i+1<B.length;i+=2)ap(B[i]*45+B[i+1],11);if(B.length&1)ap(B[B.length-1],6);ap(0,Math.min(4,cap-bt.length));while(bt.length&7)bt.push(0);for(let p=0xec;bt.length<cap;p^=0xec^0x11)ap(p,8);
+    const D=[];for(let i=0;i<bt.length;i+=8){let x=0;for(let j=0;j<8;j++)x=x<<1|bt[i+j];D.push(x)}
+    /* 訂正の字を足して、まぜる */
+    const nb=this.NB[v-1],ec=this.EC[v-1],rc=this.raw(v)>>3,sn=nb-rc%nb,sl=rc/nb|0,dv=new Array(ec).fill(0);dv[ec-1]=1;for(let i=0,r=1;i<ec;i++){for(let j=0;j<ec;j++){dv[j]=this.mul(dv[j],r);if(j+1<ec)dv[j]^=dv[j+1]}r=this.mul(r,2)}
+    const BL=[];for(let i=0,k=0;i<nb;i++){const d=D.slice(k,k+sl-ec+(i<sn?0:1));k+=d.length;const r=new Array(ec).fill(0);for(const x of d){const f=x^r.shift();r.push(0);for(let j=0;j<ec;j++)r[j]^=this.mul(dv[j],f)}if(i<sn)d.push(-1);BL.push(d.concat(r))}
+    const Z=[];for(let i=0;i<BL[0].length;i++)for(const q of BL)if(q[i]>=0)Z.push(q[i]);
+    const n=v*4+17,M=Array.from({length:n},()=>new Uint8Array(n)),F=Array.from({length:n},()=>new Uint8Array(n)),st=(x,y,d)=>{M[y][x]=d?1:0;F[y][x]=1};
+    for(let i=0;i<n;i++){st(6,i,i%2===0);st(i,6,i%2===0)}for(const[cx,cy]of[[3,3],[n-4,3],[3,n-4]])for(let y=-4;y<=4;y++)for(let x=-4;x<=4;x++){const d=Math.max(Math.abs(x),Math.abs(y)),X=cx+x,Y=cy+y;if(X>=0&&X<n&&Y>=0&&Y<n)st(X,Y,d!==2&&d!==4)}
+    if(v>1){const k=(v/7|0)+2,s=v===32?26:Math.ceil((v*4+4)/(k*2-2))*2,P=[6];for(let p=n-7;P.length<k;p-=s)P.splice(1,0,p);for(let i=0;i<k;i++)for(let j=0;j<k;j++){if(i===0&&j===0||i===0&&j===k-1||i===k-1&&j===0)continue;for(let y=-2;y<=2;y++)for(let x=-2;x<=2;x++)st(P[i]+x,P[j]+y,Math.max(Math.abs(x),Math.abs(y))!==1)}}
+    const fm=m=>{const d=1<<3|m;let r=d;for(let i=0;i<10;i++)r=r<<1^(r>>>9)*0x537;const q=(d<<10|r)^0x5412,g=i=>q>>>i&1;for(let i=0;i<=5;i++)st(8,i,g(i));st(8,7,g(6));st(8,8,g(7));st(7,8,g(8));for(let i=9;i<15;i++)st(14-i,8,g(i));for(let i=0;i<8;i++)st(n-1-i,8,g(i));for(let i=8;i<15;i++)st(8,n-15+i,g(i));st(8,n-8,1)};fm(0);
+    if(v>=7){let r=v;for(let i=0;i<12;i++)r=r<<1^(r>>>11)*0x1f25;const q=v<<12|r;for(let i=0;i<18;i++){const a=n-11+i%3,b=i/3|0;st(a,b,q>>>i&1);st(b,a,q>>>i&1)}}
+    let i=0;for(let R=n-1;R>=1;R-=2){if(R===6)R=5;for(let w=0;w<n;w++)for(let j=0;j<2;j++){const x=R-j,y=(R+1&2)===0?n-1-w:w;if(!F[y][x]&&i<Z.length*8){M[y][x]=Z[i>>>3]>>>(7-(i&7))&1;i++}}}
+    const K=[(x,y)=>(x+y)%2,(x,y)=>y%2,(x,y)=>x%3,(x,y)=>(x+y)%3,(x,y)=>((x/3|0)+(y/2|0))%2,(x,y)=>x*y%2+x*y%3,(x,y)=>(x*y%2+x*y%3)%2,(x,y)=>((x+y)%2+x*y%3)%2],fl=m=>{for(let y=0;y<n;y++)for(let x=0;x<n;x++)if(!F[y][x]&&K[m](x,y)===0)M[y][x]^=1};
+    const pen=()=>{let s=0,dk=0;for(const T of[(a,b)=>M[a][b],(a,b)=>M[b][a]])for(let a=0;a<n;a++){let c=-1,r=0,h=0;for(let b=0;b<n;b++){const q=T(a,b);if(q===c){r++;if(r===5)s+=3;else if(r>5)s++}else{c=q;r=1}h=(h<<1|q)&0x7ff;if(b>=10&&(h===0x5d0||h===0x05d))s+=40}}for(let y=0;y<n;y++)for(let x=0;x<n;x++){dk+=M[y][x];if(x&&y&&M[y][x]===M[y-1][x]&&M[y][x]===M[y][x-1]&&M[y][x]===M[y-1][x-1])s+=3}return s+Math.floor(Math.abs(dk*20-n*n*10)/(n*n))*10};
+    let bm=0,bp=1e9;for(let m=0;m<8;m++){fl(m);fm(m);const p=pen();if(p<bp){bp=p;bm=m}fl(m)}fl(bm);fm(bm);return{n,v,M}},
+  /* 1マスを端末の点の整数倍で描く（にじむと読めない） */
+  paint(c,q,px){const d=Math.min(3,devicePixelRatio||1),N=q.n+8,k=Math.max(2,Math.floor(px*d/N));c.width=c.height=N*k;c.style.width=c.style.height=N*k/d+'px';const x=c.getContext('2d');x.fillStyle='#fff';x.fillRect(0,0,N*k,N*k);x.fillStyle='#000';for(let j=0;j<q.n;j++)for(let i=0;i<q.n;i++)if(q.M[j][i])x.fillRect((i+4)*k,(j+4)*k,k,k)}};
+Object.assign(KEEP,{
+  A41:'0123456789ABCDEFGHIJKLMNOPQRSTUVWXYZ-.:+/',
+  async zip(s){const B=new TextEncoder().encode(s);if(typeof CompressionStream!=='function')return null;try{const c=new CompressionStream('deflate-raw'),w=c.writable.getWriter();w.write(B).catch(()=>{});w.close().catch(()=>{});const z=new Uint8Array(await new Response(c.readable).arrayBuffer());return{B,z}}catch(e){return null}},
+  /* 縮めた物を戻す。古い端末でも読めるように、自前で持つ（RFC 1951） */
+  unzip(Z,L){const O=new Uint8Array(L);let o=0,p=0,b=0,n=0;const bit=k=>{while(n<k){if(p>=Z.length)throw new Error('x');b|=Z[p++]<<n;n+=8}const r=b&(1<<k)-1;b>>>=k;n-=k;return r},tr=l=>{const c=new Uint16Array(16),s=[];for(const x of l)c[x]++;c[0]=0;const f=new Uint16Array(16);for(let i=1;i<16;i++)f[i]=f[i-1]+c[i-1];l.forEach((x,i)=>{if(x)s[f[x]++]=i});return{c,s}},sy=t=>{let c=0,f=0,i=0;for(let k=1;k<16;k++){c|=bit(1);const q=t.c[k];if(c-q<f)return t.s[i+c-f];i+=q;f=f+q<<1;c<<=1}throw new Error('x')};
+    const LB=[3,4,5,6,7,8,9,10,11,13,15,17,19,23,27,31,35,43,51,59,67,83,99,115,131,163,195,227,258],LX=[0,0,0,0,0,0,0,0,1,1,1,1,2,2,2,2,3,3,3,3,4,4,4,4,5,5,5,5,0],DB=[1,2,3,4,5,7,9,13,17,25,33,49,65,97,129,193,257,385,513,769,1025,1537,2049,3073,4097,6145,8193,12289,16385,24577];
+    for(let end=0;!end;){end=bit(1);const ty=bit(2);if(ty===0){b=n=0;const l=Z[p]|Z[p+1]<<8;p+=4;if(p+l>Z.length||o+l>L)throw new Error('x');O.set(Z.subarray(p,p+l),o);o+=l;p+=l;continue}let t,d;if(ty===1){t=tr(Array.from({length:288},(_,i)=>i<144?8:i<256?9:i<280?7:8));d=tr(new Array(30).fill(5))}else if(ty===2){const h=bit(5)+257,e=bit(5)+1,c=bit(4)+4,l=new Array(19).fill(0);for(let i=0;i<c;i++)l[[16,17,18,0,8,7,9,6,10,5,11,4,12,3,13,2,14,1,15][i]]=bit(3);const q=tr(l),a=[];while(a.length<h+e){const s=sy(q);if(s<16)a.push(s);else{const v=s===16?a[a.length-1]:0;let r=s===16?3+bit(2):s===17?3+bit(3):11+bit(7);while(r--)a.push(v)}}t=tr(a.slice(0,h));d=tr(a.slice(h,h+e))}else throw new Error('x');
+      for(;;){const s=sy(t);if(s<256){if(o>=L)throw new Error('x');O[o++]=s}else if(s===256)break;else{const l=LB[s-257]+bit(LX[s-257]),k=sy(d),D=DB[k]+bit(k<4?0:(k>>1)-1);if(D>o||o+l>L)throw new Error('x');for(let i=0;i<l;i++,o++)O[o]=O[o-D]}}}if(o!==L)throw new Error('x');return O},
+  /* リンク：送る用（英大小文字）と、QR用（大文字だけ＝QRが小さくなる） */
+  async link(){const s=JSON.stringify(SAVE.d),z=await this.zip(s),U=this.URL;if(!z){const c=this.enc(s);return{url:U+'?openExternalBrowser=1#'+c,qr:null,cd:c}}let t='';for(const v of z.z)t+=String.fromCharCode(v);const h=this.chk(z.B),l=z.B.length.toString(36),c=`SMK2-${h}-${btoa(t).replace(/\+/g,'.').replace(/\//g,'_').replace(/=+$/,'')}-${l}`;
+    let q='SMK3-'+h.toUpperCase()+'-'+l.toUpperCase()+'-'+z.z.length.toString(36).toUpperCase()+'-';for(let i=0;i<z.z.length;i+=2){let v=z.z[i]<<8|(z.z[i+1]||0);for(let k=0;k<3;k++){q+=this.A41[v%41];v=v/41|0}}return{url:U+'?openExternalBrowser=1#'+c,qr:[U+'#',q],cd:c}},
+  /* どの形のコードでも読む */
+  dec1:KEEP.dec,
+  dec(t){t=String(t).replace(/[\s\u200b\u2060]+/g,'');try{if(/%[0-9a-f]{2}/i.test(t))t=decodeURIComponent(t)}catch(e){}const fin=(Z,L,h)=>{let B;try{B=this.unzip(Z,L)}catch(e){}if(!B||this.chk(B)!==h)throw new Error('コードが途中で切れているか、変わっています');const j=this.parse(JSON.stringify(this.cln(JSON.parse(new TextDecoder().decode(B)))));if(!j)throw new Error('記録の形がちがいます');j.ch=clamp(j.ch|0,0,6);return j},ln=l=>{const L=parseInt(l,36);if(!(L>0&&L<4e5))throw new Error('コードが途中で切れています');return L};
+    let m=/SMK2-([0-9a-z]{6})-([\w.]+)-([0-9a-z]+)/.exec(t);if(m)return fin(Uint8Array.from(atob(m[2].replace(/\./g,'+').replace(/_/g,'/')),c=>c.charCodeAt(0)),ln(m[3]),m[1]);
+    m=/SMK3-([0-9A-Z]{6})-([0-9A-Z]+)-([0-9A-Z]+)-([0-9A-Z\-.:+\/]+)/.exec(t);if(m){const n=ln(m[3].toLowerCase()),Z=new Uint8Array(n+1),s=m[4];if(s.length<(n+1>>1)*3)throw new Error('コードが途中で切れています');for(let i=0,k=0;i<n;i+=2,k+=3){const v=this.A41.indexOf(s[k])+41*this.A41.indexOf(s[k+1])+1681*this.A41.indexOf(s[k+2]);Z[i]=v>>8;Z[i+1]=v&255}return fin(Z.subarray(0,n),ln(m[2].toLowerCase()),m[1].toLowerCase())}
+    if(/SMK[23]-/.test(t))throw new Error('コードが途中で切れています');return this.dec1(t)},
+  /* ---- 移す側の画面 ---- */
+  async move(){SFX.ok();this.pane('mv');const L=this.lk=await this.link();let q=null;if(L.qr)q=QR.make(L.qr[0],L.qr[1]);const c=$('hzqc');$('hzqw').hidden=!q;$('hznr').classList.toggle('noq',!q);if(q){const sb=(parseFloat(getComputedStyle($('hznr')).paddingTop)||10)*2+30;QR.paint(c,q,Math.min($('hznr').clientHeight-sb,$('hznr').clientWidth*.5,460));$('hznr').style.setProperty('--qw',c.style.width)}this.say('')},
+  pane(k){const e=$('hznr');e.classList.toggle('mv',k==='mv');e.classList.toggle('rc',k==='rc');e.classList.remove('tk');$('hznq').hidden=true;$('hznp').hidden=k!=='rc';$('hznt').value='';this.nx=null;this.say('');e.firstElementChild.scrollTop=0;$('hznh3').textContent=k==='mv'?'別の端末に移す':k==='rc'?'別の端末から受け取る':'記録'},
+  async copyL(){const u=this.lk&&this.lk.url;if(!u)return;let ok=false;try{await navigator.clipboard.writeText(u);ok=true}catch(e){}if(!ok){const t=document.createElement('textarea');t.value=u;t.style.cssText='position:fixed;left:0;top:0;opacity:0';$('hznr').append(t);t.focus();t.select();t.setSelectionRange(0,u.length);try{ok=document.execCommand('copy')}catch(e){}t.remove()}if(ok)this.say('リンクをコピーしました。移したい端末に送って、開いてください。');else{$('hznp').hidden=false;$('hznt').value=u;this.say('下のリンクを長押しして、ぜんぶコピーしてください。')}},
+  async sendL(){const u=this.lk&&this.lk.url;if(!u)return;if(navigator.share)try{await navigator.share({title:'墨影の記録',url:u});this.say('送りました。移したい端末で、リンクを開いてください。');return}catch(e){if(e.name==='AbortError')return}this.copyL()},
+  async paste(){SFX.ok();this.pane('rc');const t=$('hznt');let s='';try{s=await navigator.clipboard.readText()}catch(e){}if(/SMK[123]-/.test(s)){t.value=s;this.check()}else t.focus({preventScroll:true})},
+  /* リンクから開かれた時：題の画面で、入れかえるかを聞く */
+  arrive(){const h=this.hash||location.hash;if(!/SMK[123]-/.test(h))return false;this.hash='';try{history.replaceState(null,'',location.pathname+location.search)}catch(e){}let j=null,er='';try{j=this.dec(h)}catch(e){er=e.message&&!/JSON|atob|encoded/.test(e.message)?e.message:'リンクを読めませんでした'}this.show();if(j)this.ask(j);else{this.pane('rc');this.say(er+'。もう一度、QRかリンクを開いてください。',1)}return true},
+  ask(j){this.nx=j;this.say('');const e=$('hznr');e.classList.remove('mv','rc');e.classList.add('tk');$('hznh3').textContent='別の端末から届いた記録';$('hznq').hidden=false;$('hznp').hidden=true;const s=this.core(j)===this.core(SAVE.d);$('hznqt').textContent=s?'この端末には、もう同じ記録が入っています。':`「${this.sum(j)}」${j.at?'（'+this.when(j.at)+'）':''}の続きから遊べます。${begun()?`この端末の記録「${this.sum(SAVE.d)}」${SAVE.d.at?'（'+this.when(SAVE.d.at)+'）':''}と入れかわります。`:''}`;$('hzny').textContent=s?'閉じる':'この記録で遊ぶ';e.firstElementChild.scrollTop=0},
+  check(){const v=$('hznt').value;if($('hznr').classList.contains('mv'))return;try{this.ask(this.dec(v));$('hznt').blur()}catch(e){this.nx=null;$('hznq').hidden=true;if(v.trim())this.say(e.message&&!/JSON|atob|encoded/.test(e.message)?e.message+'。':'コードを読めませんでした。',1);else this.say('')}}});
+{const d0=KEEP.draw;KEEP.draw=function(){d0.call(this);this.pane('');$('hznmv').disabled=!begun();
+   /* 入れかえる前の記録が残っていれば、戻せる */let b=null;try{b=this.parse(this.gets(this.K+'.b'))}catch(e){}$('hznbk').hidden=!b;if(b)$('hznbk').textContent=`入れかえる前の記録に戻す（${this.sum(b)}${b.at?'・'+this.when(b.at):''}）`}}
+{const t0=KEEP.take;KEEP.take=function(){if(this.nx&&this.core(this.nx)===this.core(SAVE.d)){SFX.ok();$('hznr').classList.remove('on');return}t0.call(this);if(!this.nx||!$('hznr').classList.contains('on'))$('hznr').className=''}}
+$('hznmv').onclick=()=>KEEP.move();$('hzncl').onclick=()=>KEEP.copyL();$('hznsl').onclick=()=>KEEP.sendL();$('hznbk').onclick=()=>{const b=KEEP.parse(KEEP.gets(KEEP.K+'.b'));if(b)KEEP.ask(b)};$('hznrt').onclick=()=>{SFX.ok();KEEP.draw()};
+addEventListener('hashchange',()=>{if(/SMK[123]-/.test(location.hash)&&KEEP.up&&G.mode==='title')KEEP.arrive()});
+{const s0=KEEP.say,N='移したあとは、端末ごとに別々に進みます。戻す時も、同じ手順で移せます。';KEEP.say=function(t,bad){s0.call(this,t,bad);const e=$('hznm2');e.textContent=t||N;e.style.fontWeight=t?700:''}}
