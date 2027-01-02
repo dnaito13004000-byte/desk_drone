@@ -30,26 +30,30 @@ const MSN={
   txt:'赤い鉄が眠る谷。岩を斬って、赤鉄を掘り出せ。何度でも来られる。',how:'九つの岩、百秒。大きな一撃ほど早く割れる。',
   va:{fog:0xd0ab86,sky:0x8f6a55,sun:[.12,.22,26],sc:0xf0d3a0,fr:64,sl:[1,.72,.44],kb:1.1,mt:[0x7a5a48,0x8c6a54,0xa07c62],grass:{r:[31,203],c:[.46,.34,.20,.20,.13,.07]}}}};
 /* 地図に出るほかの場所 */
-const MPL={tera:{h:'寺',nm:'荒れ寺',x:8,y:84},seki:{h:'関',nm:'峠の関',sub:'終えた道',x:23,y:66},chiku:{h:'竹',nm:'竹林',sub:'修行',x:11,y:40},mon:{h:'門',nm:'鬼の門',sub:'大ボス',x:92,y:17}};
-const MS={on:null,sel:'yoru',
-  d(){return SAVE.d.ms||(SAVE.d.ms={})},n(id){return(this.d()[id]||{}).n|0},tg(){return Object.keys(MSN).filter(k=>MSN[k].tg&&this.n(k)).length},
-  open_(id){const D=MSN[id];return!D.need||this.tg()>=D.need},
+const MPL={tera:{h:'寺',nm:'荒れ寺',x:8,y:84,ty:'t'},seki:{h:'関',nm:'峠の関',sub:'終えた道',x:23,y:66,ty:'s',sm:'峠のふもと',tx:'岩鉄の関所。狐面衆と爆破屋が、まだうろついている。',mt:['men','yaku']},chiku:{h:'竹',nm:'竹林',sub:'修行',x:11,y:40,ty:'c'},mon:{h:'門',nm:'鬼の門',sub:'大ボス',x:92,y:17,ty:'b'},saki:{h:'道',nm:'二ノ巻へ',x:91,y:60,ty:'r',to:1,tx:'峠を越えた先に、黄金の竹林がひろがっている。'}};
+/* 巻ごとの地図。札が三枚そろうと、大ボスの門が開く */
+const RGN=[{no:'一ノ巻',pl:MPL,tk:'手形',tn:'門の手形',go:'鬼の門が開いた！',cl:'門をくぐる',bs:'guren',tx:'赤鬼・紅蓮丸。肌は岩より硬く、一度倒しても立ち上がる。',f:'yoru',k:[1.7,.32],nd:[8,6]}];
+const MS={on:null,sel:'yoru',rg:0,
+  d(){return SAVE.d.ms||(SAVE.d.ms={})},n(id){return(this.d()[id]||{}).n|0},list(r){return Object.keys(MSN).filter(k=>(MSN[k].rg|0)===r)},tg(r=this.on?this.on.def.rg|0:this.rg){return this.list(r).filter(k=>MSN[k].tg&&this.n(k)).length},
+  open_(id){const D=MSN[id];return!D.need||this.tg(D.rg|0)>=D.need},
   /* 手形が増えるほど、敵も強くなる */
-  k(){return 1.7+.32*Math.min(5,this.tg())},
+  k(){const q=RGN[this.on.def.rg|0].k;return(q[0]+q[1]*Math.min(5,this.tg()))*(this.on.def.hm||1)},
   /* 任務で要る守り。足りないと、一撃が重い */
-  nd(){return 8+6*Math.min(4,this.tg())},
+  nd(){const q=RGN[this.on.def.rg|0].nd;return q[0]+q[1]*Math.min(4,this.tg())},
   /* ---- 出かける ---- */
-  async go(id,sv){const D=MSN[id];if(G.loading)return;G.loading=true;G.mode='load';hide();stage.classList.remove('play');const cu=$('cur');$('cun').textContent='一ノ巻・'+D.sub;$('cut2').textContent=D.nm;cu.classList.add('on');cu.classList.remove('pro');
-    try{const need=[...D.foes,...(id==='goei'?['rikishi']:[])];await wait(480);clearWorld();SHU.clear();G.raid=null;G.hf=0;G.md=D.boss||null;dropSpr(need);B3.drop(D.boss?[D.boss]:[]);await Promise.all([...new Set(need)].map(loadSpr));await wait(30);G.ch=0;G.bi=0;G.seen=0;HUB.b0=0;buildStage(G.scene,0,D.va);SOJI.go();this.begin(id,sv||{});Object.assign(G,{score:0,combo:0,maxCombo:0,dodges:0,hits:0,runT:0,falls:0,cp:D.s0,gotS:0,gotI:0,gotM:{},justs:0,art:.5,loop:RPG.d.loop,dan:1,spn:0});placeItems();SP.grow();RPG.calc();EV.clear();G.hero.reset(D.s0);TR.warm(SP.el());G.cs=null;orbs();resize();if(D.boss)await Promise.race([B3.want().catch(()=>0),wait(7000)]);G.step(.016);G.draw();await wait(1100);cu.classList.remove('on');G.mode='play';stage.classList.add('play');$('hint').classList.remove('on');G.introT=1;G.loading=false;if(D.boss)B3.want().then(()=>MIND.pre());CINE.want(['h'+CINE.lvl(),CINE.fierce(),...(D.boss?[D.boss]:[])]);CINE.op=0;G.cs=null;if(D.in)say(D.in,()=>{banner(D.sub,D.nm);G.later(2.2,()=>G.hint(D.how,6.5))});else{banner(D.sub,D.nm);G.later(2.2,()=>G.hint(D.how,6.5))}}
+  async go(id,sv){const D=MSN[id],rg=this.rg=D.rg|0;if(G.loading)return;G.loading=true;G.mode='load';hide();stage.classList.remove('play');const cu=$('cur');$('cun').textContent=RGN[rg].no+'・'+D.sub;$('cut2').textContent=D.nm;cu.classList.add('on');cu.classList.remove('pro');
+    try{const need=[...D.foes,...(id==='goei'?['rikishi']:[]),...(D.boss&&!PU3[D.boss]?[D.boss]:[])];await wait(480);clearWorld();SHU.clear();G.raid=null;G.hf=0;G.md=D.boss||null;dropSpr(need);B3.drop(D.boss?[D.boss]:[]);await Promise.all([...new Set(need)].map(loadSpr));await wait(30);G.ch=rg;G.bi=0;G.seen=0;HUB.b0=0;buildStage(G.scene,rg,D.va);SOJI.go();this.begin(id,sv||{});Object.assign(G,{score:0,combo:0,maxCombo:0,dodges:0,hits:0,runT:0,falls:0,cp:D.s0,gotS:0,gotI:0,gotM:{},justs:0,art:.5,loop:RPG.d.loop,dan:1,spn:0});placeItems();SP.grow();RPG.calc();EV.clear();G.hero.reset(D.s0);TR.warm(SP.el());G.cs=null;orbs();resize();if(D.boss)await Promise.race([B3.want().catch(()=>0),wait(7000)]);G.step(.016);G.draw();await wait(1100);cu.classList.remove('on');G.mode='play';stage.classList.add('play');$('hint').classList.remove('on');G.introT=1;G.loading=false;if(D.boss)B3.want().then(()=>MIND.pre());CINE.want(['h'+CINE.lvl(),CINE.fierce(),...(D.boss?[D.boss]:[])]);CINE.op=0;G.cs=null;if(D.in)say(D.in,()=>{banner(D.sub,D.nm);G.later(2.2,()=>G.hint(D.how,6.5))});else{banner(D.sub,D.nm);G.later(2.2,()=>G.hint(D.how,6.5))}}
     catch(e){console.error(e);this.clear();G.loading=false;$('cut2').textContent='読み込みに失敗しました';await wait(1500);cu.classList.remove('on');openHub()}},
-  begin(id,sv){const D=MSN[id];G.ms_=D.ms_||null;AREAS=D.boss?[{s:MID[0].s,boss:true,mid:1,lock:[MID[0].s-6,MID[0].s+6]}]:[];this.on={id,def:D,t:0,sv,o:[],w:0};this['i_'+id]?.(this.on);this.hud()},
-  retry(){const S=this.on,id=S.id,sv=S.sv;clearWorld();this.begin(id,sv);EV.clear();G.hero.reset(S.def.boss?MID[0].s-.9:sv.s??S.def.s0);placeItems();G.cs=null;G.mode='play';hide();stage.classList.add('play');$('hint').classList.remove('on')},
+  begin(id,sv){const D=MSN[id];G.ms_=D.ms_||null;const ms=MID[D.rg|0].s;AREAS=D.boss?[{s:ms,boss:true,mid:1,lock:[ms-6,ms+6]}]:[];this.on={id,def:D,t:0,sv,o:[],w:0};this['i_'+id]?.(this.on);this.hud()},
+  retry(){const S=this.on,id=S.id,sv=S.sv;clearWorld();this.begin(id,sv);EV.clear();G.hero.reset(S.def.boss?MID[S.def.rg|0].s-.9:sv.s??S.def.s0);placeItems();G.cs=null;G.mode='play';hide();stage.classList.add('play');$('hint').classList.remove('on')},
   clear(){const S=this.on;this.on=null;G.ms_=null;$('msn').className='';dkOff();if(!S)return;for(const o of S.o){if(o.free)o.free();else if(o.parent){o.removeFromParent();if(o.own)o.geometry.dispose()}}},
   add(m){G.scene.add(m);this.on.o.push(m);return m},
   /* ---- 毎こま ---- */
   step(dt){const S=this.on;if(!S||G.mode!=='play')return;const q=this['s_'+S.id];if(!G.talk&&!S.end){S.t+=dt;q&&q.call(this,S,dt)}this.hud()},
   swing(h,a){const S=this.on;if(!S||S.end||AR.on)return;const q=this['h_'+S.id];q&&q.call(this,S,h,a)},
   killed(f){const S=this.on;if(!S||S.end)return;const q=this['k_'+S.id];q&&q.call(this,S,f)},
+  /* まわりの暗さ。明るい所は、いつも忍者のまわり */
+  dark(k){const e=$('dark'),H=G.hero;e.classList.toggle('on',k>.02);e.style.opacity=clamp(k).toFixed(2);PATH.pos(H.s,0,H.y+1.1,_v);_v.project(cam);e.style.setProperty('--x',((_v.x+1)*50).toFixed(1)+'%');e.style.setProperty('--y',((1-_v.y)*50).toFixed(1)+'%')},
   /* 道の上の、あいている場所 */
   at(s){s=clamp(s,40,198);if(groundY(s)>-20&&groundY(s-.6)>-20&&groundY(s+.6)>-20)return s;for(let i=.5;i<6;i+=.5)for(const q of[s-i,s+i])if(groundY(q)>-20&&groundY(q-.8)>-20&&groundY(q+.8)>-20)return q;return s},
   /* 囲まれて戦う場所は、穴をまたがない。足りない幅は、反対側へ広げる */
@@ -60,15 +64,15 @@ const MS={on:null,sel:'yoru',
   fail(t){const S=this.on;if(S.end||G.mode!=='play')return;S.end=1;S.fl=t;G.hero.dead=true;G.gameOver();const e=$('ovm');e.innerHTML='';const b=document.createElement('b');b.textContent=S.def.nm;e.append(b,t)},
   /* 結果：手形と素材 */
   result(){const S=this.on,D=S.def,r=this.d(),q=r[S.id]||(r[S.id]={n:0}),first=!q.n;G.mode='result';const t=G.runT;q.n++;q.b=Math.min(q.b||1e9,Math.round(t));const d=RPG.d;RPG.gain(D.su*(first?1:.6),G.hero.s,G.hero.y+2);d.st+=first?D.st:Math.ceil(D.st*.6);for(const k in D.rw)RPG.mat(k,first?D.rw[k]:Math.ceil(D.rw[k]*.6));let ge=null;if(D.gear&&(first||Math.random()<.35)){ge=RPG.make(D.gear,first?1:RPG.rare(1),Math.max(2,RPG.lv()+this.tg()*.5|0));d.bag.push(ge);if(!RPG.on(ge.t)){d.eq[ge.t]=ge.id;RPG.calc()}}
-    const R_=['未熟','及第','見事','天晴','神業'],pt=(G.maxCombo>=12)+(G.maxCombo>=25)+(G.falls===0)+(G.dodges>=4||(G.justs||0)>=2)+(G.hits>0&&t<(D.T?999:240)),rk=clamp(pt-1,0,4);q.r=Math.max(q.r|0,rk);$('rch').textContent='一ノ巻　'+D.nm;$('rk').textContent=R_[rk];
+    const R_=['未熟','及第','見事','天晴','神業'],pt=(G.maxCombo>=12)+(G.maxCombo>=25)+(G.falls===0)+(G.dodges>=4||(G.justs||0)>=2)+(G.hits>0&&t<(D.T?999:240)),rk=D.rk?clamp(D.rk(S),0,4):clamp(pt-1,0,4);q.r=Math.max(q.r|0,rk);const RG=RGN[D.rg|0];$('rch').textContent=RG.no+'　'+D.nm;$('rk').textContent=R_[rk];
     $('rs').innerHTML=[['時間',`${t/60|0}分${String(t%60|0).padStart(2,'0')}秒`],['最大連撃',G.maxCombo],...(G.falls?[['やり直し',G.falls]]:[]),['墨',`+${(G.gotS||0).toLocaleString()}`]].map(([a,b])=>`<div><dt>${a}</dt><dd>${b}</dd></div>`).join('')+`<div class="wd"><dt>素材</dt><dd class="mts">${Object.keys(G.gotM||{}).map(k=>matB(k,'+'+G.gotM[k])).join('')||'なし'}</dd></div>`+(ge?`<div class="wd"><dt>品</dt><dd class="r${ge.r} ge">${RPG.nm(ge)}<small>${RPG.base(ge)}</small></dd></div>`:'');
-    const n=this.tg();$('newa').innerHTML=D.tg&&first?`<b>手形「${D.h}」</b> を手に入れた（${Math.min(n,TGN)}／${TGN}）${n===TGN?'　<b>鬼の門が開いた！</b>':''}`:'';$('best').textContent=q.n>1?`最速 ${q.b/60|0}分${String(q.b%60).padStart(2,'0')}秒`:'';$('again').textContent='寺へもどる';$('amap').hidden=false;SAVE.put();$('res').classList.add('on');stage.classList.remove('play')},
-  hud(){const S=this.on,e=$('msn');if(!S||S.def.boss){if(e.className)e.className='';return}const q=this['t_'+S.id].call(this,S),k=q.join('|');if(k!==this.hk||!e.className){this.hk=k;e.className=S.end?'':'on';e.innerHTML=`<b>${q[0]}</b>${q[1]!=null?`<i><s style="transform:scaleX(${clamp(q[1])})"></s></i>`:''}${q[2]?`<small>${q[2]}</small>`:''}`}},
+    const n=this.tg();$('newa').innerHTML=D.tg&&first?`<b>${RG.tk}「${D.h}」</b> を手に入れた（${Math.min(n,TGN)}／${TGN}）${n===TGN?`　<b>${RG.go}</b>`:''}`:'';$('best').textContent=q.n>1?`最速 ${q.b/60|0}分${String(q.b%60).padStart(2,'0')}秒`:'';$('again').textContent='寺へもどる';$('amap').hidden=false;SAVE.put();$('res').classList.add('on');stage.classList.remove('play')},
+  hud(){const S=this.on,e=$('msn');if(!S||S.def.boss&&!S.def.hud){if(e.className)e.className='';return}const q=this['t_'+S.id].call(this,S),k=q.join('|');if(k!==this.hk||!e.className){this.hk=k;e.className=S.end?'':'on';e.innerHTML=`<b>${q[0]}</b>${q[1]!=null?`<i><s style="transform:scaleX(${clamp(q[1])})"></s></i>`:''}${q[2]?`<small>${q[2]}</small>`:''}`}},
 
   /* ===== 夜道：灯籠を五つ ===== */
   i_yoru(S){const P=[66,88,109,133,160];S.sv.lit=S.sv.lit||0;S.tg=P.map((s,i)=>{const b=new Bake();toroG(b);const m=this.add(new THREE.Mesh(b.geo(),SHARED.shm||(SHARED.shm=inkMat({}))));m.own=1;const d=-.55,y=groundY(s);PATH.pos(s,d,y,m.position);m.rotation.y=PATH.ang(s);m.scale.setScalar(1.12);const f=orbM('fire',.8);PATH.pos(s,d+.05,y+1.44,f.position);this.add(f);const on=i<S.sv.lit;f.visible=on;return{s,y,m,f,on}});S.dk=.95},
   s_yoru(S,dt){const H=G.hero;for(const t of S.tg){t.f.quaternion.copy(cam.quaternion);if(t.on&&Math.random()<dt*5)FX.p(t.s+R(-.2,.2),t.y+1.6,-.4,{vy:R(.5,1.2),g:-.4,c:'fire',sz:R(.02,.05),life:R(.4,.9)})}
-    const n=S.tg.filter(t=>t.on).length,near=S.tg.some(t=>t.on&&Math.abs(t.s-H.s)<8),want=S.end?0:(.97-.07*n)-(near?.22:0)-(G.slowOn?.10:0);S.dk=damp(S.dk,want,3,G.rdt);const e=$('dark');e.style.opacity=S.dk.toFixed(2);PATH.pos(H.s,0,H.y+1.1,_v);_v.project(cam);e.style.setProperty('--x',((_v.x+1)*50).toFixed(1)+'%');e.style.setProperty('--y',((1-_v.y)*50).toFixed(1)+'%');
+    const n=S.tg.filter(t=>t.on).length,near=S.tg.some(t=>t.on&&Math.abs(t.s-H.s)<8),want=S.end?0:(.97-.07*n)-(near?.22:0)-(G.slowOn?.10:0);S.dk=damp(S.dk,want,3,G.rdt);this.dark(S.dk);
     for(const f of G.foes)if(!f.boss&&!f.dead)f.pu.u.gl.value.set(.50,.66,1.,.30+.10*Math.sin(G.rt*3+f.s));
     /* ともすと囲まれる。波が切れるまで、先へは行けない */
     if(S.wv&&!G.foes.some(f=>!f.dead)){S.wi++;if(S.wi<S.wv.length)this.spawn(S.wv[S.wi]);else{S.wv=null;G.lock=null;S.sv.s=H.s;S.sv.lit=n;if(n>=5)this.win();else{$('go').classList.add('on');G.later(2.4,()=>$('go').classList.remove('on'))}}}
@@ -141,21 +145,27 @@ const MAPB=()=>{const tr=(x,y,k=1,c='#4a4030')=>`<path d="M${x} ${y}l${-9*k} 0 $
 Object.assign(MS,{
   /* 道の先で、次に学べる稽古 */
   les(){if(!SHU.has(1))return 1;if(!SHU.has(IKB))return IKB;if(SAVE.d.ogs&&!SHU.has(IMI))return IMI;return-1},
-  open(){hide();G.mode='hub';if(this.old()){SAVE.d.mpn=1;SAVE.put()}if(!this.sel||this.sel!=='mon'&&!MSN[this.sel]&&!MPL[this.sel])this.sel='yoru';const e=$('mapb');if(!e.firstChild)e.innerHTML=MAPB();this.draw();$('map').classList.add('on');HR.first('m')},
-  draw(){const tg=this.tg(),L={...MPL,...MSN},les=this.les(),bd=SAVE.d.ch>0||SAVE.d.done;$('mapn').innerHTML=Object.keys(L).map(k=>{const q=L[k],M=MSN[k],lk=M?!this.open_(k):k==='mon'&&tg<TGN&&!bd,dn=M?this.n(k)>0:k==='mon'?bd:k==='seki',nw=k==='chiku'?les>=0:!lk&&!dn&&k!=='tera';return`<button data-n="${k}" style="left:${q.x}%;top:${q.y}%" class="${lk?'lk':''}${dn?' dn':''}${k==='chiku'&&les<0?' dn':''}${nw?' new':''}${k==='mon'?' bs':''}" aria-pressed="${k===this.sel}"><i>${lk&&k!=='mon'?'？':q.h}</i><span>${lk&&k!=='mon'?'？？？':q.nm}</span></button>`}).join('');
-    $('mtg').innerHTML=`門の手形 ${Array.from({length:TGN},(_,i)=>{const a=Object.keys(MSN).filter(k=>MSN[k].tg&&this.n(k));return`<u class="${i<a.length?'f':''}">${i<a.length?MSN[a[i]].h:''}</u>`}).join('')}`;this.info()},
-  info(){const k=this.sel,M=MSN[k],e=$('mapi'),tg=this.tg(),bt=(t,a,dis)=>`<button class="main" data-go="${a}" ${dis?'disabled':''}>${t}</button>`,br=(n,v,w)=>`<div class="nd${v>=w?' ok':''}"><span>${n}</span><b>${v}</b><i>／${w}</i><em>${v>=w?'足りている':'足りない'}</em></div>`;let h='';
-    if(M){const ok=this.open_(k),n=this.n(k),q=this.d()[k]||{};h=`<small>${M.sub}</small><h3>${ok?M.nm:'？？？'}</h3>`+(ok?`<p>${M.txt}</p><p class="hw">${M.how}</p><div class="mts">${Object.keys(k==='kou'?{tetu:1}:M.rw).map(m=>matB(m,MATS[m][1])).join('')}</div><p class="st">${M.tg?n?`手形「${M.h}」は手に入れた`:`手形「${M.h}」が手に入る`:'手形はない。素材を集める場所'}${n?`　${n}回　${['未熟','及第','見事','天晴','神業'][q.r|0]}`:''}</p>`+bt(n?'もう一度':'向かう','m'):`<p>手形が ${M.need} 枚になると、道が分かる。</p>`)}
-    else if(k==='tera')h=`<small>拠点</small><h3>荒れ寺</h3><p>武器や防具を作り、刀を鍛える。</p><p class="st">いまの切れ味 ${ST.cut}　守り ${ST.def}</p>`+bt('寺へもどる','t');
-    else if(k==='seki')h=`<small>峠のふもと</small><h3>峠の関</h3><p>岩鉄の関所。狐面衆と爆破屋が、まだうろついている。</p><div class="mts">${matB('men',MATS.men[1])}${matB('yaku',MATS.yaku[1])}</div><p class="st">何度でも通れる</p>`+bt('もう一度','s');
-    else if(k==='chiku'){const n=this.les(),l=LES[n];h=`<small>修行</small><h3>竹林</h3>`+(l?`<p>師匠が待っている。</p><p class="hw"><b>${n===1?'初伝　弾く剣':l.t}</b></p><p>${n===1?'当たる直前に守ると、相手が崩れる。':n===IKB?'硬い肌を、受けごと断ち割る一太刀。「打」を押しつづけて放つ。':'鬼の奥義「三つ打ち」を、真正面から返す。'}</p>`+bt('稽古する','c'):`<p>${SAVE.d.ogs?'いま教わることは、もうない。':'「兜割り」まで習った。鬼の奥義を見たら、また来い。'}</p><p class="st">覚えた稽古は、寺の「修行」でやり直せる</p>`)}
-    else{const bd=SAVE.d.ch>0||SAVE.d.done,op=tg>=TGN||bd;h=`<small>一ノ巻・下</small><h3>鬼の門</h3><p>赤鬼・紅蓮丸。肌は岩より硬く、一度倒しても立ち上がる。</p><div class="nds">${br('切れ味',ST.cut,SKV.guren.v)}${br('守り',ST.def,SKV.guren.pw)}</div><p class="st">${WAZA.kb()?'「兜割り」を習った':'「兜割り」をまだ習っていない'}${SAVE.d.ogs?WAZA.mi()?'<br>「三つ返し」を習った':'<br>「三つ返し」をまだ習っていない':''}</p>`+bt(op?'門をくぐる':`手形 ${tg}／${TGN}`,'b',!op)}
+  open(r=this.rg){hide();G.mode='hub';this.rg=r;const R=RGN[r],o=r?'mpn2':'mpn';if(this['old'+r]()){SAVE.d[o]=1;SAVE.put()}if(!(R.pl[this.sel]||MSN[this.sel]&&(MSN[this.sel].rg|0)===r))this.sel=R.f;const e=$('mapb');if(e.dataset.r!==String(r)){e.dataset.r=r;e.innerHTML=(R.art||MAPB)()}this.draw();$('map').classList.add('on');if(!r)HR.first('m')},
+  /* その地図に出す場所。となりの巻への道は、そこまで進んでから */
+  nodes(){const r=this.rg,L={};for(const k in RGN[r].pl){const q=RGN[r].pl[k];if(q.ty!=='r'||this.seen(q.to))L[k]=q}for(const k of this.list(r))L[k]=MSN[k];return L},
+  seen(r){const s=SAVE.d;return!!s.done||s.ch>r||s.ch===r&&s.hf>0},
+  draw(){const r=this.rg,R=RGN[r],tg=this.tg(r),L=this.nodes(),les=this.les(),bd=SAVE.d.ch>r||SAVE.d.done;$('mapn').innerHTML=Object.keys(L).map(k=>{const q=L[k],M=MSN[k],b=q.ty==='b',lk=M?!this.open_(k):b&&tg<TGN&&!bd,dn=M?this.n(k)>0:b?bd:q.ty==='s',nw=q.ty==='c'?les>=0:q.ty==='r'?false:!lk&&!dn&&q.ty!=='t';return`<button data-n="${k}" style="left:${q.x}%;top:${q.y}%" class="${lk?'lk':''}${dn?' dn':''}${q.ty==='c'&&les<0?' dn':''}${nw?' new':''}${b?' bs':''}" aria-pressed="${k===this.sel}"><i>${lk&&!b?'？':q.h}</i><span>${lk&&!b?'？？？':q.nm}</span></button>`}).join('');
+    $('mtg').innerHTML=`${R.tn} ${Array.from({length:TGN},(_,i)=>{const a=this.list(r).filter(k=>MSN[k].tg&&this.n(k));return`<u class="${i<a.length?'f':''}">${i<a.length?MSN[a[i]].h:''}</u>`}).join('')}`;this.info()},
+  info(){const k=this.sel,r=this.rg,R=RGN[r],M=MSN[k],P=R.pl[k]||{},e=$('mapi'),tg=this.tg(r),bt=(t,a,dis)=>`<button class="main" data-go="${a}" ${dis?'disabled':''}>${t}</button>`,br=(n,v,w)=>`<div class="nd${v>=w?' ok':''}"><span>${n}</span><b>${v}</b><i>／${w}</i><em>${v>=w?'足りている':'足りない'}</em></div>`,ml=L=>`<div class="mts">${L.map(m=>matB(m,MATS[m][1])).join('')}</div>`;let h='';
+    if(M){const ok=this.open_(k),n=this.n(k),q=this.d()[k]||{};h=`<small>${M.sub}</small><h3>${ok?M.nm:'？？？'}</h3>`+(ok?`<p>${M.txt}</p><p class="hw">${M.how}</p>${ml(M.mt||Object.keys(M.rw))}<p class="st">${M.tg?n?`${R.tk}「${M.h}」は手に入れた`:`${R.tk}「${M.h}」が手に入る`:R.tk+'はない。素材を集める場所'}${n?`　${n}回　${['未熟','及第','見事','天晴','神業'][q.r|0]}`:''}</p>`+bt(n?'もう一度':'向かう','m'):`<p>${R.tk}が ${M.need} 枚になると、道が分かる。</p>`)}
+    else if(P.ty==='t')h=`<small>拠点</small><h3>荒れ寺</h3><p>武器や防具を作り、刀を鍛える。</p><p class="st">いまの切れ味 ${ST.cut}　守り ${ST.def}</p>`+bt('寺へもどる','t');
+    else if(P.ty==='r')h=`<small>${RGN[P.to].no}</small><h3>${P.nm}</h3><p>${P.tx}</p>`+bt('地図をうつる','r');
+    else if(P.ty==='s')h=`<small>${P.sm}</small><h3>${P.nm}</h3><p>${P.tx}</p>${ml(P.mt)}<p class="st">何度でも通れる</p>`+bt('もう一度','s');
+    else if(P.ty==='c'){const n=this.les(),l=LES[n];h=`<small>修行</small><h3>竹林</h3>`+(l?`<p>師匠が待っている。</p><p class="hw"><b>${n===1?'初伝　弾く剣':l.t}</b></p><p>${n===1?'当たる直前に守ると、相手が崩れる。':n===IKB?'硬い肌を、受けごと断ち割る一太刀。「打」を押しつづけて放つ。':'鬼の奥義「三つ打ち」を、真正面から返す。'}</p>`+bt('稽古する','c'):`<p>${SAVE.d.ogs?'いま教わることは、もうない。':'「兜割り」まで習った。鬼の奥義を見たら、また来い。'}</p><p class="st">覚えた稽古は、寺の「修行」でやり直せる</p>`)}
+    else{const bd=SAVE.d.ch>r||SAVE.d.done,op=tg>=TGN||bd,V=SKV[R.bs];h=`<small>${R.no}・下</small><h3>${P.nm}</h3><p>${R.tx}</p><div class="nds">${br('切れ味',ST.cut,V.v)}${br('守り',ST.def,V.pw)}</div><p class="st">${r?R.ad():(WAZA.kb()?'「兜割り」を習った':'「兜割り」をまだ習っていない')+(SAVE.d.ogs?WAZA.mi()?'<br>「三つ返し」を習った':'<br>「三つ返し」をまだ習っていない':'')}</p>`+bt(op?R.cl:`${R.tk} ${tg}／${TGN}`,'b',!op)}
     e.innerHTML=h},
-  act(a){if(G.loading)return;SFX.ok();if(a==='m')this.go(this.sel);else if(a==='t'){hide();G.mode='hub';HUB.draw();$('hub').classList.add('on');HR.chk()}else if(a==='s')openChapter(0,{half:0,nointro:1});else if(a==='c'){const n=this.les();if(n>=0)SHU.open(n,{fst:1})}else if(a==='b')SHU.go(0,1)},
-  /* 一ノ巻の途中なら、出陣はいつも地図から */
-  use(){return SAVE.d.ch===0&&SAVE.d.hf>0&&!SAVE.d.done||this.old()},
+  act(a){if(G.loading)return;SFX.ok();if(a==='m')this.go(this.sel);else if(a==='t'){hide();G.mode='hub';HUB.draw();$('hub').classList.add('on');HR.chk()}else if(a==='r')this.open(RGN[this.rg].pl[this.sel].to);else if(a==='s')openChapter(this.rg,{half:0,nointro:1});else if(a==='c'){const n=this.les();if(n>=0)SHU.open(n,{fst:1})}else if(a==='b')SHU.go(this.rg,1)},
+  /* 一ノ巻・二ノ巻の途中なら、出陣はいつも地図から */
+  use(){const s=SAVE.d;return!s.done&&s.hf>0&&s.ch<RGN.length||this.old()},
+  /* いま開く地図 */
+  cr(){const s=SAVE.d;return!s.done&&s.hf>0&&s.ch<RGN.length?s.ch:this.old0()?0:this.old1()?1:Math.min(s.ch,RGN.length-1)},
   /* 前の版で先へ進んでいた人には、いちど地図を見せる */
-  old(){return(SAVE.d.ch>0||SAVE.d.done>0)&&!SAVE.d.mpn&&!this.tg()}});
+  old0(){return(SAVE.d.ch>0||SAVE.d.done>0)&&!SAVE.d.mpn&&!this.tg(0)},old1(){return(SAVE.d.ch>1||SAVE.d.done>0)&&!SAVE.d.mpn2&&!this.tg(1)},old(){return this.old0()||this.old1()}});
 $('mapn').addEventListener('click',e=>{const b=e.target.closest('[data-n]');if(!b)return;SFX.page();MS.sel=b.dataset.n;MS.draw()});
 $('mapi').addEventListener('click',e=>{const b=e.target.closest('[data-go]');if(b&&!b.disabled)MS.act(b.dataset.go)});
 $('mapx').onclick=()=>MS.act('t');

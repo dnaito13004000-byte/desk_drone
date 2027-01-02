@@ -28,7 +28,7 @@ const CINE={sh:null,t:0,was:0,q:[],op:0,b:null,
   /* 走りながら、戦いながらの一言。手は止まらない */
   sub(w,s,t){this.q.push([w,s,t||1.5+s.length*.085]);if(this.q.length>3)this.q.shift()},
   step(dt){const e=$('subt');if(G.mode==='title'||G.mode==='hub'||G.mode==='load'){this.q.length=0;this.ct=0}if(this.ct>0){this.ct-=dt;if(this.ct<=0||G.talk){this.ct=0;e.className=''}return}if(!this.q.length||G.talk||G.mode!=='play'||G.cine>0||G.lockUp)return;const[w,s,t]=this.q.shift();e.innerHTML='';const b=document.createElement('b');b.textContent=NAME[w]||'';e.append(b,s);e.dataset.w=w==='hero'?'h':'e';e.className='on';this.ct=t;SFX.page()},
-  road(){const L=ROAD[G.ch],H=G.hero;if(!L||G.loop||AR.on||G.lock||EV.trial)return;for(const r of L)if(!r.d&&H.s>r[0]&&H.s<r[0]+12){r.d=1;this.sub(r[1],r[2])}},
+  road(){const L=ROAD[G.ch],H=G.hero;if(!L||G.loop||AR.on||G.lock||EV.trial||MS.on)return;for(const r of L)if(!r.d&&H.s>r[0]&&H.s<r[0]+12){r.d=1;this.sub(r[1],r[2])}},
   /* 本気を出す */
   rage(b){const n=b.kd,q=RQ[n];b.rgd=1;G.cine=1.75;this.sh='r1';this.t=0;this.hold=1.75;this.bars(1);SFX.slowOn();SFX.roar(n);const e=$('rq'),im=$('rqi');this.img(n).then(u=>{im.src=u;const f=BF[n];im.style.setProperty('--fx',f[0]*100+'%');im.style.setProperty('--fy',f[1]*100+'%')});$('rqt').textContent=q;e.style.setProperty('--ac',EL[BEL[n]].c);e.className='';void e.offsetWidth;e.className='on';G.later(1.75,()=>{e.className='';this.bars(0)})}
 };

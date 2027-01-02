@@ -8,7 +8,7 @@ const HR={q:null,
   get op(){const s=SAVE.d;if(s.op===undefined)s.op=s.ch>0||s.done||Object.keys(s.ms||{}).length||s.hf>0&&s.hq>0&&!s.nw?63:0;return s.op},
   open(k){return k==='go'||k==='t'||k==='m'||!!(this.op&this.bit(k))},
   /* 開く条件 */
-  met(k){const s=SAVE.d,c=s.ch,ms=Object.values(s.ms||{}).some(m=>m.n>0),all=s.done||0;return all||({e:c>0||s.hf>0,f:c>0||ms,u:c>0||MS.tg()>1,a:c>0,l:c>1||c===1&&s.hf>0,b:c>1})[k]},
+  met(k){const s=SAVE.d,c=s.ch,ms=Object.values(s.ms||{}).some(m=>m.n>0),all=s.done||0;return all||({e:c>0||s.hf>0,f:c>0||ms,u:c>0||MS.tg(0)>1,a:c>0,l:c>1||c===1&&s.hf>0,b:c>1})[k]},
   due(){return HRK.find(k=>!this.open(k)&&this.met(k))},
   /* 拠点にもどるたび、新しく開く場所がないか見る */
   chk(){if(this.q||TUT.on||G.talk||!HUB.g)return;const k=this.due();if(k){G.later(.55,()=>{if(G.mode==='hub'&&!G.talk&&$('hub').classList.contains('on')&&!this.q&&this.due()===k)this.show(k)});return}
@@ -61,7 +61,7 @@ const HRT={
   steps(){PREP.bk=0;drawPrep();return[{who:'warabe',t:'会った人の絵に、さわってみて！',on:pq('[data-bk="0"]'),tap:1},
     {who:'warabe',t:'弱点も書いてあるよ！　こまったら、ここを見てね。',on:pq('.bd p:nth-of-type(2)')},
     {who:'warabe',t:'おはなしも、もういちど見られるの！',on:pq('[data-st]')}]}},
- m:{who:'gensai',nm:'地図',steps(){const n=Object.keys(MSN).find(k=>MS.open_(k)&&MSN[k].tg&&!MS.n(k))||'yoru';return[{who:'gensai',t:'峠の地図だ。赤い点が、まだ終えていない場所。ひとつ、触ってみろ。',on:()=>$('mapn').querySelector(`[data-n="${n}"]`),tap:1},
+ m:{who:'gensai',nm:'地図',steps(){const n=MS.list(0).find(k=>MS.open_(k)&&MSN[k].tg&&!MS.n(k))||'yoru';return[{who:'gensai',t:'峠の地図だ。赤い点が、まだ終えていない場所。ひとつ、触ってみろ。',on:()=>$('mapn').querySelector(`[data-n="${n}"]`),tap:1},
     {who:'gensai',t:'遊び方と、手に入る素材が、ここに出る。作りたい物に合わせて、行き先を選べ。',on:()=>$('mapi')},
     {who:'gensai',t:'手形を<b>三枚</b>集めると、鬼の門が開く。……あせるな。支度のない者から、倒れていく。',on:()=>$('mtg')}]}}};
 /* ===== 触って教わる：まわりを暗くして、押す所だけ開ける ===== */
@@ -87,6 +87,6 @@ const TUT={on:null,
  document.addEventListener('click',()=>{const T=TUT.on;if(T&&T.hit){T.hit=0;TUT.next()}})}
 /* ===== 新しい記録で始める：いまの記録は、別にしまっておく ===== */
 const KB='sumikage.save.b',bkp=()=>KEEP.gets(KB);
-const fresh0=()=>{RSM.clr();SAVE.d={ch:0,hf:0,les:0,hq:0,best:{},done:0,rp:null,op:0,tt:0,nw:1,hv:1};RPG.init();RPG.calc();applyLook();HUB.b0=null;G.lessons={};for(const k in HR)if(k==='gd')HR.gd=0;PREP.f=PREP.it=PREP.cr=null;MS.sel='yoru'};
+const fresh0=()=>{RSM.clr();SAVE.d={ch:0,hf:0,les:0,hq:0,best:{},done:0,rp:null,op:0,tt:0,nw:1,hv:1};RPG.init();RPG.calc();applyLook();HUB.b0=null;G.lessons={};for(const k in HR)if(k==='gd')HR.gd=0;PREP.f=PREP.it=PREP.cr=null;MS.sel='yoru';MS.rg=0};
 $('frq').addEventListener('click',e=>{const b=e.target.closest('button');if(!b)return;SFX.ok();$('frq').classList.remove('on');const a=b.dataset.a;if(a==='n'){SAVE.put();KEEP.sets(KB,JSON.stringify(SAVE.d));fresh0();SAVE.put();newGame()}else if(a==='b'){const o=bkp();if(!o)return;KEEP.sets(KB,JSON.stringify(SAVE.d));KEEP.sets('sumikage.save',o);SAVE.d={ch:0,hf:0,les:0,hq:0,best:{},done:0,rp:null};SAVE.load();RPG.init();RPG.calc();applyLook();HUB.b0=null;HR.gd=0;SAVE.put();openHub()}});
 const frbU=()=>{const o=bkp();$('frb').hidden=!o;let s='';try{const j=JSON.parse(o);s=j&&j.ch!=null?(j.done?'物語クリア':CH[Math.min(6,j.ch)].no+(j.hf?'・下':'・上')):''}catch(e){}$('frbs').textContent=s};

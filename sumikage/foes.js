@@ -18,7 +18,7 @@ function vanish(pu,dir,pow=1){const g=pu.g;pu.dieV=[dir*R(3,6)*pow,R(3,6)*pow];p
 function stepDebris(dt){for(let i=debris.length;i--;){const u=debris[i];u.dieT+=dt;const k=u.dieT/(u.dieD||.55);u.u.dis.value=clamp(k);const a=PATH.ang(G.hero.s),p=u.g.position;if(!u.stay){p.x+=Math.cos(a)*u.dieV[0]*dt;p.z-=Math.sin(a)*u.dieV[0]*dt;u.dieV[1]-=14*dt;p.y+=u.dieV[1]*dt;u.mesh.rotation.z+=-u.dieV[0]*.4*dt}if(k>=1){u.free();debris.splice(i,1)}}}
 
 /* 順番待ち：ふだんは一人ずつ。任務では、間をずらして二人まで同時に来る */
-const TKL=(t,f)=>t&&t!==f&&!t.dead,TKB=f=>!MS.on?TKL(G.token,f):TKL(G.token,f)&&(TKL(G.tk2,f)||G.rt-(G.tkT||0)<.6),CF=()=>MS.on?.58:1,TKT=f=>{if(TKL(G.token,f))G.tk2=f;else G.token=f;G.tkT=G.rt};
+const TKL=(t,f)=>t&&t!==f&&!t.dead,TKB=f=>!MS.on||MS.on.def.solo?TKL(G.token,f):TKL(G.token,f)&&(TKL(G.tk2,f)||G.rt-(G.tkT||0)<.6),CF=()=>MS.on?MS.on.def.cf||.58:1,TKT=f=>{if(TKL(G.token,f))G.tk2=f;else G.token=f;G.tkT=G.rt};
 class Foe{
   constructor(s,o={}){this.s=s;this.d=o.d??0;this.y=o.y??groundY(s);this.vy=0;this.vs=0;this.face=-1;this.t=0;this.st='in';this.dead=false;this.fl=0;this.hc=.95;this.h=1.8;this.r=.5;this.dz=null;this.o=o}
   body(n,o={}){this.pu=mkPu(n,o);G.scene.add(this.pu.g);this.n=n;this.ps=this.s;
@@ -94,7 +94,7 @@ class Ene extends Foe{
         for(const f of G.foes)if(f!==this&&f instanceof Ene&&Math.abs(f.s-this.s)<.95&&f.st==='walk')this.s+=Math.sign(this.s-f.s||1)*1.0*dt;
         this.pose(E.guard?{w:4,wx:-14}:{},10);
         if(this.cool<=0&&ok&&!H.dead&&ad<(E.far?9:6)){const lim=G.foes.filter(f=>f.far_&&!f.dead).length;if(E.far?(!busy||lim<1):!busy){if(!busy)TKT(this);const a=this.at||(this.at=this.pickAtk(ad)),rc=a.rc?a.rc-.15:8.5;if((a.m==='behind'||ad<rc)&&H.inv<=.2){this.begin(a)}}}break}
-      case'tel':{const a=this.at,D=(a.tel||.72)*(G.loop?Math.max(.68,1-.08*G.loop):1)*(ST.x.suzu?1.14:1)*(MS.on?.86:1);this.pose(a.A,16);bob=Math.sin(G.time*60)*.012;const hl=a.k==='hi'||a.k==='lo';this.telD=this.ctr?D*.8:D;if(hl||a.k==='dive'){if(hl){this.tp={k:a.k,rc:a.rc,u:this.t/this.telD};this.mark(a.k,this.t,.95+(this.r>.7?.4:0));G.lesson(this)}if(!this.gln&&this.telD-this.t<KOKU.WIN){this.gln=1;G.glint(this.s+this.face*.35,this.y+this.h*.82,hl&&ad<a.rc+.6?this:null)}}else if(a.k!=='fire'||1)this.fl=Math.max(this.fl,.16*clamp(this.t/D));
+      case'tel':{const a=this.at,D=(a.tel||.72)*(G.loop?Math.max(.68,1-.08*G.loop):1)*(ST.x.suzu?1.14:1)*(MS.on?MS.on.def.tl||.86:1);this.pose(a.A,16);bob=Math.sin(G.time*60)*.012;const hl=a.k==='hi'||a.k==='lo';this.telD=this.ctr?D*.8:D;if(hl||a.k==='dive'){if(hl){this.tp={k:a.k,rc:a.rc,u:this.t/this.telD};this.mark(a.k,this.t,.95+(this.r>.7?.4:0));G.lesson(this)}if(!this.gln&&this.telD-this.t<KOKU.WIN){this.gln=1;G.glint(this.s+this.face*.35,this.y+this.h*.82,hl&&ad<a.rc+.6?this:null)}}else if(a.k!=='fire'||1)this.fl=Math.max(this.fl,.16*clamp(this.t/D));
         if(a.k==='dive'){this.y=damp(this.y,fl.y+2.9,5,dt);air=true}
         if(this.t>this.telD){this.ctr=0;this.st='atk';this.t=0;this.hit=false;this.shot=0;this.mark(null);SFX.whoosh();this.start(a)}break}
       case'atk':this.strike_(dt,dx,ad,H);air=this.at?.k==='dive';break;

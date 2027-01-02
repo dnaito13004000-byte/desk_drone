@@ -43,7 +43,7 @@ const MIND={n:0,c:0,on:null,last:null,cu:null,S:null,MAX:1,
   /* くらった。何に当たったかを覚える */
   hit(H,src){const b=AR.B;let k,mv=null;if(!AR.fight()){this.last={k:'foe'};return}
     if(src&&src.k&&!src.boss)k='shot';else if(src&&src.gk)k=b.bgO?'dcut':src.hv>1?'heavy':'cut';else k=AR.why||'red';AR.why=null;if(k!=='cut'&&k!=='heavy'&&k!=='lock'&&k!=='iai')mv=b.bgN;
-    this.last={k,mv,kd:b.kd};if(G.tr||G.ogi||H.hp<=0||this.on)return;this.n++;if(this.n>=2&&this.c<this.MAX&&!this.pn){this.pn=1;G.later(.55,()=>this.enter(0,b))}},
+    this.last={k,mv,kd:b.kd};if(G.tr||G.ogi||MS.on&&MS.on.def.hud||H.hp<=0||this.on)return;this.n++;if(this.n>=2&&this.c<this.MAX&&!this.pn){this.pn=1;G.later(.55,()=>this.enter(0,b))}},
   /* 稽古の中では、けがをしない */
   miss(H){const M=this.on;AR.why=null;if(M.ph!=='try'||M.end)return;H.inv=1;H.hurtT=.25;H.vs=-4;H.atk=null;H.gd=false;AR.why=null;SFX.hurt();G.jolt(.5,-1,.8);FX.hit(H.s,H.y+1.1,.9,'ink');if(M&&M.ph==='try'&&!M.end){M.bad=1;M.end=.55}},
   /* 負けた画面の、師匠のひとこと */
